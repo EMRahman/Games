@@ -21,6 +21,7 @@ Choose a title from the quick-launch arcade menu or browse the full game library
 - **Landlord** — property trading for 2–6 players, with auctions, trades, and computer opponents
 - **Iron Routes** — railway building for 2–5 players across original networks in North America (41 cities), Europe (45 cities), Asia (45 cities), South America (42 cities), the Middle East (37 cities), Australia (32 cities), Switzerland (20 cities), Japan (28 cities), Germany (29 cities), and the United Kingdom (27 cities), with computer opponents
 - **Floor is Lava** — 3D hopping as a little robot across living-room, kitchen, and garden furniture over a lava floor, with a camera behind the robot or through its eyes, and keyboard, mouse, and touch controls
+- **Glowfly** — one-tap cave flying: flutter a firefly through gaps between crystal columns, with pollen bonuses and swaying gaps
 
 No installation, account, build step, or external dependency is required. Each game is a self-contained HTML file with mouse, keyboard, and touch support where appropriate.
 
