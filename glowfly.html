@@ -969,9 +969,12 @@
     window.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key;
-      const onControl = document.activeElement && document.activeElement.closest && document.activeElement.closest('.overlay:not([hidden]) button, .overlay:not([hidden]) a');
-      if (key === ' ' || key === 'Spacebar' || key === 'ArrowUp' || key === 'w' || key === 'W') {
-        if (onControl) return; // let Space activate the focused overlay button
+      const active = document.activeElement;
+      const onControl = !!(active && active.closest && active.closest('button, a'));
+      const isSpace = key === ' ' || key === 'Spacebar';
+      if (isSpace || key === 'ArrowUp' || key === 'w' || key === 'W') {
+        // Space keeps its native job on a focused button or link (HUD or overlay); ↑ and W still flutter
+        if (isSpace && onControl) return;
         e.preventDefault();
         if (e.repeat && state !== 'play') return;
         ensureAudio();
