@@ -222,21 +222,92 @@
     .banner b { display: block; margin-bottom: 4px; font-size: 20px; color: var(--accent); }
     .banner[hidden] { display: none; }
 
-    /* ---------- Sign panel ---------- */
-    .signs {
+    /* ---------- Turn guidance and sign panel (stacked at the bottom centre) ---------- */
+    .guide {
       position: absolute;
       z-index: 5;
       left: 50%;
       bottom: max(10px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
       width: min(560px, calc(100% - 340px));
+      display: grid;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    /* The next-turn card: what the sat-nav wants at the next junction and which button does it. */
+    .turn {
+      position: relative;
+      justify-self: center;
+      width: min(440px, 100%);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px 10px 7px;
+      border: 2px solid #4c9bff;
+      border-radius: 16px;
+      background: rgba(13, 52, 122, .93);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+      overflow: hidden;
+    }
+    .turn[hidden] { display: none; }
+    .turn.ok { border-color: #5fe08f; background: rgba(16, 98, 56, .93); }
+    .turn.warn { border-color: #ffd23f; background: rgba(112, 78, 8, .95); }
+    .turn.danger { border-color: #ff8a8f; background: rgba(140, 18, 28, .95); }
+    .turn.info { border-color: rgba(76, 155, 255, .55); background: rgba(18, 24, 38, .9); }
+    .turn-ico { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .14); }
+    .turn-ico svg { width: 40px; height: 40px; display: block; }
+    .turn-body { min-width: 0; display: grid; gap: 2px; }
+    .turn-body b { overflow: hidden; font: 900 21px/1.08 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+    .turn-body span { overflow: hidden; color: rgba(255, 255, 255, .86); font-size: 12.5px; font-weight: 650; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+    .turn-btn {
+      min-width: 58px;
+      min-height: 50px;
+      padding: 3px 8px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 1px;
+      border: 0;
+      border-radius: 12px;
+      background: #fff;
+      color: #0d347a;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .turn-btn[hidden] { display: none; }
+    .turn-btn .cap { font-size: 20px; font-weight: 900; line-height: 1; }
+    .turn-btn small { font-size: 10px; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+    .turn-btn .kb { display: none; }
+    .turn-btn kbd { min-width: 0; padding: 0 3px; border-color: rgba(13, 52, 122, .4); color: inherit; font-size: 10px; }
+    @media (hover: hover) and (pointer: fine) { .turn-btn .kb { display: inline; } .turn-btn .tch { display: none; } }
+    .turn.ok .turn-btn { color: #0f5a33; }
+    .turn.warn .turn-btn { color: #5c3f00; }
+    .turn.danger .turn-btn { color: #8c121c; }
+    .turn-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .turn-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .14); }
+    .turn-bar i { display: block; height: 100%; background: rgba(255, 255, 255, .9); transform: scaleX(0); transform-origin: left center; }
+
+    /* The driving button the card is asking for. */
+    .pad.hint { border-color: #8cc2ff; box-shadow: 0 0 0 3px rgba(76, 155, 255, .75), 0 0 20px rgba(76, 155, 255, .8); }
+    @media (prefers-reduced-motion: no-preference) {
+      .pad.hint { animation: hint-pulse 1s ease-in-out infinite; }
+      .turn.todo .turn-btn, .turn.danger .turn-btn, .turn.warn .turn-btn { animation: hint-pulse-btn 1s ease-in-out infinite; }
+    }
+    @keyframes hint-pulse { 50% { box-shadow: 0 0 0 6px rgba(76, 155, 255, .35), 0 0 28px rgba(76, 155, 255, .95); } }
+    @keyframes hint-pulse-btn { 50% { transform: scale(1.07); } }
+
+    .signs {
+      width: 100%;
       display: flex;
       gap: 8px;
       padding: 6px 8px;
       border: 1px solid rgba(255, 255, 255, .14);
       border-radius: 14px;
       background: var(--panel);
-      pointer-events: none;
     }
 
     .sign-group { min-width: 0; display: grid; gap: 3px; }
@@ -253,6 +324,9 @@
     .exit .none { width: 30px; height: 30px; display: grid; place-items: center; color: rgba(255, 255, 255, .25); font-weight: 900; }
     .exit .open { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(120, 220, 140, .16); color: #8ee59c; font-weight: 900; font-size: 14px; }
     .exit em { max-width: 64px; color: #e9e6da; font-size: 8px; font-style: normal; font-weight: 700; line-height: 1.1; text-align: center; }
+    /* The way the sat-nav wants to go: a blue label with a dot. */
+    .exit.nav .lbl { color: #8cc2ff; }
+    .exit.nav .lbl::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: #4c9bff; vertical-align: 1px; }
 
     /* ---------- Driving controls ---------- */
     .controls {
@@ -411,7 +485,14 @@
 
     /* Phones in portrait: sign panel sits above the driving controls. */
     @media (max-width: 720px) and (orientation: portrait) {
-      .signs { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
+      .guide { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); gap: 6px; }
+      /* Phones in portrait have little road between the horizon and the sign panel, so the card sits up in the
+         sky, just under the rear-view mirror (--turn-top is set from the mirror's position). */
+      .turn { position: fixed; top: var(--turn-top, 240px); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: auto; justify-self: stretch; gap: 8px; padding: 6px 6px 9px 6px; }
+      .turn-ico { width: 42px; height: 42px; }
+      .turn-ico svg { width: 34px; height: 34px; }
+      .turn-body b { font-size: 18px; }
+      .turn-body span { font-size: 12px; }
       .gps { width: 132px; height: 128px; padding: 4px; border-radius: 13px; }
       .pill { padding: 4px 7px; }
       .pill b { font-size: 15px; }
@@ -442,7 +523,16 @@
       .pad { width: 54px; height: 54px; }
       .pad.gas { height: 70px; }
       .pad.small { height: 40px; }
-      .signs { width: min(460px, calc(100% - 300px)); padding: 4px 6px; }
+      /* Centred without a transform, so the fixed-position turn card below is placed against the screen. */
+      .guide { left: 0; right: 0; width: min(460px, calc(100% - 300px)); margin: 0 auto; transform: none; gap: 4px; }
+      .signs { padding: 4px 6px; }
+      /* No room above the sign panel: the card tucks under the errand panel, over the buildings on the left. */
+      .turn { position: fixed; top: var(--turn-top-l, 110px); left: max(10px, env(safe-area-inset-left)); width: min(310px, 42vw); justify-self: start; gap: 7px; padding: 4px 5px 7px 4px; border-radius: 13px; }
+      .turn-ico { width: 36px; height: 36px; border-radius: 10px; }
+      .turn-ico svg { width: 28px; height: 28px; }
+      .turn-body b { font-size: 15.5px; }
+      .turn-body span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 11px; white-space: normal; }
+      .turn-btn { min-width: 48px; min-height: 44px; }
       .chip svg, .exit svg, .exit .none, .exit .open { width: 26px; height: 26px; }
       .tickets { top: calc(max(8px, env(safe-area-inset-top)) + 90px); }
       .panel { padding: 14px 18px; }
@@ -578,9 +668,17 @@
     </div>
     <div class="banner" id="banner" hidden></div>
 
-    <div class="signs" id="signs" aria-hidden="true">
-      <div class="sign-group"><small>This road</small><div class="chips" id="roadSigns"></div></div>
-      <div class="sign-group next"><small>Next junction</small><div class="chips" id="exitSigns"></div></div>
+    <div class="guide" id="guide">
+      <div class="turn info" id="turnCard" hidden>
+        <div class="turn-ico" id="turnIco" aria-hidden="true"></div>
+        <div class="turn-body" aria-hidden="true"><b id="turnHead"></b><span id="turnSub"></span></div>
+        <button class="turn-btn" id="turnBtn" type="button" tabindex="-1" hidden><span class="cap" id="turnCap" aria-hidden="true">◀</span><small aria-hidden="true"><span class="tch" id="turnTap">Tap</span><span class="kb" id="turnKey"><kbd>←</kbd></span></small></button>
+        <div class="turn-bar" aria-hidden="true"><i id="turnBar"></i></div>
+      </div>
+      <div class="signs" id="signs" aria-hidden="true">
+        <div class="sign-group"><small>This road</small><div class="chips" id="roadSigns"></div></div>
+        <div class="sign-group next"><small>Next junction</small><div class="chips" id="exitSigns"></div></div>
+      </div>
     </div>
 
     <div class="controls left">
@@ -630,10 +728,10 @@
         <h3>Ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
         <h3>How to drive</h3>
-        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> before a junction to turn there; otherwise you go straight on. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. The <b>limiter</b> holds you at the speed limit. Your car brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
+        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> tells you what the sat-nav wants at the next junction and which button to press: blue means do something, green means you are set, amber means you are going your own way, and red means you have spotted a sign that will cost you. Blue arrows on the road and a floating arrow over the junction show the route. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. The <b>limiter</b> holds you at the speed limit. Your car brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>Y</kbd> appeal the newest penalty · <kbd>N</kbd> pay it · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>The sat-nav</h3>
-        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment. The <b>Next junction</b> panel only shows signs you have actually been able to see. Slow down at junctions. "The sat-nav told me to" has never won an appeal.</p>
+        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment. The <b>Next junction</b> panel only shows signs you have actually been able to see, and the turn card goes red once you have seen one on the way you are heading. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the day. Slow down at junctions. "The sat-nav told me to" has never won an appeal.</p>
         <h3>Doing the right thing</h3>
         <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. About once every couple of hours of game time something will ask you to be decent: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
         <ul class="rule-list" id="vehList"></ul>
@@ -705,7 +803,9 @@
     const UPDATES = [
       { date: '2026-11-29', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Added 18 random "doing the right thing" events (ambulance, fire engine and police car included), event-tagged penalties and end-of-day appeals.' },
       { date: '2026-11-29', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Driver\'s-seat 3D view (right-hand drive, rear-view mirror) and a sat-nav with out-of-date map data that sometimes routes you into traffic filters, bus gates, school streets and banned turns whose signs you only see too late. The old top-down view is kept as a map view (V).',
-        prompt: "For the london car game; change the game to be in the drivers seat; and have the maps like a GPS device guiding you the way, Have the GPS take you through a road or turn you shouldn't that is too late to see e.g. red circle with a car in it; also make" }
+        prompt: "For the london car game; change the game to be in the drivers seat; and have the maps like a GPS device guiding you the way, Have the GPS take you through a road or turn you shouldn't that is too late to see e.g. red circle with a car in it; also make" },
+      { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'Clearer turns: a next-turn card that says what to press (with its own tap target), blue route arrows on the road and a floating turn arrow over the junction, pulsing indicator buttons, swipe to indicate, warnings when a turn leads into a restriction whose sign you have seen, and feedback when you indicate too late.',
+        prompt: 'For the london driving - improve this game interms of interaction and gameplay. make it more obvious how to turn left or right next.' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1414,6 +1514,8 @@
         const r = gps.route;
         gps.followed = !!(r && r.nextEdge === P.next.edge);
         gps.lockSaid = r && r.instr && r.instr.node === end ? gpsSay(r.instr) : 'Continue on ' + P.next.edge.name;
+        if (!gps.followed && guide && guide.J === end && !guide.turning && guide.planTrap) gpsLearn(end, h, guide.plan, guide.planTrap);
+        gps.timer = 0;   // replan from the road being turned into, so the turn card moves on to the junction after
         if (end.bans.has(h + '>' + P.next.D)) issue('turnBan');
       }
       checksAlong(e, P.d, s0, Math.min(s1, L));
@@ -1537,6 +1639,7 @@
       P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
       gps.followed = false; gps.timer = 0;
       syncIndicators();
+      hudTimer = 0;
     }
 
     function switchLane() {
@@ -1553,13 +1656,16 @@
       P.laneT = target; P.lane = target;
     }
 
-    function indicate(side) {
+    function indicate(side, fromCard) {
       if (state !== 'play') return;
       const P = player;
       const slot = P.locked ? 'indPending' : 'ind';
       P[slot] = P[slot] === side ? null : side;
+      // Already in the junction: say so, rather than quietly turning at the next one.
+      if (P.locked && P[slot] && !fromCard) bubbles.push({ x: P.x, y: P.y - 20, text: `Too late for this junction: ${side === 'L' ? '◀' : '▶'} is set for the next one`, t: 2.2, color: '#ffd23f' });
       syncIndicators();
       sfx.tick();
+      hudTimer = 0;   // update the turn card straight away
     }
 
     function syncIndicators() {
@@ -2504,7 +2610,10 @@
       const rowBottom = Math.max($('task').getBoundingClientRect().bottom, $('gpsBtn').getBoundingClientRect().bottom);
       const mrw = clamp(viewW * .24, 110, 230);
       mirrorRect = { w: mrw, h: Math.round(mrw * .27), x: (viewW - mrw) / 2, y: (viewW >= 700 ? $('task').getBoundingClientRect().bottom : rowBottom) + 10 };
-      arrowBottom = Math.max(arrowTop + 40, $('signs').getBoundingClientRect().top - 24);
+      // Where the turn card goes when it cannot sit above the sign panel (phones): under the mirror, or under the errand panel.
+      $('stage').style.setProperty('--turn-top', Math.round(mirrorRect.y + mirrorRect.h + 12) + 'px');
+      $('stage').style.setProperty('--turn-top-l', Math.round($('task').getBoundingClientRect().bottom + 8) + 'px');
+      measureGuide();
     }
 
     function roundRect(c, x, y, w, h, r) {
@@ -2944,6 +3053,7 @@
       drawBlocks(vx0, vy0, vx1, vy1);
       drawRoads(vx0, vy0, vx1, vy1);
       drawDecals();
+      drawNavMap();
       const pin = drawErrand();
       for (const s of stalls) if (s.state !== 'off') drawVehicle(s);
       for (const v of vehicles) {
@@ -3593,6 +3703,7 @@
         gRing(jobPt[0], jobPt[1], 22, 2.5, '#ffd23f');
         if (errandHold > 0) gRing(jobPt[0], jobPt[1], 17, 4, '#7cf08c');
       }
+      drawNav3D();
 
       // Everything that stands up, sorted far to near.
       const items = [];
@@ -3738,6 +3849,7 @@
       C.g = ctx; C.lite = false; C.far = FAR; C.z = EYE;
       seatCam.x = ex; seatCam.y = ey; seatCam.c = C.c; seatCam.s = C.s; seatCam.tan = Math.tan(hfov / 2);
       drawScene3D();
+      drawNavSign3D();
       drawBubbles3D();
       drawDash(w, h);
       drawMirror();
@@ -3890,6 +4002,18 @@
       gps.route = null; gps.timer = 0; gps.recalc = 0; gps.followed = false; gps.said = ''; gps.lastEdge = null; gps.chimed = null; gps.lastNext = null;
       seenSigns = new Set();
     }
+    // You saw the sign and went another way: the sat-nav finally believes you, for the rest of the day.
+    // (Otherwise it sends you round the block and back to the same traffic filter, for ever.)
+    const GPS_HUFFS = ['"Fine. I\'ll avoid {x}."', '"Noted: {x}. Recalculating, sulkily."', '"{x}? Since when?" Rerouting.'];
+    function gpsLearn(J, h, rel, trap) {
+      const D = dirOf(h, rel), xe = J.edges[D];
+      if (!xe) return;
+      if (trap === 'ban') gps.unknownBans.delete(J.id + ':' + h + '>' + D);
+      else gps.unknown.delete(xe.id);
+      const text = 'Sat-nav: ' + pick(GPS_HUFFS).replace('{x}', TRAP_NAME[trap]);
+      bubbles.push({ x: player.x, y: player.y - 24, text, t: 2.8, color: '#8cc2ff' });
+      announce(text);
+    }
     const gpsKnows = (e, d) => { const r = restrFor(e, d); return !!r && r.type !== 'access' && (r.type === 'noEntry' || !gps.unknown.has(e.id)); };
 
     function gpsPlan() {
@@ -3966,8 +4090,14 @@
       const [gx, gy] = edgePoint(goal, 1, at, 0);
       pts.push([gx, gy]);
       if (!instr) instr = { type: 'arrive', dist: total, road: job.title };
+      // The route as roads to drive, for the turn card and the arrows painted on the road.
+      // s0 is where driving starts on each road and s1 (last road only) is the errand, both measured along the direction of travel.
+      const steps = [{ e: start.e, d: start.d, s0: start.s }];
+      for (const m of moves) steps.push({ e: m.node.edges[m.D], d: dOf(m.D), s0: 0 });
+      const lastStep = steps[steps.length - 1];
+      lastStep.s1 = lastStep.d > 0 ? at : goal.L - at;
       gps.route = {
-        pts, instr, total,
+        pts, instr, total, steps, uturn: !!start.uturn,
         nextEdge: start.uturn ? null : (start.pre ? start.e : (moves[0] ? moves[0].node.edges[moves[0].D] : null))
       };
       gps.said = gpsSay(instr, true);
@@ -4083,13 +4213,299 @@
         m.moveTo(0, s * .8); m.lineTo(0, -s * .1); m.quadraticCurveTo(0, -s * .45, k * s * .35, -s * .45); m.lineTo(k * s * .5, -s * .45); m.stroke();
         head(k * s * .55, -s * .45, k > 0 ? 0 : Math.PI);
       } else if (type === 'U') {
-        m.moveTo(s * .3, s * .8); m.lineTo(s * .3, -s * .2); m.arc(0, -s * .2, s * .3, 0, Math.PI, true); m.lineTo(-s * .3, s * .3); m.stroke();
-        head(-s * .3, s * .4, Math.PI / 2);
+        // A UK U-turn: up the left, over to the right.
+        m.moveTo(-s * .3, s * .8); m.lineTo(-s * .3, -s * .2); m.arc(0, -s * .2, s * .3, Math.PI, 0, false); m.lineTo(s * .3, s * .3); m.stroke();
+        head(s * .3, s * .4, Math.PI / 2);
       } else if (type === 'arrive') {
         m.moveTo(-s * .3, s * .8); m.lineTo(-s * .3, -s * .8); m.stroke();
         m.fillStyle = '#ffd23f'; m.beginPath(); m.moveTo(-s * .3, -s * .8); m.lineTo(s * .55, -s * .5); m.lineTo(-s * .3, -s * .2); m.closePath(); m.fill();
       } else { m.moveTo(0, s * .8); m.lineTo(0, -s * .5); m.stroke(); head(0, -s * .6, -Math.PI / 2); }
       m.restore();
+    }
+
+    // ---------- Turn guidance ----------
+    // Works out the next junction you can still choose at (the one after this if you are already turning),
+    // what the sat-nav wants there, where your indicator will take you, and whether a sign you have already
+    // seen says that way costs money. The turn card, the pulsing buttons and the route arrows all read it.
+    const SIDE_WORD = { L: 'left', R: 'right', A: 'straight on' };
+    const TRAP_NAME = { busGate: 'a bus gate', busOnly: 'a buses-only road', noMotor: 'a traffic filter', school: 'a school street', noEntry: 'no entry', ban: 'a banned turn' };
+    const relOf = (h, D) => D === h ? 'A' : D === LEFT[h] ? 'L' : D === RIGHT[h] ? 'R' : null;
+    const dirOf = (h, rel) => rel === 'L' ? LEFT[h] : rel === 'R' ? RIGHT[h] : h;
+    const capOf = k => k === 'L' ? '◀' : k === 'R' ? '▶' : '↺';
+    const keyOf = k => k === 'L' ? '←' : k === 'R' ? '→' : 'U';
+    let guide = null, guideWarned = '';
+
+    // Where the car goes at junction J (approached heading h) with indicator `wish`, as playerNext() decides.
+    function moveAt(J, h, wish) {
+      if (wish && J.edges[dirOf(h, wish)]) return wish;
+      return J.edges[h] ? 'A' : null;
+    }
+    // The penalty waiting down exit `rel`, but only once its sign has been seen (the map view shows every sign).
+    function exitTrap(J, h, rel) {
+      const D = dirOf(h, rel), xe = J.edges[D];
+      if (!xe) return null;
+      const ban = h + '>' + D;
+      if (J.bans.has(ban)) return view !== 'seat' || seenSigns.has('ban:' + J.id + ':' + ban) ? 'ban' : null;
+      const r = restrFor(xe, dOf(D));
+      if (!r || r.type === 'access' || !activeAt(r.times, clock)) return null;
+      return view !== 'seat' || seenSigns.has(exitSignKey(xe, dOf(D))) ? r.type : null;
+    }
+
+    function computeGuide() {
+      const P = player;
+      if (!P || !ERRANDS[errandIx]) return null;
+      const turning = !!(P.locked && P.next);
+      const onE = turning ? P.next.edge : P.edge, onD = turning ? P.next.d : P.d;
+      let r = gps.route;
+      // Just reached a junction: plan from the road being turned into before describing the next one.
+      if (r && r.steps && !r.uturn && r.steps[0].e !== onE) { gpsPlan(); r = gps.route; }
+      const J = endOf(onE, onD), h = headingOf(onE, onD), st = startOf(onE, onD);
+      const wish = turning ? P.indPending : P.ind;
+      const mine = moveAt(J, h, wish);
+      const toJ = Math.max(0, (turning ? P.edge.L - P.s : -P.s) + onE.L - J.nh);
+      const span = Math.max(1, onE.L - J.nh - st.nh);
+      const g = {
+        J, h, mine, wish, turning, plan: null, cls: 'info', icon: 'A', head: '', sub: '', key: null, cancel: false, hints: null,
+        bar: turning ? 0 : clamp(1 - toJ / span, 0, 1), mineTrap: null, planTrap: null
+      };
+      let arrive = false, uturn = false;
+      if (r && r.steps) {
+        if (r.uturn) uturn = !turning;
+        else if (r.steps[0].e === onE && r.steps[0].d === onD) {
+          if (r.steps.length === 1) arrive = true;
+          else g.plan = relOf(h, headingOf(r.steps[1].e, r.steps[1].d));
+        }
+      }
+      // How far to the errand's ring, when it is on this road (fresher than the route, which replans every 0.35 s).
+      g.goalDist = arrive ? Math.max(0, r.steps[0].s1 - (turning ? 0 : P.s) + (turning ? P.edge.L - P.s : 0)) : null;
+      g.mineTrap = mine ? exitTrap(J, h, mine) : null;
+      g.planTrap = g.plan ? exitTrap(J, h, g.plan) : null;
+      const inDist = u => u > 28 ? 'in ' + gpsDist(u) : 'now';
+      const dJ = toJ + J.nh;
+      const sides = ['L', 'R'].filter(s => J.edges[dirOf(h, s)]);
+
+      if (arrive) {
+        // The errand is on this road, before the junction: nothing else matters yet.
+        const here = g.goalDist < 30;
+        Object.assign(g, here
+          ? { cls: 'todo', icon: 'arrive', head: errandHold > 0 ? 'Hold it there…' : 'Stop here', sub: 'Stop on the yellow ring to finish the errand', hints: P.v > 3 ? ['B'] : [], bar: clamp(errandHold, 0, 1) }
+          : { cls: 'info', icon: 'arrive', head: 'Destination ahead', sub: 'Stop on the yellow ring · ' + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1) });
+      } else if (g.mineTrap) {
+        // You are about to drive into a restriction you have already seen.
+        const trap = TRAP_NAME[g.mineTrap];
+        if (mine === 'A') {
+          const alt = sides.find(s => !exitTrap(J, h, s)) || null;
+          Object.assign(g, { cls: 'danger', icon: 'A', head: 'Not straight on!', sub: `Straight ahead is ${trap}` + (alt ? `. Turn ${SIDE_WORD[alt]}` : ''), key: alt });
+        } else {
+          Object.assign(g, { cls: 'danger', icon: mine, head: `Don't turn ${SIDE_WORD[mine]}!`, sub: `It's ${trap}. Cancel the indicator`, key: mine, cancel: true });
+        }
+      } else if (uturn) {
+        const can = uTurnOk();
+        Object.assign(g, {
+          cls: 'todo', icon: 'U', head: 'Turn around', key: can ? 'U' : null, hints: ['U'],
+          sub: can ? 'U-turn here, then follow the arrows' : P.v > 4 ? 'Stop between junctions, then U-turn' : 'Pull forward clear of the junction, then U-turn'
+        });
+      } else if (g.planTrap) {
+        // The sat-nav's out-of-date map wants a road you can see is closed to you (and you are not going that way).
+        if (mine) Object.assign(g, { cls: 'ok', icon: mine, head: 'Ignore the sat-nav', sub: `It wants ${SIDE_WORD[g.plan]} into ${TRAP_NAME[g.planTrap]}` });
+        else {
+          const alt = sides.find(s => s !== g.plan && !exitTrap(J, h, s)) || null;
+          Object.assign(g, { cls: 'warn', icon: alt || 'T', head: alt ? `Turn ${SIDE_WORD[alt]} instead` : 'Road ends', sub: `The sat-nav wants ${TRAP_NAME[g.planTrap]}`, key: alt });
+        }
+      } else if (g.plan === 'L' || g.plan === 'R') {
+        const road = J.edges[dirOf(h, g.plan)].name;
+        if (mine === g.plan) {
+          Object.assign(g, { cls: 'ok', icon: g.plan, head: `Turning ${SIDE_WORD[g.plan]}`, sub: `onto ${road} · ${inDist(dJ)}` });
+        } else {
+          const wrong = mine === 'L' || mine === 'R' ? `You're indicating ${SIDE_WORD[mine]}` : wish && wish !== mine ? `No road to the ${SIDE_WORD[wish]}` : `onto ${road}`;
+          Object.assign(g, { cls: 'todo', icon: g.plan, head: `Turn ${SIDE_WORD[g.plan]}`, sub: `${wrong} · ${inDist(dJ)}`, key: g.plan });
+        }
+      } else if (g.plan === 'A') {
+        if (mine === 'L' || mine === 'R') {
+          Object.assign(g, { cls: 'warn', icon: mine, head: 'Sat-nav says straight on', sub: `You're set to turn ${SIDE_WORD[mine]}`, key: mine, cancel: true });
+        } else {
+          const ins = r.instr;
+          const then = ins && (ins.type === 'L' || ins.type === 'R') ? `then ${SIDE_WORD[ins.type]} onto ${ins.road} in ${gpsDist(ins.dist)}`
+            : `destination in ${gpsDist(r.total)}`;
+          Object.assign(g, { cls: 'info', icon: 'A', head: 'Straight on', sub: then });
+        }
+      } else if (!mine && sides.length) {
+        // A T-junction and no indicator: the car will stop at the line.
+        Object.assign(g, { cls: 'todo', icon: sides.length === 2 ? 'T' : sides[0], head: 'Road ends', sub: sides.length === 2 ? 'Choose left or right' : `Turn ${SIDE_WORD[sides[0]]}`, key: sides.length === 1 ? sides[0] : null, hints: sides });
+      } else return null;
+      if (!g.hints) g.hints = g.key ? [g.key] : [];
+      return g;
+    }
+
+    const TURN_L = '<path d="M31 43V25a9 9 0 0 0-9-9H13" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6L5 16l11 10z" fill="#fff"/>';
+    const TURN_ICONS = {
+      L: TURN_L,
+      R: `<g transform="translate(48 0) scale(-1 1)">${TURN_L}</g>`,
+      A: '<path d="M24 43V16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M13 19L24 6l11 13z" fill="#fff"/>',
+      U: '<path d="M17 43V20a8 8 0 0 1 16 0v9" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 27l9 13 9-13z" fill="#fff"/>',
+      arrive: '<path d="M15 43V6" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M15 7h21l-5 7 5 7H15z" fill="#ffd23f"/>',
+      T: '<path d="M24 43V22M24 22H13M24 22h11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12L4 22l11 10zM33 12l11 10-11 10z" fill="#fff"/>'
+    };
+
+    function measureGuide() {
+      arrowBottom = Math.max(arrowTop + 40, $('guide').getBoundingClientRect().top - 24);
+    }
+
+    function updateGuide() {
+      const g = state === 'play' || state === 'pause' ? computeGuide() : null;
+      guide = g;
+      for (const [id, k] of [['leftBtn', 'L'], ['rightBtn', 'R'], ['uturnBtn', 'U'], ['brakeBtn', 'B']]) $(id).classList.toggle('hint', state === 'play' && !!g && g.hints.includes(k));
+      const card = $('turnCard');
+      if (!g) { if (!card.hidden) { card.hidden = true; measureGuide(); } guideWarned = ''; return; }
+      if (card.hidden) { card.hidden = false; measureGuide(); }
+      const cls = 'turn ' + g.cls;
+      if (card.className !== cls) card.className = cls;
+      setHtml('turnIco', `<svg viewBox="0 0 48 48">${TURN_ICONS[g.icon] || ''}</svg>`);
+      setText('turnHead', g.head);
+      setText('turnSub', g.sub);
+      const btn = $('turnBtn');
+      if (btn.hidden !== !g.key) btn.hidden = !g.key;
+      if (g.key) {
+        setText('turnCap', capOf(g.key));
+        setText('turnTap', g.cancel ? 'Cancel' : 'Tap');
+        setHtml('turnKey', (g.cancel ? 'Cancel ' : 'Press ') + `<kbd>${keyOf(g.key)}</kbd>`);
+        const lbl = g.key === 'U' ? 'U-turn' : (g.cancel ? 'Cancel the ' : 'Indicate ') + SIDE_WORD[g.key] + (g.cancel ? ' indicator' : '');
+        if (btn.getAttribute('aria-label') !== lbl) btn.setAttribute('aria-label', lbl);
+      }
+      $('turnBar').style.transform = `scaleX(${g.bar.toFixed(3)})`;
+      // Spotting a sign that says your way will cost you: a warning beep and an announcement, once per junction.
+      const warnKey = g.cls === 'danger' ? g.J.id + ':' + g.mine : '';
+      if (warnKey && warnKey !== guideWarned) { sfx.warn(); announce(g.head + ' ' + g.sub + '.'); }
+      guideWarned = warnKey;
+    }
+
+    // The card's own button does what the card says.
+    function guideAction() {
+      if (state !== 'play' || !guide || !guide.key) return;
+      if (guide.key === 'U') doUTurn(); else indicate(guide.key, true);
+      updateGuide();
+    }
+
+    // ----- The route on the road: blue arrows in the driver's seat and on the map -----
+    const navOff = (e, s) => e.main ? 8 : laneOff(e, 0, s, 'car');
+    // Points along the sat-nav route in the left-hand lane, [x, y, heading, step] (step k + .5 is the junction after road k).
+    function navPath(maxLen) {
+      const r = gps.route, P = player;
+      if (!r || !r.steps) return null;
+      const pts = [];
+      let len = 0, lx = 0, ly = 0, a0 = 0;
+      const push = (x, y, ang, k) => { if (pts.length) len += Math.hypot(x - lx, y - ly); lx = x; ly = y; pts.push([x, y, ang, k]); };
+      for (let k = 0; k < r.steps.length && len < maxLen; k++) {
+        const st = r.steps[k], e = st.e, d = st.d, sn = startOf(e, d), en = endOf(e, d);
+        const hv = DIRV[headingOf(e, d)], ang = Math.atan2(hv[1], hv[0]);
+        let a = Math.max(st.s0, sn.nh);
+        if (k === 0 && !r.uturn && e === P.edge && d === P.d) a = Math.max(a, P.s + 16);
+        if (k === 0) a0 = a;
+        const last = k === r.steps.length - 1;
+        const b = last ? st.s1 : e.L - en.nh;
+        for (let s = a; s <= b && len < maxLen; s += 5) { const [x, y] = edgePoint(e, d, s, navOff(e, s)); push(x, y, ang, k); }
+        if (last) break;
+        const nx = r.steps[k + 1], hin = headingOf(e, d), hout = headingOf(nx.e, nx.d);
+        const offIn = navOff(e, e.L - en.nh), offOut = navOff(nx.e, en.nh);
+        for (let i = 0; i <= 8 && len < maxLen; i++) { const [x, y, an] = curvePose(en, hin, offIn, hout, offOut, i / 8); push(x, y, an, k + .5); }
+      }
+      return pts.length > 1 ? { pts, a0 } : null;
+    }
+    // Calls fn(x, y, heading, step) every `spacing` units along the path, starting `phase` in.
+    function alongPath(pts, spacing, phase, fn) {
+      let acc = 0, next = phase;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (seg < 1e-6) continue;
+        while (next <= acc + seg) {
+          const t = (next - acc) / seg;
+          fn(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0]), b[3]);
+          next += spacing;
+        }
+        acc += seg;
+      }
+    }
+    // Chevrons stay put on the road (and drift gently forward unless motion is reduced).
+    function navPhase(a0, spacing) {
+      const flow = reduceMotion.matches ? 0 : performance.now() / 1000 * 18;
+      return (((flow - a0) % spacing) + spacing) % spacing;
+    }
+    const CHEV = [[5.5, 0], [-1.5, -6], [-5.5, -6], [1.5, 0], [-5.5, 6], [-1.5, 6]];
+
+    function drawNav3D() {
+      if (C.lite || !guide) return;
+      const nav = navPath(540);
+      if (!nav) return;
+      const { pts, a0 } = nav;
+      // Past the junction the route turns red once you have seen that it leads somewhere you will be fined.
+      const redFrom = guide.planTrap ? .5 : Infinity;
+      const L = [], R = [];
+      for (const [x, y, a] of pts) { const nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5; L.push([x + nx, y + ny, 0]); R.push([x - nx, y - ny, 0]); }
+      poly(L.concat(R.reverse()), 'rgba(70,150,255,.2)');
+      alongPath(pts, 20, navPhase(a0, 20), (x, y, a, k) => {
+        // Fade with distance, and soften the ones right in front of the bonnet.
+        const dist = Math.hypot(x - C.x, y - C.y);
+        const al = clamp(1.05 - dist / 540, .22, .9) * clamp((dist - 12) / 40, .4, 1);
+        const c = Math.cos(a), s = Math.sin(a);
+        poly(CHEV.map(([f, q]) => [x + c * f - s * q, y + s * f + c * q, 0]), k >= redFrom ? `rgba(245,72,72,${al})` : `rgba(96,170,255,${al})`);
+      });
+    }
+
+    // A sat-nav arrow floating over the junction where the route turns: blue, green once you are indicating
+    // that way, red if you have seen that the turn is a trap. Drawn over everything, like a head-up display.
+    function drawNavSign3D() {
+      const r = gps.route, gd = guide;
+      if (!gd || !r || !r.instr || !r.instr.node || (r.instr.type !== 'L' && r.instr.type !== 'R')) return;
+      const n = r.instr.node, g = C.g;
+      const top = proj(n.x, n.y, 19), base = proj(n.x, n.y, 0);
+      if (!top || !base) return;
+      const f = top[2];
+      const alpha = clamp((f - 24) / 40, 0, 1) * clamp((720 - f) / 220, 0, 1);
+      if (alpha <= .02) return;
+      const B = clamp(C.F * 13 / f, 28, 66);
+      const bob = reduceMotion.matches ? 0 : Math.sin(performance.now() / 300) * B * .05;
+      const x = top[0], y = top[1] - B / 2 + bob;
+      const here = n === gd.J;
+      const bad = here && gd.planTrap;
+      const ok = here && gd.mine === gd.plan && !bad;
+      const k = r.instr.type === 'L' ? -1 : 1;
+      g.save();
+      g.globalAlpha = alpha;
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1.5, B * .05);
+      g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(x, y + B / 2); g.stroke();
+      roundRect(g, x - B / 2, y - B / 2, B, B, B * .22);
+      g.fillStyle = bad ? '#c62828' : ok ? '#1f9d55' : '#1f6fe0'; g.fill();
+      g.lineWidth = Math.max(2, B * .07); g.strokeStyle = '#fff'; g.stroke();
+      drawTurnArrow(g, r.instr.type, x - k * B * .12, y - B * .08, B * .5, B / 34);
+      g.restore();
+    }
+
+    function drawNavMap() {
+      if (!guide) return;
+      const nav = navPath(900);
+      if (!nav) return;
+      const { pts, a0 } = nav;
+      const redFrom = guide.planTrap ? .5 : Infinity;
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(40,120,240,.5)'; ctx.lineWidth = 7;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+      alongPath(pts, 22, navPhase(a0, 22), (x, y, a, k) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        ctx.fillStyle = k >= redFrom ? '#ff6b6b' : '#ffffff';
+        ctx.beginPath(); CHEV.forEach(([f, q], i) => i ? ctx.lineTo(f * .6, q * .5) : ctx.moveTo(f * .6, q * .5)); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      // A ring round the junction where the route turns.
+      const r = gps.route;
+      if (r && r.instr && r.instr.node && (r.instr.type === 'L' || r.instr.type === 'R')) {
+        const n = r.instr.node, here = n === guide.J;
+        const bad = here && guide.planTrap, ok = here && guide.mine === guide.plan && !bad;
+        const pulse = reduceMotion.matches ? 0 : Math.sin(performance.now() / 260) * 2.5;
+        ctx.strokeStyle = bad ? '#ff5a5f' : ok ? '#4ee08a' : '#4c9bff'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.nh + 8 + pulse, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // ---------- HUD ----------
@@ -4123,6 +4539,7 @@
       $('uturnBtn').disabled = !uTurnOk();
       $('laneBtn').disabled = !P.edge.main;
       if (view === 'seat' && state === 'play') updateSeen();
+      updateGuide();
       updateSigns();
     }
 
@@ -4143,6 +4560,7 @@
 
       let ex = '';
       const chosen = P.next ? P.next.D : null;
+      const navD = guide && guide.J === en && guide.plan ? dirOf(h, guide.plan) : null;
       for (const [rel, D, lbl] of [['L', LEFT[h], '◀'], ['A', h, '▲'], ['R', RIGHT[h], '▶']]) {
         const xe = en.edges[D];
         let inner;
@@ -4154,7 +4572,7 @@
           const rr = restrFor(xe, dOf(D));
           inner = rr ? signSvg(rr.type, 'aria-hidden="true"') + (rr.plate ? `<em>${rr.plate}</em>` : (rr.type === 'busOnly' ? '<em>Buses &amp; cycles</em>' : rr.type === 'noEntry' ? '<em>One way</em>' : '')) : '<div class="open">✓</div>';
         }
-        ex += `<div class="exit${D === chosen ? ' chosen' : ''}"><span class="lbl">${lbl}</span>${inner}</div>`;
+        ex += `<div class="exit${D === chosen ? ' chosen' : ''}${D === navD ? ' nav' : ''}"><span class="lbl">${lbl}</span>${inner}</div>`;
       }
       setHtml('exitSigns', ex);
     }
@@ -4499,6 +4917,7 @@
       done() { tone(660, .12, 'triangle', .12); tone(880, .12, 'triangle', .12, .1); tone(1320, .25, 'triangle', .12, .2); },
       event() { tone(784, .14, 'sine', .1); tone(1046, .22, 'sine', .1, .14); },
       gps(recalc) { if (recalc) { tone(523, .12, 'sine', .07); tone(392, .2, 'sine', .07, .12); } else { tone(880, .1, 'sine', .07); tone(1175, .16, 'sine', .07, .1); } },
+      warn() { tone(330, .13, 'square', .05); tone(330, .13, 'square', .05, .2); },
       ring() { for (let i = 0; i < 4; i++) { tone(1318, .07, 'square', .03, i * .1); tone(1568, .07, 'square', .03, i * .1 + .05); } }
     };
     function syncSound() {
@@ -4518,7 +4937,7 @@
       audio();
       syncIndicators();
       setLimiter(false);
-      showBanner('Monday, 07:40', 'Hold Go. Tap ◀ or ▶ before a junction to turn. Stop on the yellow ring to drop the kids.', 4.5);
+      showBanner('Monday, 07:40', 'Hold Go. Follow the blue arrows: when the turn card says so, tap ◀ or ▶ (or swipe) before the junction. Stop on the yellow ring to drop the kids.', 5);
       canvas.focus({ preventScroll: true });
     }
 
@@ -4576,6 +4995,18 @@
     tapButton('rightBtn', () => indicate('R'));
     tapButton('laneBtn', switchLane);
     tapButton('uturnBtn', doUTurn);
+    tapButton('turnBtn', guideAction);
+    // Swipe left or right across the road to indicate (touch and pen).
+    let swipe = null;
+    canvas.addEventListener('pointerdown', e => { swipe = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
+    canvas.addEventListener('pointerup', e => {
+      const sw = swipe;
+      swipe = null;
+      if (!sw || e.pointerId !== sw.id || performance.now() - sw.t > 700) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.6) indicate(dx < 0 ? 'L' : 'R');
+    });
+    canvas.addEventListener('pointercancel', () => { swipe = null; });
     tapButton('limiterBtn', () => { if (state === 'play') setLimiter(!limiter); });
     tapButton('evYes', () => { if (state === 'play') chooseEvent('yes'); });
     tapButton('evNo', () => { if (state === 'play') chooseEvent('no'); });
@@ -4674,7 +5105,10 @@
       resolveAppeals, endDay: r => endDay(r || 'done'), get lightClock() { return lightClock; },
       // Driver's seat and sat-nav.
       get view() { return view; }, setView, get gps() { return { route: gps.route, unknown: [...gps.unknown], unknownBans: [...gps.unknownBans], followed: gps.followed, said: gpsSay(gps.route && gps.route.instr) }; },
-      set gpsUnknown(ids) { gps.unknown = new Set(ids); gps.timer = 0; }, get seen() { return [...seenSigns]; }
+      set gpsUnknown(ids) { gps.unknown = new Set(ids); gps.timer = 0; }, get seen() { return [...seenSigns]; },
+      // Turn guidance.
+      get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, mineTrap: guide.mineTrap, goalDist: guide.goalDist } : null; },
+      indicate, guideAction, placePlayer
     };
   })();
   </script>
