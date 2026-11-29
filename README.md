@@ -23,6 +23,7 @@ Choose a title from the quick-launch arcade menu or browse the full game library
 - **Floor is Lava** — 3D hopping as a little robot across living-room, kitchen, and garden furniture over a lava floor, with a camera behind the robot or through its eyes, and keyboard, mouse, and touch controls
 - **Glowfly** — one-tap cave flying: flutter a firefly through gaps between crystal columns, with pollen bonuses and swaying gaps
 - **Snail Trail** — timed maze crawling: steer a snail through ever-larger hedge mazes to a strawberry, munching lettuce for extra time
+- **Hedgehop** — lane-crossing arcade: hop a hedgehog through traffic and over a river of logs and sinking lily rafts to fill five burrows
 
 No installation, account, build step, or external dependency is required. Each game is a self-contained HTML file with mouse, keyboard, and touch support where appropriate.
 
