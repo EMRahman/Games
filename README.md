@@ -24,6 +24,7 @@ Choose a title from the quick-launch arcade menu or browse the full game library
 - **Glowfly** — one-tap cave flying: flutter a firefly through gaps between crystal columns, with pollen bonuses and swaying gaps
 - **Snail Trail** — timed maze crawling: steer a snail through ever-larger hedge mazes to a strawberry, munching lettuce for extra time
 - **Hedgehop** — lane-crossing arcade: hop a hedgehog through traffic and over a river of logs and sinking lily rafts to fill five burrows
+- **Waddle Way** — endless blocky lane hopping: guide a duckling across procedurally generated roads, rivers, and railway lines, riding logs and collecting gems before a hawk catches up
 
 No installation, account, build step, or external dependency is required. Each game is a self-contained HTML file with mouse, keyboard, and touch support where appropriate.
 
