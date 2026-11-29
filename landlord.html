@@ -347,7 +347,7 @@
     </header>
 
     <main class="main" id="main">
-      <div class="board-wrap" id="boardWrap">
+      <div class="board-wrap" id="boardWrap" data-no-zoom>
         <div class="board" id="board" role="group" aria-label="Game board">
           <div class="center" id="center">
             <div class="logo" aria-hidden="true">Landlord</div>
@@ -2105,9 +2105,12 @@
     })();
   </script>
   <script>
-    // iPad and iPhone Safari zoom on double-tap and pinch even with touch-action set, so stop those gestures here.
-    // A quick second tap is cancelled to block the zoom, then its click is replayed so rapid taps still register.
+    // iPad and iPhone Safari zoom on double-tap and pinch even with touch-action set, so stop those
+    // gestures on the play area ([data-no-zoom]) only; menus, dialogs and the rest of the page stay zoomable.
+    // A quick second tap there is cancelled to block the zoom, then its click is replayed so rapid taps still register.
     (() => {
+      const onSurface = el => !!(el && el.closest && el.closest('[data-no-zoom]') &&
+        !el.closest('.overlay, dialog, [role="dialog"], input, select, textarea, [contenteditable]'));
       let lastEnd = 0, start = null;
       document.addEventListener('touchstart', e => {
         const t = e.touches[0];
@@ -2116,18 +2119,19 @@
       document.addEventListener('touchend', e => {
         const now = e.timeStamp, quick = now - lastEnd < 350;
         lastEnd = now;
-        if (!quick || !e.cancelable || e.touches.length) return;
-        const el = e.target;
-        if (el.closest && el.closest('input, select, textarea, [contenteditable]')) return;
+        if (!quick || !e.cancelable || e.touches.length || !onSurface(e.target)) return;
         e.preventDefault();
         const p = e.changedTouches[0];
         if (!p || !start || Math.hypot(p.clientX - start.x, p.clientY - start.y) > 10) return;
-        el.dispatchEvent(new MouseEvent('click', {
+        const ctl = e.target.closest('button'); if (ctl && ctl.disabled) return;
+        e.target.dispatchEvent(new MouseEvent('click', {
           bubbles: true, cancelable: true, view: window, detail: 1,
           clientX: p.clientX, clientY: p.clientY, screenX: p.screenX, screenY: p.screenY
         }));
       }, { passive: false, capture: true });
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, e => e.preventDefault()));
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, e => {
+        if (onSurface(e.target)) e.preventDefault();
+      }));
     })();
   </script>
 </body>
