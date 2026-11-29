@@ -414,6 +414,7 @@
     .art-glowfly { --card-bg: radial-gradient(circle at 35% 55%, #3a3470, #0a0b1c 72%); }
     .art-hedgehop { --card-bg: radial-gradient(circle at 50% 45%, #22506a, #0b1820 72%); }
     .art-waddle { --card-bg: radial-gradient(circle at 50% 45%, #3f7a35, #10200d 72%); }
+    .art-ember { --card-bg: radial-gradient(circle at 50% 30%, #f2b06a, #4a1d12 78%); }
     .art-snail { --card-bg: radial-gradient(circle at 45% 50%, #2c5434, #0b170f 72%); }
 
     /* Inline SVG card scenes: a 300 × 150 viewBox, centred and scaled to fit the art box. */
@@ -461,6 +462,10 @@
       .ww-duck, .ww-car { transform-box: view-box; }
       .game-card:is(:hover, :focus-visible) .ww-duck { animation: fl-hop .4s ease-in-out infinite alternate; }
       .game-card:is(:hover, :focus-visible) .ww-car { animation: hh-drive 1.4s linear infinite alternate; }
+      .ew-fire, .ew-coin { transform-box: view-box; }
+      .game-card:is(:hover, :focus-visible) .ew-fire { animation: ew-fire .5s ease-in-out infinite alternate; }
+      .game-card:is(:hover, :focus-visible) .ew-coin { animation: fl-hop .7s ease-in-out infinite alternate; }
+      @keyframes ew-fire { to { transform: translateY(-4px); opacity: .75; } }
       @keyframes hh-drive { to { transform: translateX(60px); } }
       @keyframes st-crawl { to { transform: translateX(8px); } }
       @keyframes fl-bubble { to { transform: translateY(-5px) scale(1.25); } }
@@ -751,6 +756,7 @@
     <symbol id="qi-snail_trail" viewBox="0 0 24 24"><path d="M3 3h18v18H3z" fill="#2a4a2e"/><path d="M3 3h18v18H3zM9 3v8M15 9v12M3 15h7" fill="none" stroke="#6bbf59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 4.5c-1.6-.9-2.6.7-1.3 2.4 1.3-1.7 2.9-1.7 1.3-2.4z" fill="#e8303f"/><ellipse cx="7" cy="18.5" rx="3.8" ry="1.5" fill="#d9e8a0"/><circle cx="6" cy="17.3" r="2.4" fill="#f2a23c" stroke="#7a3f10" stroke-width=".8"/><path d="M10 18l1.5-1.8" stroke="#a7bb67" stroke-width=".9"/></symbol>
     <symbol id="qi-hedgehop" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="7" rx="1.5" fill="#22809f"/><rect x="4" y="4" width="9" height="3.4" rx="1.7" fill="#7a4d2a"/><rect x="2" y="15" width="20" height="7" rx="1.5" fill="#3a3d46"/><rect x="13" y="16.5" width="7" height="4" rx="1.2" fill="#e84a5f"/><path d="M6.5 14.5l-1.4-2.6 2.4.3.3-2.8 2 1.6 1.2-2.8 1.2 2.8 2-1.6.3 2.8 2.4-.3-1.4 2.6z" fill="#5b3a20"/><ellipse cx="12" cy="13.6" rx="4.2" ry="3.2" fill="#8a5a35"/><ellipse cx="12" cy="10.6" rx="2.2" ry="2.2" fill="#f1d6ae"/><circle cx="12" cy="8.7" r=".8" fill="#1b120b"/></symbol>
     <symbol id="qi-waddle_way" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="6" fill="#8fd46a"/><rect x="2" y="8" width="20" height="7" fill="#53565f"/><rect x="2" y="15" width="20" height="7" fill="#4fb6e6"/><rect x="4" y="17" width="9" height="3" fill="#a8754a"/><rect x="14" y="9.5" width="6" height="3.5" fill="#ef5a4c"/><rect x="15" y="9.5" width="4" height="1.4" fill="#ff8a7e"/><rect x="7" y="4" width="6" height="5" fill="#ffe066"/><rect x="7" y="9" width="6" height="1.5" fill="#f2c12e"/><rect x="8.5" y="1.5" width="3" height="3" fill="#ffe066"/><rect x="9.3" y="4.4" width="1.4" height="1.2" fill="#ff9a2e"/><rect x="5.5" y="3.4" width="1.6" height="3" fill="#5cb34f"/></symbol>
+    <symbol id="qi-emberwing" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#f2b06a"/><path d="M2 15l5-4 4 3 5-5 6 5v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#4f7f38"/><path d="M12 22l-1.6-8.5c0-1.4.7-2.3 1.6-2.3s1.6.9 1.6 2.3z" fill="#b8361f"/><path d="M10.6 13.2l-1.4-2.6M13.4 13.2l1.4-2.6" stroke="#efe0c0" stroke-width="1.1" stroke-linecap="round"/><circle cx="12" cy="6.5" r="2.2" fill="#ffd166"/><path d="M11 6.5h2" stroke="#e8602c" stroke-width="1"/></symbol>
     <symbol id="qi-iron_routes" viewBox="0 0 24 24"><path d="M4.5 18L12 7.5L19.5 15" fill="none" stroke="#2c241b" stroke-width="4.5" stroke-linejoin="round"/><path d="M4.5 18L12 7.5" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="3.4 1"/><path d="M12 7.5L19.5 15" stroke="#2fa4ff" stroke-width="3" stroke-dasharray="3.4 1"/><g fill="#fffaf0" stroke="#3a2f22" stroke-width="1.2"><circle cx="4.5" cy="18" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19.5" cy="15" r="2.4"/></g></symbol>
   </svg>
 
@@ -776,7 +782,7 @@
         <nav class="quick-launch" aria-labelledby="quick-title">
           <div class="quick-head">
             <span id="quick-title"><i aria-hidden="true"></i> Quick launch</span>
-            <span class="quick-status" id="quick-status">17 games ready</span>
+            <span class="quick-status" id="quick-status">18 games ready</span>
           </div>
           <div class="quick-grid" id="quick-grid"></div>
         </nav>
@@ -790,7 +796,7 @@
       <section aria-labelledby="games-title">
         <div class="collection-head">
           <h2 id="games-title">Game library</h2>
-          <p class="game-count" id="game-count">17 games</p>
+          <p class="game-count" id="game-count">18 games</p>
         </div>
 
         <div class="game-grid" id="game-grid">
@@ -1499,6 +1505,46 @@
               <div><h3>Waddle Way</h3><p>Hop a duckling down an endless trail of roads, rivers and railway lines. Ride logs, dodge trains, grab gems, and keep moving before the hawk swoops.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Endless</span><span>Touch ready</span></div>
+            </div>
+          </a>
+          <a class="game-card" href="emberwing.html" data-game data-icon="▲">
+            <div class="game-art art-ember" aria-hidden="true">
+              <span class="art-label">3D flight</span>
+              <svg class="card-svg" viewBox="0 0 300 150" focusable="false">
+                <defs>
+                  <clipPath id="ew-clip"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
+                  <linearGradient id="ew-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f78c2"/><stop offset="1" stop-color="#f5d3a0"/></linearGradient>
+                </defs>
+                <g clip-path="url(#ew-clip)">
+                  <rect x="10" y="4" width="280" height="142" fill="url(#ew-sky)"/>
+                  <circle cx="92" cy="58" r="13" fill="#fff3d6"/>
+                  <!-- distant hills, river and farm fields -->
+                  <path d="M10 82l30-14 28 10 34-18 30 14 26-8 40 16 34-12 30 10 28-8v108H10z" fill="#7a9a6a"/>
+                  <path d="M10 94l50-8 60 6 50-10 60 8 60-6v112H10z" fill="#5f9a3e"/>
+                  <path d="M120 150c8-22 20-38 36-56" stroke="#3d86c0" stroke-width="9" fill="none"/>
+                  <path d="M40 104l30-3 4 9-32 3zM200 100l34-2 2 8-36 2z" fill="#d8b64a"/>
+                  <!-- castle tower and the Hollow King's shadow bat -->
+                  <rect x="226" y="62" width="12" height="36" fill="#b9b1a1"/><path d="M222 63l10-16 10 16z" fill="#33558f"/>
+                  <path d="M176 50l-10-6 4 6-6 2 8 1 4 4 4-4 8-1-6-2 4-6z" fill="#2c1d3a"/><circle cx="174" cy="51" r="1" fill="#ff5a3c"/><circle cx="178" cy="51" r="1" fill="#ff5a3c"/>
+                  <!-- gold coins -->
+                  <g class="ew-coin"><ellipse cx="130" cy="62" rx="4" ry="5" fill="#ffd34d" stroke="#b07a16"/><ellipse cx="146" cy="58" rx="4" ry="5" fill="#ffd34d" stroke="#b07a16"/></g>
+                  <!-- fireball streaking ahead -->
+                  <g class="ew-fire"><circle cx="160" cy="70" r="6" fill="#ffb347"/><circle cx="160" cy="70" r="3" fill="#fff2b0"/><path d="M152 86l6-11M148 96l4-7" stroke="#ff7b2e" stroke-width="3" stroke-linecap="round"/></g>
+                  <!-- rider's view: dragon neck, horns and wings -->
+                  <path d="M10 118c30-10 50-12 70-6l20 34H10z" fill="#8a2618"/><path d="M290 118c-30-10-50-12-70-6l-20 34h90z" fill="#8a2618"/>
+                  <path d="M128 150l10-40c4-10 20-10 24 0l10 40z" fill="#b8361f"/>
+                  <path d="M138 104c2-10 22-10 24 0l-3 10h-18z" fill="#b8361f"/>
+                  <path d="M140 102l-12-14M160 102l12-14" stroke="#efe0c0" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M150 112v38" stroke="#4e140c" stroke-width="3" stroke-dasharray="4 5"/>
+                  <path d="M112 150l26-38M188 150l-26-38" stroke="#5b3a22" stroke-width="2"/>
+                </g>
+                <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#ffb347" stroke-opacity=".45"/>
+              </svg>
+            </div>
+            <div class="game-copy">
+              <div><h3>Emberwing</h3><p>Ride the last fire dragon of Aldmere in first person. Weave through farmland, frozen canyons and a shadow citadel, burn the Hollow King's beasts and barriers, and gather gold.</p></div>
+              <span class="play-arrow" aria-hidden="true">↗</span>
+              <div class="game-meta"><span>1 player</span><span>3D flight</span><span>Touch ready</span></div>
             </div>
           </a>
         </div>
