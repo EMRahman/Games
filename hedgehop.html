@@ -730,10 +730,11 @@
         hog.hop.t += dt / HOP_T();
         if (hog.hop.t >= 1) land();
       } else if (isRiver(hog.row)) {
+        // Platforms already moved this frame; carry the rider by the same amount before checking support.
         const lane = laneByRow[hog.row];
+        hog.x += lane.speed * speedMult() * dt;
         const it = itemAt(lane, hog.x);
         if (!it || it.depth > .85) { die('splash'); return; }
-        hog.x += lane.speed * speedMult() * dt;
         if (hog.x < -.4 || hog.x > COLS - .6) { die('swept'); return; }
       }
       if (state !== 'play') return;
