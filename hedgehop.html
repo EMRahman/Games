@@ -620,6 +620,11 @@
         updateHud();
         return;
       }
+      // Check river support on landing, before any queued hop can chain over open water.
+      if (isRiver(hog.row)) {
+        const it = itemAt(laneByRow[hog.row], hog.x);
+        if (!it || it.depth > .85) { die('splash'); return; }
+      }
       if (hog.queued !== null) { const q = hog.queued; hog.queued = null; tryHop(q); }
     }
 
