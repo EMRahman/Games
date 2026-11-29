@@ -212,7 +212,7 @@
     <section class="players" id="players" aria-label="Player scores"></section>
 
     <section class="table" id="table">
-      <div class="card-grid" id="card-grid" role="grid" aria-label="Memory card grid"></div>
+      <div class="card-grid" id="card-grid" data-no-zoom role="grid" aria-label="Memory card grid"></div>
     </section>
 
     <div class="controls">
@@ -584,6 +584,36 @@
       console.log('Date: 29 September 2026');
       console.log('Model: GPT-5.6-Sol xhigh');
       console.groupEnd();
+    })();
+  </script>
+  <script>
+    // iPad and iPhone Safari zoom on double-tap and pinch even with touch-action set, so stop those
+    // gestures on the play area ([data-no-zoom]) only; menus, dialogs and the rest of the page stay zoomable.
+    // A quick second tap there is cancelled to block the zoom, then its click is replayed so rapid taps still register.
+    (() => {
+      const onSurface = el => !!(el && el.closest && el.closest('[data-no-zoom]') &&
+        !el.closest('.overlay, dialog, [role="dialog"], input, select, textarea, [contenteditable]'));
+      let lastEnd = 0, start = null;
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        start = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY } : null;
+      }, { passive: true, capture: true });
+      document.addEventListener('touchend', e => {
+        const now = e.timeStamp, quick = now - lastEnd < 350;
+        lastEnd = now;
+        if (!quick || !e.cancelable || e.touches.length || !onSurface(e.target)) return;
+        e.preventDefault();
+        const p = e.changedTouches[0];
+        if (!p || !start || Math.hypot(p.clientX - start.x, p.clientY - start.y) > 10) return;
+        const ctl = e.target.closest('button'); if (ctl && ctl.disabled) return;
+        e.target.dispatchEvent(new MouseEvent('click', {
+          bubbles: true, cancelable: true, view: window, detail: 1,
+          clientX: p.clientX, clientY: p.clientY, screenX: p.screenX, screenY: p.screenY
+        }));
+      }, { passive: false, capture: true });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, e => {
+        if (onSurface(e.target)) e.preventDefault();
+      }));
     })();
   </script>
 </body>
