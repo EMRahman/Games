@@ -25,6 +25,7 @@ Choose a title from the quick-launch arcade menu or browse the full game library
 - **Snail Trail** — timed maze crawling: steer a snail through ever-larger hedge mazes to a strawberry, munching lettuce for extra time
 - **Hedgehop** — lane-crossing arcade: hop a hedgehog through traffic and over a river of logs and sinking lily rafts to fill five burrows
 - **Waddle Way** — endless blocky lane hopping: guide a duckling across procedurally generated roads, rivers, and railway lines, riding logs and collecting gems before a hawk catches up
+- **Emberwing** — first-person 3D dragon flight: ride the last fire dragon through three chapters, breathing fire at shadow beasts and burnable barriers, collecting gold, and defeating the Hollow King, with keyboard, mouse, and touch controls
 
 No installation, account, build step, or external dependency is required. Each game is a self-contained HTML file with mouse, keyboard, and touch support where appropriate.
 
