@@ -469,7 +469,7 @@
       .fd-car, .fd-flash { transform-box: view-box; }
       .game-card:is(:hover, :focus-visible) .fd-car { animation: fd-creep 1.2s ease-out infinite alternate; }
       .game-card:is(:hover, :focus-visible) .fd-flash { animation: fd-flash .9s steps(2) infinite; }
-      @keyframes fd-creep { to { transform: translateY(-14px); } }
+      @keyframes fd-creep { to { transform: translateX(-3px); } }
       @keyframes fd-flash { 50% { opacity: .1; } }
       @keyframes ew-fire { to { transform: translateY(-4px); opacity: .75; } }
       @keyframes hh-drive { to { transform: translateX(60px); } }
@@ -1563,47 +1563,53 @@
                   <clipPath id="fd-box"><rect x="118" y="52" width="64" height="46"/></clipPath>
                 </defs>
                 <g clip-path="url(#fd-clip)">
-                  <rect x="10" y="4" width="280" height="142" fill="#b9b5ab"/>
-                  <!-- terraces -->
-                  <g fill="#8a5a48"><rect x="16" y="10" width="22" height="34"/><rect x="62" y="10" width="20" height="34" fill="#6d6f78"/><rect x="84" y="10" width="26" height="34" fill="#9b6b55"/><rect x="190" y="10" width="24" height="34" fill="#5d6a7a"/><rect x="216" y="10" width="20" height="34"/><rect x="238" y="10" width="26" height="34" fill="#a07c5c"/><rect x="266" y="10" width="22" height="34" fill="#76787f"/></g>
-                  <g fill="#7d4f43"><rect x="16" y="106" width="26" height="40" fill="#94705a"/><rect x="44" y="106" width="20" height="40"/><rect x="66" y="106" width="24" height="40" fill="#6d6f78"/><rect x="192" y="106" width="22" height="40" fill="#87624d"/><rect x="216" y="106" width="26" height="40" fill="#5d6a7a"/><rect x="244" y="106" width="22" height="40"/><rect x="268" y="106" width="20" height="40" fill="#9b6b55"/></g>
-                  <!-- crossing roads with a red bus lane -->
-                  <rect x="10" y="50" width="280" height="50" fill="#3a3c43"/>
-                  <rect x="116" y="4" width="68" height="142" fill="#43454c"/>
-                  <rect x="10" y="50" width="104" height="13" fill="#7d3232"/><rect x="186" y="87" width="104" height="13" fill="#7d3232"/>
-                  <path d="M10 63h104M186 87h104" stroke="#f2f2f2" stroke-width="1.6"/>
-                  <path d="M10 75h104M186 75h104" stroke="#fff" stroke-width="1.4" stroke-dasharray="10 8"/>
-                  <text x="62" y="60" font-family="Arial, sans-serif" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">BUS LANE</text>
-                  <!-- the yellow box -->
-                  <g clip-path="url(#fd-box)" stroke="#f5c518" stroke-width="1.6"><path d="M90 52l92 92M100 52l92 92M110 52l92 92M120 52l92 92M80 52l92 92M70 52l92 92M210 52l-92 92M200 52l-92 92M190 52l-92 92M180 52l-92 92M220 52l-92 92M230 52l-92 92"/></g>
-                  <rect x="118" y="52" width="64" height="46" fill="none" stroke="#f5c518" stroke-width="2.4"/>
-                  <!-- van blocking the exit with hazards -->
-                  <rect x="128" y="18" width="14" height="28" rx="2" fill="#eceae4"/><rect x="129" y="18" width="12" height="7" fill="#1c2633"/>
-                  <circle cx="129" cy="46" r="2" fill="#ffb21f"/><circle cx="141" cy="46" r="2" fill="#ffb21f"/>
-                  <!-- you, creeping into the box -->
-                  <g class="fd-car">
-                    <rect x="129" y="74" width="13" height="24" rx="3" fill="#19c3b1" stroke="#fff" stroke-width="1"/>
-                    <rect x="130.5" y="78" width="10" height="5" fill="#14303a"/><rect x="130.5" y="92" width="10" height="3" fill="#14303a"/>
+                  <rect x="10" y="4" width="280" height="80" fill="#9cc0e2"/>
+                  <rect x="10" y="66" width="280" height="80" fill="#a5a197"/>
+                  <!-- the street ahead, with a turning on the left -->
+                  <path d="M96 52h104v26H96z" fill="#8a7a6a"/><g fill="#2c3a4f"><rect x="104" y="58" width="6" height="5"/><rect x="118" y="58" width="6" height="5"/><rect x="172" y="58" width="6" height="5"/><rect x="186" y="58" width="6" height="5"/></g>
+                  <path d="M50 146L140 76h18l96 70z" fill="#3e4047"/>
+                  <path d="M10 104L86 80h40l-24 10L30 118z" fill="#43454c"/>
+                  <path d="M149 80v6M149 92v9M149 108v13M149 128v16" stroke="#f2f2f2" stroke-width="2.2"/>
+                  <!-- the traffic filter sign, only just visible round the corner -->
+                  <path d="M92 86V62" stroke="#6b6f78" stroke-width="1.6"/>
+                  <circle cx="92" cy="58" r="8.5" fill="#fff" stroke="#d42027" stroke-width="2.6"/>
+                  <path d="M87 57.5v-2l1.4-.6 1.4-2h4.4l1.4 2 1.4.6v2z" fill="#111"/><circle cx="89.5" cy="60.5" r="1.4" fill="#111"/><circle cx="94.5" cy="60.5" r="1.4" fill="#111"/>
+                  <path d="M100 86V66" stroke="#6b6f78" stroke-width="1.2"/><rect x="97" y="62" width="6" height="7" fill="#f5c518"/><circle cx="100" cy="65.5" r="1.4" fill="#222"/>
+                  <circle class="fd-flash" cx="100" cy="65.5" r="6" fill="#fff" fill-opacity=".45"/>
+                  <!-- terraces either side -->
+                  <path d="M10 4h66l14 44v34L10 104z" fill="#8a5a48"/><path d="M76 4l14 44v34l-6 2V50z" fill="#6f4638"/>
+                  <g fill="#2c3a4f"><path d="M18 22l14 4v14l-14-3zM44 30l12 3v13l-12-2zM18 58l14 1v14l-14 3zM44 59l12 1v12l-12 2z"/></g>
+                  <path d="M290 4h-84l-6 48v26l90 30z" fill="#a07c5c"/>
+                  <g fill="#2c3a4f"><path d="M270 20l-14 5v15l14-3zM244 30l-12 3v13l12-2zM270 60l-14 0v14l14 4zM244 60l-12 0v12l12 2z"/></g>
+                  <!-- rear-view mirror -->
+                  <rect x="126" y="9" width="48" height="13" rx="4" fill="#111317"/><rect x="128.5" y="11" width="43" height="9" rx="3" fill="#9cc0e2"/><path d="M128.5 20l10-5h23l10 5z" fill="#43454c"/>
+                  <!-- bonnet, dashboard and wheel (right-hand drive) -->
+                  <path d="M10 146v-18q110-14 280 0v18z" fill="#139a8c"/>
+                  <path d="M10 146v-10q140-14 280 0v10z" fill="#17191e"/>
+                  <path d="M190 146a52 40 0 0 1 96 0" fill="none" stroke="#0c0d10" stroke-width="8"/>
+                  <!-- the sat-nav, cheerfully sending you into the filter -->
+                  <g>
+                    <rect x="176" y="86" width="74" height="52" rx="6" fill="#0c0e12"/>
+                    <rect x="179" y="89" width="68" height="46" rx="4" fill="#1b2733"/>
+                    <rect x="179" y="89" width="68" height="14" rx="3" fill="#0f5132"/>
+                    <g class="fd-car"><path d="M187 100v-5h-3l3.5-3.5 3.5 3.5h-3v4" fill="#fff" transform="rotate(-90 187.5 96)"/></g>
+                    <text x="214" y="99.5" font-family="Arial, sans-serif" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">20 m</text>
+                    <path d="M196 103v32M179 115h68" stroke="#a9b2c0" stroke-width="3"/>
+                    <path d="M213 133v-18h-34" fill="none" stroke="#4c9bff" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M213 122l-4 7h8z" fill="#fff" stroke="#0b5bd3" stroke-width="1"/>
                   </g>
-                  <!-- a red bus in its lane -->
-                  <rect x="206" y="88" width="46" height="11" rx="2" fill="#c8252c"/><rect x="209" y="90" width="36" height="7" fill="#e8e8e8"/>
-                  <!-- traffic filter sign and camera flash -->
-                  <circle cx="200" cy="30" r="11" fill="#fff" stroke="#d42027" stroke-width="3"/>
-                  <path d="M193 29v-3l2-1 2-3h6l2 3 2 1v3z" fill="#111"/><circle cx="196" cy="35" r="1.8" fill="#111"/><circle cx="204" cy="35" r="1.8" fill="#111"/>
-                  <rect x="100" y="38" width="9" height="9" fill="#f5c518"/><rect x="102.5" y="40.5" width="4" height="4" fill="#222"/>
-                  <circle class="fd-flash" cx="104.5" cy="42.5" r="12" fill="#fff" fill-opacity=".45"/>
                   <!-- the penalty charge notice -->
-                  <g transform="rotate(-6 240 50)">
-                    <rect x="212" y="30" width="62" height="40" rx="3" fill="#fff8c9"/><rect x="212" y="30" width="62" height="6" fill="#e2343c"/>
-                    <text x="243" y="54" font-family="Arial, sans-serif" font-size="15" font-weight="900" fill="#b3121a" text-anchor="middle">£160</text>
-                    <path d="M219 61h48M219 65h34" stroke="#8a7f5a" stroke-width="1.4"/>
+                  <g transform="rotate(-6 248 40)">
+                    <rect x="220" y="22" width="56" height="36" rx="3" fill="#fff8c9"/><rect x="220" y="22" width="56" height="6" fill="#e2343c"/>
+                    <text x="248" y="44" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#b3121a" text-anchor="middle">£160</text>
+                    <path d="M226 50h44M226 54h30" stroke="#8a7f5a" stroke-width="1.3"/>
                   </g>
                 </g>
                 <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#ffd23f" stroke-opacity=".45"/>
               </svg>
             </div>
             <div class="game-copy">
-              <div><h3>A Fine Day</h3><p>Drive one Monday of London errands without funding the council. Dodge yellow boxes, bus lanes, bus gates, school streets, filters and 20&nbsp;mph cameras, make way for ambulances, and appeal.</p></div>
+              <div><h3>A Fine Day</h3><p>From the driver's seat, drive one Monday of London errands without funding the council. The sat-nav knows a short cut through a traffic filter. Dodge yellow boxes, bus lanes, bus gates and 20&nbsp;mph cameras, make way for ambulances, and appeal.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Driving</span><span>Touch ready</span></div>
             </div>
