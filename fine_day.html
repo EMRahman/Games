@@ -629,7 +629,7 @@
         <ul class="rule-list" id="vehList"></ul>
         <ul class="facts" id="eventList"></ul>
         <h3>Appeals</h3>
-        <p class="keys">Every penalty card has <b>Pay</b> (<kbd>N</kbd>) and <b>Yes, I'll appeal</b> (<kbd>Y</kbd>) buttons. If you do neither, you pay. Appeals are decided at the end of the day. Appealing a council penalty charge loses the 14-day discount: win and you pay £0, lose and you pay the full £160, or £240 if it escalates to a charge certificate. Police fixed penalties (red lights, speeding, cycle boxes) go to court instead. The case might be dropped, you might be offered an awareness course (£95, no points), or a magistrate gives you £400 and the points. Your odds are good if you were making way for an emergency vehicle, because your dashcam has it on record. They are lower if you were just being polite, and very low if you simply drove into a bus lane. <b>Your best day counts fines after appeals:</b> a won appeal counts £0, and a lost one counts what you were told to pay.</p>
+        <p class="keys">Every penalty card has <b>Pay</b> (<kbd>N</kbd>) and <b>Yes, I'll appeal</b> (<kbd>Y</kbd>) buttons. If you do neither, you pay. Appeals are decided at the end of the day. Appealing a council penalty charge loses the 14-day discount: win and you pay £0, lose and you pay the full £160, or £240 if it escalates to a charge certificate. Police fixed penalties (red lights, speeding, cycle boxes) go to court instead. The case might be dropped, you might be offered an awareness course (£95, no points), or a magistrate gives you £400 and the points. Your odds are good if you were making way for an emergency vehicle, because your dashcam has it on record. They are lower if you were just being polite, and very low if you simply drove into a bus lane. <b>Your best day counts fines after appeals:</b> a council penalty you pay promptly counts at the £80 discount rate, a won appeal counts £0, and a lost one counts what you were told to pay.</p>
         <h3>Council league table</h3>
         <ul class="facts" id="factList"></ul>
         <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Using a hand-held phone while driving is £200 and 6 points. Awareness course fees and court costs vary; this game uses £95 for a course and £400 for a lost court case (fine, costs and victim surcharge). The borough, streets and map in this game are made up.</p>
@@ -3237,6 +3237,8 @@
       for (const f of fines) {
         if (!f.appeal) f.appeal = 'paid';
         const o = OFFENCES[f.type];
+        // What was actually paid: a council PCN paid promptly gets the 14-day discount.
+        f.paid = o.fpn ? f.fee : f.fee / 2;
         if (f.appeal === 'pending' && !f.outcome) {
           const grp = f.group || 'none';
           if (o.fpn) {
@@ -3261,7 +3263,7 @@
           net += (o.fpn ? o.fee : o.fee / 2) - f.final;
           ptsSaved += f.pts - f.finalPts;
           total += f.final; pts += f.finalPts;
-        } else { total += f.fee; pts += f.pts; }
+        } else { total += f.paid; pts += f.pts; }
       }
       return { total, points: pts, count, won, net, ptsSaved };
     }
@@ -3302,14 +3304,14 @@
       if (ap.count) verdict += ap.net > 0 ? ` Appealing saved you ${money(ap.net)}.` : ap.net < 0 ? ` Appealing cost you an extra ${money(-ap.net)}. Principles are expensive.` : ' Appealing broke even. Character-building.';
       $('repVerdict').textContent = verdict;
       const unPcn = fines.filter(f => !f.outcome && !OFFENCES[f.type].fpn);
-      const unPcnTotal = unPcn.reduce((a, f) => a + f.fee, 0);
+      const unPcnTotal = unPcn.reduce((a, f) => a + f.paid, 0);
       const fpnTotal = fines.filter(f => !f.outcome && OFFENCES[f.type].fpn).reduce((a, f) => a + f.fee, 0);
       const apTotal = fines.filter(f => f.outcome).reduce((a, f) => a + f.final, 0);
       const bits = [];
-      if (unPcn.length) bits.push(`Pay your ${unPcn.length} penalty charge${unPcn.length > 1 ? 's' : ''} within 14 days: ${money(unPcnTotal / 2)} (ignore them: ${money(unPcnTotal * 1.5)}).`);
+      if (unPcn.length) bits.push(`${unPcn.length} penalty charge${unPcn.length > 1 ? 's' : ''} paid within 14 days: ${money(unPcnTotal)} (full rate ${money(unPcnTotal * 2)}).`);
       if (fpnTotal) bits.push(`Fixed penalties: ${money(fpnTotal)}.`);
       if (ap.count) bits.push(`Appeal outcomes: ${money(apTotal)}.`);
-      if (bits.length) bits.push(`Cheapest possible bill today: ${money(unPcnTotal / 2 + fpnTotal + apTotal)}.`);
+      if (bits.length > 1) bits.push(`Total bill: ${money(unPcnTotal + fpnTotal + apTotal)}.`);
       $('repPay').textContent = bits.join(' ');
       const apEl = $('repAppeal');
       apEl.hidden = !ap.count;
@@ -3335,6 +3337,9 @@
           const was = document.createElement('s'); was.textContent = money(f.fee);
           b.append(was, document.createTextNode(money(f.final) + (f.finalPts ? ` +${f.finalPts}` : '')));
           if (f.final === 0) b.classList.add('won');
+        } else if (f.paid !== f.fee) {
+          const was = document.createElement('s'); was.textContent = money(f.fee);
+          b.append(was, document.createTextNode(money(f.paid)));
         } else b.textContent = money(f.fee) + (f.pts ? ` +${f.pts}` : '');
         li.append(span, b);
         if (f.outcome) { const em = document.createElement('em'); em.textContent = f.line; li.append(em); }
