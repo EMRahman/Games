@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14212b">
+  <meta name="description" content="Hedgehop: hop a hedgehog across busy lanes and a log-strewn river to reach the burrows on the far bank.">
+  <title>Hedgehop — Side Quest</title>
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6f1e6;
+      --muted: #b4bcc4;
+      --accent: #ff9f43;
+      --spine: #8a5a35;
+      --panel: rgba(18, 28, 38, .93);
+      --line: rgba(255, 159, 67, .32);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #14212b;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body { height: 100vh; height: 100dvh; }
+
+    button, a { font: inherit; color: inherit; }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .safe-probe {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .hud > * { pointer-events: auto; }
+    .hud-left, .hud-right { display: flex; gap: 8px; }
+    .hud-right { justify-content: flex-end; }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(18, 28, 38, .72);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { border-color: rgba(255, 159, 67, .7); }
+    .icon-btn:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .icon-btn svg { width: 20px; height: 20px; flex: none; }
+
+    .hud-mid {
+      min-width: 150px;
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+      pointer-events: none;
+    }
+
+    .hud-line {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      font: 800 15px/1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif;
+      white-space: nowrap;
+    }
+
+    .hud-line .lvl { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .hud-line .pts { font-size: 22px; color: #fff4df; }
+    .hud-line .lives { color: var(--accent); font-size: 13px; letter-spacing: .12em; }
+
+    .timer {
+      position: relative;
+      width: min(200px, 38vw);
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, .45);
+      border: 1px solid rgba(255, 255, 255, .12);
+      overflow: hidden;
+    }
+
+    .timer i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #7fd36a, #d8ea6a);
+      transform-origin: left center;
+    }
+
+    .timer.low i { background: linear-gradient(90deg, #ff5f4d, #ffb347); }
+
+    .dpad {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      width: 168px;
+      height: 168px;
+      margin-left: -84px;
+      display: grid;
+      grid-template: repeat(3, 56px) / repeat(3, 56px);
+      touch-action: none;
+    }
+
+    .dpad[hidden] { display: none; }
+
+    .dpad::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: rgba(18, 28, 38, .55);
+      border: 1px solid var(--line);
+    }
+
+    .pad-btn {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 159, 67, .45);
+      border-radius: 14px;
+      background: rgba(52, 44, 36, .88);
+      color: #ffe2c2;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .pad-btn svg { width: 26px; height: 26px; }
+    .pad-btn.on { background: var(--accent); color: #2b1600; }
+    .pad-btn[data-dir="0"] { grid-area: 1 / 2; }
+    .pad-btn[data-dir="1"] { grid-area: 2 / 3; }
+    .pad-btn[data-dir="2"] { grid-area: 3 / 2; }
+    .pad-btn[data-dir="3"] { grid-area: 2 / 1; }
+
+    @media (orientation: landscape) and (max-height: 620px) {
+      .dpad {
+        left: auto;
+        margin-left: 0;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+      }
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: max(70px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .panel {
+      width: min(380px, 100%);
+      max-height: 100%;
+      overflow: auto;
+      padding: 22px 22px 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .panel h1, .panel h2 {
+      margin: 0 0 6px;
+      font: 850 clamp(34px, 9vw, 44px)/1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .panel h1 span { color: var(--accent); }
+    .panel h2 { font-size: clamp(28px, 8vw, 36px); }
+
+    .panel p { margin: 8px 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .keys { font-size: 13px !important; }
+
+    kbd {
+      display: inline-block;
+      min-width: 1.6em;
+      padding: 1px 5px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      color: var(--ink);
+      font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; }
+    .stat { padding: 10px 4px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .03); }
+    .stat b { display: block; font: 800 26px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; color: #fff4df; }
+    .stat small { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 159, 67, .16);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffbe76, #ff9f43);
+      color: #2b1600;
+      font-size: 17px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-height: 460px) {
+      .panel { padding: 14px 18px; }
+      .panel h1, .panel h2 { font-size: 30px; }
+      .panel p { margin: 4px 0; font-size: 14px; }
+      .stats { margin: 8px 0 4px; }
+      .actions { margin-top: 10px; }
+    }
+
+    @media (max-width: 400px) {
+      .icon-btn .label { display: none; }
+      .hud-mid { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Hedgehop playfield. Use the arrow keys, swipe, or the direction pad to hop the hedgehog."></canvas>
+    <div class="safe-probe" id="safeProbe"></div>
+
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <a class="icon-btn" href="index.html" aria-label="Back to the game library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="label">Library</span>
+        </a>
+      </div>
+      <div class="hud-mid" aria-hidden="true">
+        <div class="hud-line"><span class="lvl" id="levelText">Level 1</span><span class="pts" id="scoreText">0</span><span class="lives" id="livesText">●●●</span></div>
+        <div class="timer" id="timer"><i id="timerFill"></i></div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="soundWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="soundOff" d="M17 9l5 6M22 9l-5 6" hidden/></svg>
+        </button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="dpad" id="dpad" aria-hidden="true" hidden>
+      <span class="pad-btn" data-dir="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l7 10H5z"/></svg></span>
+      <span class="pad-btn" data-dir="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 12L8 19V5z"/></svg></span>
+      <span class="pad-btn" data-dir="2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18L5 8h14z"/></svg></span>
+      <span class="pad-btn" data-dir="3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l10-7v14z"/></svg></span>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="panel" role="dialog" aria-labelledby="startTitle">
+        <h1 id="startTitle">Hedge<span>hop</span></h1>
+        <p>Hop the hedgehog across five lanes of traffic, then ride logs and lily rafts over the river into the burrows on the far bank. Fill all five burrows to clear the level. Watch for rafts that sink!</p>
+        <p class="keys">Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to hop · tap, swipe or use the pad on touch screens · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p id="startBest" hidden></p>
+        <div class="actions">
+          <button class="btn" id="playBtn" type="button">Start hopping</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="pauseTitle">
+        <h2 id="pauseTitle">Paused</h2>
+        <p>The hedgehog has curled into a ball.</p>
+        <div class="actions">
+          <button class="btn" id="resumeBtn" type="button">Resume</button>
+          <a class="btn secondary" href="index.html">Library</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="overTitle">
+        <h2 id="overTitle">Game over</h2>
+        <div class="stats">
+          <div class="stat"><b id="finalLevel">1</b><small>Level</small></div>
+          <div class="stat"><b id="finalScore">0</b><small>Score</small></div>
+          <div class="stat"><b id="finalBest">0</b><small>Best</small></div>
+        </div>
+        <div id="newBest" class="badge" hidden>New best</div>
+        <div class="actions">
+          <button class="btn" id="againBtn" type="button">Hop again</button>
+          <a class="btn secondary" href="index.html">Library</a>
+        </div>
+      </div>
+    </div>
+
+    <p id="announce" class="sr-only" aria-live="polite"></p>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const META = {
+      game: 'Hedgehop',
+      prompt: 'Create a game like a classic arcade game where a frog crosses a busy road and a river. (paraphrased to remove a commercial game name)',
+      date: '2026-11-29',
+      model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)'
+    };
+    console.log('Game: ' + META.game);
+    console.log('Prompt: ' + META.prompt);
+    console.log('Date: ' + META.date);
+    console.log('Model: ' + META.model);
+
+    // ---------- Setup ----------
+    const $ = id => document.getElementById(id);
+    const canvas = $('game');
+    const ctx = canvas.getContext('2d');
+    const stage = $('stage');
+    const hud = $('hud');
+    const dpad = $('dpad');
+    const padBtns = Array.from(dpad.querySelectorAll('.pad-btn'));
+    const announce = $('announce');
+    const startOverlay = $('startOverlay');
+    const pauseOverlay = $('pauseOverlay');
+    const overOverlay = $('overOverlay');
+    const timerEl = $('timer');
+    const timerFill = $('timerFill');
+    const levelText = $('levelText');
+    const scoreText = $('scoreText');
+    const livesText = $('livesText');
+    const soundBtn = $('soundBtn');
+    const pauseBtn = $('pauseBtn');
+
+    const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let reduceMotion = !!(reduceMotionQuery && reduceMotionQuery.matches);
+    if (reduceMotionQuery) {
+      const onChange = e => { reduceMotion = e.matches; };
+      if (reduceMotionQuery.addEventListener) reduceMotionQuery.addEventListener('change', onChange);
+      else if (reduceMotionQuery.addListener) reduceMotionQuery.addListener(onChange);
+    }
+    const sidePadQuery = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 620px)') : null;
+    const coarseQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+
+    const store = {
+      get(key, fallback) {
+        try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, String(value)); } catch (e) { /* storage unavailable */ }
+      }
+    };
+
+    function say(text) { announce.textContent = text; }
+
+    // ---------- Audio (optional) ----------
+    let soundOn = store.get('hedgehop.sound', '1') !== '0';
+    let actx = null;
+    function audio() {
+      if (!soundOn) return null;
+      try {
+        if (!actx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          actx = new AC();
+        }
+        if (actx.state === 'suspended') actx.resume();
+        return actx;
+      } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, slideTo, delay) {
+      const a = audio();
+      if (!a) return;
+      try {
+        const t = a.currentTime + (delay || 0);
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.type = type || 'square';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(vol || .06, t);
+        g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(g); g.connect(a.destination);
+        o.start(t); o.stop(t + dur + .02);
+      } catch (e) { /* ignore */ }
+    }
+    const sfx = {
+      hop() { tone(330, .06, 'square', .035, 520); },
+      home() { [587, 740, 880].forEach((f, i) => tone(f, .1, 'square', .05, null, i * .07)); },
+      bonus() { [880, 1175, 1568].forEach((f, i) => tone(f, .08, 'triangle', .06, null, i * .05)); },
+      splash() { tone(600, .35, 'sawtooth', .05, 90); },
+      squash() { tone(160, .25, 'square', .07, 50); },
+      clear() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .14, 'square', .05, null, i * .1)); },
+      over() { [392, 330, 262, 196].forEach((f, i) => tone(f, .22, 'triangle', .07, null, i * .16)); },
+      start() { tone(392, .08, 'square', .05); tone(587, .12, 'square', .05, null, .09); }
+    };
+    function setSound(on) {
+      soundOn = on;
+      store.set('hedgehop.sound', on ? '1' : '0');
+      soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      soundBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+      $('soundWaves').toggleAttribute('hidden', !on);
+      $('soundOff').toggleAttribute('hidden', on);
+    }
+    setSound(soundOn);
+
+    // ---------- World ----------
+    const COLS = 11, ROWS = 13;
+    const HOME = 0, MEADOW = 6, START = 12;
+    const BURROWS = [1, 3, 5, 7, 9];
+    const MARGIN = 5;
+    const SPAN = COLS + MARGIN * 2;
+    const HOP_TIME = .11;
+    const LIFE_TIME = 30;
+    const DX = [0, 1, 0, -1];
+    const DY = [-1, 0, 1, 0];
+
+    const CAR_COLOURS = ['#e84a5f', '#3fa7d6', '#f6c344', '#9b6dff', '#f08a4b', '#53c08a'];
+    const LANE_DEFS = [
+      { row: 1, kind: 'log', speed: 1.1, len: 3, xs: [0, 7, 14] },
+      { row: 2, kind: 'raft', speed: -1.5, len: 3, xs: [0, 5, 10, 15], sinkers: [1] },
+      { row: 3, kind: 'log', speed: 2.0, len: 5, xs: [0, 10] },
+      { row: 4, kind: 'raft', speed: -1.2, len: 2, xs: [0, 4, 8, 12, 16], sinkers: [2] },
+      { row: 5, kind: 'log', speed: .9, len: 3, xs: [1, 8, 15] },
+      { row: 7, kind: 'truck', speed: -1.3, len: 2.4, xs: [0, 8, 14] },
+      { row: 8, kind: 'racer', speed: 2.8, len: 1.1, xs: [0, 11] },
+      { row: 9, kind: 'car', speed: -1.7, len: 1.3, xs: [0, 6, 12] },
+      { row: 10, kind: 'tractor', speed: 1.1, len: 1.4, xs: [0, 7, 14] },
+      { row: 11, kind: 'car', speed: -1.0, len: 1.3, xs: [2, 8, 13, 17] }
+    ];
+    const isRiver = r => r >= 1 && r <= 5;
+    const isRoad = r => r >= 7 && r <= 11;
+
+    let lanes = [];
+    let laneByRow = [];
+
+    function wrapX(x) {
+      return ((x + MARGIN) % SPAN + SPAN) % SPAN - MARGIN;
+    }
+
+    function buildLanes() {
+      lanes = LANE_DEFS.map((d, li) => ({
+        row: d.row,
+        kind: d.kind,
+        speed: d.speed,
+        len: d.len,
+        items: d.xs.map((x, i) => ({
+          x: wrapX(x + Math.random() * .6),
+          colour: CAR_COLOURS[(li * 3 + i) % CAR_COLOURS.length],
+          sinker: !!(d.sinkers && d.sinkers.includes(i)),
+          phase: Math.random() * 5,
+          depth: 0
+        }))
+      }));
+      laneByRow = [];
+      for (const l of lanes) laneByRow[l.row] = l;
+    }
+
+    // ---------- Game state ----------
+    let state = 'start';    // start | play | dying | clear | over
+    let paused = false;
+    let level = 1, score = 0, lives = 3;
+    let best = parseInt(store.get('hedgehop.best', '0'), 10) || 0;
+    let timeLeft = LIFE_TIME;
+    let filled = [false, false, false, false, false];
+    let bonus = null;        // { burrow, t }
+    let bonusWait = 6;
+    let stateT = 0;
+    let deathCause = '';
+    let popups = [];
+    let clock = 0;
+    const hog = { x: 5, row: START, face: 0, hop: null, bestRow: START, queued: null };
+
+    function speedMult() { return Math.min(2.3, 1 + (level - 1) * .14); }
+
+    function respawn() {
+      hog.x = 5; hog.row = START; hog.face = 0; hog.hop = null; hog.bestRow = START; hog.queued = null;
+      timeLeft = LIFE_TIME;
+    }
+
+    function startGame() {
+      audio();
+      level = 1; score = 0; lives = 3;
+      filled = [false, false, false, false, false];
+      bonus = null; bonusWait = 6; popups = [];
+      buildLanes();
+      respawn();
+      state = 'play';
+      paused = false;
+      startOverlay.hidden = true;
+      overOverlay.hidden = true;
+      pauseOverlay.hidden = true;
+      sfx.start();
+      say('Level 1. Hop across the road and river.');
+      updateHud();
+      canvas.focus && canvas.focus({ preventScroll: true });
+    }
+
+    function updateHud() {
+      levelText.textContent = 'Level ' + level;
+      scoreText.textContent = score;
+      livesText.textContent = '●'.repeat(Math.max(0, lives)) || '–';
+      livesText.setAttribute('aria-label', lives + ' lives');
+      const frac = Math.max(0, timeLeft / LIFE_TIME);
+      timerFill.style.transform = 'scaleX(' + frac.toFixed(3) + ')';
+      timerEl.classList.toggle('low', frac < .3);
+    }
+
+    function addScore(n, x, row) {
+      score += n;
+      if (x !== undefined) popups.push({ x: x + .5, row, text: '+' + n, t: 0 });
+    }
+
+    function tryHop(dir) {
+      if (state !== 'play' || paused) return;
+      if (hog.hop) { hog.queued = dir; return; }
+      const tr = hog.row + DY[dir];
+      if (tr < HOME || tr > START) { hog.face = dir; return; }
+      let tx = hog.x + DX[dir];
+      if (DX[dir] !== 0) tx = Math.max(0, Math.min(COLS - 1, tx));
+      if (DY[dir] !== 0 && !isRiver(tr) && tr !== HOME) tx = Math.max(0, Math.min(COLS - 1, Math.round(tx)));
+      if (DX[dir] !== 0 && !isRiver(hog.row)) tx = Math.round(tx);
+      hog.face = dir;
+      hog.hop = { fx: hog.x, fr: hog.row, tx, tr, t: 0 };
+      sfx.hop();
+    }
+
+    function land() {
+      const h = hog.hop;
+      hog.hop = null;
+      hog.x = h.tx; hog.row = h.tr;
+      if (hog.row < hog.bestRow) { hog.bestRow = hog.row; if (hog.row !== HOME) addScore(10); }
+      if (hog.row === HOME) {
+        let b = -1;
+        for (let i = 0; i < BURROWS.length; i++) if (Math.abs(hog.x - BURROWS[i]) < .5) b = i;
+        if (b < 0 || filled[b]) { die('hedge'); return; }
+        filled[b] = true;
+        const secs = Math.ceil(timeLeft);
+        addScore(50 + secs * 5, BURROWS[b], HOME);
+        if (bonus && bonus.burrow === b) { addScore(200, BURROWS[b], HOME + 1); bonus = null; sfx.bonus(); }
+        else sfx.home();
+        if (filled.every(Boolean)) {
+          addScore(500);
+          state = 'clear'; stateT = 0;
+          sfx.clear();
+          say('Level ' + level + ' cleared!');
+        } else {
+          say('Home! ' + filled.filter(Boolean).length + ' of 5 burrows filled.');
+        }
+        respawn();
+        updateHud();
+        return;
+      }
+      // Check river support on landing, before any queued hop can chain over open water.
+      if (isRiver(hog.row)) {
+        const it = itemAt(laneByRow[hog.row], hog.x);
+        if (!it || it.depth > .85) { die('splash'); return; }
+      }
+      if (hog.queued !== null) { const q = hog.queued; hog.queued = null; tryHop(q); }
+    }
+
+    function die(cause) {
+      if (state !== 'play') return;
+      state = 'dying'; stateT = 0; deathCause = cause;
+      hog.hop = null; hog.queued = null;
+      lives--;
+      if (cause === 'splash' || cause === 'swept') sfx.splash(); else sfx.squash();
+      const msg = { splash: 'Splash!', swept: 'Swept away!', hit: 'Squashed!', time: 'Out of time!', hedge: 'Missed the burrow!' }[cause];
+      say(msg + ' ' + Math.max(0, lives) + ' lives left.');
+      updateHud();
+    }
+
+    function gameOver() {
+      state = 'over';
+      const isBest = score > best;
+      if (isBest) { best = score; store.set('hedgehop.best', best); }
+      $('finalLevel').textContent = level;
+      $('finalScore').textContent = score;
+      $('finalBest').textContent = best;
+      $('newBest').hidden = !isBest;
+      overOverlay.hidden = false;
+      sfx.over();
+      say('Game over. Score ' + score + '.');
+      $('againBtn').focus({ preventScroll: true });
+    }
+
+    function itemAt(lane, x) {
+      // The hedgehog's centre must sit on the item.
+      const c = x + .5;
+      for (const it of lane.items) {
+        if (c >= it.x - .1 && c <= it.x + lane.len + .1) return it;
+      }
+      return null;
+    }
+
+    function updateLanes(dt) {
+      const m = speedMult();
+      for (const lane of lanes) {
+        for (const it of lane.items) {
+          it.x = wrapX(it.x + lane.speed * m * dt);
+          if (it.sinker) {
+            const cycle = Math.max(3.2, 5.2 - (level - 1) * .25);
+            it.phase = (it.phase + dt) % cycle;
+            const up = cycle - 2;
+            const p = it.phase;
+            if (p < up) it.depth = 0;
+            else if (p < up + .6) it.depth = (p - up) / .6;
+            else if (p < up + 1.4) it.depth = 1;
+            else it.depth = 1 - (p - up - 1.4) / .6;
+          }
+        }
+      }
+    }
+
+    function update(dt) {
+      clock += dt;
+      for (const p of popups) p.t += dt;
+      popups = popups.filter(p => p.t < 1);
+
+      if (state === 'start' || state === 'over') { updateLanes(dt); return; }
+      updateLanes(dt);
+
+      if (state === 'dying') {
+        stateT += dt;
+        if (stateT > 1.1) {
+          if (lives <= 0) gameOver();
+          else { state = 'play'; respawn(); updateHud(); }
+        }
+        return;
+      }
+      if (state === 'clear') {
+        stateT += dt;
+        if (stateT > 1.8) {
+          level++;
+          filled = [false, false, false, false, false];
+          bonus = null; bonusWait = 5;
+          state = 'play';
+          respawn();
+          say('Level ' + level + '. Traffic is faster.');
+          updateHud();
+        }
+        return;
+      }
+
+      // play
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; die('time'); return; }
+
+      if (bonus) { bonus.t -= dt; if (bonus.t <= 0) { bonus = null; bonusWait = 6 + Math.random() * 4; } }
+      else {
+        bonusWait -= dt;
+        if (bonusWait <= 0) {
+          const open = [];
+          filled.forEach((f, i) => { if (!f) open.push(i); });
+          if (open.length) bonus = { burrow: open[Math.floor(Math.random() * open.length)], t: 5 };
+          else bonusWait = 4;
+        }
+      }
+
+      if (hog.hop) {
+        hog.hop.t += dt / HOP_T();
+        if (hog.hop.t >= 1) land();
+      } else if (isRiver(hog.row)) {
+        // Platforms already moved this frame; carry the rider by the same amount before checking support.
+        const lane = laneByRow[hog.row];
+        hog.x += lane.speed * speedMult() * dt;
+        const it = itemAt(lane, hog.x);
+        if (!it || it.depth > .85) { die('splash'); return; }
+        if (hog.x < -.4 || hog.x > COLS - .6) { die('swept'); return; }
+      }
+      if (state !== 'play') return;
+
+      // Traffic: check the lane the hedgehog is mostly in, including mid-hop.
+      const pos = hogPos();
+      const row = Math.round(pos.row);
+      if (isRoad(row)) {
+        const lane = laneByRow[row];
+        const a = pos.x + .18, b = pos.x + .82;
+        for (const it of lane.items) {
+          if (b > it.x + .05 && a < it.x + lane.len - .05) { die('hit'); return; }
+        }
+      }
+      updateHud();
+    }
+
+    function HOP_T() { return reduceMotion ? .07 : HOP_TIME; }
+
+    function hogPos() {
+      if (!hog.hop) return { x: hog.x, row: hog.row, lift: 0 };
+      const t = Math.min(1, hog.hop.t);
+      const e = t * t * (3 - 2 * t);
+      return {
+        x: hog.hop.fx + (hog.hop.tx - hog.hop.fx) * e,
+        row: hog.hop.fr + (hog.hop.tr - hog.hop.fr) * e,
+        lift: reduceMotion ? 0 : Math.sin(Math.PI * t)
+      };
+    }
+
+    // ---------- Layout ----------
+    let dpr = 1, VW = 400, VH = 600;
+    const view = { ox: 0, oy: 0, T: 30 };
+    let touchUI = !!(coarseQuery && coarseQuery.matches);
+    dpad.hidden = !touchUI;
+
+    function safeInsets() {
+      const s = getComputedStyle($('safeProbe'));
+      return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = stage.getBoundingClientRect();
+      VW = rect.width; VH = rect.height;
+      canvas.width = Math.max(1, Math.round(VW * dpr));
+      canvas.height = Math.max(1, Math.round(VH * dpr));
+      const s = safeInsets();
+      let left = Math.max(10, s.l + 8), right = VW - Math.max(10, s.r + 8);
+      let top = hud.getBoundingClientRect().bottom + 10, bottom = VH - Math.max(10, s.b + 8);
+      if (!dpad.hidden) {
+        const r = dpad.getBoundingClientRect();
+        if (sidePadQuery && sidePadQuery.matches) right = Math.min(right, r.left - 12);
+        else bottom = Math.min(bottom, r.top - 12);
+      }
+      const w = Math.max(60, right - left), h = Math.max(60, bottom - top);
+      view.T = Math.max(10, Math.floor(Math.min(w / COLS, h / ROWS)));
+      view.ox = Math.round(left + (w - view.T * COLS) / 2);
+      view.oy = Math.round(top + (h - view.T * ROWS) / 2);
+    }
+
+    function showTouchUI() {
+      if (touchUI && !dpad.hidden) return;
+      touchUI = true;
+      dpad.hidden = false;
+      resize();
+    }
+
+    // ---------- Drawing ----------
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else ctx.rect(x, y, w, h);
+    }
+
+    function drawGround() {
+      const { ox, oy, T } = view;
+      const W = COLS * T;
+      // home bank: hedge with burrows
+      ctx.fillStyle = '#2f6b34';
+      ctx.fillRect(ox, oy, W, T);
+      ctx.fillStyle = '#3d8a3f';
+      for (let i = 0; i < COLS * 2; i++) {
+        ctx.beginPath();
+        ctx.arc(ox + (i + .5) * T / 2, oy + T * .3, T * .3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < BURROWS.length; i++) {
+        const cx = ox + (BURROWS[i] + .5) * T, cy = oy + T * .55;
+        ctx.fillStyle = '#5a3b22';
+        ctx.beginPath(); ctx.ellipse(cx, cy, T * .5, T * .45, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#24160b';
+        ctx.beginPath(); ctx.ellipse(cx, cy + T * .05, T * .38, T * .34, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // river
+      const ry = oy + T, rh = T * 5;
+      const g = ctx.createLinearGradient(0, ry, 0, ry + rh);
+      g.addColorStop(0, '#1d6e8f'); g.addColorStop(1, '#2a8fb0');
+      ctx.fillStyle = g;
+      ctx.fillRect(ox, ry, W, rh);
+      ctx.strokeStyle = 'rgba(200, 240, 255, .18)';
+      ctx.lineWidth = Math.max(1, T * .05);
+      const drift = reduceMotion ? 0 : (clock * T * .4) % (T * 2);
+      for (let r = 0; r < 5; r++) {
+        const y = ry + (r + .5) * T;
+        for (let x = -2; x < COLS + 2; x += 2) {
+          const sx = ox + x * T + ((r % 2) ? drift : -drift) + (r * .7) * T;
+          ctx.beginPath();
+          ctx.moveTo(sx, y + T * .2);
+          ctx.quadraticCurveTo(sx + T * .25, y + T * .05, sx + T * .5, y + T * .2);
+          ctx.stroke();
+        }
+      }
+      // meadow
+      ctx.fillStyle = '#6aa84f';
+      ctx.fillRect(ox, oy + MEADOW * T, W, T);
+      ctx.fillStyle = '#7dbb5d';
+      for (let i = 0; i < COLS; i += 2) ctx.fillRect(ox + i * T, oy + MEADOW * T, T, T);
+      const flowers = ['#ffe36e', '#ffffff', '#ff9fc4'];
+      for (let i = 0; i < 9; i++) {
+        ctx.fillStyle = flowers[i % 3];
+        ctx.beginPath();
+        ctx.arc(ox + ((i * 3.7 + 1.3) % COLS) * T, oy + MEADOW * T + T * (.25 + (i % 3) * .25), T * .07, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // road
+      const roadY = oy + 7 * T;
+      ctx.fillStyle = '#3a3d46';
+      ctx.fillRect(ox, roadY, W, T * 5);
+      ctx.fillStyle = '#c9c4b5';
+      ctx.fillRect(ox, roadY, W, Math.max(1, T * .05));
+      ctx.fillRect(ox, roadY + 5 * T - Math.max(1, T * .05), W, Math.max(1, T * .05));
+      ctx.fillStyle = 'rgba(240, 220, 150, .55)';
+      for (let r = 1; r < 5; r++) {
+        for (let x = 0; x < COLS; x++) ctx.fillRect(ox + (x + .25) * T, roadY + r * T - T * .03, T * .5, Math.max(1, T * .06));
+      }
+      // start verge
+      ctx.fillStyle = '#6aa84f';
+      ctx.fillRect(ox, oy + START * T, W, T);
+      ctx.fillStyle = '#7dbb5d';
+      for (let i = 1; i < COLS; i += 2) ctx.fillRect(ox + i * T, oy + START * T, T, T);
+    }
+
+    function drawLog(x, y, len, T) {
+      const w = len * T, h = T * .74, top = y + (T - h) / 2;
+      ctx.fillStyle = '#7a4d2a';
+      rr(x, top, w, h, h / 2); ctx.fill();
+      ctx.fillStyle = '#93623a';
+      rr(x + h * .3, top + h * .18, w - h * .6, h * .22, h * .1); ctx.fill();
+      ctx.strokeStyle = 'rgba(50, 28, 12, .5)';
+      ctx.lineWidth = Math.max(1, T * .04);
+      for (let i = 1; i < len; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * T, top + h * .55); ctx.lineTo(x + i * T + T * .35, top + h * .55); ctx.stroke();
+      }
+      ctx.fillStyle = '#d9b07a';
+      ctx.beginPath(); ctx.ellipse(x + w - h * .32, top + h / 2, h * .22, h * .4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#a77a48';
+      ctx.beginPath(); ctx.ellipse(x + w - h * .32, top + h / 2, h * .1, h * .2, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    function drawRaft(x, y, len, T, depth) {
+      if (depth >= 1) {
+        ctx.strokeStyle = 'rgba(200, 240, 255, .35)';
+        ctx.lineWidth = Math.max(1, T * .05);
+        for (let i = 0; i < len; i++) {
+          ctx.beginPath(); ctx.ellipse(x + (i + .5) * T, y + T / 2, T * .3, T * .14, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        return;
+      }
+      ctx.globalAlpha = 1 - depth * .7;
+      for (let i = 0; i < len; i++) {
+        const cx = x + (i + .5) * T, cy = y + T / 2, r = T * .44 * (1 - depth * .25);
+        ctx.fillStyle = '#3f9e4a';
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, -Math.PI / 2 + .35, Math.PI * 1.5 - .05); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#7fd06e';
+        ctx.lineWidth = Math.max(1, T * .04);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - r * .6, cy + r * .5); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * .6, cy + r * .4); ctx.stroke();
+        if (i === 1 || len === 2) {
+          ctx.fillStyle = '#ffb3d1';
+          ctx.beginPath(); ctx.arc(cx + r * .3, cy - r * .3, r * .18, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawVehicle(kind, x, y, len, T, colour, dirRight) {
+      const w = len * T, h = T * .7, top = y + (T - h) / 2;
+      ctx.save();
+      if (!dirRight) { ctx.translate(x + w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x + w / 2), 0); }
+      // wheels
+      ctx.fillStyle = '#16171b';
+      const wr = T * .14;
+      if (kind === 'tractor') {
+        ctx.beginPath(); ctx.arc(x + w * .28, top + h * .62, T * .3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + w * .8, top + h * .78, T * .18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d64b2b';
+        rr(x + w * .1, top + h * .25, w * .85, h * .45, T * .08); ctx.fill();
+        ctx.fillStyle = '#f4d35e';
+        ctx.beginPath(); ctx.arc(x + w * .28, top + h * .62, T * .12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9fd3f0';
+        rr(x + w * .15, top, w * .3, h * .3, T * .04); ctx.fill();
+        ctx.fillStyle = '#555';
+        ctx.fillRect(x + w * .7, top + h * .02, T * .06, h * .25);
+        ctx.restore();
+        return;
+      }
+      for (const fx of kind === 'truck' ? [.12, .3, .82] : [.2, .78]) {
+        ctx.fillRect(x + w * fx - wr, top - wr * .6, wr * 2, wr * 1.2);
+        ctx.fillRect(x + w * fx - wr, top + h - wr * .6, wr * 2, wr * 1.2);
+      }
+      if (kind === 'truck') {
+        ctx.fillStyle = '#e9e4d6';
+        rr(x, top, w * .7, h, T * .08); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.12)';
+        for (let i = 1; i < 4; i++) ctx.fillRect(x + w * .7 * i / 4, top + h * .1, Math.max(1, T * .03), h * .8);
+        ctx.fillStyle = colour;
+        rr(x + w * .73, top + h * .05, w * .27, h * .9, T * .1); ctx.fill();
+        ctx.fillStyle = '#bfe6ff';
+        ctx.fillRect(x + w * .9, top + h * .18, w * .06, h * .64);
+      } else {
+        ctx.fillStyle = colour;
+        rr(x, top, w, h, T * (kind === 'racer' ? .3 : .16)); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.18)';
+        rr(x + w * .08, top + h * .1, w * .84, h * .2, T * .06); ctx.fill();
+        ctx.fillStyle = '#bfe6ff';
+        rr(x + w * (kind === 'racer' ? .5 : .58), top + h * .2, w * .16, h * .6, T * .05); ctx.fill();
+        if (kind !== 'racer') { ctx.fillStyle = 'rgba(191, 230, 255, .7)'; rr(x + w * .18, top + h * .22, w * .12, h * .56, T * .04); ctx.fill(); }
+        else { ctx.fillStyle = '#fff'; ctx.fillRect(x + w * .1, top + h * .44, w * .35, h * .12); }
+        ctx.fillStyle = '#fff6b0';
+        ctx.fillRect(x + w - T * .06, top + h * .1, T * .06, h * .18);
+        ctx.fillRect(x + w - T * .06, top + h * .72, T * .06, h * .18);
+      }
+      ctx.restore();
+    }
+
+    function drawLanes() {
+      const { ox, oy, T } = view;
+      for (const lane of lanes) {
+        const y = oy + lane.row * T;
+        for (const it of lane.items) {
+          if (it.x > COLS || it.x + lane.len < 0) continue;
+          const x = ox + it.x * T;
+          if (lane.kind === 'log') drawLog(x, y, lane.len, T);
+          else if (lane.kind === 'raft') drawRaft(x, y, lane.len, T, it.depth);
+          else drawVehicle(lane.kind, x, y, lane.len, T, it.colour, lane.speed > 0);
+        }
+      }
+    }
+
+    function drawHedgehog(cx, cy, T, face, scale, curled) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(face * Math.PI / 2);
+      ctx.scale(scale, scale);
+      const r = T * .36;
+      // spines
+      ctx.fillStyle = '#5b3a20';
+      ctx.beginPath();
+      const n = 14;
+      for (let i = 0; i <= n; i++) {
+        const a = Math.PI * .15 + (i / n) * Math.PI * 1.7;
+        const rr2 = i % 2 ? r * 1.18 : r * .9;
+        const px = Math.cos(a + Math.PI / 2) * rr2, py = Math.sin(a + Math.PI / 2) * rr2 * 1.05;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8a5a35';
+      ctx.beginPath(); ctx.ellipse(0, r * .1, r * .85, r * .9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(40, 22, 10, .55)';
+      ctx.lineWidth = Math.max(1, T * .03);
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(i * r * .3, r * .7); ctx.lineTo(i * r * .22, -r * .05); ctx.stroke();
+      }
+      if (!curled) {
+        // face (snout points "up" before rotation)
+        ctx.fillStyle = '#f1d6ae';
+        ctx.beginPath(); ctx.ellipse(0, -r * .55, r * .5, r * .55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1b120b';
+        ctx.beginPath(); ctx.arc(0, -r * 1.08, r * .13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-r * .22, -r * .62, r * .09, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * .22, -r * .62, r * .09, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff9f9f';
+        ctx.beginPath(); ctx.arc(-r * .42, -r * .38, r * .07, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * .42, -r * .38, r * .07, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawHome() {
+      const { ox, oy, T } = view;
+      for (let i = 0; i < BURROWS.length; i++) {
+        const cx = ox + (BURROWS[i] + .5) * T, cy = oy + T * .55;
+        if (filled[i]) {
+          drawHedgehog(cx, cy, T, 2, .85, false);
+        } else if (bonus && bonus.burrow === i) {
+          const pulse = reduceMotion ? 1 : 1 + Math.sin(clock * 8) * .08;
+          ctx.fillStyle = 'rgba(255, 220, 90, .35)';
+          ctx.beginPath(); ctx.arc(cx, cy, T * .42 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffcf3f';
+          ctx.beginPath(); ctx.ellipse(cx, cy, T * .16, T * .22, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#7a5200';
+          ctx.lineWidth = Math.max(1, T * .03);
+          ctx.beginPath(); ctx.moveTo(cx, cy - T * .2); ctx.lineTo(cx, cy + T * .22); ctx.stroke();
+          ctx.fillStyle = '#3b2a00';
+          ctx.beginPath(); ctx.arc(cx, cy - T * .24, T * .08, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    function drawPlayer() {
+      const { ox, oy, T } = view;
+      const p = hogPos();
+      const cx = ox + (p.x + .5) * T, cy = oy + (p.row + .5) * T;
+      if (state === 'dying') {
+        const t = Math.min(1, stateT / .9);
+        if (deathCause === 'splash' || deathCause === 'swept') {
+          ctx.strokeStyle = 'rgba(220, 245, 255, ' + (1 - t) + ')';
+          ctx.lineWidth = Math.max(1, T * .06);
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath(); ctx.arc(cx, cy, T * (.15 + t * .5 + i * .14), 0, Math.PI * 2); ctx.stroke();
+          }
+          if (t < .4) drawHedgehog(cx, cy, T, hog.face, 1 - t * 2, true);
+        } else {
+          ctx.globalAlpha = 1 - t * .6;
+          drawHedgehog(cx, cy, T, hog.face, 1, true);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffe36e';
+          for (let i = 0; i < 5; i++) {
+            const a = i / 5 * Math.PI * 2 + (reduceMotion ? 0 : stateT * 4);
+            ctx.beginPath(); ctx.arc(cx + Math.cos(a) * T * .55, cy + Math.sin(a) * T * .4, T * .07, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        return;
+      }
+      if (state === 'over') return;
+      // shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, .25)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + T * .3, T * .3, T * .1, 0, 0, Math.PI * 2); ctx.fill();
+      drawHedgehog(cx, cy - p.lift * T * .2, T, hog.face, 1 + p.lift * .15, false);
+    }
+
+    function drawPopups() {
+      const { ox, oy, T } = view;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + Math.max(11, Math.round(T * .42)) + 'px ui-rounded, system-ui, sans-serif';
+      for (const p of popups) {
+        ctx.globalAlpha = 1 - p.t;
+        ctx.fillStyle = '#000';
+        const y = oy + (p.row + .5) * T - (reduceMotion ? 0 : p.t * T * .8);
+        ctx.fillText(p.text, ox + p.x * T + 1, y + 1);
+        ctx.fillStyle = '#fff4b0';
+        ctx.fillText(p.text, ox + p.x * T, y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBanner(text) {
+      const { ox, oy, T } = view;
+      const W = COLS * T;
+      ctx.fillStyle = 'rgba(18, 28, 38, .82)';
+      rr(ox + W * .1, oy + MEADOW * T - T * .2, W * .8, T * 1.4, T * .3); ctx.fill();
+      ctx.fillStyle = '#ffbe76';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '850 ' + Math.max(14, Math.round(T * .62)) + 'px ui-rounded, system-ui, sans-serif';
+      ctx.fillText(text, ox + W / 2, oy + (MEADOW + .5) * T);
+    }
+
+    function render() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#14212b';
+      ctx.fillRect(0, 0, VW, VH);
+      const { ox, oy, T } = view;
+      ctx.save();
+      rr(ox, oy, COLS * T, ROWS * T, T * .3);
+      ctx.clip();
+      drawGround();
+      drawLanes();
+      drawHome();
+      if (state !== 'start') drawPlayer();
+      drawPopups();
+      if (state === 'clear') drawBanner('Level ' + level + ' clear!');
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 159, 67, .35)';
+      ctx.lineWidth = 1;
+      rr(ox - .5, oy - .5, COLS * T + 1, ROWS * T + 1, T * .3);
+      ctx.stroke();
+    }
+
+    // ---------- Loop ----------
+    let lastFrame = performance.now();
+    function frame(now) {
+      const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
+      lastFrame = now;
+      if (!paused) update(dt);
+      render();
+      requestAnimationFrame(frame);
+    }
+
+    // ---------- Input ----------
+    const KEYS = {
+      ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3
+    };
+    window.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code in KEYS) {
+        if (state === 'play' || state === 'dying' || state === 'clear') {
+          e.preventDefault();
+          if (!e.repeat) tryHop(KEYS[e.code]);
+        }
+        return;
+      }
+      if (e.code === 'KeyP' || e.code === 'Escape') {
+        if (state === 'play' || state === 'dying' || state === 'clear') { e.preventDefault(); togglePause(); }
+      } else if (e.code === 'KeyM') {
+        setSound(!soundOn);
+      } else if ((e.code === 'Enter' || e.code === 'Space') && (state === 'start' || state === 'over')) {
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+        e.preventDefault();
+        startGame();
+      }
+    });
+
+    // Tap to hop forward, or swipe in any direction.
+    let swipe = null;
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') showTouchUI();
+      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (!swipe || swipe.id !== e.pointerId) return;
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      swipe = null;
+      if (Math.hypot(dx, dy) < 14) { tryHop(0); return; }
+      if (Math.abs(dx) > Math.abs(dy)) tryHop(dx > 0 ? 1 : 3);
+      else tryHop(dy > 0 ? 2 : 0);
+    });
+    canvas.addEventListener('pointercancel', () => { swipe = null; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    function flashPad(dir) {
+      padBtns.forEach(b => b.classList.toggle('on', Number(b.dataset.dir) === dir));
+      setTimeout(() => padBtns.forEach(b => b.classList.remove('on')), 120);
+    }
+    dpad.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const r = dpad.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < 10) return;
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+      flashPad(dir);
+      tryHop(dir);
+    });
+    dpad.addEventListener('contextmenu', e => e.preventDefault());
+
+    $('playBtn').addEventListener('click', startGame);
+    $('againBtn').addEventListener('click', startGame);
+    $('resumeBtn').addEventListener('click', () => { if (paused) togglePause(); });
+    pauseBtn.addEventListener('click', () => { if (state === 'play' || state === 'dying' || state === 'clear') togglePause(); });
+    soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+    function togglePause() {
+      paused = !paused;
+      pauseOverlay.hidden = !paused;
+      if (paused) { $('resumeBtn').focus({ preventScroll: true }); say('Paused'); }
+      else { lastFrame = performance.now(); say('Resumed'); }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && (state === 'play' || state === 'dying' || state === 'clear') && !paused) togglePause();
+    });
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+
+    // ---------- Boot ----------
+    if (best > 0) { $('startBest').hidden = false; $('startBest').textContent = 'Best score: ' + best; }
+    buildLanes();
+    resize();
+    updateHud();
+    requestAnimationFrame(t => { lastFrame = t; requestAnimationFrame(frame); });
+  })();
+  </script>
+</body>
+</html>
