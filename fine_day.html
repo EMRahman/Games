@@ -895,6 +895,8 @@
     let state = 'start';       // start | play | pause | over
     let flash = 0, shake = 0, lastFineAt = {}, ticketNo = 0, bannerTimer = 0, honkCooldown = 0, tickTimer = 0;
     let limiter = false;
+    // A day-ending event waits a moment in game time, so it pauses with the game and is cleared by a restart.
+    let pendingEnd = null;
     const input = { gas: false, brake: false };
 
     const PALETTE = ['#d9d4c7', '#6c8fb7', '#b8423f', '#3f6e4f', '#e4b33c', '#8a8f99', '#2f3d5a', '#c97a3a', '#efefef', '#7a5aa5'];
@@ -938,6 +940,7 @@
       fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = [];
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
       limiter = false; input.gas = input.brake = false;
+      pendingEnd = null;
 
       player = makeVeh('player', E('h0_5'), 1, 110);
       player.color = '#19c3b1';
@@ -1213,7 +1216,7 @@
       if (o.pts) bump($('ptsPill'));
       announce(`${o.fpn ? 'Fixed penalty' : 'Penalty charge'}: ${o.name}. ${money(o.fee)}${o.pts ? ' and ' + o.pts + ' points' : ''}.`);
       updateHud(true);
-      if (points >= 12) setTimeout(() => { if (state === 'play') endDay('ban'); }, 1600);
+      if (points >= 12) pendingEnd = { reason: 'ban', t: 1.6 };
     }
 
     function updatePlayer(dt) {
@@ -1343,7 +1346,7 @@
       sfx.done();
       errandIx++;
       const nextJob = ERRANDS[errandIx];
-      if (!nextJob) { setTimeout(() => endDay('done'), 900); showBanner(job.title + (late ? ' — late' : ' ✓'), job.done); return; }
+      if (!nextJob) { if (!pendingEnd) pendingEnd = { reason: 'done', t: .9 }; showBanner(job.title + (late ? ' — late' : ' ✓'), job.done); return; }
       if (nextJob.from && nextJob.from > clock) {
         showBanner('⏩ ' + fmt(nextJob.from), job.done + ' ' + (nextJob.skip || ''));
         clock = nextJob.from;
@@ -1420,6 +1423,10 @@
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) $('banner').hidden = true; }
       if (player.ind || player.indPending) { tickTimer -= dt; if (tickTimer <= 0) { tickTimer = .45; sfx.tick(.4); } }
 
+      if (pendingEnd) {
+        pendingEnd.t -= dt;
+        if (pendingEnd.t <= 0) { const r = pendingEnd.reason; pendingEnd = null; endDay(r); return; }
+      }
       if (clock >= DAY_END && state === 'play') endDay('time');
     }
 
