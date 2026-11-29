@@ -443,9 +443,83 @@
       .panel p { margin: 4px 0; font-size: 14px; }
     }
 
+    /* ---------- "Doing the right thing" event card ---------- */
+    .ticket-list { display: grid; gap: 8px; }
+    .evcard {
+      pointer-events: auto;
+      padding: 10px 12px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+      animation: ticket-in .3s ease-out;
+    }
+    .evcard[hidden] { display: none; }
+    .evcard.blue { border-color: rgba(90, 150, 255, .9); box-shadow: 0 0 0 2px rgba(60, 120, 255, .35), 0 0 26px rgba(60, 120, 255, .45), 0 14px 30px rgba(0, 0, 0, .45); }
+    .ev-head { display: flex; align-items: center; gap: 8px; }
+    .ev-head b { font-size: 15px; color: var(--accent); }
+    .ev-head small { margin-left: auto; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    .ev-siren { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 10px rgba(255, 210, 63, .8); }
+    .evcard.blue .ev-siren { background: #3d7bff; box-shadow: 0 0 12px #3d7bff; animation: strobe .5s steps(1) infinite; }
+    @keyframes strobe { 50% { background: #ff3b3b; box-shadow: 0 0 12px #ff3b3b; } }
+    .evcard p { margin: 6px 0 8px; color: #dfe1ea; font-size: 13.5px; line-height: 1.35; }
+    .ev-bar { height: 4px; margin-bottom: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+    .ev-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left center; }
+    .ev-actions, .t-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .evbtn, .t-btn {
+      min-height: 44px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .evbtn.yes { border-color: transparent; background: linear-gradient(180deg, #ffe27a, #f0ad1c); color: #2d1d00; }
+    .evbtn:focus-visible, .t-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .evbtn kbd, .t-btn kbd { display: none; }
+    @media (hover: hover) and (pointer: fine) { .evbtn kbd, .t-btn kbd { display: inline-block; } }
+    .evbtn.yes kbd { color: #2d1d00; border-color: rgba(45, 29, 0, .4); }
+    .ticket { pointer-events: auto; }
+    .t-acts { margin-top: 7px; }
+    .t-btn { min-height: 44px; border-color: rgba(0, 0, 0, .25); color: #2a2410; background: rgba(255, 255, 255, .55); font-size: 13px; }
+    .t-btn kbd { color: #2a2410; border-color: rgba(0, 0, 0, .3); }
+    .t-btn.appeal { background: #2a2410; color: #fff8c9; border-color: #2a2410; }
+    .t-btn.appeal kbd { color: #fff8c9; border-color: rgba(255, 248, 201, .4); }
+    .ticket.fpn .t-btn.appeal { background: #1f4fa8; border-color: #1f4fa8; color: #fff; }
+    .t-why { margin-top: 4px; padding: 3px 6px; border-radius: 4px; background: rgba(31, 79, 168, .12); color: #1f3a78; font-size: 11.5px; font-weight: 750; }
+    .t-stamp { grid-column: 1 / -1; padding: 8px; border: 2px solid currentColor; border-radius: 6px; color: #2f6a34; font: 900 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; letter-spacing: .03em; text-transform: uppercase; transform: rotate(-1.5deg); }
+    .t-stamp.appeal { color: #b3121a; }
+    .tickets.busy .t-fact, .tickets.busy .t-small { display: none; }
+    /* While an event card is up, keep the banner clear of it. */
+    .tickets.busy ~ .banner { top: 66%; }
+    .fine-log li { flex-wrap: wrap; }
+    .fine-log li em { flex-basis: 100%; font-size: 11.5px; color: #d9dbe6; }
+    .fine-log li s { color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .won { color: #8ee59c !important; }
+
+    @media (max-height: 500px) {
+      .evcard { padding: 7px 10px 8px; }
+      .evcard p { margin: 3px 0 5px; font-size: 12px; }
+      .ticket .t-fact, .ticket .t-small { display: none; }
+      .tickets.busy .ticket-list { display: none; }
+      .tickets { width: min(420px, calc(100% - 300px)); min-width: 260px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .ticket, .pill.bump { animation: none; }
+      .ticket, .pill.bump, .evcard { animation: none; }
       .ticket { transition: none; }
+      /* No strobing blue lights: a steady glow instead. */
+      .evcard.blue .ev-siren { animation: none; background: #3d7bff; box-shadow: 0 0 14px 2px rgba(61, 123, 255, .9); }
     }
   </style>
 </head>
@@ -483,7 +557,18 @@
       </div>
     </div>
 
-    <div class="tickets" id="tickets"></div>
+    <div class="tickets" id="tickets">
+      <div class="evcard" id="evCard" role="group" aria-labelledby="evTitle" hidden>
+        <div class="ev-head"><span class="ev-siren" aria-hidden="true"></span><b id="evTitle"></b><small id="evNum"></small></div>
+        <p id="evText"></p>
+        <div class="ev-bar" aria-hidden="true"><i id="evBar"></i></div>
+        <div class="ev-actions">
+          <button class="evbtn yes" id="evYes" type="button"><span id="evYesTxt">Do it</span><kbd>1</kbd></button>
+          <button class="evbtn no" id="evNo" type="button"><span id="evNoTxt">Refuse</span><kbd>2</kbd></button>
+        </div>
+      </div>
+      <div class="ticket-list" id="ticketList"></div>
+    </div>
     <div class="banner" id="banner" hidden></div>
 
     <div class="signs" id="signs" aria-hidden="true">
@@ -520,7 +605,8 @@
         <h1 id="startTitle">A <span>Fine</span> Day</h1>
         <p>It's Monday. Do the school run, get to work, run your errands and get home — without handing the council a single penny.</p>
         <p>Yellow boxes, bus lanes, bus gates, school streets, traffic filters, give-way pinch points, red lights and 20&nbsp;mph cameras are all waiting. The council has budgeted for you.</p>
-        <p class="keys"><kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> indicate for the next junction · <kbd>Space</kbd> change lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>P</kbd> pause</p>
+        <p>Every so often an ambulance, a bus or your mum will ask you to do the decent thing. Doing it is often an offence. You can always appeal.</p>
+        <p class="keys"><kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> indicate for the next junction · <kbd>Space</kbd> change lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>1</kbd>/<kbd>2</kbd> do it / refuse · <kbd>Y</kbd>/<kbd>N</kbd> appeal / pay · <kbd>P</kbd> pause</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start the day</button>
@@ -537,10 +623,16 @@
         <ul class="rule-list" id="ruleList"></ul>
         <h3>How to drive</h3>
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> before a junction to turn there; otherwise you go straight on. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. The <b>limiter</b> holds you at the speed limit. Your car brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
-        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>Y</kbd> appeal the newest penalty · <kbd>N</kbd> pay it · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <h3>Doing the right thing</h3>
+        <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. About once every couple of hours of game time something will ask you to be decent: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
+        <ul class="rule-list" id="vehList"></ul>
+        <ul class="facts" id="eventList"></ul>
+        <h3>Appeals</h3>
+        <p class="keys">Every penalty card has <b>Pay</b> (<kbd>N</kbd>) and <b>Yes, I'll appeal</b> (<kbd>Y</kbd>) buttons. If you do neither, you pay. Appeals are decided at the end of the day. Appealing a council penalty charge loses the 14-day discount: win and you pay £0, lose and you pay the full £160, or £240 if it escalates to a charge certificate. Police fixed penalties (red lights, speeding, cycle boxes) go to court instead. The case might be dropped, you might be offered an awareness course (£95, no points), or a magistrate gives you £400 and the points. Your odds are good if you were making way for an emergency vehicle, because your dashcam has it on record. They are lower if you were just being polite, and very low if you simply drove into a bus lane. <b>Your best day counts fines after appeals:</b> a won appeal counts £0, and a lost one counts what you were told to pay.</p>
         <h3>Council league table</h3>
         <ul class="facts" id="factList"></ul>
-        <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. The borough, streets and map in this game are made up.</p>
+        <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Using a hand-held phone while driving is £200 and 6 points. Awareness course fees and court costs vary; this game uses £95 for a course and £400 for a lost court case (fine, costs and victim surcharge). The borough, streets and map in this game are made up.</p>
         <div class="actions">
           <button class="btn" id="rulesClose" type="button">Got it</button>
         </div>
@@ -566,12 +658,14 @@
         <h2 id="overTitle">Day done</h2>
         <p id="overReason"></p>
         <div class="report">
-          <div><b id="repFines">£0</b><small>Fines</small></div>
+          <div><b id="repFines">£0</b><small id="repFinesLbl">Fines</small></div>
           <div><b id="repPoints">0</b><small>Points</small></div>
           <div><b id="repErrands">0/7</b><small>On time</small></div>
         </div>
         <p class="verdict" id="repVerdict"></p>
         <p class="fine-print" id="repPay"></p>
+        <p class="fine-print" id="repAppeal" hidden></p>
+        <p class="fine-print" id="repDeeds" hidden></p>
         <ul class="fine-log" id="repLog"></ul>
         <div class="actions">
           <button class="btn" id="againBtn" type="button">Drive another Monday</button>
@@ -597,6 +691,10 @@
     console.log('Prompt: ' + META.prompt);
     console.log('Date: ' + META.date);
     console.log('Model: ' + META.model);
+    const UPDATES = [
+      { date: '2026-11-29', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Added 18 random "doing the right thing" events (ambulance, fire engine and police car included), event-tagged penalties and end-of-day appeals.' }
+    ];
+    for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change);
 
     const $ = id => document.getElementById(id);
     const canvas = $('game');
@@ -686,7 +784,19 @@
         'You were late for the dentist. Now you are late and £100 lighter.'] },
       redLight: { code: 'FPN', name: 'Failing to comply with a red traffic signal', fee: 100, pts: 3, fpn: true, sign: 'redLight', fact: 'speed', quips: [
         'Amber means stop if it is safe. Red means £100 and three points.',
-        'It was "basically amber". The camera disagrees.'] }
+        'It was "basically amber". The camera disagrees.'] },
+      asl: { code: 'FPN', name: 'Failing to stop at the advanced stop line (cycle box) on red', fee: 100, pts: 3, fpn: true, sign: 'asl', fact: 'speed', quips: [
+        'The green box is for bicycles. You are, again, not a bicycle.',
+        'Two white lines. You were meant to stop at the first one.'] },
+      stopRed: { code: '46', name: 'Stopped where prohibited (on a red route or clearway)', fee: 160, pts: 0, sign: 'noStopping', fact: 'any', quips: [
+        'Double red lines mean no stopping. Not even for a moment. Especially not for a moment.',
+        'The camera car does a lap of the borough every twenty minutes. You gave it a reason.'] },
+      stopBus: { code: '47', name: 'Stopped on a restricted bus stop or stand', fee: 160, pts: 0, sign: 'busStop', fact: 'bus', quips: [
+        'The yellow box at a bus stop is for buses. You stopped there to be kind. The box does not do kind.'] },
+      stopSchool: { code: '48', name: 'Stopped in a restricted area outside a school when prohibited', fee: 160, pts: 0, sign: 'schoolKeep', fact: 'any', quips: [
+        'Yellow zig-zags. The word SCHOOL. The words KEEP CLEAR. You read none of them.'] },
+      loading: { code: '25', name: 'Parked in a loading place during restricted hours without loading', fee: 160, pts: 0, sign: 'loading', fact: 'any', quips: [
+        'You were loading a phone call. That is not loading.'] }
     };
 
     const FACTS = [
@@ -728,7 +838,15 @@
       box: '<rect x="5" y="5" width="54" height="54" fill="#2f3138"/><g stroke="#f5c518" stroke-width="3"><rect x="9" y="9" width="46" height="46" fill="none"/><path d="M9 9l46 46M55 9L9 55M9 32l23-23 23 23-23 23z" fill="none"/></g>',
       camera: '<rect x="4" y="11" width="56" height="42" rx="4" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15" y="26" width="26" height="16" rx="2" fill="#111"/><circle cx="28" cy="34" r="5.5" fill="#fff"/><circle cx="28" cy="34" r="3" fill="#111"/><path d="M41 30l9-4v16l-9-4z" fill="#111"/><rect x="20" y="21" width="9" height="5" fill="#111"/>',
       busLane: '<rect x="3" y="8" width="58" height="48" rx="5" fill="#1d5fb4" stroke="#fff" stroke-width="2"/>' + busIcon(32, 25, .95) + '<text x="32" y="50" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">BUS LANE</text>',
-      redLight: '<rect x="20" y="4" width="24" height="56" rx="6" fill="#222"/><circle cx="32" cy="16" r="7" fill="#ff3b30"/><circle cx="32" cy="32" r="7" fill="#4a3d14"/><circle cx="32" cy="48" r="7" fill="#123d1f"/>'
+      redLight: '<rect x="20" y="4" width="24" height="56" rx="6" fill="#222"/><circle cx="32" cy="16" r="7" fill="#ff3b30"/><circle cx="32" cy="32" r="7" fill="#4a3d14"/><circle cx="32" cy="48" r="7" fill="#123d1f"/>',
+      asl: '<rect x="4" y="4" width="56" height="56" rx="4" fill="#3a3c43"/><rect x="8" y="17" width="48" height="30" fill="#2f8a4e"/><path d="M8 15h48M8 49h48" stroke="#fff" stroke-width="3"/>' + bike(32, 31, .9),
+      noStopping: '<circle cx="32" cy="32" r="27.5" fill="#1d5fb4" stroke="#d42027" stroke-width="7"/><path d="M15 15l34 34M49 15L15 49" stroke="#d42027" stroke-width="7"/>',
+      schoolKeep: '<rect x="3" y="12" width="58" height="40" rx="3" fill="#3a3c43"/><text x="32" y="25" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#f5c518" text-anchor="middle">SCHOOL</text><text x="32" y="34" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#f5c518" text-anchor="middle">KEEP CLEAR</text><path d="M6 46l5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7" stroke="#f5c518" stroke-width="2.4" fill="none"/>',
+      busStop: '<rect x="3" y="12" width="58" height="40" rx="3" fill="#3a3c43"/><rect x="8" y="18" width="48" height="28" fill="none" stroke="#f5c518" stroke-width="2.5"/><text x="32" y="36" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#f5c518" text-anchor="middle">BUS STOP</text>',
+      loading: '<rect x="3" y="12" width="58" height="40" rx="3" fill="#3a3c43"/><rect x="8" y="18" width="48" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="30" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">LOADING</text><text x="32" y="40" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">ONLY</text>',
+      ambulance: '<rect x="4" y="18" width="56" height="28" rx="4" fill="#e6ea3c"/><g fill="#2f9a47"><rect x="6" y="34" width="8" height="5"/><rect x="22" y="34" width="8" height="5"/><rect x="38" y="34" width="8" height="5"/><rect x="14" y="39" width="8" height="5"/><rect x="30" y="39" width="8" height="5"/><rect x="46" y="39" width="8" height="5"/></g><rect x="44" y="22" width="12" height="9" rx="1.5" fill="#1c2633"/><rect x="24" y="12" width="14" height="6" rx="2" fill="#2f7bff"/><circle cx="16" cy="47" r="5" fill="#222"/><circle cx="48" cy="47" r="5" fill="#222"/>',
+      fire: '<rect x="3" y="18" width="58" height="28" rx="3" fill="#c4161c"/><path d="M6 15h40M6 20h40M10 15v5M18 15v5M26 15v5M34 15v5M42 15v5" stroke="#d9d9d9" stroke-width="2"/><rect x="48" y="22" width="10" height="10" rx="1.5" fill="#1c2633"/><rect x="48" y="12" width="10" height="5" rx="2" fill="#2f7bff"/><rect x="3" y="36" width="58" height="3" fill="#f5f5f5"/><circle cx="14" cy="47" r="5" fill="#222"/><circle cx="50" cy="47" r="5" fill="#222"/>',
+      police: '<rect x="6" y="24" width="52" height="20" rx="5" fill="#f4f4f0"/><path d="M16 24l6-7h18l6 7z" fill="#f4f4f0"/><path d="M20 23l4-4h16l4 4z" fill="#1c2633"/><g fill="#1f4fb8"><rect x="8" y="34" width="8" height="5"/><rect x="24" y="34" width="8" height="5"/><rect x="40" y="34" width="8" height="5"/></g><g fill="#f5c518"><rect x="16" y="34" width="8" height="5"/><rect x="32" y="34" width="8" height="5"/><rect x="48" y="34" width="8" height="5"/></g><rect x="26" y="12" width="12" height="5" rx="2" fill="#2f7bff"/><circle cx="18" cy="45" r="5" fill="#222"/><circle cx="46" cy="45" r="5" fill="#222"/>'
     };
     const signSvg = (type, extra = '') => `<svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" ${extra}>${SIGN_ART[type] || ''}</svg>`;
     const signImg = {};
@@ -902,11 +1020,11 @@
     const PALETTE = ['#d9d4c7', '#6c8fb7', '#b8423f', '#3f6e4f', '#e4b33c', '#8a8f99', '#2f3d5a', '#c97a3a', '#efefef', '#7a5aa5'];
 
     function makeVeh(kind, e, d, s) {
-      const spec = { car: [22, 11], taxi: [22, 11], bus: [46, 14], cyclist: [9, 4], player: [22, 11] }[kind];
+      const spec = { car: [22, 11], taxi: [22, 11], bus: [46, 14], cyclist: [9, 4], player: [22, 11], van: [26, 12], lorry: [34, 14], ambulance: [30, 13], fire: [36, 14], police: [24, 11] }[kind];
       const v = {
         id: ++vid, kind, edge: e, d, s, v: 0, len: spec[0], wid: spec[1],
         lane: laneFor(kind, e), laneF: laneFor(kind, e), next: null, prev: null,
-        color: kind === 'taxi' ? '#17181c' : kind === 'bus' ? '#c8252c' : kind === 'cyclist' ? pick(['#ffcf3f', '#57c8ff', '#ff6fae', '#8be37a']) : pick(PALETTE),
+        color: { taxi: '#17181c', bus: '#c8252c', ambulance: '#e6ea3c', fire: '#c4161c', police: '#f4f4f0', van: '#eceae4', lorry: '#3f7d43' }[kind] || (kind === 'cyclist' ? pick(['#ffcf3f', '#57c8ff', '#ff6fae', '#8be37a']) : pick(PALETTE)),
         cruise: kind === 'bus' ? .8 : kind === 'cyclist' ? 0 : .82 + rand() * .2,
         wait: 0, honk: 0, route: null, x: 0, y: 0, ang: 0, braking: false
       };
@@ -941,12 +1059,14 @@
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
       limiter = false; input.gas = input.brake = false;
       pendingEnd = null;
+      resetEvents();
 
       player = makeVeh('player', E('h0_5'), 1, 110);
       player.color = '#19c3b1';
       player.ind = null; player.indPending = null; player.locked = false; player.laneT = 0;
       player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null;
       player.stopHonk = 0;
+      player.auto = null; player.tuck = 0; player.tuckF = 0;
       vehicles.push(player);
 
       // Buses on their loops.
@@ -1169,6 +1289,7 @@
     }
 
     function updateStalls(dt) {
+      stalls = stalls.filter(s => !(s.temp && s.state === 'off'));
       for (const s of stalls) {
         s.t -= dt;
         if (s.state === 'off' && s.t <= 0) {
@@ -1205,13 +1326,22 @@
       lastFineAt[type] = performance.now();
       ticketNo += 1 + Math.floor(rand() * 40);
       const where = player.edge.name;
-      fines.push({ type, at: clock, fee: o.fee, pts: o.pts, where });
+      // A penalty that is the direct result of doing the decent thing in an event carries the event's tag.
+      const tag = ev && ev.choice === 'yes' && ev.phase !== 'choose' && ev.def.expect.includes(type) ? ev : null;
+      const fine = {
+        type, at: clock, fee: o.fee, pts: o.pts, where,
+        ev: tag ? tag.def.id : null, evKey: tag ? tag.def.key : null, group: tag ? tag.def.group : null,
+        emerg: !!(tag && tag.def.kind), why: tag ? tag.def.why : null,
+        appeal: null, outcome: null, final: null, finalPts: null
+      };
+      if (tag) tag.fines++;
+      fines.push(fine);
       totalFine += o.fee;
       points += o.pts;
       flash = reduceMotion.matches ? .18 : .55;
       shake = reduceMotion.matches ? 0 : .35;
       sfx.kaching();
-      showTicket(o, detail, where);
+      showTicket(o, detail, where, fine);
       bump($('finePill'));
       if (o.pts) bump($('ptsPill'));
       announce(`${o.fpn ? 'Fixed penalty' : 'Penalty charge'}: ${o.name}. ${money(o.fee)}${o.pts ? ' and ' + o.pts + ' points' : ''}.`);
@@ -1224,12 +1354,29 @@
       const e = P.edge, L = e.L, end = endOf(e, P.d), start = startOf(e, P.d);
       const limU = e.limit / K;
 
-      if (input.gas && !input.brake) P.v += (P.v < 110 ? ACC : ACC * .55) * dt;
-      else if (input.brake) P.v -= BRAKE * dt;
-      else P.v -= COAST * dt;
-      P.v = clamp(P.v, 0, VMAX);
-      if (limiter && P.v > limU - .5) P.v = Math.max(limU - .5, P.v - BRAKE * dt);
-      P.braking = input.brake && P.v > 0;
+      if (P.auto && P.auto.edge && P.auto.edge !== e) P.auto = null;
+      if (P.auto) {
+        // An event is driving for a moment (creeping over a line, pulling in, braking for amber).
+        const A = P.auto;
+        A.t += dt;
+        let want = A.v;
+        if (A.stopAt != null) want = Math.min(want, Math.sqrt(2 * (A.dec || 120) * Math.max(0, A.stopAt - P.s)));
+        if (P.v < want) P.v = Math.min(want, P.v + ACC * 1.5 * dt);
+        else P.v = Math.max(want, P.v - BRAKE * dt);
+        P.v = clamp(P.v, 0, VMAX);
+        P.braking = want < P.v - 1 || (A.stopAt != null && P.v < 1);
+        const arrived = A.stopAt != null && A.stopAt - P.s < 1.5 && P.v < .8;
+        if (arrived) { P.v = 0; A.held += dt; }
+        if ((arrived && A.held >= (A.hold || 0)) || (A.time && A.t >= A.time)) { P.auto = null; if (A.then) A.then(); }
+      } else {
+        if (input.gas && !input.brake) P.v += (P.v < 110 ? ACC : ACC * .55) * dt;
+        else if (input.brake) P.v -= BRAKE * dt;
+        else P.v -= COAST * dt;
+        P.v = clamp(P.v, 0, VMAX);
+        if (limiter && P.v > limU - .5) P.v = Math.max(limU - .5, P.v - BRAKE * dt);
+        P.braking = input.brake && P.v > 0;
+      }
+      P.tuckF += clamp(P.tuck - P.tuckF, -dt * 2.2, dt * 2.2);
 
       if (!P.locked) P.next = playerNext();
       const front = P.s + P.len / 2;
@@ -1300,7 +1447,7 @@
 
     function playerOff(e, s) {
       if (e.main) return 24 - 16 * player.laneF;
-      return laneOff(e, 0, s, 'player');
+      return laneOff(e, 0, s, 'player') + player.tuckF * 4;
     }
 
     function checksAlong(e, d, a, b) {
@@ -1402,6 +1549,822 @@
       $('rightBtn').setAttribute('aria-pressed', String(v === 'R'));
     }
 
+    // ---------- Doing the right thing: random events ----------
+    // Highway Code rule 219: let emergency vehicles pass "while complying with all traffic signs".
+    // Each event stages a situation around the player, telegraphs it (sound, banner, a card and usually
+    // a flashing vehicle), then lets the player choose: do the decent thing (often an offence) or refuse
+    // (honks, lost minutes or a quip). Penalties caused by doing the decent thing are tagged with the event.
+    const EV_GROUPS = { emergency: 'Making way', polite: 'Being polite', instruction: 'Following instructions', careful: 'Being careful' };
+    const FILTER_TYPES = ['busGate', 'busOnly', 'noMotor', 'school'];
+    const EV_FIRST = [30, 25], EV_GAP = [95, 45];   // game minutes: first event, then spacing (min + random)
+    let ev = null, evNextAt = 0, evCheck = 0, eventLog = [], evProps = [], sirenTimer = 0, sirenHi = false, ringTimer = 0, lastEvId = 0;
+
+    function resetEvents() {
+      ev = null; evProps = []; eventLog = []; lastEvId = 0;
+      evNextAt = DAY_START + EV_FIRST[0] + rand() * EV_FIRST[1];
+      evCheck = 0;
+      ticketCards = [];
+      const card = document.getElementById('evCard');
+      if (card) card.hidden = true;
+      const t = document.getElementById('tickets');
+      if (t) t.classList.remove('busy');
+    }
+
+    // Traffic light helpers.
+    const lightT = n => ((lightClock + n.phase) % 18 + 18) % 18;
+    function lightLeft(n, horiz) {
+      const t = lightT(n);
+      for (const x of (horiz ? [7.5, 9, 18] : [9, 16.5, 18])) if (t < x) return x - t;
+      return 0;
+    }
+    function setLight(n, horiz, col) {
+      const t = horiz ? { green: 0, amber: 7.5, red: 9 }[col] : { red: 0, green: 9, amber: 16.5 }[col];
+      lightClock = ((t + .15 - n.phase) % 18 + 18) % 18;
+    }
+
+    // ----- Where the player is -----
+    function here() {
+      const P = player, e = P.edge, d = P.d, en = endOf(e, d), st = startOf(e, d), h = headingOf(e, d);
+      return { P, e, d, en, st, h, front: P.s + P.len / 2, stop: e.L - en.nh - 3, mph: P.v * K };
+    }
+    function firstInLine(c) {
+      for (const o of c.e.occ[c.d]) if (o !== c.P && o.lane === c.P.lane && o.kind !== 'cyclist' && o.s > c.P.s) return false;
+      return true;
+    }
+    function ctxRed(asl) {
+      const c = here();
+      if (!c.en.lights || c.P.locked || c.mph > 6) return null;
+      if (lightState(c.en, c.e.horiz) !== 'red' || lightLeft(c.en, c.e.horiz) < 6) return null;
+      if (c.front > c.stop - (asl ? 24 : 1) || c.front < c.stop - 50 || !firstInLine(c)) return null;
+      return c;
+    }
+    function ctxBox() {
+      const c = here(), P = c.P;
+      if (!c.en.box || P.locked || !P.next || c.mph > 16) return null;
+      if (c.en.bans.has(c.h + '>' + P.next.D)) return null;
+      if (c.front > c.stop - 1 || c.front < c.stop - 110) return null;
+      const col = lightState(c.en, c.e.horiz), left = lightLeft(c.en, c.e.horiz);
+      if (!((col === 'green' && left > 5) || (col === 'red' && left < 2.5))) return null;
+      return firstInLine(c) ? c : null;
+    }
+    function ctxBus(needLeft) {
+      const c = here(), e = c.e;
+      if (!e.main || !e.busLane || !activeAt(e.busLane.times, clock) || c.P.laneT !== 1 || c.P.locked) return null;
+      const bs = c.st.nh + 40, be = e.L - c.en.nh - 50;
+      if (c.P.s < bs - 30 || c.P.s > be - 100) return null;
+      if (needLeft && (!c.en.edges[LEFT[c.h]] || c.en.bans.has(c.h + '>' + LEFT[c.h]))) return null;
+      return c;
+    }
+    function ctxRoad(minAhead, kerb) {
+      const c = here(), e = c.e;
+      if (c.P.locked || e.pinch || restrFor(e, c.d)) return null;
+      if (c.P.s < c.st.nh + 8 || c.front > c.stop - minAhead) return null;
+      // Pulling in on a main road means the nearside lane, so only when its bus lane is out of hours.
+      if (kerb && e.main && e.busLane && activeAt(e.busLane.times, clock)) return null;
+      return c;
+    }
+    function ctxFilter(types, forUturn) {
+      const c = here(), P = c.P;
+      if (P.locked || c.front > c.stop - 60 || c.front < c.stop - 230) return null;
+      for (const [rel, D] of [['A', c.h], ['L', LEFT[c.h]], ['R', RIGHT[c.h]]]) {
+        const xe = c.en.edges[D];
+        if (!xe) continue;
+        const r = restrFor(xe, dOf(D));
+        if (!r || !types.includes(r.type) || !activeAt(r.times, clock) || c.en.bans.has(c.h + '>' + D)) continue;
+        if (forUturn && (xe.oneWay || xe.pinch || c.e.oneWay || c.e.pinch)) continue;
+        return Object.assign(c, { rel, D, xe, xd: dOf(D), r });
+      }
+      return null;
+    }
+    function ctxAmber() {
+      const c = here(), P = c.P;
+      if (!c.en.lights || !c.en.box || P.locked || !P.next || c.mph < 9) return null;
+      if (c.en.bans.has(c.h + '>' + P.next.D)) return null;
+      if (lightState(c.en, c.e.horiz) !== 'green' || lightLeft(c.en, c.e.horiz) < 3.5) return null;
+      if (c.front > c.stop - 60 || c.front < c.stop - 230) return null;
+      return firstInLine(c) ? c : null;
+    }
+
+    // ----- Putting the player somewhere (for forced events) -----
+    function placePlayer(id, d, s, mph = 0) {
+      const P = player, e = E(id);
+      Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null,
+        busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, auto: null, tuck: 0, tuckF: 0 });
+      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+      const [x, y] = edgePoint(e, d, s, playerOff(e, s));
+      const en = endOf(e, d);
+      vehicles = vehicles.filter(v => v === P || (Math.hypot(v.x - x, v.y - y) > 240 && Math.hypot(v.x - en.x, v.y - en.y) > 150));
+      for (const st of stalls) if (!st.temp && st.edge === e && st.d === d) { st.state = 'off'; st.t = 30; st.s = st.s0; }
+      P.x = x; P.y = y;
+      P.next = playerNext();
+      camX = camY = 0;
+      syncIndicators();
+      rebuildOccupancy();
+      updateHud(true);
+    }
+    const nodeAt = id => endOf(E(id), 1);
+
+    // ----- Autopilot, honks and lost time -----
+    function autopilot(o) { player.auto = Object.assign({ t: 0, held: 0, v: 40, edge: o.stopAt != null ? player.edge : null }, o); }
+    function honk(text = 'PARP!') {
+      const P = player, hv = DIRV[headingOf(P.edge, P.d)];
+      bubbles.push({ x: P.x - hv[0] * 40, y: P.y - hv[1] * 40 - 10, text, t: 1.6, color: '#ffd23f' });
+      sfx.honk();
+    }
+    function loseTime(min) {
+      clock += min;
+      bubbles.push({ x: player.x, y: player.y - 30, text: `−${min} min`, t: 2, color: '#ff9da2' });
+      updateHud(true);
+      return ` (−${min} min)`;
+    }
+    function forceUTurn() {
+      const P = player, e = P.edge;
+      P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
+      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
+      syncIndicators();
+    }
+    function laneBackOut() {
+      const P = player, e = P.edge;
+      if (!e.main) return;
+      for (const o of e.occ[P.d]) if (o !== P && o.lane === 1 && o.kind !== 'cyclist' && Math.abs(o.s - P.s) < (o.len + P.len) / 2 + 6) return;
+      P.laneT = 1; P.lane = 1;
+    }
+
+    // ----- Props: sirens, people, signs and temporary road markings -----
+    function spawnSiren(kind) {
+      const v = makeVeh(kind, player.edge, player.d, 0);
+      Object.assign(v, { siren: true, rel: true, g: 260, gWait: player.len / 2 + v.len / 2 + 8, mode: 'approach', off: null, offT: null, alpha: 1, v: 60 });
+      evProps.push(v);
+      return v;
+    }
+    function prop(o) {
+      const p = Object.assign({ alpha: 1, vs: 0, v: 9, s: 0, off: 0 }, o);
+      if (p.kind && !p.len) { const m = makeVeh(p.kind, p.edge, p.d, p.s); p.len = m.len; p.wid = m.wid; if (!p.color) p.color = m.color; }
+      evProps.push(p);
+      return p;
+    }
+    const decal = (type, e, d, s, extra = {}) => prop(Object.assign({ decal: type, edge: e, d, s }, extra));
+    function sirenPass(side) {
+      const P = player, main = P.edge.main;
+      for (const p of evProps) {
+        if (!p.siren || p.mode !== 'approach' && p.mode !== 'wait') continue;
+        if (p.off == null) p.off = playerOff(P.edge, P.s);
+        p.mode = 'pass';
+        p.offT = side != null ? side : (P.laneT === 0 && main ? 8 : P.tuck ? -2 : main ? -8 : -9);
+      }
+    }
+    function propPose(p) {
+      if (p.rel) {
+        const P = player, e = P.edge;
+        const off = p.off == null ? playerOff(e, P.s) : p.off;
+        const [x, y] = edgePoint(e, P.d, P.s - p.g, off);
+        const hv = DIRV[headingOf(e, P.d)];
+        return [x, y, Math.atan2(hv[1], hv[0])];
+      }
+      if (p.fixed) return [p.x, p.y, p.ang || 0];
+      const [x, y] = edgePoint(p.edge, p.d, p.s, p.off);
+      const hv = DIRV[headingOf(p.edge, p.d)];
+      return [x, y, Math.atan2(hv[1], hv[0])];
+    }
+    function updateProps(dt) {
+      let siren = false;
+      for (const p of evProps) {
+        if (p.siren) {
+          if (p.mode === 'approach') p.g = Math.max(p.gWait, p.g - 110 * dt);
+          else if (p.mode === 'pass') {
+            p.g -= 170 * dt;
+            p.off += (p.offT - p.off) * Math.min(1, dt * 5);
+            if (p.g < -260) p.alpha = Math.max(0, p.alpha - dt * 2);
+            if (p.alpha <= 0) p.dead = true;
+          }
+          if (!p.dead) siren = true;
+        } else {
+          p.s += p.vs * dt;
+          if (p.walk) { p.off += p.walk * dt; if ((p.walk < 0 && p.off < p.walkTo) || (p.walk > 0 && p.off > p.walkTo)) { p.off = p.walkTo; p.walk = 0; } }
+          if (p.fade) { p.alpha = Math.max(0, p.alpha - dt / p.fade); if (p.alpha <= 0) p.dead = true; }
+        }
+      }
+      evProps = evProps.filter(p => !p.dead);
+      // Optional two-tone siren.
+      if (siren) {
+        sirenTimer -= dt;
+        if (sirenTimer <= 0) { sirenTimer = .46; sirenHi = !sirenHi; tone(sirenHi ? 960 : 740, .44, 'triangle', .03); }
+      }
+    }
+
+    // ----- The 18 events -----
+    const dirWord = rel => rel === 'A' ? 'straight on' : rel === 'L' ? 'left' : 'right';
+    const SPOTS = {
+      stopSchool: { decal: 'zigzag', text: 'school keep-clear zig-zags' },
+      stopBus: { decal: 'busStop', text: 'a bus stop clearway' },
+      stopRed: { decal: 'redRoute', text: 'double red lines on a red route' },
+      loading: { decal: 'loading', text: 'a loading bay, loading only' }
+    };
+
+    // Shared staging for the yellow box events (3, 6, 7, 8, 14): wait at the line for green, then go in and stop.
+    function boxStart(ev2) { ev2.data.stage = 'wait'; }
+    function blockExit(ev2, kind = 'van') {
+      const P = player, nx = P.next;
+      if (!nx) return;
+      const ne = nx.edge, nd = nx.d, lane = ne.main ? 1 : 0;
+      const s0 = startOf(ne, nd).nh + 22;
+      const st = { stall: true, temp: true, kind, edge: ne, d: nd, lane, s0, s: s0, len: kind === 'car' ? 22 : 26, wid: kind === 'car' ? 11 : 12,
+        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: kind === 'car' ? pick(PALETTE) : '#eceae4' };
+      stalls.push(st);
+      ev2.data.blocker = st;
+    }
+    function boxTick(ev2, onGo) {
+      const P = player, c = ev2.c;
+      if (ev2.data.stage === 'wait') {
+        if (P.edge !== ev2.e) return true;
+        const col = lightState(c.en, c.e.horiz);
+        if (col === 'green' && lightLeft(c.en, c.e.horiz) > 2.5) {
+          ev2.data.stage = 'go';
+          if (onGo) onGo(ev2);
+          autopilot({ stopAt: c.e.L - c.en.nh + 10, v: 34, hold: 2.6 });
+        } else if (!P.auto) autopilot({ stopAt: c.stop - P.len / 2 - 1.5, v: 24, hold: 99 });
+        return false;
+      }
+      return !P.auto;
+    }
+    const boxStale = ev2 => here().front > ev2.c.stop + 1;
+    const forceBox = () => { placePlayer('h4_4', 1, E('h4_4').L - nodeAt('h4_4').nh - 3 - 13, 0); setLight(nodeAt('h4_4'), true, 'green'); };
+    const forceRed = back => { placePlayer('h4_4', 1, E('h4_4').L - nodeAt('h4_4').nh - 3 - back - 11, 0); setLight(nodeAt('h4_4'), true, 'red'); };
+    const redWindow = ev2 => clamp(lightLeft(ev2.c.en, ev2.c.e.horiz) - 2, 3.5, 7);
+
+    // Shared staging for pulling in to the kerb (9, 16, 17).
+    function kerbStage(ev2, type) {
+      const c = ev2.c;
+      ev2.data.type = type;
+      ev2.data.spotS = Math.min(c.P.s + 60, c.stop - 30 - c.P.len / 2);
+      ev2.data.still = 0;
+      const sp = SPOTS[type];
+      decal(sp.decal, c.e, c.d, ev2.data.spotS);
+      ev2.data.spot = sp.text;
+    }
+    function kerbYes(ev2) {
+      const P = player;
+      if (P.edge.main) { P.laneT = 0; P.lane = 0; } else P.tuck = 1;
+      autopilot({ stopAt: ev2.data.spotS, v: 30, hold: ev2.data.hold || 3.4 });
+    }
+    function kerbTick(ev2, dt) {
+      const P = player;
+      if (!ev2.data.issued && P.v < .6 && Math.abs(P.s - ev2.data.spotS) < 6) {
+        ev2.data.still += dt;
+        if (ev2.data.still > (ev2.data.wait || 1.4)) {
+          ev2.data.issued = true;
+          if (ev2.data.onStill) ev2.data.onStill(ev2);
+          issue(ev2.data.type);
+        }
+      }
+      if (!P.auto) { P.tuck = 0; laneBackOut(); return true; }
+      return false;
+    }
+    const kerbType = (c, side, main) => c.e.main ? main : side;
+    const forceSide = () => placePlayer('v3_1', 1, 60, 12);
+
+    // Shared staging for turning into a restricted road (11, 12, 13).
+    function filterYes(ev2) {
+      const P = player, c = ev2.c;
+      P.ind = c.rel === 'A' ? null : c.rel;
+      syncIndicators();
+    }
+    function filterTick(ev2) {
+      const P = player, c = ev2.c;
+      if (P.edge === c.xe) return P.s > startOf(c.xe, P.d).nh + 16;
+      return P.edge !== ev2.e;
+    }
+    const filterStale = ev2 => player.locked && player.next && player.next.edge !== ev2.c.xe;
+
+    const EVENTS = [
+      // ----- Making way for emergency vehicles -----
+      { id: 1, key: 'redAmbulance', group: 'emergency', kind: 'ambulance', weight: 6,
+        title: 'Ambulance behind you',
+        text: 'You are first at a red light and there is an ambulance in your mirror, sirens going. Creep over the stop line to make room?',
+        yes: 'Creep over the line', no: 'Stay behind the line',
+        why: 'Creeping over a red stop line to let an ambulance through', expect: ['redLight'],
+        quips: ['The paramedics thank you. The camera thanks you more.', 'Rule 219: let them pass while obeying every sign. Rule 219 has never been to this junction.', 'You moved two metres for a stranger in need. That is £50 a metre.'],
+        noQuips: ['The ambulance squeezes round through the oncoming lane. The paramedic\'s look will stay with you.', 'You held the line. So, for forty seconds, did the ambulance.'],
+        ctx: () => ctxRed(false), force: () => forceRed(6), window: redWindow,
+        yesFn: ev2 => autopilot({ stopAt: ev2.c.stop + 9 - player.len / 2, v: 24, hold: 2 }),
+        tick: () => !player.auto, noFn: () => { honk(); return ''; } },
+      { id: 2, key: 'fireBusLane', group: 'emergency', kind: 'fire', weight: 6,
+        title: 'Fire engine coming through',
+        text: 'A fire engine is right behind you, blues and twos. The only space is the bus lane on your left, and the bus lane is in hours.',
+        yes: 'Pull left into the bus lane', no: 'Hold your lane',
+        why: 'Pulling into a bus lane for a fire engine', expect: ['busLane'],
+        quips: ['The fire was put out in record time. So was your PCN.', 'The camera checked the hours on the blue plate, not the fire.', 'Ninety seconds in a bus lane for a fire engine. Ninety seconds is plenty.'],
+        noQuips: ['The fire engine crawls behind you to the junction. Somewhere, a chip pan smoulders.', 'The crew have memorised your number plate. Not for a Christmas card.'],
+        ctx: () => ctxBus(false), force: () => placePlayer('h3_4', 1, 105, 15),
+        watch: () => player.laneT === 0,
+        yesFn: () => { player.laneT = 0; player.lane = 0; autopilot({ stopAt: player.s + 45, v: 32, hold: 2.4 }); },
+        tick: (ev2, dt) => {
+          if (player.auto) return false;
+          if (!ev2.data.passed) { ev2.data.passed = true; sirenPass(8); }
+          ev2.data.w = (ev2.data.w || 0) + dt;
+          if (ev2.data.w > 1.3) { laneBackOut(); return true; }
+          return false;
+        },
+        noFn: () => { honk(); return ''; } },
+      { id: 3, key: 'policeBox', group: 'emergency', kind: 'police', weight: 6,
+        title: 'Police car needs a gap',
+        text: 'You are waiting at a yellow box with a van stuck in your exit. A police car behind needs to squeeze past. Shuffle forward onto the box to let it through?',
+        yes: 'Shuffle onto the box', no: 'Stay where you are',
+        why: 'Shuffling onto a yellow box to let a police car past', expect: ['box'],
+        quips: ['The police car got past. It did not stop to vouch for you.', 'You helped the police. The council helped itself.', 'Stopped on the yellow box for public safety. The box is not interested in public safety.'],
+        noQuips: ['The police car mounts the kerb and goes round. One of them writes something down.', 'You stayed put. The officer gives you a slow, disappointed nod.'],
+        ctx: ctxBox, force: forceBox, stale: boxStale,
+        stage: ev2 => blockExit(ev2), yesFn: boxStart, tick: ev2 => boxTick(ev2),
+        noFn: () => { honk(); return ''; } },
+      { id: 4, key: 'speedClear', group: 'emergency', kind: 'ambulance', weight: 1,
+        title: 'Ambulance on your tail',
+        text: 'An ambulance is stuck behind you on a narrow 20 mph street. Speed up to the next wide bit so it can get by?',
+        yes: 'Speed up to clear the road', no: 'Stick to the limit',
+        why: 'Speeding up to clear the road for an ambulance', expect: ['speed'],
+        quips: ['A mobile camera van had parked exactly where you would be helpful.', 'You did 28 to save a life. The van did not ask whose.', 'The ambulance overtook you at 45. Ambulances get letters too. They bin them.'],
+        noQuips: ['You pootle along at 20 with an ambulance in your boot. Pedestrians stare.', 'It overtakes at the next junction. The siren sounded personal.'],
+        ctx: () => { const c = ctxRoad(190); return c && c.mph >= 8 && c.mph <= 23 ? c : null; },
+        force: () => placePlayer('v3_1', 1, 46, 17),
+        watch: () => player.v * K > Math.floor(player.edge.limit * 1.1) + 2,
+        yesFn: ev2 => {
+          const P = player, e = P.edge, en = endOf(e, P.d);
+          const sp = Math.min(P.s + 125, e.L - en.nh - 12);
+          mobileVan = { edge: e, sa: P.d > 0 ? sp : e.L - sp, side: 1 };
+          mobileMoveAt = clock + 40;
+          if (!ev2.physical) autopilot({ v: (e.limit + 9) / K, time: 2.8 });
+          else ev2.data.until = 2.8;
+        },
+        tick: ev2 => ev2.physical ? ev2.t > ev2.data.until : !player.auto,
+        noFn: () => { honk('WEE-OO'); return ''; } },
+      { id: 5, key: 'aslAmbulance', group: 'emergency', kind: 'ambulance', weight: 6,
+        title: 'Ambulance at the lights',
+        text: 'Red light, ambulance behind. The only space is the green cycle box in front of you, past the first white line.',
+        yes: 'Pull into the cycle box', no: 'Stay behind the first line',
+        why: 'Pulling into the advanced stop line for an ambulance', expect: ['asl', 'redLight'],
+        quips: ['The cycle box was empty. It is for cyclists. All none of them.', 'Advanced stop line: advanced enough to catch you.', 'A police motorbike happened to be waiting. Happened.'],
+        noQuips: ['The ambulance threads past on the wrong side of the road. You stayed legal. Well done, you.', 'You stayed behind the line. The ambulance driver mouthed something. Probably "thanks".'],
+        ctx: () => ctxRed(true), force: () => forceRed(30), window: redWindow,
+        stage: ev2 => decal('asl', ev2.c.e, ev2.c.d, ev2.c.stop - 22),
+        yesFn: ev2 => { ev2.data.prev = here().front; autopilot({ stopAt: ev2.c.stop - 3 - player.len / 2, v: 22, hold: 2.2 }); },
+        tick: ev2 => {
+          const f = here().front, line = ev2.c.stop - 22;
+          if (ev2.data.prev < line && f >= line && lightState(ev2.c.en, ev2.c.e.horiz) === 'red') issue('asl');
+          ev2.data.prev = f;
+          return !player.auto;
+        },
+        noFn: () => { honk(); return ''; } },
+
+      // ----- Being polite -----
+      { id: 6, key: 'waveBox', group: 'polite', weight: 6,
+        title: 'A friendly flash',
+        text: 'The bus driver waiting across the junction flashes their lights and waves you over the yellow box. Very kind of them.',
+        yes: 'Go, they waved!', no: 'Wait for a clear exit',
+        why: 'Being waved into a yellow box by a bus driver', expect: ['box'],
+        quips: ['The bus driver waved. The van ahead stopped. The camera blinked.', 'Kindness is free. Yellow boxes are £160.', 'You were waved in. You cannot wave the PCN away.'],
+        noQuips: ['The bus driver shrugs and goes. The car behind you invents new words.', 'You waited for a clear exit. The bus driver now thinks you are rude. So does everyone.'],
+        ctx: ctxBox, force: forceBox, stale: boxStale,
+        stage: ev2 => {
+          const c = ev2.c, D = c.en.edges[RIGHT[c.h]] ? RIGHT[c.h] : LEFT[c.h], xe = c.en.edges[D];
+          if (!xe) return;
+          const d = -dOf(D), b = prop({ kind: 'bus', edge: xe, d, s: xe.L - c.en.nh - 4 - 23, off: xe.main ? 8 : 8.5, flashLights: true, label: '7' });
+          bubbles.push({ x: c.en.x, y: c.en.y - 40, text: '👋 Go on!', t: 2.4, color: '#fff' });
+          ev2.data.bus = b;
+        },
+        yesFn: boxStart, tick: ev2 => boxTick(ev2, e2 => blockExit(e2)),
+        noFn: () => { honk(); return ''; } },
+      { id: 7, key: 'busPullOut', group: 'polite', weight: 6,
+        title: 'Bus wants out',
+        text: 'Just past the junction a bus is indicating to pull out of its stop. Letting it out means stopping on the yellow box.',
+        yes: 'Let the bus out', no: 'Keep going',
+        why: 'Stopping on a yellow box to let a bus pull out', expect: ['box'],
+        quips: ['Highway Code rule 223: give way to buses pulling out. Code 31: pay for it.', 'Sixty passengers thank you. The council thanks you sixty times more.', 'You let the bus out. It was not in service.'],
+        noQuips: ['The bus waits. So do sixty passengers. They will remember your face.', 'The bus driver leans on the horn. In fairness, it is a very good horn.'],
+        ctx: ctxBox, force: forceBox, stale: boxStale,
+        stage: ev2 => {
+          const nx = player.next, ne = nx.edge;
+          ev2.data.bus = prop({ kind: 'bus', edge: ne, d: nx.d, s: startOf(ne, nx.d).nh + 52, off: ne.main ? 24 : 8.5, blinkR: true, label: '41' });
+        },
+        yesFn: boxStart,
+        tick: ev2 => {
+          const done = boxTick(ev2);
+          const b = ev2.data.bus;
+          if (b && ev2.data.stage === 'go' && player.v < 1 && !b.vs) { b.vs = 45; b.blinkR = false; b.fade = 3.5; b.walk = -5; b.walkTo = b.edge.main ? 8 : 8.5; }
+          return done;
+        },
+        noFn: () => { honk('PAAARP'); return ''; } },
+      { id: 8, key: 'pedBox', group: 'polite', weight: 6,
+        title: 'Pedestrian steps out',
+        text: 'Someone steps off the kerb just past the junction, eyes on their phone. Stopping for them means stopping on the yellow box.',
+        yes: 'Stop for them', no: 'Wave them back',
+        why: 'Stopping on a yellow box for a pedestrian', expect: ['box'],
+        quips: ['Rule 170: give way to pedestrians crossing. The camera has not read rule 170.', 'The pedestrian did not look up. The camera did.', 'You stopped for a human being. The council have priced that in.'],
+        noQuips: ['They step back onto the kerb and tut so loudly the cyclists hear it.', 'They wait on the kerb and film you. It will be on the local forum by tonight.'],
+        ctx: ctxBox, force: forceBox, stale: boxStale,
+        stage: ev2 => {
+          const nx = player.next, ne = nx.edge;
+          ev2.data.ped = prop({ ped: true, edge: ne, d: nx.d, s: startOf(ne, nx.d).nh + 8, off: ne.hw + 5, walk: -6, walkTo: ne.hw - 2, color: pick(['#d14b6a', '#4b7bd1', '#e08a2c', '#6ab04c']) });
+        },
+        yesFn: boxStart,
+        tick: ev2 => {
+          const p = ev2.data.ped;
+          if (p && ev2.data.stage === 'go' && !ev2.data.walking && player.v < 2) { ev2.data.walking = true; p.walk = -16; p.walkTo = -p.edge.hw - 6; }
+          return boxTick(ev2);
+        },
+        noFn: ev2 => { const p = ev2.data.ped; if (p) { p.walk = 8; p.walkTo = p.edge.hw + 6; } return ''; } },
+      { id: 9, key: 'narrowGap', group: 'polite', weight: 1,
+        title: 'Tuck in for the queue',
+        text: ev2 => `A line of oncoming cars on a narrow street, parked cars both sides. There is a gap on your left you could tuck into. It is ${ev2.data.spot}.`,
+        yes: 'Tuck into the gap', no: 'Hold your ground',
+        why: 'Tucking into a gap to let oncoming traffic pass', expect: ['stopSchool', 'stopBus'],
+        quips: ['Four drivers thanked you. A camera car across the road did not.', 'The gap was perfect. That is why it is painted.', 'Twelve seconds of kindness, billed at the parking rate.'],
+        noQuips: ['Three cars reverse forty yards. You have made enemies on a street you will never visit again.', 'Standoff. You win. It took two minutes.'],
+        ctx: () => { const c = ctxRoad(150, true); return c && !c.e.main ? c : null; }, force: forceSide,
+        stage: ev2 => {
+          const c = ev2.c, e = c.e;
+          kerbStage(ev2, rand() < .5 ? 'stopSchool' : 'stopBus');
+          const sp = ev2.data.spotS;
+          prop({ kind: 'car', edge: e, d: c.d, s: sp - 86, off: 12.5, color: pick(PALETTE), v: 1 });
+          prop({ kind: 'car', edge: e, d: c.d, s: sp + 52, off: 12.5, color: pick(PALETTE), v: 1 });
+          ev2.data.queue = [0, 1, 2].map(i => prop({ kind: 'car', edge: e, d: -c.d, s: e.L - (sp + 70 + i * 30), off: 1.5, color: pick(PALETTE), v: 0 }));
+        },
+        yesFn: kerbYes,
+        tick: (ev2, dt) => {
+          if (player.tuckF > .8 && player.v < 1 && !ev2.data.go) { ev2.data.go = true; for (const q of ev2.data.queue) { q.vs = 55; q.v = 55; q.fade = 3; } }
+          return kerbTick(ev2, dt);
+        },
+        noFn: ev2 => { for (const q of ev2.data.queue) { q.vs = -28; q.fade = 2.2; } honk(); return loseTime(2); } },
+      { id: 10, key: 'cyclistBerth', group: 'polite', weight: 6,
+        title: 'Cyclist ahead',
+        text: 'A cyclist is riding in the middle of your lane, setting up to turn right. Rule 163 says give them as much room as a car. The room is in the bus lane.',
+        yes: 'Give them a wide berth', no: 'Sit behind them',
+        why: 'Giving a cyclist a wide berth (rule 163)', expect: ['busLane'],
+        quips: ['1.5 metres for the cyclist. £160 for the council.', 'The cyclist gave you a little wave. The camera gave you a little letter.', 'Rule 163 and code 34 met in a bus lane. Code 34 won.'],
+        noQuips: ['You crawl behind at 8 mph. A white van behind you shares its opinion.', 'The cyclist turns right after a long, long minute.'],
+        ctx: () => ctxBus(false), force: () => placePlayer('h3_4', 1, 100, 12),
+        stage: ev2 => { ev2.data.bike = prop({ kind: 'cyclist', edge: ev2.c.e, d: ev2.c.d, s: player.s + 60, off: 6, vs: 24, color: '#57c8ff' }); },
+        watch: () => player.laneT === 0,
+        yesFn: () => { player.laneT = 0; player.lane = 0; autopilot({ v: 50, time: 3.2, then: laneBackOut }); },
+        tick: () => !player.auto,
+        noFn: ev2 => { const b = ev2.data.bike; autopilot({ v: 24, time: 3 }); if (b) b.fade = 4; honk(); return loseTime(2); },
+        tickNo: () => !player.auto },
+
+      // ----- Following instructions -----
+      { id: 11, key: 'diversion', group: 'instruction', weight: 6,
+        title: 'Diversion',
+        text: ev2 => `Roadworks ahead. A yellow DIVERSION sign points you ${dirWord(ev2.c.rel)}, into ${ev2.c.xe.name}.`,
+        yes: 'Follow the diversion', no: 'Go round another way',
+        why: 'Following a roadworks diversion sign', expect: FILTER_TYPES,
+        quips: ['The diversion was put up by the contractor. The camera was put up by the council. They do not talk.', 'You followed the yellow sign. The camera had other plans.', 'Temporary signs, permanent penalty.'],
+        noQuips: ['You go round the long way. Five minutes of your life, donated to the roadworks.', 'The roadworks were finished. The sign was not.'],
+        ctx: () => ctxFilter(FILTER_TYPES), force: () => placePlayer('h2_2', 1, 120, 14), stale: filterStale,
+        stage: ev2 => {
+          const c = ev2.c;
+          const [x, y] = edgePoint(c.e, c.d, c.stop - 14, c.e.hw + 13);
+          prop({ divSign: true, fixed: true, x, y, ang: { A: 0, L: -Math.PI / 2, R: Math.PI / 2 }[c.rel] + Math.atan2(DIRV[c.h][1], DIRV[c.h][0]) });
+          for (const D of [c.h, LEFT[c.h], RIGHT[c.h]]) {
+            const xe = c.en.edges[D];
+            if (!xe || D === c.D) continue;
+            for (let o = -xe.hw + 5; o <= xe.hw - 5; o += 9) prop({ cone: true, edge: xe, d: dOf(D), s: startOf(xe, dOf(D)).nh + 6, off: o });
+          }
+        },
+        yesFn: filterYes, tick: filterTick, maxAct: 22,
+        noFn: () => loseTime(5) },
+      { id: 12, key: 'satnav', group: 'instruction', weight: 6,
+        title: 'Sat-nav says turn',
+        text: ev2 => `"Faster route found." The sat-nav wants you to go ${dirWord(ev2.c.rel)}, into ${ev2.c.xe.name}. It has not heard about the new traffic filter.`,
+        yes: 'Trust the sat-nav', no: 'Ignore it',
+        why: 'Following the sat-nav into a new traffic filter', expect: FILTER_TYPES,
+        quips: ['The sat-nav found a faster route. The council found a faster revenue stream.', 'Map data last updated: before the filter. Camera last updated: this morning.', '"You have reached your destination," said the camera.'],
+        noQuips: ['"Recalculating." It adds four minutes and a tone.', 'You ignore the sat-nav. It sulks for the rest of the day.'],
+        ctx: () => ctxFilter(['noMotor', 'school']), force: () => placePlayer('v1_1', 1, 120, 14), stale: filterStale,
+        yesFn: filterYes, tick: filterTick, maxAct: 22,
+        noFn: () => loseTime(4) },
+      { id: 13, key: 'uturnFilter', group: 'instruction', weight: 6,
+        title: 'Sign behind a lorry',
+        text: ev2 => `A parked lorry hides the sign: you are about to go ${dirWord(ev2.c.rel)} into ${ev2.c.xe.name}, which is restricted. Nip in and U-turn straight back out?`,
+        yes: 'Nip in and U-turn', no: 'Turn round before it',
+        why: 'Realising and U-turning just inside a restricted road', expect: FILTER_TYPES,
+        quips: ['You were inside for nine seconds. The camera needed one.', 'You realised and turned round. The camera realised first.', 'Entering is the offence. Leaving at once is just a gesture.'],
+        noQuips: ['You turn round in the mouth of the junction. Nobody has ever honked louder.', 'Three-point turn across a queue of traffic. A ten-point performance.'],
+        ctx: () => ctxFilter(FILTER_TYPES, true), force: () => placePlayer('v4_3', 1, 120, 14), stale: filterStale,
+        stage: ev2 => {
+          const c = ev2.c, xe = c.xe;
+          prop({ kind: 'lorry', edge: xe, d: c.xd, s: startOf(xe, c.xd).nh + 22, off: xe.hw + (xe.main ? -3 : 2), v: 0 });
+        },
+        yesFn: ev2 => { filterYes(ev2); autopilot({ v: 36 }); ev2.data.stage = 'in'; },
+        tick: ev2 => {
+          const P = player, c = ev2.c;
+          if (ev2.data.stage === 'in' && P.edge === c.xe && P.s > startOf(c.xe, P.d).nh + 24) {
+            ev2.data.stage = 'turning';
+            autopilot({ stopAt: P.s + 16, v: P.v, hold: .5, then: () => { forceUTurn(); ev2.data.stage = 'out'; autopilot({ v: 30, time: 1.2 }); } });
+          }
+          if (ev2.data.stage === 'in' && P.edge !== ev2.e && P.edge !== c.xe) return true;
+          return ev2.data.stage === 'out' && !P.auto;
+        },
+        noFn: ev2 => {
+          const P = player, c = here();
+          P.ind = null; syncIndicators();
+          autopilot({ stopAt: Math.min(P.s + 24, c.stop - 10 - P.len / 2), v: 30, hold: .6, then: () => { if (player.edge === ev2.e) forceUTurn(); } });
+          honk();
+          return loseTime(3);
+        },
+        tickNo: () => !player.auto },
+      { id: 14, key: 'followBox', group: 'instruction', weight: 6,
+        title: 'Follow the car ahead?',
+        text: 'Green light. The car in front is heading over the yellow box and there is room behind it. Probably.',
+        yes: 'Follow it through', no: 'Wait for a clear exit',
+        why: 'Following the car in front into a yellow box on green', expect: ['box'],
+        quips: ['The car in front stopped to let someone out. You did not see the car in front of the car in front.', 'There was room when you went in. Box junctions do not do "when".', 'Green light, clear-ish exit, £160.'],
+        noQuips: ['You wait on green. The driver behind makes a noise like a kettle.', 'The light goes red. You go nowhere. The horn behind you goes everywhere.'],
+        ctx: ctxBox, force: forceBox, stale: boxStale,
+        yesFn: boxStart, tick: ev2 => boxTick(ev2, e2 => blockExit(e2, 'car')),
+        noFn: () => { honk(); return loseTime(1); } },
+
+      // ----- Being careful -----
+      { id: 15, key: 'earlyLeft', group: 'careful', weight: 6,
+        title: 'Left turn coming',
+        text: 'Your left turn is coming up and the bus lane is empty. Get over now across the solid line, or wait for the dashed bit at the very end?',
+        yes: 'Get in lane early', no: 'Wait for the dashes',
+        why: 'Moving into the bus lane early to turn left', expect: ['busLane'],
+        quips: ['The line was solid. So were your intentions.', 'Forty metres early. The bus lane counts every one.', 'You indicated, checked your mirror and crossed a solid white line. Two out of three.'],
+        noQuips: ['A bus fills the dashed section. You miss the turn and go round the block.', 'You wait for the dashes. So does everyone behind you.'],
+        ctx: () => ctxBus(true), force: () => placePlayer('h3_4', 1, 100, 14),
+        watch: () => player.laneT === 0,
+        yesFn: () => { player.laneT = 0; player.lane = 0; player.ind = 'L'; syncIndicators(); },
+        tick: ev2 => ev2.t > 2.6 || player.busFined,
+        noFn: () => loseTime(3) },
+      { id: 16, key: 'phoneCall', group: 'careful', weight: 1,
+        title: 'Phone ringing',
+        text: ev2 => `Your phone is ringing. It could be the school. A hand-held call while driving is £200 and six points, so you could pull over. The only space is ${ev2.data.spot}.`,
+        yes: 'Pull over and answer', no: 'Let it ring',
+        why: 'Pulling over to take a call safely', expect: ['loading', 'stopRed'],
+        quips: ['It was a call about your car\'s extended warranty.', 'A hand-held phone is £200 and six points. Stopping to answer it is only £160. Bargain.', 'A civil enforcement officer materialised out of thin air.'],
+        noQuips: ['It was the school. They said they would call back. They did not.', 'Voicemail: "Hi, it is the dentist, you are running late." You are now.'],
+        ctx: () => ctxRoad(130, true), force: forceSide,
+        stage: ev2 => { kerbStage(ev2, kerbType(ev2.c, 'loading', 'stopRed')); ringTimer = 0; },
+        yesFn: ev2 => {
+          if (ev2.data.type === 'loading') ev2.data.onStill = e2 => { const c = e2.c; prop({ ceo: true, edge: c.e, d: c.d, s: e2.data.spotS + 22, off: c.e.hw + 6 }); bubbles.push({ x: player.x, y: player.y - 26, text: 'Is this loading, sir or madam?', t: 2, color: '#fff' }); };
+          ev2.data.wait = 1.8; kerbYes(ev2);
+        },
+        tick: kerbTick,
+        noFn: () => loseTime(3) },
+      { id: 17, key: 'dropParent', group: 'careful', weight: 1,
+        title: 'Mum in the passenger seat',
+        text: ev2 => `You are dropping your mum at the hairdresser. Her knees are bad and the door is right there, on ${ev2.data.spot}. Her blue badge is in her other handbag.`,
+        yes: 'Drop her at the door', no: 'Park round the corner',
+        why: 'Dropping an elderly parent at the door', expect: ['stopSchool', 'stopRed'],
+        quips: ['Mum got out in a stately forty seconds. The camera car needed four.', 'The hairdresser saw everything. So did the CCTV.', 'Being a good child costs £160. Children are expensive in every direction.'],
+        noQuips: ['Mum walks from round the corner. She will mention it every week for the rest of the year.', 'You park legally round the corner and walk her there. It takes ages.'],
+        ctx: () => ctxRoad(130, true), force: forceSide,
+        stage: ev2 => kerbStage(ev2, kerbType(ev2.c, 'stopSchool', 'stopRed')),
+        yesFn: ev2 => { ev2.data.hold = 3.8; ev2.data.wait = 2; ev2.data.onStill = () => bubbles.push({ x: player.x, y: player.y - 26, text: 'Mind the step, Mum', t: 2, color: '#fff' }); kerbYes(ev2); },
+        tick: kerbTick,
+        noFn: () => loseTime(4) },
+      { id: 18, key: 'amberBrake', group: 'careful', weight: 6,
+        title: 'Stale green',
+        text: 'The light ahead has been green for ages. If it changes, will you brake hard for the amber rather than chance it?',
+        yes: 'Brake for the amber', no: 'Keep going if it changes',
+        why: 'Braking hard for amber and stopping just over the line', expect: ['box', 'redLight'],
+        quips: ['You did the right thing at the amber. The box did the right thing for the council.', 'Rule 175: stop at amber unless it is unsafe. Rule £160: stop anywhere else.', 'Too far to stop behind the line. Too stopped to be out of the box.'],
+        noQuips: ['It stays green. You make it. Your passenger has stopped speaking to you.', 'You sail through. A cyclist delivers a short lecture on rule 175.'],
+        ctx: ctxAmber, force: () => { placePlayer('h4_4', 1, 40, 12); setLight(nodeAt('h4_4'), true, 'green'); },
+        window: ev2 => clamp((ev2.c.stop - 48 - ev2.c.front) / Math.max(ev2.c.P.v, 40), 2.5, 6),
+        stale: ev2 => here().front > ev2.c.stop - 46,
+        yesFn: ev2 => { ev2.data.stage = 'run'; autopilot({ v: Math.max(player.v, 16 / K) }); },
+        tick: ev2 => {
+          const P = player, c = ev2.c;
+          if (ev2.data.stage === 'run') {
+            if (P.edge !== ev2.e) return true;
+            if (here().front >= c.stop - 42) {
+              setLight(c.en, c.e.horiz, 'amber');
+              const target = c.e.L - c.en.nh + 9, dist = Math.max(10, target - P.s);
+              autopilot({ stopAt: target, v: P.v, dec: P.v * P.v / (2 * dist), hold: 2.4 });
+              ev2.data.stage = 'stop';
+            }
+            return false;
+          }
+          return !P.auto;
+        },
+        noFn: () => '' }
+    ];
+
+    // ----- Running an event -----
+    function startEvent(def, c) {
+      ev = { def, c, e: c.e, d: c.d, phase: 'choose', t: 0, window: 7, choice: null, physical: false, data: {}, fines: 0, at: clock };
+      if (def.kind) spawnSiren(def.kind);
+      if (def.stage) def.stage(ev);
+      ev.window = def.window ? def.window(ev) : 7;
+      lastEvId = def.id;
+      const text = typeof def.text === 'function' ? def.text(ev) : def.text;
+      $('evTitle').textContent = def.title;
+      $('evNum').textContent = `#${def.id} · ${EV_GROUPS[def.group]}`;
+      $('evText').textContent = text;
+      $('evYesTxt').textContent = def.yes;
+      $('evNoTxt').textContent = def.no;
+      $('evBar').style.transform = 'scaleX(1)';
+      const card = $('evCard');
+      card.classList.toggle('blue', !!def.kind);
+      card.hidden = false;
+      $('tickets').classList.add('busy');
+      trimTickets();
+      showBanner((def.kind ? '🚨 ' : '') + def.title, def.kind ? 'Blue lights in your mirror. Decide on the card.' : 'Decide on the card.', 2.2);
+      if (!def.kind) sfx.event();
+      announce(`${def.title}. ${text} Press 1 to ${def.yes.toLowerCase()}, or 2 to ${def.no.toLowerCase()}.`);
+    }
+
+    function chooseEvent(choice, physical, timedOut) {
+      if (!ev || ev.phase !== 'choose') return;
+      const def = ev.def;
+      ev.choice = choice; ev.physical = !!physical; ev.timedOut = !!timedOut;
+      ev.phase = 'act'; ev.t = 0;
+      $('evCard').hidden = true;
+      $('tickets').classList.remove('busy');
+      if (choice === 'yes') {
+        bubbles.push({ x: player.x, y: player.y - 26, text: 'Doing the decent thing…', t: 1.8, color: '#9be7a6' });
+        if (def.yesFn) def.yesFn(ev);
+        announce('You chose to ' + def.yes.toLowerCase() + '.');
+      } else {
+        const extra = def.noFn ? def.noFn(ev) || '' : '';
+        showBanner(timedOut ? def.title + ': too late to decide' : def.title, pick(def.noQuips) + extra, 3.6);
+        announce((timedOut ? 'Too late to decide. ' : '') + 'You chose to ' + def.no.toLowerCase() + '.');
+      }
+    }
+
+    function afterEvent() {
+      ev.phase = 'after'; ev.t = 0;
+      if (ev.choice === 'yes') sirenPass();
+      else if (evProps.some(p => p.siren && !p.dead)) {
+        sirenPass(player.edge.main ? -8 : -9);
+        const s = evProps.find(p => p.siren);
+        if (s) bubbles.push({ x: s.x, y: s.y - 18, text: 'squeezes past…', t: 1.6, color: '#9cc3ff' });
+      }
+    }
+
+    function endEvent() {
+      const def = ev.def;
+      eventLog.push({ id: def.id, key: def.key, title: def.title, group: def.group, choice: ev.choice, timedOut: !!ev.timedOut, at: ev.at, fined: ev.fines > 0 });
+      if (ev.choice === 'yes' && !ev.fines) showBanner('Got away with it', 'No ticket this time. The camera was looking the other way.', 2.6);
+      cleanupEvent();
+      evNextAt = clock + EV_GAP[0] + rand() * EV_GAP[1];
+    }
+
+    function cleanupEvent() {
+      if (ev && ev.data.blocker) { ev.data.blocker.state = 'leaving'; ev.data.blocker.t = 1.3; }
+      for (const s of stalls) if (s.temp && s.state === 'on') { s.state = 'leaving'; s.t = 1.3; }
+      for (const p of evProps) { if (p.siren && p.mode !== 'pass') p.dead = true; else if (!p.siren) p.fade = p.fade || .6; }
+      if (player) { player.auto = null; player.tuck = 0; }
+      $('evCard').hidden = true;
+      $('tickets').classList.remove('busy');
+      ev = null;
+    }
+
+    function pickEvent() {
+      const options = [];
+      for (const def of EVENTS) {
+        if (def.id === lastEvId) continue;
+        const c = def.ctx();
+        if (!c) continue;
+        const seen = eventLog.some(x => x.id === def.id);
+        options.push([def, c, def.weight * (seen ? 1 : 3)]);
+      }
+      if (!options.length) return null;
+      let r = rand() * options.reduce((a, o) => a + o[2], 0);
+      for (const o of options) if ((r -= o[2]) <= 0) return o;
+      return options[options.length - 1];
+    }
+
+    function updateEvents(dt) {
+      updateProps(dt);
+      if (!ev) {
+        evCheck -= dt;
+        if (evCheck <= 0 && clock >= evNextAt && clock < DAY_END - 25 && !pendingEnd && !player.auto && errandHold <= 0 && bannerTimer <= .4) {
+          evCheck = .5;
+          if (rand() < .6) { const o = pickEvent(); if (o) startEvent(o[0], o[1]); }
+        }
+        return;
+      }
+      ev.t += dt;
+      const def = ev.def;
+      if (ev.phase === 'choose') {
+        const left = ev.window - ev.t;
+        $('evBar').style.transform = `scaleX(${clamp(left / ev.window, 0, 1).toFixed(3)})`;
+        if (def.key === 'phoneCall') { ringTimer -= dt; if (ringTimer <= 0) { ringTimer = 1.6; sfx.ring(); } }
+        if (def.watch && ev.t > .3 && def.watch(ev)) chooseEvent('yes', true);
+        else if (player.edge !== ev.e || (def.stale && def.stale(ev)) || left <= 0) chooseEvent('no', false, true);
+      } else if (ev.phase === 'act') {
+        const fn = ev.choice === 'yes' ? def.tick : def.tickNo;
+        const done = fn ? fn(ev, dt) : ev.t > 1.2;
+        if (done || ev.t > (def.maxAct || 15)) afterEvent();
+      } else if (ev.phase === 'after') {
+        const sirens = evProps.some(p => p.siren && !p.dead);
+        if (ev.t > 5 || (ev.t > 1.4 && !sirens)) endEvent();
+      }
+    }
+
+    function forceEvent(id) {
+      const def = EVENTS.find(x => x.id === id || x.key === id);
+      if (!def) return false;
+      if (state === 'start' || state === 'over') startDay();
+      if (state === 'pause') resume();
+      if (ev) cleanupEvent();
+      evProps = [];
+      $('banner').hidden = true; bannerTimer = 0;
+      def.force();
+      const c = def.ctx();
+      if (!c) { console.warn('forceEvent(' + id + '): could not stage the situation'); return false; }
+      startEvent(def, c);
+      return true;
+    }
+
+    // ----- Drawing props -----
+    function drawProps(sirensToo) {
+      for (const p of evProps) {
+        if (p.decal || (!!p.siren !== sirensToo)) continue;
+        const [x, y, ang] = propPose(p);
+        p.x = x; p.y = y; p.ang = ang;
+        if (p.kind) { drawVehicle(p); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(x, y);
+        if (p.ped || p.ceo) {
+          ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(1.5, 1.5, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = p.ceo ? '#1d2230' : p.color; ctx.beginPath(); ctx.ellipse(0, 0, 3.4, 4.4, ang, 0, Math.PI * 2); ctx.fill();
+          if (p.ceo) { ctx.fillStyle = '#f5c518'; ctx.fillRect(-3.4, -.8, 6.8, 1.6); }
+          ctx.fillStyle = p.ceo ? '#1d2230' : '#f1d0b0'; ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, Math.PI * 2); ctx.fill();
+        } else if (p.cone) {
+          ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 1.3, 0, Math.PI * 2); ctx.fill();
+        } else if (p.divSign) {
+          ctx.fillStyle = '#6b6f78'; ctx.fillRect(-.8, 0, 1.6, 12);
+          ctx.fillStyle = '#f5c518'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
+          roundRect(ctx, -15, -9, 30, 18, 2); ctx.fill(); ctx.stroke();
+          ctx.rotate(p.ang);
+          ctx.fillStyle = '#111';
+          ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(2, -6); ctx.lineTo(2, -2.5); ctx.lineTo(-9, -2.5); ctx.lineTo(-9, 2.5); ctx.lineTo(2, 2.5); ctx.lineTo(2, 6); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawDecals() {
+      for (const p of evProps) {
+        if (!p.decal) continue;
+        const e = p.edge, hv = DIRV[headingOf(e, p.d)], hw = e.hw;
+        const [x, y] = edgePoint(e, p.d, p.s, 0);
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(x, y); ctx.rotate(Math.atan2(hv[1], hv[0]));
+        // Local frame: +x is forward, -y is the nearside kerb.
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (p.decal === 'asl') {
+          ctx.fillStyle = 'rgba(46,150,84,.85)'; ctx.fillRect(0, -hw, 22, hw);
+          ctx.fillStyle = '#fff'; ctx.fillRect(-1, -hw, 2, hw);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+          for (const cx of [8, 15]) { ctx.beginPath(); ctx.arc(cx, -hw / 2, 3, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(8, -hw / 2); ctx.lineTo(11, -hw / 2 - 4); ctx.lineTo(15, -hw / 2); ctx.stroke();
+        } else if (p.decal === 'zigzag') {
+          ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0, xx = -40; xx <= 40; xx += 6, i++) ctx.lineTo(xx, -hw + 1.5 + (i % 2) * 4);
+          ctx.stroke();
+          ctx.fillStyle = '#f5c518'; ctx.font = '900 5px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('SCHOOL KEEP CLEAR', 0, -hw + 10);
+        } else if (p.decal === 'busStop') {
+          ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 1.4; ctx.strokeRect(-28, -hw + 1, 56, 13);
+          ctx.fillStyle = '#f5c518'; ctx.font = '900 6px ui-sans-serif, system-ui, sans-serif'; ctx.fillText('BUS STOP', 0, -hw + 7.5);
+          ctx.fillStyle = '#d42027'; ctx.beginPath(); ctx.arc(0, -hw - 6, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else if (p.decal === 'loading') {
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.strokeRect(-28, -hw + 1, 56, 13); ctx.setLineDash([]);
+          ctx.fillStyle = '#fff'; ctx.font = '900 5.5px ui-sans-serif, system-ui, sans-serif'; ctx.fillText('LOADING ONLY', 0, -hw + 7.5);
+        } else if (p.decal === 'redRoute') {
+          ctx.fillStyle = '#d42027'; ctx.fillRect(-55, -hw + 1, 110, 1.6); ctx.fillRect(-55, -hw + 4, 110, 1.6);
+          ctx.fillStyle = '#fff'; ctx.font = '900 5.5px ui-sans-serif, system-ui, sans-serif'; ctx.fillText('RED ROUTE', 0, -hw + 10);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Blue lights: alternate on and off, or a steady glow for reduced-motion users.
+    function drawBlues(v, L, W) {
+      const bx = v.kind === 'police' ? -L * .05 : L * .18;
+      const steady = reduceMotion.matches;
+      const phase = Math.floor(performance.now() / 120) % 2;
+      for (const side of [-1, 1]) {
+        const on = steady || (side < 0) === (phase === 0);
+        ctx.fillStyle = on ? '#4d8dff' : '#1b2f66';
+        ctx.fillRect(bx - 1.6, side < 0 ? -W / 2 + 1.2 : 1, 3.2, W / 2 - 2.2);
+        if (on) {
+          const gy = side * W * .28;
+          const g = ctx.createRadialGradient(bx, gy, 0, bx, gy, steady ? 13 : 16);
+          g.addColorStop(0, steady ? 'rgba(77,141,255,.35)' : 'rgba(77,141,255,.55)');
+          g.addColorStop(1, 'rgba(77,141,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(bx, gy, steady ? 13 : 16, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
     // ---------- Main update ----------
     function update(dt) {
       clock += dt * TIME_RATE;
@@ -1416,6 +2379,8 @@
       for (const v of vehicles) if (v !== player) updateAI(v, dt);
       rebuildOccupancy();
       updatePlayer(dt);
+      updateEvents(dt);
+      updateTickets(dt);
 
       for (const b of bubbles) { b.t -= dt; b.y -= dt * 14; }
       bubbles = bubbles.filter(b => b.t > 0);
@@ -1851,7 +2816,7 @@
       const L = v.len, W = v.wid;
       ctx.save();
       ctx.translate(x, y); ctx.rotate(ang);
-      if (v.stall) ctx.globalAlpha = v.alpha;
+      if (v.alpha != null) ctx.globalAlpha = v.alpha;
       if (v.kind === 'cyclist') {
         ctx.fillStyle = '#222'; ctx.fillRect(-4.5, -.8, 9, 1.6);
         ctx.fillStyle = v.color; ctx.beginPath(); ctx.ellipse(0, 0, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
@@ -1880,6 +2845,27 @@
         ctx.fillStyle = 'rgba(255,255,255,.16)';
         ctx.fillRect(-L * .22, -W / 2 + 1.5, L * .32, W - 3);
         if (v.kind === 'taxi') { ctx.fillStyle = '#ffcf3f'; ctx.fillRect(-1.5, -2, 3, 4); }
+        if (v.kind === 'ambulance' || v.kind === 'police') {
+          // High-visibility checks along both sides.
+          const cols = v.kind === 'ambulance' ? ['#2f9a47', '#e6ea3c'] : ['#1f4fb8', '#f5c518'];
+          for (let i = 0, x = -L / 2 + 1; x < L / 2 - 2; x += 3.5, i++) {
+            ctx.fillStyle = cols[i % 2];
+            ctx.fillRect(x, -W / 2, 3.5, 2.2); ctx.fillRect(x, W / 2 - 2.2, 3.5, 2.2);
+          }
+        }
+        if (v.kind === 'fire') {
+          ctx.strokeStyle = '#d9d9d9'; ctx.lineWidth = .9;
+          ctx.beginPath(); ctx.moveTo(-L / 2 + 3, -2.5); ctx.lineTo(L / 2 - 10, -2.5); ctx.moveTo(-L / 2 + 3, 2.5); ctx.lineTo(L / 2 - 10, 2.5);
+          for (let x = -L / 2 + 5; x < L / 2 - 10; x += 3.5) { ctx.moveTo(x, -2.5); ctx.lineTo(x, 2.5); }
+          ctx.stroke();
+        }
+        if (v.siren) drawBlues(v, L, W);
+      }
+      if (v.flashLights && (reduceMotion.matches || Math.floor(performance.now() / 220) % 2 === 0)) {
+        ctx.fillStyle = 'rgba(255,250,210,.9)';
+        for (const yy of [-W / 2 + 2.5, W / 2 - 2.5]) { ctx.beginPath(); ctx.arc(L / 2 + 1, yy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = 'rgba(255,250,210,.25)';
+        ctx.beginPath(); ctx.arc(L / 2 + 8, 0, 10, 0, Math.PI * 2); ctx.fill();
       }
       // Lights.
       if (v.braking || (v.v < .5 && v.kind !== 'cyclist' && !v.stall)) {
@@ -1892,7 +2878,7 @@
         if (v.stall || (v === player && (player.ind === 'L' || (player.locked && player.next && player.next.D === LEFT[headingOf(player.edge, player.d)])))) {
           ctx.fillRect(L / 2 - 2.5, -W / 2 - .6, 2.6, 2); ctx.fillRect(-L / 2, -W / 2 - .6, 2.6, 2);
         }
-        if (v.stall || (v === player && (player.ind === 'R' || (player.locked && player.next && player.next.D === RIGHT[headingOf(player.edge, player.d)])))) {
+        if (v.stall || v.blinkR || (v === player && (player.ind === 'R' || (player.locked && player.next && player.next.D === RIGHT[headingOf(player.edge, player.d)])))) {
           ctx.fillRect(L / 2 - 2.5, W / 2 - 1.4, 2.6, 2); ctx.fillRect(-L / 2, W / 2 - 1.4, 2.6, 2);
         }
       }
@@ -1931,6 +2917,7 @@
       ctx.translate(-camX, -camY);
       drawBlocks(vx0, vy0, vx1, vy1);
       drawRoads(vx0, vy0, vx1, vy1);
+      drawDecals();
       const pin = drawErrand();
       for (const s of stalls) if (s.state !== 'off') drawVehicle(s);
       for (const v of vehicles) {
@@ -1938,7 +2925,9 @@
         if (v.x < vx0 - 60 || v.x > vx1 + 60 || v.y < vy0 - 60 || v.y > vy1 + 60) continue;
         drawVehicle(v);
       }
+      drawProps(false);
       drawVehicle(player);
+      drawProps(true);
       drawFurniture(vx0, vy0, vx1, vy1);
       for (const b of bubbles) {
         ctx.globalAlpha = Math.min(1, b.t * 1.5);
@@ -2091,29 +3080,104 @@
       bannerTimer = secs;
     }
 
-    function showTicket(o, detail, where) {
-      const wrap = $('tickets');
+    // Penalty cards: pay (the 14-day discount) or appeal. Undecided cards are paid when they time out.
+    let ticketCards = [];
+    function showTicket(o, detail, where, fine) {
+      const wrap = $('ticketList');
       const el = document.createElement('div');
       el.className = 'ticket' + (o.fpn ? ' fpn' : '');
       const facts = FACTS.filter(f => f.tag === o.fact);
       const fact = facts.length ? pick(facts) : pick(FACTS.filter(f => f.tag === 'any'));
+      const def = fine.ev ? EVENTS.find(x => x.id === fine.ev) : null;
       const head = document.createElement('div'); head.className = 't-head';
       head.innerHTML = `<span>${o.fpn ? 'FIXED PENALTY NOTICE' : 'PENALTY CHARGE NOTICE'}</span><span>No. KR${ticketNo}</span>`;
       const amt = document.createElement('div'); amt.className = 't-amt';
       amt.textContent = o.fpn ? `${money(o.fee)} + ${o.pts} points` : `${money(o.fee)} · code ${o.code}`;
       const name = document.createElement('div'); name.className = 't-name';
       name.textContent = o.name + (detail ? ` (${detail.trim()} mph)` : '') + ' — ' + where + ', ' + fmt(clock);
-      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(o.quips);
+      const parts = [head, amt, name];
+      if (def) {
+        const why = document.createElement('div'); why.className = 't-why';
+        why.textContent = `Event #${def.id}: ${def.why}.` + (fine.emerg ? ' Dashcam has the ' + { ambulance: 'ambulance', fire: 'fire engine', police: 'police car' }[def.kind] + ' on record.' : '');
+        parts.push(why);
+      }
+      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : o.quips);
       const small = document.createElement('div'); small.className = 't-small';
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : PCN_SMALL;
       const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
-      el.append(head, amt, name, quip, small, f);
+      const acts = document.createElement('div'); acts.className = 't-acts';
+      const card = { el, fine, acts, life: 8, out: false };
+      const mk = (cls, label, key, choice) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 't-btn ' + cls;
+        b.innerHTML = `<span></span><kbd>${key}</kbd>`;
+        b.firstChild.textContent = label;
+        b.addEventListener('pointerdown', e => { e.preventDefault(); decideTicket(card, choice); });
+        b.addEventListener('click', e => { if (e.detail === 0) decideTicket(card, choice); });
+        return b;
+      };
+      acts.append(
+        mk('pay', o.fpn ? `Accept ${money(o.fee)} + ${o.pts} pts` : `Pay ${money(o.fee / 2)} now`, 'N', 'pay'),
+        mk('appeal', 'Yes, I\'ll appeal', 'Y', 'appeal'));
+      parts.push(quip, small, f, acts);
+      el.append(...parts);
       wrap.prepend(el);
-      while (wrap.children.length > 2) wrap.lastChild.remove();
-      setTimeout(() => el.classList.add('out'), 4200);
-      setTimeout(() => el.remove(), 4700);
+      ticketCards.push(card);
+      trimTickets();
     }
 
+    function trimTickets() {
+      const max = ev && ev.phase === 'choose' ? 1 : 2;
+      while (ticketCards.filter(c => !c.out).length > max) {
+        const old = ticketCards.find(c => !c.out);
+        old.life = 0; old.out = true;
+        if (!old.fine.appeal) old.fine.appeal = 'paid';
+        old.el.remove();
+      }
+    }
+
+    function decideTicket(card, choice) {
+      const f = card.fine;
+      if (!card || f.appeal || card.out) return;
+      const o = OFFENCES[f.type];
+      f.appeal = choice === 'appeal' ? 'pending' : 'paid';
+      card.acts.innerHTML = '';
+      const stamp = document.createElement('div');
+      stamp.className = 't-stamp' + (choice === 'appeal' ? ' appeal' : '');
+      stamp.textContent = choice === 'appeal'
+        ? (o.fpn ? 'Contested: see you in court. Decided at the end of the day.' : 'Appeal lodged. 14-day discount gone. Decided at the end of the day.')
+        : (o.fpn ? `Accepted: ${money(o.fee)} and ${o.pts} points` : `Paid within 14 days: ${money(o.fee / 2)}`);
+      card.acts.append(stamp);
+      card.life = Math.min(card.life, 1.8);
+      announce(choice === 'appeal' ? 'Appeal lodged. It will be decided at the end of the day.' : 'Penalty accepted.');
+    }
+
+    function decideNewest(choice) {
+      for (let i = ticketCards.length - 1; i >= 0; i--) {
+        const c = ticketCards[i];
+        if (!c.out && !c.fine.appeal) { decideTicket(c, choice); return true; }
+      }
+      return false;
+    }
+
+    function updateTickets(dt) {
+      // Penalty cards wait while an event card needs a decision (on short screens they are hidden meanwhile).
+      if (ev && ev.phase === 'choose') return;
+      for (const c of ticketCards) {
+        c.life -= dt;
+        if (c.life <= 0 && !c.out) {
+          c.out = true;
+          if (!c.fine.appeal) c.fine.appeal = 'paid';
+          c.el.classList.add('out');
+        }
+      }
+      ticketCards = ticketCards.filter(c => {
+        if (c.out && c.life < -.45) { c.el.remove(); return false; }
+        return true;
+      });
+    }
+
+    const offLabel = t => t === 'busGate' ? 'bus gate or filter PCN' : t === 'redLight' ? 'red light FPN' : t === 'speed' ? 'speeding FPN' : t === 'asl' ? 'cycle box FPN' : 'PCN code ' + OFFENCES[t].code;
     function buildRulebook() {
       const rows = [
         ['box', 'Yellow box junction', 'Never stop on the yellow criss-cross. Wait before it until your exit is clear — even if the light is green and everyone behind you is honking.', 'box'],
@@ -2127,6 +3191,11 @@
         ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: wait for oncoming traffic. A blue square means you have priority.', 'oncoming'],
         ['limit20', '20 mph (and one 30)', 'Cameras trigger at 10% + 2 mph over the limit. A mobile camera van moves around during the day.', 'speed'],
         ['redLight', 'Red lights', 'Cross the stop line on red and the camera flashes. Amber is fine.', 'redLight'],
+        ['asl', 'Advanced stop line (cycle box)', 'On red, stop at the first white line. The green box beyond it is for cycles, even when an ambulance would like you in it.', 'asl'],
+        ['noStopping', 'Red route or clearway', 'Double red lines and this sign mean no stopping at any time: not to answer the phone, not to drop off your mum.', 'stopRed'],
+        ['schoolKeep', 'School keep clear', 'Yellow zig-zags outside a school: no stopping, even for a moment, even to be nice.', 'stopSchool'],
+        ['busStop', 'Bus stop clearway', 'The yellow box at a bus stop is for buses. Tucking in to let traffic pass counts as stopping.', 'stopBus'],
+        ['loading', 'Loading bay', 'Loading only. Taking a phone call is not loading. Cameras cannot enforce this one, but a civil enforcement officer will be along.', 'loading'],
         ['access', 'Except for access', 'Looks scary, cannot be enforced by camera. You are probably fine. Probably.', null]
       ];
       $('ruleList').innerHTML = rows.map(([sign, title, text, off]) => {
@@ -2135,12 +3204,73 @@
         return `<li>${signSvg(sign, 'aria-hidden="true"')}<div><b>${title}</b><span>${text}</span></div><div class="fee">${fee}</div></li>`;
       }).join('');
       $('factList').innerHTML = FACTS.map(f => `<li>${f.text}</li>`).join('');
+      $('vehList').innerHTML = [
+        ['ambulance', 'Ambulance', 'Comes up behind you with blue lights and a siren, and needs you out of the way. Its crew are on your dashcam, which helps at appeal.'],
+        ['fire', 'Fire engine', 'Big, red and in a hurry. The space it needs is usually a bus lane.'],
+        ['police', 'Police car', 'Wants a gap. The gap is usually a yellow box.']
+      ].map(([sign, title, text]) => `<li>${signSvg(sign, 'aria-hidden="true"')}<div><b>${title}</b><span>${text}</span></div><div class="fee">rule 219<small>let them pass</small></div></li>`).join('');
+      $('eventList').innerHTML = Object.keys(EV_GROUPS).map(g => `<li><b>${EV_GROUPS[g]}:</b> ` +
+        EVENTS.filter(x => x.group === g).map(x => `${x.id}. ${x.why} <i>(${x.expect.filter(t => !FILTER_TYPES.includes(t) || t === 'busGate').map(offLabel).join(' or ')})</i>`).join('; ') + '.</li>').join('');
     }
 
     // ---------- End of day ----------
+    // ---------- Appeals ----------
+    // Council PCNs: appealing loses the 14-day discount. Won = £0, lost = full £160, escalated = £240.
+    // Police FPNs: dropped (£0), awareness course (£95, no points) or court (£400 and the points).
+    const APPEAL_ODDS = { emergency: .75, instruction: .45, polite: .3, careful: .25, none: .06 };
+    const COURSE_FEE = 95, COURT_COST = 400;
+    const APPEAL_LINES = {
+      wonEmerg: ['Adjudicator: "The appellant was making way for an emergency vehicle, which is on the dashcam. The council\'s case was a photograph and optimism." Allowed.',
+        'Allowed. The adjudicator watched the dashcam twice and asked the council whether it had ever met an ambulance.'],
+      won: ['Allowed. The adjudicator described the council\'s evidence as "brave".', 'The council did not contest. It has seven million others to get through.',
+        'Allowed: the signage was, to quote the photographs, mostly a tree.'],
+      lost: ['Refused. Being nice is not an exemption under the Traffic Management Act 2004.', 'Adjudicator: "I accept the appellant meant well. The camera does not do meaning well."',
+        'Refused. The tribunal enjoyed your dashcam footage. They have kept a copy.'],
+      escalated: ['Lost at tribunal, and the reminder went to your old address. Charge certificate: £240.', 'Refused, then the payment deadline slipped past while you drafted a strongly worded letter. £240.'],
+      nfa: ['Police: "Dashcam reviewed. No further action. Thank you for not obstructing the paramedics."', 'The prosecutor read your letter and quietly dropped it.'],
+      course: ['Offered a driver awareness course: four hours on a video call learning that red means stop. £95, no points.', 'Awareness course instead: £95 and a certificate nobody will ask to see.'],
+      court: ['Magistrates: guilty. Fine, costs and victim surcharge come to £400, plus the points. The usher wished you a fine day.', 'Court: the bench was sympathetic and fined you anyway. £400 and the points.']
+    };
+
+    function resolveAppeals() {
+      let total = 0, pts = 0, count = 0, won = 0, net = 0, ptsSaved = 0;
+      for (const f of fines) {
+        if (!f.appeal) f.appeal = 'paid';
+        const o = OFFENCES[f.type];
+        if (f.appeal === 'pending' && !f.outcome) {
+          const grp = f.group || 'none';
+          if (o.fpn) {
+            const [nfa, course] = grp === 'emergency' ? (f.type === 'speed' ? [.35, .4] : [.6, .25]) : grp !== 'none' ? [.2, .4] : [.04, .36];
+            const r = rand();
+            f.outcome = r < nfa ? 'nfa' : r < nfa + course ? 'course' : 'court';
+            f.final = { nfa: 0, course: COURSE_FEE, court: COURT_COST }[f.outcome];
+            f.finalPts = f.outcome === 'court' ? o.pts : 0;
+            f.line = pick(APPEAL_LINES[f.outcome]);
+          } else {
+            const win = rand() < APPEAL_ODDS[grp];
+            f.outcome = win ? 'won' : rand() < .2 ? 'escalated' : 'lost';
+            f.final = win ? 0 : f.outcome === 'escalated' ? o.fee * 1.5 : o.fee;
+            f.finalPts = 0;
+            f.line = pick(APPEAL_LINES[win ? (f.emerg ? 'wonEmerg' : 'won') : f.outcome]);
+          }
+        }
+        if (f.outcome) {
+          count++;
+          if (f.final === 0) won++;
+          // Compared with paying promptly: the 14-day discount for a PCN, the FPN as issued.
+          net += (o.fpn ? o.fee : o.fee / 2) - f.final;
+          ptsSaved += f.pts - f.finalPts;
+          total += f.final; pts += f.finalPts;
+        } else { total += f.fee; pts += f.pts; }
+      }
+      return { total, points: pts, count, won, net, ptsSaved };
+    }
+
     function endDay(reason) {
       if (state === 'over') return;
       state = 'over';
+      if (ev) cleanupEvent();
+      evProps = [];
       input.gas = input.brake = false;
       const onTime = errandLog.filter(x => !x.late).length;
       const titleEl = $('overTitle'), tag = $('overTag');
@@ -2157,39 +3287,65 @@
         titleEl.textContent = 'Day done';
         $('overReason').textContent = 'You made it home. The council has already spent your contribution.';
       }
-      $('repFines').textContent = money(totalFine);
-      $('repPoints').textContent = String(points);
+      const ap = resolveAppeals();
+      $('repFines').textContent = money(ap.total);
+      $('repFinesLbl').textContent = ap.count ? 'After appeals' : 'Fines';
+      $('repPoints').textContent = String(ap.points);
       $('repErrands').textContent = `${onTime}/${ERRANDS.length}`;
       let verdict;
-      if (reason === 'ban') verdict = 'Verdict: disqualified driver. The council will miss you.';
-      else if (totalFine === 0 && points === 0) verdict = reason === 'done' ? 'Verdict: a perfect day. The council has opened an investigation into you.' : 'Verdict: no fines — but you did not finish. Suspiciously careful.';
-      else if (totalFine <= 320) verdict = 'Verdict: model citizen (mostly). A small donation to local services.';
-      else if (totalFine <= 800) verdict = 'Verdict: valued contributor. You paid for a new camera pole.';
-      else if (totalFine <= 1500) verdict = 'Verdict: a line item in the council budget.';
+      if (reason === 'ban') verdict = ap.points < 12 ? 'Verdict: disqualified on the day. The tribunal gave some points back next month. Too late.' : 'Verdict: disqualified driver. The council will miss you.';
+      else if (ap.total === 0 && ap.points === 0) verdict = totalFine > 0 ? 'Verdict: every penalty overturned. The council has hired a lawyer to look into you.' : reason === 'done' ? 'Verdict: a perfect day. The council has opened an investigation into you.' : 'Verdict: no fines, but you did not finish. Suspiciously careful.';
+      else if (ap.total <= 320) verdict = 'Verdict: model citizen (mostly). A small donation to local services.';
+      else if (ap.total <= 800) verdict = 'Verdict: valued contributor. You paid for a new camera pole.';
+      else if (ap.total <= 1500) verdict = 'Verdict: a line item in the council budget.';
       else verdict = 'Verdict: the council is naming a bus gate after you.';
+      if (ap.count) verdict += ap.net > 0 ? ` Appealing saved you ${money(ap.net)}.` : ap.net < 0 ? ` Appealing cost you an extra ${money(-ap.net)}. Principles are expensive.` : ' Appealing broke even. Character-building.';
       $('repVerdict').textContent = verdict;
-      const pcn = fines.filter(f => !OFFENCES[f.type].fpn);
-      const pcnTotal = pcn.reduce((a, f) => a + f.fee, 0);
-      $('repPay').textContent = pcn.length
-        ? `Pay your ${pcn.length} penalty charge${pcn.length > 1 ? 's' : ''} within 14 days: ${money(pcnTotal / 2)}. Ignore them: ${money(pcnTotal * 1.5)}.`
+      const unPcn = fines.filter(f => !f.outcome && !OFFENCES[f.type].fpn);
+      const unPcnTotal = unPcn.reduce((a, f) => a + f.fee, 0);
+      const fpnTotal = fines.filter(f => !f.outcome && OFFENCES[f.type].fpn).reduce((a, f) => a + f.fee, 0);
+      const apTotal = fines.filter(f => f.outcome).reduce((a, f) => a + f.final, 0);
+      const bits = [];
+      if (unPcn.length) bits.push(`Pay your ${unPcn.length} penalty charge${unPcn.length > 1 ? 's' : ''} within 14 days: ${money(unPcnTotal / 2)} (ignore them: ${money(unPcnTotal * 1.5)}).`);
+      if (fpnTotal) bits.push(`Fixed penalties: ${money(fpnTotal)}.`);
+      if (ap.count) bits.push(`Appeal outcomes: ${money(apTotal)}.`);
+      if (bits.length) bits.push(`Cheapest possible bill today: ${money(unPcnTotal / 2 + fpnTotal + apTotal)}.`);
+      $('repPay').textContent = bits.join(' ');
+      const apEl = $('repAppeal');
+      apEl.hidden = !ap.count;
+      if (ap.count) {
+        apEl.textContent = `Appeals: ${ap.won} won, ${ap.count - ap.won} lost or part-lost. Compared with paying promptly, appealing ${ap.net >= 0 ? 'saved you' : 'cost you'} ${money(Math.abs(ap.net))}` +
+          (ap.ptsSaved ? ` and ${ap.ptsSaved} points` : '') + '.';
+        apEl.classList.toggle('won', ap.net > 0);
+      }
+      const deeds = eventLog.filter(x => x.choice === 'yes');
+      const dEl = $('repDeeds');
+      dEl.hidden = !eventLog.length;
+      dEl.textContent = eventLog.length
+        ? `Good deeds today: ${deeds.length} of ${eventLog.length}. Punished for ${deeds.filter(x => x.fined).length}. ` + (deeds.length && deeds.every(x => x.fined) ? 'No good deed went unpunished.' : deeds.length ? 'Some went unnoticed. Do not tell the council.' : 'You refused every one. Legally spotless, morally a work in progress.')
         : '';
       const log = $('repLog');
       log.innerHTML = '';
       for (const f of fines) {
         const li = document.createElement('li');
         const span = document.createElement('span');
-        span.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}`;
+        span.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}` + (f.ev ? ` · event #${f.ev}` : '');
         const b = document.createElement('b');
-        b.textContent = money(f.fee) + (f.pts ? ` +${f.pts}` : '');
+        if (f.outcome) {
+          const was = document.createElement('s'); was.textContent = money(f.fee);
+          b.append(was, document.createTextNode(money(f.final) + (f.finalPts ? ` +${f.finalPts}` : '')));
+          if (f.final === 0) b.classList.add('won');
+        } else b.textContent = money(f.fee) + (f.pts ? ` +${f.pts}` : '');
         li.append(span, b);
+        if (f.outcome) { const em = document.createElement('em'); em.textContent = f.line; li.append(em); }
         log.append(li);
       }
-      // Personal best: finish every errand with the smallest bill.
+      // Personal best: finish every errand with the smallest bill, counted after appeals.
       if (reason === 'done') {
         let best = null;
         try { best = JSON.parse(store.get('fineday-best') || 'null'); } catch (e) { best = null; }
-        if (!best || totalFine < best.fines || (totalFine === best.fines && onTime > best.onTime)) {
-          store.set('fineday-best', JSON.stringify({ fines: totalFine, points, onTime }));
+        if (!best || ap.total < best.fines || (ap.total === best.fines && onTime > best.onTime)) {
+          store.set('fineday-best', JSON.stringify({ fines: ap.total, points: ap.points, onTime, appealed: ap.count }));
         }
       }
       $('overOverlay').hidden = false;
@@ -2201,7 +3357,7 @@
       let best = null;
       try { best = JSON.parse(store.get('fineday-best') || 'null'); } catch (e) { best = null; }
       const el = $('startBest');
-      if (best) { el.hidden = false; el.textContent = `Your best full day: ${money(best.fines)} in fines, ${best.onTime}/${ERRANDS.length} errands on time.`; }
+      if (best) { el.hidden = false; el.textContent = `Your best full day: ${money(best.fines)} in fines after appeals, ${best.onTime}/${ERRANDS.length} errands on time.`; }
       else el.hidden = true;
     }
 
@@ -2234,7 +3390,9 @@
       kaching() { tone(2200, .05, 'square', .05); tone(1318, .12, 'triangle', .14, .05); tone(1760, .35, 'triangle', .12, .12); },
       honk() { tone(370, .3, 'square', .05); tone(466, .3, 'square', .04); },
       tick(v = 1) { tone(2400, .015, 'square', .02 * v); },
-      done() { tone(660, .12, 'triangle', .12); tone(880, .12, 'triangle', .12, .1); tone(1320, .25, 'triangle', .12, .2); }
+      done() { tone(660, .12, 'triangle', .12); tone(880, .12, 'triangle', .12, .1); tone(1320, .25, 'triangle', .12, .2); },
+      event() { tone(784, .14, 'sine', .1); tone(1046, .22, 'sine', .1, .14); },
+      ring() { for (let i = 0; i < 4; i++) { tone(1318, .07, 'square', .03, i * .1); tone(1568, .07, 'square', .03, i * .1 + .05); } }
     };
     function syncSound() {
       $('soundBtn').setAttribute('aria-pressed', String(!muted));
@@ -2248,7 +3406,7 @@
       resetWorld();
       camX = camY = 0;
       ['startOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
-      $('tickets').innerHTML = '';
+      $('ticketList').innerHTML = '';
       state = 'play';
       audio();
       syncIndicators();
@@ -2312,6 +3470,8 @@
     tapButton('laneBtn', switchLane);
     tapButton('uturnBtn', doUTurn);
     tapButton('limiterBtn', () => { if (state === 'play') setLimiter(!limiter); });
+    tapButton('evYes', () => { if (state === 'play') chooseEvent('yes'); });
+    tapButton('evNo', () => { if (state === 'play') chooseEvent('no'); });
 
     $('playBtn').addEventListener('click', startDay);
     $('againBtn').addEventListener('click', startDay);
@@ -2336,6 +3496,8 @@
       if (k === 'm' || k === 'M') { $('soundBtn').click(); return; }
       if (state !== 'play') return;
       if (e.target && e.target.closest && e.target.closest('a, button') && (k === 'Enter' || k === ' ')) return;
+      if (!e.repeat && (k === '1' || k === '2') && ev && ev.phase === 'choose') { chooseEvent(k === '1' ? 'yes' : 'no'); e.preventDefault(); return; }
+      if (!e.repeat && (k === 'y' || k === 'Y' || k === 'n' || k === 'N')) { if (decideNewest(k === 'y' || k === 'Y' ? 'appeal' : 'pay')) e.preventDefault(); return; }
       if (k === 'ArrowUp' || k === 'w' || k === 'W') { input.gas = true; e.preventDefault(); }
       else if (k === 'ArrowDown' || k === 's' || k === 'S') { input.brake = true; e.preventDefault(); }
       else if (e.repeat) return;
@@ -2377,7 +3539,18 @@
     $('playBtn').focus({ preventScroll: true });
 
     // Small debug hook for automated checks.
-    window.__fineDay = { get state() { return state; }, get player() { return player; }, get fines() { return fines; }, get clock() { return clock; }, set clock(v) { clock = v; }, E, input, issue, startDay };
+    window.__fineDay = {
+      get state() { return state; }, get player() { return player; }, get fines() { return fines; }, get clock() { return clock; }, set clock(v) { clock = v; }, E, input, issue, startDay,
+      // "Doing the right thing" events and appeals.
+      events: EVENTS.map(x => ({ id: x.id, key: x.key, group: x.group, title: x.title, vehicle: x.kind || null, expect: x.expect.slice() })),
+      forceEvent, choose: c => chooseEvent(c === 'no' ? 'no' : 'yes'),
+      get event() { return ev ? { id: ev.def.id, key: ev.def.key, phase: ev.phase, choice: ev.choice, t: ev.t, window: ev.window, fines: ev.fines } : null; },
+      get eventLog() { return eventLog; }, get nextEventAt() { return evNextAt; }, set nextEventAt(v) { evNextAt = v; },
+      get props() { return evProps; }, get stalls() { return stalls; },
+      get tickets() { return ticketCards.map(c => ({ type: c.fine.type, appeal: c.fine.appeal, out: c.out })); },
+      appeal: () => decideNewest('appeal'), pay: () => decideNewest('pay'),
+      resolveAppeals, endDay: r => endDay(r || 'done'), get lightClock() { return lightClock; }
+    };
   })();
   </script>
   <script>
