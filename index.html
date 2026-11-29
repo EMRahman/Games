@@ -413,6 +413,7 @@
     .art-lava { --card-bg: radial-gradient(circle at 50% 85%, #8a2a0c, #1e0905 72%); }
     .art-glowfly { --card-bg: radial-gradient(circle at 35% 55%, #3a3470, #0a0b1c 72%); }
     .art-hedgehop { --card-bg: radial-gradient(circle at 50% 45%, #22506a, #0b1820 72%); }
+    .art-waddle { --card-bg: radial-gradient(circle at 50% 45%, #3f7a35, #10200d 72%); }
     .art-snail { --card-bg: radial-gradient(circle at 45% 50%, #2c5434, #0b170f 72%); }
 
     /* Inline SVG card scenes: a 300 × 150 viewBox, centred and scaled to fit the art box. */
@@ -457,6 +458,9 @@
       .hh-hog, .hh-car { transform-box: view-box; }
       .game-card:is(:hover, :focus-visible) .hh-hog { animation: fl-hop .45s ease-in-out infinite alternate; }
       .game-card:is(:hover, :focus-visible) .hh-car { animation: hh-drive 1.6s linear infinite alternate; }
+      .ww-duck, .ww-car { transform-box: view-box; }
+      .game-card:is(:hover, :focus-visible) .ww-duck { animation: fl-hop .4s ease-in-out infinite alternate; }
+      .game-card:is(:hover, :focus-visible) .ww-car { animation: hh-drive 1.4s linear infinite alternate; }
       @keyframes hh-drive { to { transform: translateX(60px); } }
       @keyframes st-crawl { to { transform: translateX(8px); } }
       @keyframes fl-bubble { to { transform: translateY(-5px) scale(1.25); } }
@@ -746,6 +750,7 @@
     <symbol id="qi-glowfly" viewBox="0 0 24 24"><rect x="15" y="1" width="6" height="7" fill="#3fd4bd"/><rect x="15" y="16" width="6" height="7" fill="#3fd4bd"/><circle cx="9" cy="12" r="7" fill="#ffe680" fill-opacity=".28"/><ellipse cx="7" cy="9" rx="2.6" ry="4" fill="#d2e6ff" fill-opacity=".8" transform="rotate(-35 7 9)"/><ellipse cx="6.5" cy="13" rx="3.4" ry="2.8" fill="#fff3a8"/><ellipse cx="10" cy="12.4" rx="2.8" ry="2.3" fill="#2d2a44"/><circle cx="12.6" cy="12" r="1.9" fill="#e2584f"/></symbol>
     <symbol id="qi-snail_trail" viewBox="0 0 24 24"><path d="M3 3h18v18H3z" fill="#2a4a2e"/><path d="M3 3h18v18H3zM9 3v8M15 9v12M3 15h7" fill="none" stroke="#6bbf59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 4.5c-1.6-.9-2.6.7-1.3 2.4 1.3-1.7 2.9-1.7 1.3-2.4z" fill="#e8303f"/><ellipse cx="7" cy="18.5" rx="3.8" ry="1.5" fill="#d9e8a0"/><circle cx="6" cy="17.3" r="2.4" fill="#f2a23c" stroke="#7a3f10" stroke-width=".8"/><path d="M10 18l1.5-1.8" stroke="#a7bb67" stroke-width=".9"/></symbol>
     <symbol id="qi-hedgehop" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="7" rx="1.5" fill="#22809f"/><rect x="4" y="4" width="9" height="3.4" rx="1.7" fill="#7a4d2a"/><rect x="2" y="15" width="20" height="7" rx="1.5" fill="#3a3d46"/><rect x="13" y="16.5" width="7" height="4" rx="1.2" fill="#e84a5f"/><path d="M6.5 14.5l-1.4-2.6 2.4.3.3-2.8 2 1.6 1.2-2.8 1.2 2.8 2-1.6.3 2.8 2.4-.3-1.4 2.6z" fill="#5b3a20"/><ellipse cx="12" cy="13.6" rx="4.2" ry="3.2" fill="#8a5a35"/><ellipse cx="12" cy="10.6" rx="2.2" ry="2.2" fill="#f1d6ae"/><circle cx="12" cy="8.7" r=".8" fill="#1b120b"/></symbol>
+    <symbol id="qi-waddle_way" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="6" fill="#8fd46a"/><rect x="2" y="8" width="20" height="7" fill="#53565f"/><rect x="2" y="15" width="20" height="7" fill="#4fb6e6"/><rect x="4" y="17" width="9" height="3" fill="#a8754a"/><rect x="14" y="9.5" width="6" height="3.5" fill="#ef5a4c"/><rect x="15" y="9.5" width="4" height="1.4" fill="#ff8a7e"/><rect x="7" y="4" width="6" height="5" fill="#ffe066"/><rect x="7" y="9" width="6" height="1.5" fill="#f2c12e"/><rect x="8.5" y="1.5" width="3" height="3" fill="#ffe066"/><rect x="9.3" y="4.4" width="1.4" height="1.2" fill="#ff9a2e"/><rect x="5.5" y="3.4" width="1.6" height="3" fill="#5cb34f"/></symbol>
     <symbol id="qi-iron_routes" viewBox="0 0 24 24"><path d="M4.5 18L12 7.5L19.5 15" fill="none" stroke="#2c241b" stroke-width="4.5" stroke-linejoin="round"/><path d="M4.5 18L12 7.5" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="3.4 1"/><path d="M12 7.5L19.5 15" stroke="#2fa4ff" stroke-width="3" stroke-dasharray="3.4 1"/><g fill="#fffaf0" stroke="#3a2f22" stroke-width="1.2"><circle cx="4.5" cy="18" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19.5" cy="15" r="2.4"/></g></symbol>
   </svg>
 
@@ -771,7 +776,7 @@
         <nav class="quick-launch" aria-labelledby="quick-title">
           <div class="quick-head">
             <span id="quick-title"><i aria-hidden="true"></i> Quick launch</span>
-            <span class="quick-status" id="quick-status">16 games ready</span>
+            <span class="quick-status" id="quick-status">17 games ready</span>
           </div>
           <div class="quick-grid" id="quick-grid"></div>
         </nav>
@@ -785,7 +790,7 @@
       <section aria-labelledby="games-title">
         <div class="collection-head">
           <h2 id="games-title">Game library</h2>
-          <p class="game-count" id="game-count">16 games</p>
+          <p class="game-count" id="game-count">17 games</p>
         </div>
 
         <div class="game-grid" id="game-grid">
@@ -1437,6 +1442,63 @@
               <div><h3>Hedgehop</h3><p>Hop a hedgehog across busy traffic and a river of drifting logs and sinking lily rafts to fill the five burrows on the far bank.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Arcade</span><span>Touch ready</span></div>
+            </div>
+          </a>
+          <a class="game-card" href="waddle_way.html" data-game data-icon="»">
+            <div class="game-art art-waddle" aria-hidden="true">
+              <span class="art-label">Arcade</span>
+              <svg class="card-svg" viewBox="0 0 300 150" focusable="false">
+                <defs>
+                  <clipPath id="ww-clip"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
+                </defs>
+                <g clip-path="url(#ww-clip)">
+                  <!-- far grass with blocky trees -->
+                  <rect x="10" y="4" width="280" height="26" fill="#86ca61"/>
+                  <rect x="10" y="30" width="280" height="4" fill="#5d9a44"/>
+                  <g><rect x="34" y="2" width="26" height="18" fill="#5cb34f"/><rect x="34" y="20" width="26" height="7" fill="#468e3c"/><rect x="44" y="27" width="6" height="4" fill="#6c4426"/></g>
+                  <g><rect x="226" y="0" width="26" height="20" fill="#5cb34f"/><rect x="226" y="20" width="26" height="7" fill="#468e3c"/><rect x="236" y="27" width="6" height="4" fill="#6c4426"/></g>
+                  <rect x="150" y="12" width="9" height="9" fill="#c9fbff"/><rect x="150" y="21" width="9" height="4" fill="#3fc6e0"/>
+                  <!-- river with logs -->
+                  <rect x="10" y="34" width="280" height="30" fill="#4fb6e6"/>
+                  <path d="M30 46h18M120 56h18M210 44h18M262 54h14" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+                  <rect x="60" y="38" width="80" height="16" fill="#a8754a"/><rect x="60" y="54" width="80" height="6" fill="#7c5130"/><rect x="136" y="54" width="4" height="6" fill="#d9b07a"/>
+                  <rect x="196" y="38" width="64" height="16" fill="#a8754a"/><rect x="196" y="54" width="64" height="6" fill="#7c5130"/><rect x="196" y="54" width="4" height="6" fill="#d9b07a"/>
+                  <!-- middle grass -->
+                  <rect x="10" y="64" width="280" height="20" fill="#8fd46a"/>
+                  <rect x="10" y="84" width="280" height="4" fill="#5d9a44"/>
+                  <rect x="248" y="62" width="20" height="12" fill="#cfccc4"/><rect x="248" y="74" width="20" height="8" fill="#a5a29a"/>
+                  <!-- road -->
+                  <rect x="10" y="88" width="280" height="40" fill="#53565f"/>
+                  <path d="M10 108H290" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="16 14"/>
+                  <g class="ww-car">
+                    <rect x="34" y="92" width="44" height="10" fill="#ef5a4c"/><rect x="34" y="102" width="44" height="8" fill="#c23d31"/>
+                    <rect x="44" y="84" width="24" height="9" fill="#ef5a4c"/><rect x="46" y="93" width="20" height="6" fill="#bfe6ff"/>
+                    <rect x="38" y="110" width="8" height="4" fill="#1b1b1e"/><rect x="66" y="110" width="8" height="4" fill="#1b1b1e"/>
+                    <rect x="74" y="104" width="4" height="3" fill="#fff6c2"/>
+                  </g>
+                  <rect x="184" y="98" width="62" height="22" fill="#f4f1e8"/><rect x="184" y="120" width="62" height="4" fill="#cfcabb"/>
+                  <rect x="166" y="104" width="20" height="14" fill="#3d8fe0"/><rect x="166" y="118" width="20" height="6" fill="#2a6db3"/><rect x="168" y="106" width="9" height="6" fill="#bfe6ff"/>
+                  <!-- near grass -->
+                  <rect x="10" y="128" width="280" height="18" fill="#86ca61"/>
+                  <!-- the duckling mid-hop -->
+                  <g class="ww-duck">
+                    <ellipse cx="150" cy="84" rx="13" ry="3.5" fill="#000" fill-opacity=".22"/>
+                    <rect x="138" y="62" width="24" height="10" fill="#ffe066"/><rect x="138" y="72" width="24" height="7" fill="#f2c12e"/>
+                    <rect x="135" y="66" width="4" height="9" fill="#e3aa1c"/><rect x="161" y="66" width="4" height="9" fill="#e3aa1c"/>
+                    <rect x="142" y="50" width="16" height="8" fill="#ffe066"/><rect x="142" y="58" width="16" height="6" fill="#f2c12e"/>
+                    <rect x="148" y="46" width="4" height="4" fill="#ffe066"/>
+                    <rect x="144.5" y="59" width="3" height="3" fill="#2a1a0a"/><rect x="152.5" y="59" width="3" height="3" fill="#2a1a0a"/>
+                    <rect x="146" y="63" width="8" height="4" fill="#ff9a2e"/>
+                    <rect x="143" y="79" width="5" height="3" fill="#ff9a2e"/><rect x="152" y="79" width="5" height="3" fill="#ff9a2e"/>
+                  </g>
+                </g>
+                <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#ffd84a" stroke-opacity=".45"/>
+              </svg>
+            </div>
+            <div class="game-copy">
+              <div><h3>Waddle Way</h3><p>Hop a duckling down an endless trail of roads, rivers and railway lines. Ride logs, dodge trains, grab gems, and keep moving before the hawk swoops.</p></div>
+              <span class="play-arrow" aria-hidden="true">↗</span>
+              <div class="game-meta"><span>1 player</span><span>Endless</span><span>Touch ready</span></div>
             </div>
           </a>
         </div>
