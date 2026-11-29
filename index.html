@@ -415,6 +415,7 @@
     .art-hedgehop { --card-bg: radial-gradient(circle at 50% 45%, #22506a, #0b1820 72%); }
     .art-waddle { --card-bg: radial-gradient(circle at 50% 45%, #3f7a35, #10200d 72%); }
     .art-ember { --card-bg: radial-gradient(circle at 50% 30%, #f2b06a, #4a1d12 78%); }
+    .art-fine { --card-bg: radial-gradient(circle at 50% 45%, #4b4f5c, #15171d 74%); }
     .art-snail { --card-bg: radial-gradient(circle at 45% 50%, #2c5434, #0b170f 72%); }
 
     /* Inline SVG card scenes: a 300 × 150 viewBox, centred and scaled to fit the art box. */
@@ -465,6 +466,11 @@
       .ew-fire, .ew-coin { transform-box: view-box; }
       .game-card:is(:hover, :focus-visible) .ew-fire { animation: ew-fire .5s ease-in-out infinite alternate; }
       .game-card:is(:hover, :focus-visible) .ew-coin { animation: fl-hop .7s ease-in-out infinite alternate; }
+      .fd-car, .fd-flash { transform-box: view-box; }
+      .game-card:is(:hover, :focus-visible) .fd-car { animation: fd-creep 1.2s ease-out infinite alternate; }
+      .game-card:is(:hover, :focus-visible) .fd-flash { animation: fd-flash .9s steps(2) infinite; }
+      @keyframes fd-creep { to { transform: translateY(-14px); } }
+      @keyframes fd-flash { 50% { opacity: .1; } }
       @keyframes ew-fire { to { transform: translateY(-4px); opacity: .75; } }
       @keyframes hh-drive { to { transform: translateX(60px); } }
       @keyframes st-crawl { to { transform: translateX(8px); } }
@@ -757,6 +763,7 @@
     <symbol id="qi-hedgehop" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="7" rx="1.5" fill="#22809f"/><rect x="4" y="4" width="9" height="3.4" rx="1.7" fill="#7a4d2a"/><rect x="2" y="15" width="20" height="7" rx="1.5" fill="#3a3d46"/><rect x="13" y="16.5" width="7" height="4" rx="1.2" fill="#e84a5f"/><path d="M6.5 14.5l-1.4-2.6 2.4.3.3-2.8 2 1.6 1.2-2.8 1.2 2.8 2-1.6.3 2.8 2.4-.3-1.4 2.6z" fill="#5b3a20"/><ellipse cx="12" cy="13.6" rx="4.2" ry="3.2" fill="#8a5a35"/><ellipse cx="12" cy="10.6" rx="2.2" ry="2.2" fill="#f1d6ae"/><circle cx="12" cy="8.7" r=".8" fill="#1b120b"/></symbol>
     <symbol id="qi-waddle_way" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="6" fill="#8fd46a"/><rect x="2" y="8" width="20" height="7" fill="#53565f"/><rect x="2" y="15" width="20" height="7" fill="#4fb6e6"/><rect x="4" y="17" width="9" height="3" fill="#a8754a"/><rect x="14" y="9.5" width="6" height="3.5" fill="#ef5a4c"/><rect x="15" y="9.5" width="4" height="1.4" fill="#ff8a7e"/><rect x="7" y="4" width="6" height="5" fill="#ffe066"/><rect x="7" y="9" width="6" height="1.5" fill="#f2c12e"/><rect x="8.5" y="1.5" width="3" height="3" fill="#ffe066"/><rect x="9.3" y="4.4" width="1.4" height="1.2" fill="#ff9a2e"/><rect x="5.5" y="3.4" width="1.6" height="3" fill="#5cb34f"/></symbol>
     <symbol id="qi-emberwing" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#f2b06a"/><path d="M2 15l5-4 4 3 5-5 6 5v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#4f7f38"/><path d="M12 22l-1.6-8.5c0-1.4.7-2.3 1.6-2.3s1.6.9 1.6 2.3z" fill="#b8361f"/><path d="M10.6 13.2l-1.4-2.6M13.4 13.2l1.4-2.6" stroke="#efe0c0" stroke-width="1.1" stroke-linecap="round"/><circle cx="12" cy="6.5" r="2.2" fill="#ffd166"/><path d="M11 6.5h2" stroke="#e8602c" stroke-width="1"/></symbol>
+    <symbol id="qi-fine_day" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#3a3c43"/><rect x="2" y="2" width="5" height="20" fill="#7d3232"/><g stroke="#f5c518" stroke-width="1.2"><rect x="8" y="8" width="9" height="9" fill="none"/><path d="M8 8l9 9M17 8l-9 9"/></g><rect x="10" y="11" width="5" height="9" rx="1.2" fill="#19c3b1" stroke="#fff" stroke-width=".6"/><circle cx="18" cy="6" r="3.6" fill="#fff" stroke="#d42027" stroke-width="1.6"/><rect x="14" y="17" width="8" height="5" rx="1" fill="#fff8c9"/><path d="M15 19h6M15 20.6h4" stroke="#b3121a" stroke-width=".7"/></symbol>
     <symbol id="qi-iron_routes" viewBox="0 0 24 24"><path d="M4.5 18L12 7.5L19.5 15" fill="none" stroke="#2c241b" stroke-width="4.5" stroke-linejoin="round"/><path d="M4.5 18L12 7.5" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="3.4 1"/><path d="M12 7.5L19.5 15" stroke="#2fa4ff" stroke-width="3" stroke-dasharray="3.4 1"/><g fill="#fffaf0" stroke="#3a2f22" stroke-width="1.2"><circle cx="4.5" cy="18" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19.5" cy="15" r="2.4"/></g></symbol>
   </svg>
 
@@ -782,7 +789,7 @@
         <nav class="quick-launch" aria-labelledby="quick-title">
           <div class="quick-head">
             <span id="quick-title"><i aria-hidden="true"></i> Quick launch</span>
-            <span class="quick-status" id="quick-status">18 games ready</span>
+            <span class="quick-status" id="quick-status">19 games ready</span>
           </div>
           <div class="quick-grid" id="quick-grid"></div>
         </nav>
@@ -796,7 +803,7 @@
       <section aria-labelledby="games-title">
         <div class="collection-head">
           <h2 id="games-title">Game library</h2>
-          <p class="game-count" id="game-count">18 games</p>
+          <p class="game-count" id="game-count">19 games</p>
         </div>
 
         <div class="game-grid" id="game-grid">
@@ -1545,6 +1552,60 @@
               <div><h3>Emberwing</h3><p>Ride the last fire dragon of Aldmere in first person. Weave through farmland, frozen canyons and a shadow citadel, burn the Hollow King's beasts and barriers, and gather gold.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>3D flight</span><span>Touch ready</span></div>
+            </div>
+          </a>
+          <a class="game-card" href="fine_day.html" data-game data-icon="£">
+            <div class="game-art art-fine" aria-hidden="true">
+              <span class="art-label">Driving</span>
+              <svg class="card-svg" viewBox="0 0 300 150" focusable="false">
+                <defs>
+                  <clipPath id="fd-clip"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
+                  <clipPath id="fd-box"><rect x="118" y="52" width="64" height="46"/></clipPath>
+                </defs>
+                <g clip-path="url(#fd-clip)">
+                  <rect x="10" y="4" width="280" height="142" fill="#b9b5ab"/>
+                  <!-- terraces -->
+                  <g fill="#8a5a48"><rect x="16" y="10" width="22" height="34"/><rect x="62" y="10" width="20" height="34" fill="#6d6f78"/><rect x="84" y="10" width="26" height="34" fill="#9b6b55"/><rect x="190" y="10" width="24" height="34" fill="#5d6a7a"/><rect x="216" y="10" width="20" height="34"/><rect x="238" y="10" width="26" height="34" fill="#a07c5c"/><rect x="266" y="10" width="22" height="34" fill="#76787f"/></g>
+                  <g fill="#7d4f43"><rect x="16" y="106" width="26" height="40" fill="#94705a"/><rect x="44" y="106" width="20" height="40"/><rect x="66" y="106" width="24" height="40" fill="#6d6f78"/><rect x="192" y="106" width="22" height="40" fill="#87624d"/><rect x="216" y="106" width="26" height="40" fill="#5d6a7a"/><rect x="244" y="106" width="22" height="40"/><rect x="268" y="106" width="20" height="40" fill="#9b6b55"/></g>
+                  <!-- crossing roads with a red bus lane -->
+                  <rect x="10" y="50" width="280" height="50" fill="#3a3c43"/>
+                  <rect x="116" y="4" width="68" height="142" fill="#43454c"/>
+                  <rect x="10" y="50" width="104" height="13" fill="#7d3232"/><rect x="186" y="87" width="104" height="13" fill="#7d3232"/>
+                  <path d="M10 63h104M186 87h104" stroke="#f2f2f2" stroke-width="1.6"/>
+                  <path d="M10 75h104M186 75h104" stroke="#fff" stroke-width="1.4" stroke-dasharray="10 8"/>
+                  <text x="62" y="60" font-family="Arial, sans-serif" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">BUS LANE</text>
+                  <!-- the yellow box -->
+                  <g clip-path="url(#fd-box)" stroke="#f5c518" stroke-width="1.6"><path d="M90 52l92 92M100 52l92 92M110 52l92 92M120 52l92 92M80 52l92 92M70 52l92 92M210 52l-92 92M200 52l-92 92M190 52l-92 92M180 52l-92 92M220 52l-92 92M230 52l-92 92"/></g>
+                  <rect x="118" y="52" width="64" height="46" fill="none" stroke="#f5c518" stroke-width="2.4"/>
+                  <!-- van blocking the exit with hazards -->
+                  <rect x="128" y="18" width="14" height="28" rx="2" fill="#eceae4"/><rect x="129" y="18" width="12" height="7" fill="#1c2633"/>
+                  <circle cx="129" cy="46" r="2" fill="#ffb21f"/><circle cx="141" cy="46" r="2" fill="#ffb21f"/>
+                  <!-- you, creeping into the box -->
+                  <g class="fd-car">
+                    <rect x="129" y="74" width="13" height="24" rx="3" fill="#19c3b1" stroke="#fff" stroke-width="1"/>
+                    <rect x="130.5" y="78" width="10" height="5" fill="#14303a"/><rect x="130.5" y="92" width="10" height="3" fill="#14303a"/>
+                  </g>
+                  <!-- a red bus in its lane -->
+                  <rect x="206" y="88" width="46" height="11" rx="2" fill="#c8252c"/><rect x="209" y="90" width="36" height="7" fill="#e8e8e8"/>
+                  <!-- traffic filter sign and camera flash -->
+                  <circle cx="200" cy="30" r="11" fill="#fff" stroke="#d42027" stroke-width="3"/>
+                  <path d="M193 29v-3l2-1 2-3h6l2 3 2 1v3z" fill="#111"/><circle cx="196" cy="35" r="1.8" fill="#111"/><circle cx="204" cy="35" r="1.8" fill="#111"/>
+                  <rect x="100" y="38" width="9" height="9" fill="#f5c518"/><rect x="102.5" y="40.5" width="4" height="4" fill="#222"/>
+                  <circle class="fd-flash" cx="104.5" cy="42.5" r="12" fill="#fff" fill-opacity=".45"/>
+                  <!-- the penalty charge notice -->
+                  <g transform="rotate(-6 240 50)">
+                    <rect x="212" y="30" width="62" height="40" rx="3" fill="#fff8c9"/><rect x="212" y="30" width="62" height="6" fill="#e2343c"/>
+                    <text x="243" y="54" font-family="Arial, sans-serif" font-size="15" font-weight="900" fill="#b3121a" text-anchor="middle">£160</text>
+                    <path d="M219 61h48M219 65h34" stroke="#8a7f5a" stroke-width="1.4"/>
+                  </g>
+                </g>
+                <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#ffd23f" stroke-opacity=".45"/>
+              </svg>
+            </div>
+            <div class="game-copy">
+              <div><h3>A Fine Day</h3><p>Drive one Monday of London errands without funding the council. Dodge yellow boxes, timed bus lanes, bus gates, school streets, traffic filters and 20&nbsp;mph cameras.</p></div>
+              <span class="play-arrow" aria-hidden="true">↗</span>
+              <div class="game-meta"><span>1 player</span><span>Driving</span><span>Touch ready</span></div>
             </div>
           </a>
         </div>
