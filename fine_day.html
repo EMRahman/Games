@@ -235,6 +235,8 @@
     /* A penalty at one of the borough's London top 10 hotspots. */
     .ticket.hot { box-shadow: 0 0 0 2px #b3121a, 0 14px 30px rgba(0, 0, 0, .45); }
     .ticket .t-hot { margin-top: 6px; padding: 5px 7px; border-radius: 5px; background: #b3121a; color: #fff; font-size: 11px; line-height: 1.3; }
+    .ticket.hot.ex { box-shadow: 0 0 0 2px #1d4f91, 0 14px 30px rgba(0, 0, 0, .45); }
+    .ticket .t-hot.ex { background: #1d4f91; }
     .ticket .t-hot b { display: block; font: 900 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #ffd23f; }
     @keyframes ticket-in { from { opacity: 0; transform: translateY(-16px) rotate(-2deg); } }
 
@@ -480,6 +482,7 @@
     .top10 .in-game { color: #8cc2ff; }
     .top10 .src { font-size: 11px; opacity: .8; }
     .top10 .val { text-align: right; font-weight: 900; color: #ff9da2; font-size: 14px; white-space: nowrap; }
+    .top10.ex .rk { border-color: #8cc2ff; background: #1d4f91; font-size: 12px; }
     .top10 .val small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; }
     @media (max-width: 420px) { .top10 li { grid-template-columns: 30px minmax(0, 1fr); } .top10 .rk { width: 30px; height: 30px; font-size: 13px; } .top10 .val { grid-column: 2; text-align: left; } .top10 .val small { display: inline; margin-left: 4px; } }
     .facts li { margin: 4px 0; }
@@ -892,6 +895,10 @@
         <p>London's ten most lucrative camera sites that can catch a car, ranked by notional value: the penalties issued in a year (or the period shown) times the full penalty at the time. Each one has a counterpart here, the same kind of trap, marked with its number in the map view (<kbd>V</kbd>). Councils collect less than the notional value, because most drivers pay the 14-day half rate and some never pay at all.</p>
         <ol class="top10" id="top10List"></ol>
         <p class="fine-print" id="top10Note"></p>
+        <h3 id="rulesMore" tabindex="-1">Two more London cameras</h3>
+        <p>Two more real camera sites with a counterpart in the borough, badged in the map view (<kbd>V</kbd>): a one-way bridge in Clapham and a bus gate by the Thames Path at East India.</p>
+        <ol class="top10 ex" id="moreCamsList"></ol>
+        <p class="fine-print" id="moreCamsNote"></p>
         <h3>Council league table</h3>
         <ul class="facts" id="factList"></ul>
         <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Entering a pedestrian zone (code 53) is a moving traffic penalty too. Private ANPR car park charges are typically £100 (£60 within 14 days), with strict 5-minute grace periods to buy a ticket. The borough, streets and map in this game are made up.</p>
@@ -1031,7 +1038,9 @@
       { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: "Buses-and-cycles-only roads (such as Clampton Grove on the sat-nav's route) now appear as normal looking roads with standard asphalt and centre dashed lines instead of red paint and 'BUS ONLY' road markings, warning drivers only with the blue bus-and-cycle-only roundel signs on both sides of the road entrance.",
         prompt: 'for the london driving game; have the player go through a normal looking road but only with the "blue bus and bycle only" signs to trip them up; happened to me once' },
       { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Penalty notices have a Clear button (or press C) that takes them off the screen; the fine stays on your tally. The ambulance card now offers "Move out of the way" or "Stay put". A new sixth set piece on the way: the sat-nav\'s right turn off Bailiff Broadway into Surplus Street crosses a new yellow box, and a car pulling out of a parking space stops just inside Surplus Street as you turn, leaving you waiting on the box for a code 31 penalty.',
-        prompt: 'For driving game: When a fine appears; have a button to clear it. For the ambulence part; have options: "Move out of way" or "stay put". Ensure there\'s a turning on a yellow box which results in a fine.' }
+        prompt: 'For driving game: When a fine appears; have a button to clear it. For the ambulence part; have options: "Move out of way" or "stay put". Ensure there\'s a turning on a yellow box which results in a fine.' },
+      { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Two more real London cameras, mapped onto the borough alongside the top 10: the one-way railway bridge on Larkhall Rise in Lambeth (now the one-way end of Tariff Terrace, no entry except cycles) and the Blackwall Way bus gate by East India in Tower Hamlets (a new bus gate on Budget Lane, at any time). Each has a badge on the map view, says which real camera it is on its penalty notice, and is listed in the Rulebook and the end-of-trip report.',
+        prompt: 'for the car game include similar examples of borough of lambth pcn  larkhall rise and also this bus gate near thames path NE extension [street-level map link at 51.508903, -0.0028683] (paraphrased: the map service\'s name and the full link are left out)' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1206,6 +1215,18 @@
         src: 'Bromley Council FOI, Local Democracy Reporting Service, May 2023', off: ['box'], node: [5, 4], game: 'box junction at Bailiff Broadway and Revenue Road' }
     ];
     for (const h of TOP10) h.value = h.perYear * h.rate;
+    // Two more real London cameras, mapped onto the borough as examples. They are not ranked: plenty of unreported
+    // sites issue as many. `tag` is their badge on the map view in place of a rank.
+    const MORE_CAMS = [
+      { tag: 'LR', site: 'Larkhall Rise', area: 'Lambeth', what: 'one-way railway bridge: no motor vehicles one way, no entry except cycles the other',
+        stat: '21,254 PCNs in Lambeth\'s 2017–2023 figures, 10,601 of them in its busiest year', perYear: 10601, rate: 130,
+        src: 'Lambeth Council FOI response, May 2023', off: ['noEntry'], edges: ['h3_0', 'h4_0'], game: 'Tariff Terrace one-way, no entry except cycles' },
+      { tag: 'BW', site: 'Blackwall Way bus gate', area: 'Tower Hamlets', what: 'bus gate at Newport Avenue, by East India and the Thames Path',
+        stat: '7,928 PCNs in 2025–26, and 32,912 in five years; live since August 2017', perYear: 7928, rate: 160,
+        src: 'Tower Hamlets FOI 72928431, August 2026, via Bus Lane Check', off: ['busGate'], edges: ['v7_1'], game: 'Budget Lane bus gate, at any time' }
+    ];
+    for (const h of MORE_CAMS) h.value = h.perYear * h.rate;
+    const MORE_CAMS_NOTE = 'On these figures both would beat the bottom of the top 10, but they are examples, not a ranking: the top 10 is built from totals that have been reported, and plenty of other cameras issue as many. Lambeth\'s own figures show Clapham Park Road issuing 20,667 PCNs in 2019–20.';
     // Left out: lorries and vans only, so a car can't be caught there.
     const TOP10_LEFT_OUT = 'Left out: Albert Bridge in Kensington & Chelsea (27,821 PCNs in 2024–25, £3.6m) would rank 8th, but its 3-tonne weight limit only catches lorries and vans.';
     const millions = v => '£' + (v / 1e6).toFixed(1) + 'm';
@@ -1372,9 +1393,13 @@
     restrict('h3_3', 'school', { times: [[hm(8, 15), hm(9, 15)], [hm(14, 45), hm(15, 45)]], plate: 'School street\nMon–Fri\n8.15–9.15 am\n2.45–3.45 pm' });
     restrict('v0_3', 'access', { plate: 'Except for access' });
     for (const id of ['v7_2', 'v7_3']) { restrict(id, 'noEntry', { dirs: [-1] }); E(id).oneWay = 1; }
-    for (const id of ['h3_0', 'h4_0']) { restrict(id, 'noEntry', { dirs: [1] }); E(id).oneWay = -1; }
+    // The one-way end of Tariff Terrace is the borough's Larkhall Rise: no entry except cycles.
+    for (const id of ['h3_0', 'h4_0']) { restrict(id, 'noEntry', { dirs: [1], plate: 'Except cycles' }); E(id).oneWay = -1; }
+    // Budget Lane's bus gate is the borough's Blackwall Way. It sits between two junctions, so traffic can go round it.
+    restrict('v7_1', 'busGate', { plate: 'At any time' });
     E('h3_3').name = 'School Street';
     E('h3_2').name = 'Clampton Grove (bus gate)';
+    E('v7_1').name = 'Budget Lane (bus gate)';
 
     N(5, 2).bans.add('S>W');
     N(2, 3).bans.add('N>E');
@@ -1406,7 +1431,7 @@
     E('v2_2').stops.push({ d: -1, s: 190 });
     E('h4_2').stops.push({ d: 1, s: 150 });
 
-    const MOBILE_SPOTS = ['h1_3', 'v3_1', 'h5_2', 'v1_4', 'h2_5', 'v7_1', 'h4_0', 'v6_4'];
+    const MOBILE_SPOTS = ['h1_3', 'v3_1', 'h5_2', 'v1_4', 'h2_5', 'v7_0', 'h4_0', 'v6_4'];
 
     const ERRANDS = [
       { title: 'Coffee shop car park', text: 'Follow the sat-nav to the car park near the coffee shop on Surplus Street.', edge: 'h4_3', at: .5, from: DAY_START, done: 'You have arrived at the coffee shop car park.' }
@@ -1868,6 +1893,9 @@
       return null;
     }
 
+    // Which of the two other London examples (if any) a penalty was issued at.
+    const exampleFor = type => MORE_CAMS.find(h => h.off.includes(type) && h.edges.includes(player.edge.id)) || null;
+
     function issue(type, detail, at) {
       const o = OFFENCES[type];
       if (lastFineAt[type] && performance.now() - lastFineAt[type] < 2500) return;
@@ -1875,6 +1903,7 @@
       ticketNo += 1 + Math.floor(rand() * 40);
       const where = player.edge.name;
       const hot = hotspotFor(type, at);
+      const ex = hot ? null : exampleFor(type);
       // Committing an event's offence yourself while its card is still up (pulling over the line with Go, say) is
       // doing the decent thing by hand.
       if (ev && ev.phase === 'choose' && ev.def.watch && ev.def.expect.includes(type)) chooseEvent('yes', true);
@@ -1888,6 +1917,7 @@
         // Caught speeding on a road the sat-nav still thinks is 30.
         satLimit: type === 'speed' && gpsLimit(player.edge) > player.edge.limit ? gpsLimit(player.edge) : null,
         hot: hot ? hot.n : null,
+        ex: ex ? ex.tag : null,
         // Made an oncoming vehicle brake at a pinch point: which kind.
         braked: at && at.braked || null
       };
@@ -1902,7 +1932,7 @@
       bump($('finePill'));
       if (o.pts) bump($('ptsPill'));
       announce(`${o.fpn ? 'Fixed penalty' : 'Penalty charge'}: ${o.name}. ${money(o.fee)}${o.pts ? ' and ' + o.pts + ' points' : ''}.` +
-        (hot ? ` This is London's number ${hot.n} earner, modelled on ${hot.site}.` : ''));
+        (hot ? ` This is London's number ${hot.n} earner, modelled on ${hot.site}.` : ex ? ` Modelled on ${ex.site}, ${ex.area}.` : ''));
       updateHud(true);
       if (points >= 12) pendingEnd = { reason: 'ban', t: 1.6 };
     }
@@ -4006,6 +4036,21 @@
         ctx.fillText('TOP 10', x, y + 16.8);
         ctx.font = '900 10px ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif';
       });
+      // The two other London examples: a blue badge with their initials.
+      for (const h of MORE_CAMS) {
+        const [x, y] = edgePoint(E(h.edges[0]), 1, E(h.edges[0]).L / 2, 0);
+        if (x < vx0 - 30 || x > vx1 + 30 || y < vy0 - 30 || y > vy1 + 30) continue;
+        ctx.globalAlpha = .9;
+        ctx.fillStyle = '#1d4f91'; ctx.strokeStyle = '#8cc2ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#fff'; ctx.font = '900 8.5px ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(h.tag, x, y + .5);
+        ctx.fillStyle = 'rgba(16,18,26,.8)';
+        roundRect(ctx, x - 17, y + 12, 34, 9, 3); ctx.fill();
+        ctx.fillStyle = '#8cc2ff'; ctx.font = '800 6.5px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('LONDON', x, y + 16.8);
+      }
       ctx.restore();
     }
 
@@ -5843,7 +5888,7 @@
       const small = document.createElement('div'); small.className = 't-small';
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : (o.small || PCN_SMALL);
       const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
-      const card = { el, fine, life: fine.hot ? 8 : 6, out: false };
+      const card = { el, fine, life: fine.hot || fine.ex ? 8 : 6, out: false };
       clr.addEventListener('click', e => { e.stopPropagation(); clearTicket(card); });
       parts.push(quip, small);
       // A London top 10 hotspot says which real camera it is modelled on, in place of the general fact.
@@ -5853,6 +5898,15 @@
         const hb = document.createElement('div'); hb.className = 't-hot';
         const tag = document.createElement('b'); tag.textContent = `London top 10 · #${hot.n}`;
         const txt = document.createElement('span'); txt.textContent = `Modelled on ${hot.site}, ${hot.area}: ${hot.stat}, ${top10Value(hot)} at the full rate.`;
+        hb.append(tag, txt);
+        parts.push(hb);
+      } else if (fine.ex) {
+        // One of the other London examples: the same kind of note, in blue.
+        const x = MORE_CAMS.find(h => h.tag === fine.ex);
+        el.classList.add('hot', 'ex');
+        const hb = document.createElement('div'); hb.className = 't-hot ex';
+        const tag = document.createElement('b'); tag.textContent = `Real London camera · ${x.area}`;
+        const txt = document.createElement('span'); txt.textContent = `Modelled on ${x.site}: ${x.stat}, ${millions(x.value)} at the full rate.`;
         hb.append(tag, txt);
         parts.push(hb);
       } else parts.push(f);
@@ -5933,6 +5987,11 @@
         `<span>${h.what[0].toUpperCase() + h.what.slice(1)}: ${h.stat}.${h.paid ? ` ${millions(h.paid)} was actually paid.` : ''}</span>` +
         `<span class="in-game">In the game: ${h.game}.</span><span class="src">Source: ${h.src}.</span></div>` +
         `<div class="val">${millions(h.value)}<small>${h.pts ? `at £${h.rate} + ${h.pts} pts` : `at £${h.rate}`}</small></div></li>`).join('');
+      $('moreCamsList').innerHTML = MORE_CAMS.map(h => `<li><span class="rk" aria-hidden="true">${h.tag}</span><div><b>${h.site}, ${h.area}</b>` +
+        `<span>${h.what[0].toUpperCase() + h.what.slice(1)}: ${h.stat}.</span>` +
+        `<span class="in-game">In the game: ${h.game}.</span><span class="src">Source: ${h.src}.</span></div>` +
+        `<div class="val">${millions(h.value)}<small>a year at £${h.rate}</small></div></li>`).join('');
+      $('moreCamsNote').textContent = MORE_CAMS_NOTE;
       $('top10Note').textContent = TOP10_LEFT_OUT + ' Transport for London has refused to say which of its own cameras issue the most, so its red-route cameras are missing. London bus lane and moving traffic penalties went up to £160 in April 2025, so the same numbers today would be worth more.';
       $('vehList').innerHTML = [
         ['ambulance', 'Ambulance', 'Comes up behind you with blue lights and a siren, and needs you out of the way. Its crew will not pay your fine.'],
@@ -6007,12 +6066,14 @@
       $('repTop').textContent = hits.length
         ? `London's top 10: you paid into ${hits.length === 1 ? 'one' : hits.length} of them (${hits.map(n => '#' + n + ' ' + TOP10[n - 1].site).join(', ')}).`
         : 'London\'s top 10: not one of the ten worst traps caught you.';
+      const exHits = MORE_CAMS.filter(h => fines.some(f => f.ex === h.tag));
+      if (exHits.length) $('repTop').textContent += ` You also paid into ${exHits.map(h => h.site + ' (' + h.area + ')').join(' and ')}.`;
       const log = $('repLog');
       log.innerHTML = '';
       for (const f of fines) {
         const li = document.createElement('li');
         const span = document.createElement('span');
-        span.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}` + (f.ev ? ` · event #${f.ev}` : '') + (f.hot ? ` · London top 10 #${f.hot}` : '');
+        span.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}` + (f.ev ? ` · event #${f.ev}` : '') + (f.hot ? ` · London top 10 #${f.hot}` : f.ex ? ` · modelled on ${MORE_CAMS.find(h => h.tag === f.ex).site}` : '');
         const b = document.createElement('b');
         b.textContent = money(f.fee) + (f.pts ? ` +${f.pts}` : '');
         li.append(span, b);
@@ -6284,7 +6345,8 @@
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
       openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
       // London's top 10 and where each sits in the borough.
-      top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
+      top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null })),
+      moreCams: MORE_CAMS.map(h => ({ tag: h.tag, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges.slice() }))
     };
   })();
   </script>
