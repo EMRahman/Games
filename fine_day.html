@@ -1004,7 +1004,9 @@
       { date: '2026-11-30', model: 'Gemini 4 Neon', change: 'Simplified the game into a single sat-nav drive to a car park near a coffee shop to meet a friend, with no countdown timer, due times, or lateness tracking. On pulling into the car park, a prompt asks "Help friend get to venue?": choosing yes takes over 5 minutes and triggers an ANPR car park fine for not having a ticket; buying a ticket first avoids the fine.',
         prompt: 'change the london drivign game to simply go to a car park for a coffe witha friend. when getting into the car park; have quesiton "help friend get to venue?" then if so it\'s over 5 min and the car park fines them for not having a tickt. no time countdown/lateness of the game needed; just using the satnav to get to the coffee shop\'s nearby carpark.' },
       { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: 'The car park trap: the car now turns off Surplus Street into the car park lot and drives into a parking spot in front of the coffee shop and parking sign. Replaced the "buy a ticket first" reveal with "Don\'t help". If the player chooses not to help, they are prompted to pay via the app as shown on the parking sign, but have no mobile signal—causing the 5-minute grace period to expire and the ANPR camera to fine them anyway, dooming the player in all outcomes.',
-        prompt: 'for the london dirivng game; have the car turn into a car park and get to a parking spot. dont reveal "need to pay ticket first"; that\'s the trap! have option: "don\'t help". ensure there\'s a parking sign with how to pay for app; but then you have no signal; and then you get a fine. doom the player to never get out of this one.' }
+        prompt: 'for the london dirivng game; have the car turn into a car park and get to a parking spot. dont reveal "need to pay ticket first"; that\'s the trap! have option: "don\'t help". ensure there\'s a parking sign with how to pay for app; but then you have no signal; and then you get a fine. doom the player to never get out of this one.' },
+      { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: "Buses-and-cycles-only roads (such as Clampton Grove on the sat-nav's route) now appear as normal looking roads with standard asphalt and centre dashed lines instead of red paint and 'BUS ONLY' road markings, warning drivers only with the blue bus-and-cycle-only roundel signs on both sides of the road entrance.",
+        prompt: 'for the london driving game; have the player go through a normal looking road but only with the "blue bus and bycle only" signs to trip them up; happened to me once' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1075,7 +1077,9 @@
         'Taxis may pass. Buses may pass. You may pay.'] },
       busOnly: { code: '33', name: 'Using a route restricted to certain vehicles (buses and cycles only)', fee: 160, pts: 0, sign: 'busOnly', fact: 'bus', quips: [
         'The blue sign showed a bus and a bicycle. You are, regrettably, neither.',
-        'Blue circles tell you what you must do. This one said: be a bus.'] },
+        'Blue circles tell you what you must do. This one said: be a bus.',
+        'The road looked completely normal. Only the blue signs on the corner said otherwise.',
+        'A completely normal looking road — except for the round blue signs.'] },
       noMotor: { code: '52m', name: 'Failing to comply with a prohibition on motor vehicles (traffic filter)', fee: 160, pts: 0, sign: 'noMotor', fact: 'filter', quips: [
         'A red ring with a car above a motorbike means no motor vehicles. Obviously.',
         'There were no bollards, no planters, no gate. Just a camera and a dream.',
@@ -1168,7 +1172,7 @@
         src: 'council data, reported by Regit, February 2026', off: ['pedZone'], edges: ['v4_4'], game: 'Tribunal Walk pedestrian zone' },
       { n: 8, site: 'Tottenham Court Road', area: 'Camden', what: 'bus and cycle only section, busiest camera',
         stat: '35,387 PCNs in the 18 months to March 2024, about 23,600 a year', perYear: 23591, rate: 130,
-        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], game: 'Clampton Grove buses and cycles only, 7 am – 7 pm' },
+        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], game: 'Clampton Grove, buses and cycles only' },
       { n: 9, site: 'Lewisham\'s bus lane camera', area: 'Lewisham', what: 'bus lane; the council then had just this one camera',
         stat: '9,261 PCNs in 2017', perYear: 9261, rate: 130,
         src: 'RAC FOI, April 2018', off: ['busLane'], edges: ['h0_4', 'h1_4', 'h2_4', 'h3_4', 'h4_4', 'h5_4', 'h6_4'], badge: 'h3_4', game: 'Revenue Road bus lane, at any time' },
@@ -1339,7 +1343,7 @@
     restrict('v1_2', 'noMotor', { plate: 'Except cycles' });
     restrict('v4_4', 'pedZone', { plate: 'Except cycles' });
     restrict('h6_3', 'noMotor', { plate: 'Except cycles' });
-    restrict('h4_2', 'busOnly', { times: [[hm(7), hm(19)]], plate: '7 am – 7 pm' });   // from 7, so the school run always meets it
+    restrict('h4_2', 'busOnly', { plate: '' });
     restrict('h3_3', 'school', { times: [[hm(8, 15), hm(9, 15)], [hm(14, 45), hm(15, 45)]], plate: 'School street\nMon–Fri\n8.15–9.15 am\n2.45–3.45 pm' });
     restrict('v0_3', 'access', { plate: 'Except for access' });
     for (const id of ['v7_2', 'v7_3']) { restrict(id, 'noEntry', { dirs: [-1] }); E(id).oneWay = 1; }
@@ -3125,7 +3129,7 @@
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
     //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
     //      make the car brake for you and pay for it;
-    //   4. the sat-nav turns you into Clampton Grove: buses and cycles only, on a blue sign it has never heard of;
+    //   4. the sat-nav turns you into Clampton Grove: a normal looking road with only blue buses-and-cycles-only signs;
     //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
     // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
@@ -3324,8 +3328,8 @@
       else if ((b.state === 'off' || !stalls.includes(b)) && !inBox) runNext();
     }
 
-    // 4. The sat-nav turns you into Clampton Grove: buses and cycles only. Nothing is staged, it is just the
-    //    sat-nav's route: spot the blue sign and go another way, or pay.
+    // 4. The sat-nav turns you into Clampton Grove: a normal looking road with only blue buses-and-cycles-only signs. Nothing is staged, it is just the
+    //    sat-nav's route: spot the blue signs and go another way, or pay.
     function runBusOnly(pi) {
       const P = player, D = run.data, bo = RUN_PATH[RUN_BUSONLY];
       if (pi === RUN_BUSONLY) { if (P.s > startOf(bo.e, bo.d).nh + 14) runNext(); return; }
@@ -3716,13 +3720,13 @@
         if (!inView(e, vx0, vy0, vx1, vy1)) continue;
         const L = e.L, na = e.a.nh, nb = e.b.nh;
         withEdge(e, () => {
-          // Bus gate / bus-only red surfacing.
+          // Bus gate red surfacing.
           const r = e.restr[0];
-          if (r && (r.type === 'busGate' || r.type === 'busOnly')) {
+          if (r && r.type === 'busGate') {
             ctx.fillStyle = '#8c2f2f';
             ctx.fillRect(na, -e.hw, L - na - nb, 2 * e.hw);
-            roadText(r.type === 'busGate' ? 'BUS\nGATE' : 'BUS\nONLY', na + 26, -8.5, 1, 7.5);
-            roadText(r.type === 'busGate' ? 'BUS\nGATE' : 'BUS\nONLY', L - nb - 26, 8.5, -1, 7.5);
+            roadText('BUS\nGATE', na + 26, -8.5, 1, 7.5);
+            roadText('BUS\nGATE', L - nb - 26, 8.5, -1, 7.5);
           }
           // Pedestrian zone: block paving instead of tarmac.
           if (r && r.type === 'pedZone') {
@@ -3877,6 +3881,10 @@
           if (r) {
             const [x, y] = edgePoint(e, d, st.nh + 6, e.hw + 9);
             drawSign(r.type, x, y, 15);
+            if (r.type === 'busOnly') {
+              const [rx, ry] = edgePoint(e, d, st.nh + 6, -e.hw - 9);
+              drawSign(r.type, rx, ry, 15);
+            }
             if (r.type !== 'access') drawCamera(...edgePoint(e, d, st.nh + 10, e.hw + 4));
           }
           if (e.pinch) {
@@ -4342,8 +4350,8 @@
         poly([[n.x - n.nh, n.y - n.nh], [n.x + n.nh, n.y - n.nh], [n.x + n.nh, n.y + n.nh], [n.x - n.nh, n.y + n.nh]], BATCH);
       }
       batchFill('#3d3f46');
-      // Coloured surfaces: bus gates and buses-only roads, the pedestrian zone, bus lanes, pinch-point build-outs.
-      pass('#8c2f2f', vis, (e, L, na, nb, hw, r) => { if (r && (r.type === 'busGate' || r.type === 'busOnly')) gRect(e, na, -hw, L - nb, hw, BATCH); });
+      // Coloured surfaces: bus gates, the pedestrian zone, bus lanes, pinch-point build-outs.
+      pass('#8c2f2f', vis, (e, L, na, nb, hw, r) => { if (r && r.type === 'busGate') gRect(e, na, -hw, L - nb, hw, BATCH); });
       pass('#8a8172', vis, (e, L, na, nb, hw, r) => { if (r && r.type === 'pedZone') gRect(e, na, -hw, L - nb, hw, BATCH); });
       pass('#7d3232', vis, (e, L, na, nb, hw) => { if (e.main && e.busLane) { gRect(e, na + 40, -hw, L - nb - 50, -16, BATCH); gRect(e, na + 50, 16, L - nb - 40, hw, BATCH); } });
       pass('#a7a397', vis, (e, L, na, nb, hw) => {
@@ -4393,9 +4401,8 @@
       // Words and roundels painted on the road. Every 20 mph road has its 20s, main roads included.
       for (const e of vis) {
         const L = e.L, na = e.a.nh, nb = e.b.nh, r = e.restr[0], near = isNear.has(e);
-        if (r && (r.type === 'busGate' || r.type === 'busOnly')) {
-          const t = r.type === 'busGate' ? 'BUS\nGATE' : 'BUS\nONLY';
-          gTextE(e, na + 30, -8.5, 1, t, 7.5, '#fff'); gTextE(e, L - nb - 30, 8.5, -1, t, 7.5, '#fff');
+        if (r && r.type === 'busGate') {
+          gTextE(e, na + 30, -8.5, 1, 'BUS\nGATE', 7.5, '#fff'); gTextE(e, L - nb - 30, 8.5, -1, 'BUS\nGATE', 7.5, '#fff');
         }
         if (r && r.type === 'school' && near) { gTextE(e, na + 44, -8.5, 1, 'SCHOOL', 6, '#f5c518'); gTextE(e, L - nb - 44, 8.5, -1, 'SCHOOL', 6, '#f5c518'); }
         if (e.main && e.busLane) { gTextE(e, na + 66, -24, 1, 'BUS\nLANE', 6, '#fff'); gTextE(e, L - nb - 66, 24, -1, 'BUS\nLANE', 6, '#fff'); }
@@ -4885,6 +4892,7 @@
             const r = restrFor(e, d);
             if (r) {
               sign(r.type, st.nh + 6, e.hw + 9, 17, 10);
+              if (r.type === 'busOnly') sign(r.type, st.nh + 6, -e.hw - 9, 17, 10);
               if (r.plate) {
                 const [x, y] = edgePoint(e, d, st.nh + 6, e.hw + 9);
                 if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd - .1, () => drawPlate3D(r.plate, x, y, hv[0], hv[1], dd), x, y); }
@@ -5130,7 +5138,8 @@
         if (!xe) continue;
         const xd = dOf(D), hv = DIRV[D];
         const [x, y] = edgePoint(xe, xd, startOf(xe, xd).nh + 6, xe.hw + 9);
-        if (canSee(x, y, hv[0], hv[1])) seenSigns.add(exitSignKey(xe, xd));
+        const [rx, ry] = edgePoint(xe, xd, startOf(xe, xd).nh + 6, -xe.hw - 9);
+        if (canSee(x, y, hv[0], hv[1]) || (xe.restr.some(r => r.type === 'busOnly') && canSee(rx, ry, hv[0], hv[1]))) seenSigns.add(exitSignKey(xe, xd));
       }
       for (const ban of en.bans) {
         if (!ban.startsWith(h + '>')) continue;
@@ -5418,7 +5427,7 @@
     // knows, and its map is out of date. Spotting the signs is your job. (planTrap, a trap you have seen on the
     // sat-nav's way, is kept only so the sat-nav can learn when you drive past it.)
     const SIDE_WORD = { L: 'left', R: 'right', A: 'straight on' };
-    const TRAP_NAME = { busGate: 'a bus gate', busOnly: 'a buses-only road', noMotor: 'a traffic filter', school: 'a school street', pedZone: 'a pedestrian zone', noEntry: 'no entry', ban: 'a banned turn' };
+    const TRAP_NAME = { busGate: 'a bus gate', busOnly: 'a buses-and-cycles-only road', noMotor: 'a traffic filter', school: 'a school street', pedZone: 'a pedestrian zone', noEntry: 'no entry', ban: 'a banned turn' };
     const relOf = (h, D) => D === h ? 'A' : D === LEFT[h] ? 'L' : D === RIGHT[h] ? 'R' : null;
     const dirOf = (h, rel) => rel === 'L' ? LEFT[h] : rel === 'R' ? RIGHT[h] : h;
     const capOf = k => k === 'L' ? '◀' : k === 'R' ? '▶' : '↺';
