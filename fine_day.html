@@ -226,7 +226,7 @@
     .banner b { display: block; margin-bottom: 4px; font-size: 20px; color: var(--accent); }
     .banner[hidden] { display: none; }
 
-    /* ---------- Turn guidance and sign panel (stacked at the bottom centre) ---------- */
+    /* ---------- Turn guidance (bottom centre). It only repeats the sat-nav: spotting the signs is up to you. ---------- */
     .guide {
       position: absolute;
       z-index: 5;
@@ -259,7 +259,6 @@
     .turn[hidden] { display: none; }
     .turn.ok { border-color: #5fe08f; background: rgba(16, 98, 56, .93); }
     .turn.warn { border-color: #ffd23f; background: rgba(112, 78, 8, .95); }
-    .turn.danger { border-color: #ff8a8f; background: rgba(140, 18, 28, .95); }
     .turn.info { border-color: rgba(76, 155, 255, .55); background: rgba(18, 24, 38, .9); }
     .turn-ico { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .14); }
     .turn-ico svg { width: 40px; height: 40px; display: block; }
@@ -290,7 +289,6 @@
     @media (hover: hover) and (pointer: fine) { .turn-btn .kb { display: inline; } .turn-btn .tch { display: none; } }
     .turn.ok .turn-btn { color: #0f5a33; }
     .turn.warn .turn-btn { color: #5c3f00; }
-    .turn.danger .turn-btn { color: #8c121c; }
     .turn-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .turn-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .14); }
     .turn-bar i { display: block; height: 100%; background: rgba(255, 255, 255, .9); transform: scaleX(0); transform-origin: left center; }
@@ -299,39 +297,10 @@
     .pad.hint { border-color: #8cc2ff; box-shadow: 0 0 0 3px rgba(76, 155, 255, .75), 0 0 20px rgba(76, 155, 255, .8); }
     @media (prefers-reduced-motion: no-preference) {
       .pad.hint { animation: hint-pulse 1s ease-in-out infinite; }
-      .turn.todo .turn-btn, .turn.danger .turn-btn, .turn.warn .turn-btn { animation: hint-pulse-btn 1s ease-in-out infinite; }
+      .turn.todo .turn-btn, .turn.warn .turn-btn { animation: hint-pulse-btn 1s ease-in-out infinite; }
     }
     @keyframes hint-pulse { 50% { box-shadow: 0 0 0 6px rgba(76, 155, 255, .35), 0 0 28px rgba(76, 155, 255, .95); } }
     @keyframes hint-pulse-btn { 50% { transform: scale(1.07); } }
-
-    .signs {
-      width: 100%;
-      display: flex;
-      gap: 8px;
-      padding: 6px 8px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 14px;
-      background: var(--panel);
-    }
-
-    .sign-group { min-width: 0; display: grid; gap: 3px; }
-    .sign-group.next { margin-left: auto; }
-    .sign-group > small { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-    .chips { display: flex; gap: 5px; overflow: hidden; }
-    .chip { flex: none; display: grid; justify-items: center; gap: 2px; width: 46px; }
-    .chip svg { width: 32px; height: 32px; display: block; }
-    .chip .hot-chip { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid #ffd23f; border-radius: 50%; background: #b3121a; color: #fff; font: 900 12px/1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; }
-    .chip em { max-width: 58px; color: #e9e6da; font-size: 8.5px; font-style: normal; font-weight: 700; line-height: 1.1; text-align: center; }
-    .exit { flex: none; width: 52px; display: grid; justify-items: center; gap: 2px; padding: 2px 0; border-radius: 9px; border: 1px solid transparent; }
-    .exit.chosen { border-color: var(--accent); background: rgba(255, 210, 63, .12); }
-    .exit .lbl { font-size: 10px; font-weight: 900; color: var(--muted); }
-    .exit svg { width: 30px; height: 30px; display: block; }
-    .exit .none { width: 30px; height: 30px; display: grid; place-items: center; color: rgba(255, 255, 255, .25); font-weight: 900; }
-    .exit .open { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(120, 220, 140, .16); color: #8ee59c; font-weight: 900; font-size: 14px; }
-    .exit em { max-width: 64px; color: #e9e6da; font-size: 8px; font-style: normal; font-weight: 700; line-height: 1.1; text-align: center; }
-    /* The way the sat-nav wants to go: a blue label with a dot. */
-    .exit.nav .lbl { color: #8cc2ff; }
-    .exit.nav .lbl::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: #4c9bff; vertical-align: 1px; }
 
     /* ---------- Driving controls ---------- */
     .controls {
@@ -370,11 +339,11 @@
     .pad.gas { height: 84px; background: rgba(40, 120, 70, .82); }
     .pad.brake { background: rgba(150, 40, 46, .82); }
 
+    /* The car's speedometer: just your speed. The limit is on the signs (and, out of date, on the sat-nav). */
     .speedo {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 6px 4px 10px;
+      padding: 5px 12px;
       border: 1px solid rgba(255, 255, 255, .14);
       border-radius: 14px;
       background: var(--panel);
@@ -383,19 +352,6 @@
     .speedo .mph { display: grid; line-height: 1; text-align: right; }
     .speedo .mph b { font: 900 26px/1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; min-width: 2ch; }
     .speedo .mph small { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
-    .speedo.over .mph b { color: #ff6b72; }
-    .limit-sign {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border: 4px solid var(--red);
-      border-radius: 50%;
-      background: #fff;
-      color: #111;
-      font: 900 14px/1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif;
-    }
-    .limiter { height: 44px; min-width: 44px; padding: 0 8px; border-radius: 11px; font-size: 11px; line-height: 1.05; }
 
     /* ---------- Overlays ---------- */
     .overlay {
@@ -498,11 +454,11 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Phones in portrait: sign panel sits above the driving controls. */
+    /* Phones in portrait. */
     @media (max-width: 720px) and (orientation: portrait) {
       .guide { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); gap: 6px; }
-      /* Phones in portrait have little road between the horizon and the sign panel, so the card sits up in the
-         sky, just under the rear-view mirror (--turn-top is set from the mirror's position). */
+      /* Phones in portrait have little road between the horizon and the driving controls, so the card sits up in
+         the sky, just under the rear-view mirror (--turn-top is set from the mirror's position). */
       .turn { position: fixed; top: var(--turn-top, 240px); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: auto; justify-self: stretch; gap: 8px; padding: 6px 6px 9px 6px; }
       .turn-ico { width: 42px; height: 42px; }
       .turn-ico svg { width: 34px; height: 34px; }
@@ -523,8 +479,6 @@
       .pad { width: 56px; height: 56px; }
       .pad.gas { height: 76px; }
       .pill small { font-size: 9px; }
-      .chip { width: 40px; }
-      .exit { width: 46px; }
     }
 
     /* Short landscape screens (phones on their side). */
@@ -540,16 +494,13 @@
       .pad.small { height: 40px; }
       /* Centred without a transform, so the fixed-position turn card below is placed against the screen. */
       .guide { left: 0; right: 0; width: min(460px, calc(100% - 300px)); margin: 0 auto; transform: none; gap: 4px; }
-      .signs { padding: 4px 6px; }
-      /* No room above the sign panel: the card tucks under the errand panel, over the buildings on the left. */
+      /* No room between the controls: the card tucks under the errand panel, over the buildings on the left. */
       .turn { position: fixed; top: var(--turn-top-l, 110px); left: max(10px, env(safe-area-inset-left)); width: min(310px, 42vw); justify-self: start; gap: 7px; padding: 4px 5px 7px 4px; border-radius: 13px; }
       .turn-ico { width: 36px; height: 36px; border-radius: 10px; }
       .turn-ico svg { width: 28px; height: 28px; }
       .turn-body b { font-size: 15.5px; }
       .turn-body span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 11px; white-space: normal; }
       .turn-btn { min-width: 48px; min-height: 44px; }
-      .chip svg, .exit svg, .exit .none, .exit .open, .chip .hot-chip { width: 26px; height: 26px; }
-      .chip .hot-chip { font-size: 10.5px; }
       .tickets { top: calc(max(8px, env(safe-area-inset-top)) + 90px); }
       .panel { padding: 14px 18px; }
       .panel h1, .panel h2 { font-size: 30px; }
@@ -683,10 +634,6 @@
         <button class="turn-btn" id="turnBtn" type="button" tabindex="-1" hidden><span class="cap" id="turnCap" aria-hidden="true">◀</span><small aria-hidden="true"><span class="tch" id="turnTap">Tap</span><span class="kb" id="turnKey"><kbd>←</kbd></span></small></button>
         <div class="turn-bar" aria-hidden="true"><i id="turnBar"></i></div>
       </div>
-      <div class="signs" id="signs" aria-hidden="true">
-        <div class="sign-group"><small>This road</small><div class="chips" id="roadSigns"></div></div>
-        <div class="sign-group next"><small>Next junction</small><div class="chips" id="exitSigns"></div></div>
-      </div>
     </div>
 
     <div class="controls left">
@@ -703,8 +650,6 @@
     <div class="controls right">
       <div class="speedo" id="speedo">
         <div class="mph"><b id="mphText">0</b><small>MPH</small></div>
-        <div class="limit-sign" id="limitSign" aria-label="Speed limit">20</div>
-        <button class="pad limiter" id="limiterBtn" type="button" aria-pressed="false">Limiter<br>off</button>
       </div>
       <div class="row">
         <button class="pad brake" id="brakeBtn" type="button" aria-label="Brake"><span>■<small>Brake</small></span></button>
@@ -720,8 +665,9 @@
         <p>Yellow boxes, bus lanes, bus gates, school streets, traffic filters, a pedestrian zone, give-way pinch points, red lights and 20&nbsp;mph cameras are all waiting. The council has budgeted for you.</p>
         <p>Ten of the borough's traps are copies of London's ten most lucrative cameras, numbered <b>#1</b> to <b>#10</b> in the map view. The Rulebook says which real camera each one is and what it takes in a year.</p>
         <p>Every so often an ambulance, a bus or your mum will ask you to do the decent thing. Doing it is often an offence.</p>
-        <p>You're in the driver's seat, and the sat-nav knows a short cut. Its map is out of date: now and then it sends you down a road the council closed to cars, and you only see the red ring as you turn in.</p>
-        <p class="keys"><kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> indicate for the next junction · <kbd>Space</kbd> change lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>1</kbd>/<kbd>2</kbd> do it / refuse · <kbd>V</kbd> map view · <kbd>P</kbd> pause</p>
+        <p>You're in the driver's seat, and the sat-nav knows a short cut. Its map is out of date: it happily sends you down roads the council has closed to cars, and it still thinks some main roads are 30&nbsp;mph.</p>
+        <p><b>Nothing warns you.</b> Watch the street for the signs yourself: miss one and you pay. There is no speed limiter either.</p>
+        <p class="keys"><kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> indicate for the next junction · <kbd>Space</kbd> change lane · <kbd>U</kbd> U-turn · <kbd>1</kbd>/<kbd>2</kbd> do it / refuse · <kbd>V</kbd> map view · <kbd>P</kbd> pause</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start the day</button>
@@ -737,10 +683,10 @@
         <h3>Ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
         <h3>How to drive</h3>
-        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> tells you what the sat-nav wants at the next junction and which button to press: blue means do something, green means you are set, amber means you are going your own way, and red means you have spotted a sign that will cost you. Blue arrows on the road and a floating arrow over the junction show the route. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. The <b>limiter</b> holds you at the speed limit. Your car brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
-        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>L</kbd> limiter · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
+        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>The sat-nav</h3>
-        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment. The <b>Next junction</b> panel only shows signs you have actually been able to see, and the turn card goes red once you have seen one on the way you are heading. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the day. Slow down at junctions. "The sat-nav told me to" is not a defence.</p>
+        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the day. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
         <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. About once every couple of hours of game time something will ask you to be decent: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
         <ul class="rule-list" id="vehList"></ul>
@@ -827,7 +773,9 @@
       { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'Removed appeals and the pay/appeal buttons on penalty cards. Fines simply add up at the full rate, and the end-of-day report rates you from Novice (pays a lot of fines) to Pro (the council makes nothing out of you).',
         prompt: 'For the London driving game; remove the appeal workflow; just show how many fines are racked up. at the end determine if the london driver is a novice; will pay a lot of fines; or ranging to a pro: councils won\'t be making any money out of you.' },
       { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'London\'s top 10: the ten London camera sites a car can be caught by with the highest notional value (penalties a year times the full rate), each mapped onto a trap in the borough and numbered on the map view. Adds a pedestrian zone (code 53) and a second buses-and-cycles-only road, top 10 tags on cameras and tickets, a Rulebook table with sources, and a top 10 line in the end-of-day report.',
-        prompt: 'for the london driving game; find out the larges fines by notional value find the top 10; then using this map it onto the game' }
+        prompt: 'for the london driving game; find out the larges fines by notional value find the top 10; then using this map it onto the game' },
+      { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'No more fine warnings: the turn card only repeats the sat-nav, the route never turns red and the sign panel is gone, so you have to spot the signs on the street (bus lane signs with their hours, 20 mph signs on the main roads and speed camera signs were added). The out-of-date sat-nav leads you into traps without a word and shows 30 mph on some main roads that are now 20. No speed limiter. Smoother driving: the view looks into corners, the car slows for them and moves at an even speed through them, lane changes and U-turns are animated, braking for the car ahead is gentler, the sat-nav and HUD arrows update every frame, and far fewer draw calls (camera tags no longer re-rasterise text every frame).',
+        prompt: "For the london driving game: don't warnthe user they are about to enter a fine; they need to lookout fo rth esigns and if they missi it; they get fined; allow the sat nav to trip them up. make the graphics a bit smoother; there's a lot of jerkyness. don't allow the limiter;" }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -850,6 +798,8 @@
     const K = 20 / 74;                 // mph per world unit per second
     const TIME_RATE = 1.5;             // game minutes per real second
     const ACC = 60, COAST = 16, BRAKE = 160, VMAX = 166;
+    const TURN_A = 90, TURN_DEC = 70, FOLLOW_DEC = 70;   // grip in a corner, braking into a corner and for the car ahead
+    const LANE_W = 5.5;                // lane-change spring (rad/s)
     const AI_ACC = 55, AI_BRAKE = 120;
     const PW = 24;                     // half-length of a pinch point
     const DAY_START = 7 * 60 + 40, DAY_END = 19 * 60;
@@ -1038,12 +988,76 @@
       police: '<rect x="6" y="24" width="52" height="20" rx="5" fill="#f4f4f0"/><path d="M16 24l6-7h18l6 7z" fill="#f4f4f0"/><path d="M20 23l4-4h16l4 4z" fill="#1c2633"/><g fill="#1f4fb8"><rect x="8" y="34" width="8" height="5"/><rect x="24" y="34" width="8" height="5"/><rect x="40" y="34" width="8" height="5"/></g><g fill="#f5c518"><rect x="16" y="34" width="8" height="5"/><rect x="32" y="34" width="8" height="5"/><rect x="48" y="34" width="8" height="5"/></g><rect x="26" y="12" width="12" height="5" rx="2" fill="#2f7bff"/><circle cx="18" cy="45" r="5" fill="#222"/><circle cx="46" cy="45" r="5" fill="#222"/>'
     };
     const signSvg = (type, extra = '') => `<svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" ${extra}>${SIGN_ART[type] || ''}</svg>`;
-    const signImg = {};
+
+    // ---------- Cached bitmaps ----------
+    // Signs are rasterised once from their SVG (drawing an SVG image every frame is slow in some browsers). Text
+    // whose size on screen changes every frame (camera tags, time plates, bus numbers, building names) is drawn
+    // from a bitmap made once: asking the canvas for a new font size every frame re-rasterises the glyphs, which
+    // made frames with a top 10 camera in view take three or four times as long as the rest.
+    function makeCanvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+      return c;
+    }
+    const bmpCache = new Map();
+    function bitmap(key, make) {
+      let b = bmpCache.get(key);
+      if (!b) { b = make(); bmpCache.set(key, b); }
+      return b;
+    }
+    const UI_FONT = 'ui-sans-serif, system-ui, sans-serif';
+    const SIGN_PX = 192;
+    const signImg = {}, signBmp = {};
     for (const type of Object.keys(SIGN_ART)) {
       const img = new Image();
+      img.onload = () => {
+        try { const c = makeCanvas(SIGN_PX, SIGN_PX); c.getContext('2d').drawImage(img, 0, 0, SIGN_PX, SIGN_PX); signBmp[type] = c; } catch (e) { /* use the SVG */ }
+      };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(signSvg(type));
       signImg[type] = img;
     }
+    const signPic = type => signBmp[type] || (signImg[type] && signImg[type].complete && signImg[type].naturalWidth ? signImg[type] : null);
+    // A top 10 tag for the top of a camera: a red flag with the rank, 10 by 6 units.
+    const tagBmp = rank => bitmap('tag' + rank, () => {
+      const c = makeCanvas(100, 60), g = c.getContext('2d');
+      g.fillStyle = '#b3121a'; g.fillRect(0, 0, 100, 60);
+      g.fillStyle = '#fff'; g.font = `900 44px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('#' + rank, 50, 32);
+      return c;
+    });
+    // A plate under a sign, 10 pixels to the world unit: white with black writing, or blue with white (bus lanes).
+    function plateBmp(text, blue) {
+      return bitmap((blue ? 'pb:' : 'pw:') + text, () => {
+        const R = 10, fs = 2.2 * R, lh = fs * 1.15, lines = text.split('\n'), font = `800 ${fs}px ${UI_FONT}`;
+        const probe = makeCanvas(1, 1).getContext('2d');
+        probe.font = font;
+        const maxW = 22 * R, tw = Math.min(maxW, Math.max(...lines.map(l => probe.measureText(l).width)));
+        const c = makeCanvas(tw + 2 * R, lines.length * lh + R), g = c.getContext('2d');
+        g.fillStyle = blue ? '#1d5fb4' : '#fff'; g.fillRect(0, 0, c.width, c.height);
+        if (blue) { g.strokeStyle = '#fff'; g.lineWidth = .3 * R; g.strokeRect(.25 * R, .25 * R, c.width - .5 * R, c.height - .5 * R); }
+        g.fillStyle = blue ? '#fff' : '#111'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+        lines.forEach((l, i) => g.fillText(l, c.width / 2, R / 2 + lh * (i + .5), maxW));
+        return { c, w: c.width / R, h: c.height / R };
+      });
+    }
+    // A bus's route number (twice as wide and 1.2 times as tall as its font size).
+    const busNoBmp = label => bitmap('bus' + label, () => {
+      const c = makeCanvas(80, 48), g = c.getContext('2d');
+      g.fillStyle = '#ffb21f'; g.font = `900 40px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(label, 40, 25);
+      return c;
+    });
+    // A building's name board, 8 pixels to the world unit, 12 units tall.
+    const boardBmp = text => bitmap('board' + text, () => {
+      const R = 8, font = `900 ${7 * R}px ${UI_FONT}`;
+      const probe = makeCanvas(1, 1).getContext('2d');
+      probe.font = font;
+      const c = makeCanvas(probe.measureText(text).width + 8 * R, 12 * R), g = c.getContext('2d');
+      g.fillStyle = 'rgba(20,24,34,.9)'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, c.width / 2, c.height / 2 + .5 * R);
+      return { c, w: c.width / R, h: 12 };
+    });
 
     // ---------- The borough ----------
     const nodes = [];
@@ -1073,11 +1087,12 @@
     for (const n of nodes) n.nh = Math.max(...Object.values(n.edges).map(e => e.hw)) + 2;
     const E = id => edges[id];
 
-    // Bus lanes: each main road has its own hours.
-    for (let c = 0; c < COLS - 1; c++) E(`h${c}_1`).busLane = { label: 'Mon–Fri 7–10 am · 4–7 pm', times: [[hm(7), hm(10)], [hm(16), hm(19)]] };
-    for (let c = 0; c < COLS - 1; c++) E(`h${c}_4`).busLane = { label: 'At any time', times: null };
-    for (let r = 0; r < ROWS - 1; r++) E(`v2_${r}`).busLane = { label: 'Mon–Sat 7 am – 7 pm', times: [[hm(7), hm(19)]] };
-    for (let r = 0; r < ROWS - 1; r++) E(`v5_${r}`).busLane = { label: 'Mon–Fri 7–10 am', times: [[hm(7), hm(10)]] };
+    // Bus lanes: each main road has its own hours, on a blue plate under the sign where each stretch starts
+    // (`plate`), and painted along the lane in the map view (`short`).
+    for (let c = 0; c < COLS - 1; c++) E(`h${c}_1`).busLane = { label: 'Mon–Fri 7–10 am · 4–7 pm', plate: 'Mon–Fri\n7–10 am\n4–7 pm', short: 'MON–FRI 7–10 AM · 4–7 PM', times: [[hm(7), hm(10)], [hm(16), hm(19)]] };
+    for (let c = 0; c < COLS - 1; c++) E(`h${c}_4`).busLane = { label: 'At any time', plate: 'At any time', short: 'AT ANY TIME', times: null };
+    for (let r = 0; r < ROWS - 1; r++) E(`v2_${r}`).busLane = { label: 'Mon–Sat 7 am – 7 pm', plate: 'Mon–Sat\n7 am – 7 pm', short: 'MON–SAT 7 AM – 7 PM', times: [[hm(7), hm(19)]] };
+    for (let r = 0; r < ROWS - 1; r++) E(`v5_${r}`).busLane = { label: 'Mon–Fri 7–10 am', plate: 'Mon–Fri\n7–10 am', short: 'MON–FRI 7–10 AM', times: [[hm(7), hm(10)]] };
 
     // Restricted roads.
     const restrict = (id, type, opts = {}) => E(id).restr.push({ type, dirs: opts.dirs || [1, -1], times: opts.times || null, plate: opts.plate || '' });
@@ -1087,7 +1102,7 @@
     restrict('v4_4', 'pedZone', { plate: 'Except cycles' });
     restrict('h6_3', 'noMotor', { plate: 'Except cycles' });
     restrict('h4_2', 'busOnly', { times: [[hm(8), hm(19)]], plate: '8 am – 7 pm' });
-    restrict('h3_3', 'school', { times: [[hm(8, 15), hm(9, 15)], [hm(14, 45), hm(15, 45)]], plate: 'School street Mon–Fri 8.15–9.15 am 2.45–3.45 pm' });
+    restrict('h3_3', 'school', { times: [[hm(8, 15), hm(9, 15)], [hm(14, 45), hm(15, 45)]], plate: 'School street\nMon–Fri\n8.15–9.15 am\n2.45–3.45 pm' });
     restrict('v0_3', 'access', { plate: 'Except for access' });
     for (const id of ['v7_2', 'v7_3']) { restrict(id, 'noEntry', { dirs: [-1] }); E(id).oneWay = 1; }
     for (const id of ['h3_0', 'h4_0']) { restrict(id, 'noEntry', { dirs: [1] }); E(id).oneWay = -1; }
@@ -1174,20 +1189,41 @@
       return [st.x + h[0] * s + l[0] * off, st.y + h[1] * s + l[1] * off];
     }
 
-    function curvePose(node, hin, offIn, hout, offOut, t) {
+    // ---------- Junction curves ----------
+    // A turn through a junction is a quadratic curve from the end of one road's lane to the start of the next,
+    // spread over 2·nh of road distance. Its true length differs (a left turn is short, a right turn long), so
+    // vehicles follow it by length and cover it at their real speed: no lurch going into or out of a turn.
+    const CV = new Float64Array(6);                       // control points p0, p1, p2 of the curve last set
+    const ARC_N = 12, ARC = new Float64Array(ARC_N + 1);  // its length so far at t = i / ARC_N
+    function curveSet(node, hin, offIn, hout, offOut) {
       const nh = node.nh, hi = DIRV[hin], ho = DIRV[hout], li = DIRV[LEFT[hin]], lo = DIRV[LEFT[hout]];
-      const p0 = [node.x - hi[0] * nh + li[0] * offIn, node.y - hi[1] * nh + li[1] * offIn];
-      const p2 = [node.x + ho[0] * nh + lo[0] * offOut, node.y + ho[1] * nh + lo[1] * offOut];
-      const p1 = hin === hout
-        ? [(p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2]
-        : [node.x + li[0] * offIn + lo[0] * offOut, node.y + li[1] * offIn + lo[1] * offOut];
-      const u = 1 - t;
-      const x = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
-      const y = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
-      const tx = 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
-      const ty = 2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+      CV[0] = node.x - hi[0] * nh + li[0] * offIn; CV[1] = node.y - hi[1] * nh + li[1] * offIn;
+      CV[4] = node.x + ho[0] * nh + lo[0] * offOut; CV[5] = node.y + ho[1] * nh + lo[1] * offOut;
+      if (hin === hout) { CV[2] = (CV[0] + CV[4]) / 2; CV[3] = (CV[1] + CV[5]) / 2; }
+      else { CV[2] = node.x + li[0] * offIn + lo[0] * offOut; CV[3] = node.y + li[1] * offIn + lo[1] * offOut; }
+      let px = CV[0], py = CV[1];
+      for (let i = 1; i <= ARC_N; i++) {
+        const t = i / ARC_N, u = 1 - t;
+        const x = u * u * CV[0] + 2 * u * t * CV[2] + t * t * CV[4], y = u * u * CV[1] + 2 * u * t * CV[3] + t * t * CV[5];
+        ARC[i] = ARC[i - 1] + Math.hypot(x - px, y - py);
+        px = x; py = y;
+      }
+      return ARC[ARC_N];
+    }
+    // [x, y, heading] a fraction f (0..1) of the way along the curve last set, measured by length.
+    function curveAt(f) {
+      const want = clamp(f, 0, 1) * ARC[ARC_N];
+      let i = 1;
+      while (i < ARC_N && ARC[i] < want) i++;
+      const a = ARC[i - 1], b = ARC[i];
+      const t = (i - 1 + (b > a ? (want - a) / (b - a) : 0)) / ARC_N, u = 1 - t;
+      const x = u * u * CV[0] + 2 * u * t * CV[2] + t * t * CV[4];
+      const y = u * u * CV[1] + 2 * u * t * CV[3] + t * t * CV[5];
+      const tx = 2 * u * (CV[2] - CV[0]) + 2 * t * (CV[4] - CV[2]);
+      const ty = 2 * u * (CV[3] - CV[1]) + 2 * t * (CV[5] - CV[3]);
       return [x, y, Math.atan2(ty, tx)];
     }
+    function curvePose(node, hin, offIn, hout, offOut, f) { curveSet(node, hin, offIn, hout, offOut); return curveAt(f); }
 
     function lightState(node, horiz) {
       const t = (lightClock + node.phase) % 18;
@@ -1202,7 +1238,6 @@
     let mobileVan = null, mobileMoveAt = 0;
     let state = 'start';       // start | play | pause | over
     let flash = 0, shake = 0, lastFineAt = {}, ticketNo = 0, bannerTimer = 0, honkCooldown = 0, tickTimer = 0;
-    let limiter = false;
     // A day-ending event waits a moment in game time, so it pauses with the game and is cleared by a restart.
     let pendingEnd = null;
     const input = { gas: false, brake: false };
@@ -1247,7 +1282,7 @@
       clock = DAY_START; lightClock = 0; vid = 0;
       fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = [];
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
-      limiter = false; input.gas = input.brake = false;
+      input.gas = input.brake = false;
       pendingEnd = null;
       resetEvents();
       gpsReset();
@@ -1258,6 +1293,8 @@
       player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null;
       player.stopHonk = 0;
       player.auto = null; player.tuck = 0; player.tuckF = 0;
+      player.laneV = 0; player.latYaw = 0; player.brakeT = 0; player.uturn = null; player.offEdge = null; player.offPrev = 0; player.offD = 0;
+      camSnap = true;
       vehicles.push(player);
 
       // Buses on their loops.
@@ -1441,7 +1478,9 @@
         if (front <= pe + .5 && pe - front < 140 && pinchBlocked(v, pe, e.pinch.prio !== v.d)) room = Math.min(room, pe - front - 1);
       }
       let cruise = v.kind === 'cyclist' ? 46 : (e.limit / K) * v.cruise;
-      if (v.next && v.next.D !== headingOf(e, v.d) && front > L - end.nh - 50) cruise = Math.min(cruise, 46);
+      // Slow for a turn in good time, to a speed that suits how tight it is.
+      if (v.next && v.next.D !== headingOf(e, v.d)) { const vt = turnSpeed(curveIn(v)) * .95; cruise = Math.min(cruise, Math.sqrt(vt * vt + 2 * TURN_DEC * Math.max(0, L - end.nh - front))); }
+      if (v.prev && v.s < startOf(e, v.d).nh && v.prev.h !== headingOf(e, v.d)) cruise = Math.min(cruise, turnSpeed(curveOut(v)) * .95);
       const target = Math.min(cruise, Math.sqrt(2 * AI_BRAKE * Math.max(0, room)));
       v.braking = target < v.v - 1;
       if (v.v < target) v.v = Math.min(target, v.v + AI_ACC * dt);
@@ -1459,7 +1498,7 @@
       } else v.honk = 0;
 
       const prevS = v.s;
-      advanceAI(v, v.v * dt);
+      advanceAI(v, roadStep(v, v.v * dt));
       if (v.kind === 'bus' && v.edge === e) {
         for (const stop of e.stops) if (stop.d === v.d && prevS < stop.s && v.s >= stop.s) v.wait = 2.6 + rand() * 1.5;
       }
@@ -1537,6 +1576,8 @@
         ev: tag ? tag.def.id : null, evKey: tag ? tag.def.key : null, group: tag ? tag.def.group : null,
         emerg: !!(tag && tag.def.kind), why: tag ? tag.def.why : null,
         gps: !tag && gps.followed && (FILTER_TYPES.includes(type) || type === 'turnBan') ? gps.lockSaid : null,
+        // Caught speeding on a road the sat-nav still thinks is 30.
+        satLimit: type === 'speed' && gpsLimit(player.edge) > player.edge.limit ? gpsLimit(player.edge) : null,
         hot: hot ? hot.n : null
       };
       if (tag) tag.fines++;
@@ -1557,8 +1598,7 @@
 
     function updatePlayer(dt) {
       const P = player;
-      const e = P.edge, L = e.L, end = endOf(e, P.d), start = startOf(e, P.d);
-      const limU = e.limit / K;
+      const e = P.edge, L = e.L, end = endOf(e, P.d), start = startOf(e, P.d), h = headingOf(e, P.d);
 
       if (P.auto && P.auto.edge && P.auto.edge !== e) P.auto = null;
       if (P.auto) {
@@ -1576,32 +1616,49 @@
         if ((arrived && A.held >= (A.hold || 0)) || (A.time && A.t >= A.time)) { P.auto = null; if (A.then) A.then(); }
       } else {
         if (input.gas && !input.brake) P.v += (P.v < 110 ? ACC : ACC * .55) * dt;
-        else if (input.brake) P.v -= BRAKE * dt;
-        else P.v -= COAST * dt;
+        else if (input.brake) {
+          // The brakes bite over a fifth of a second rather than all at once.
+          P.brakeT = Math.min(1, P.brakeT + dt * 5);
+          P.v -= BRAKE * (.45 + .55 * P.brakeT) * dt;
+        } else P.v -= COAST * dt;
+        if (!input.brake) P.brakeT = 0;
         P.v = clamp(P.v, 0, VMAX);
-        if (limiter && P.v > limU - .5) P.v = Math.max(limU - .5, P.v - BRAKE * dt);
         P.braking = input.brake && P.v > 0;
       }
-      P.tuckF += clamp(P.tuck - P.tuckF, -dt * 2.2, dt * 2.2);
+      // Kerb tucks ease in and out, and lane changes follow a critically damped spring: the car eases out of
+      // one lane and into the other instead of sliding across at a constant rate.
+      P.tuckF += (P.tuck - P.tuckF) * (1 - Math.exp(-dt * 5));
+      P.laneV += (LANE_W * LANE_W * (P.laneT - P.laneF) - 2 * LANE_W * P.laneV) * dt;
+      P.laneF += P.laneV * dt;
+      if (Math.abs(P.laneT - P.laneF) < .002 && Math.abs(P.laneV) < .02) { P.laneF = P.laneT; P.laneV = 0; }
 
       if (!P.locked) P.next = playerNext();
       const front = P.s + P.len / 2;
-      let room = Infinity;
-      const [g] = gapAhead(P);
-      room = g - 3;
-      if (!P.next) room = Math.min(room, L - end.nh - 2 - front);
-      const vm = Math.sqrt(2 * BRAKE * Math.max(0, room));
+      const vIn = P.v;
+      const [g, lead] = gapAhead(P);
+      let room = g - 3, vLead = lead && !lead.stall ? lead.v || 0 : 0;
+      if (!P.next) { const line = L - end.nh - 2 - front; if (line < room) { room = line; vLead = 0; } }
+      if (!P.auto) {
+        // Corners: the car slows itself to a sensible speed for the turn, braking gently on the way in.
+        let cap = Infinity;
+        if (P.next && P.next.D !== h) { const vt = turnSpeed(curveIn(P)); cap = Math.sqrt(vt * vt + 2 * TURN_DEC * Math.max(0, L - end.nh - P.s)); }
+        if (P.prev && P.s < start.nh && P.prev.h !== h) cap = Math.min(cap, turnSpeed(curveOut(P)));
+        // The car in front (or the line at a T-junction you have not indicated at): ease off in good time...
+        cap = Math.min(cap, Math.sqrt(vLead * vLead + 2 * FOLLOW_DEC * Math.max(0, room - P.v * .18)));
+        if (P.v > cap) P.v = Math.max(cap, P.v - BRAKE * dt);
+      }
+      // ...and never run into it.
+      const vm = room > 0 ? Math.sqrt(vLead * vLead + 2 * BRAKE * room) : 0;
       if (P.v > vm) P.v = vm;
+      if (P.v < vIn - dt * 30) P.braking = true;
 
-      P.laneF += clamp(P.laneT - P.laneF, -dt * 2.6, dt * 2.6);
-
-      let ds = P.v * dt;
+      // Through a junction, cover the curve at the car's real speed (a tight left turn is shorter than a right).
+      const ds = roadStep(P, P.v * dt);
       const s0 = P.s;
       let s1 = s0 + ds;
 
       if (!P.locked && s1 >= L - end.nh && P.next) {
         P.locked = true;
-        const h = headingOf(e, P.d);
         const r = gps.route;
         gps.followed = !!(r && r.nextEdge === P.next.edge);
         gps.lockSaid = r && r.instr && r.instr.node === end ? gpsSay(r.instr) : 'Continue on ' + P.next.edge.name;
@@ -1611,11 +1668,10 @@
       }
       checksAlong(e, P.d, s0, Math.min(s1, L));
       if (s1 >= L && P.next) {
-        const h = headingOf(e, P.d);
         P.prev = { node: end, h, off: playerOff(e, L - end.nh) };
         P.edge = P.next.edge; P.d = P.next.d; P.s = s1 - L;
         P.next = null; P.locked = false;
-        P.laneT = P.edge.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+        P.laneT = P.edge.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
         P.busTime = 0; P.busFined = false;
         P.ind = P.indPending; P.indPending = null;
         syncIndicators();
@@ -1654,11 +1710,107 @@
           if (errandHold > 1) completeErrand();
         } else errandHold = 0;
       } else errandHold = 0;
+
+      // On the straight, the car points the way it is actually moving: a little into a lane change, a kerb tuck
+      // or a pinch point. (Through a junction the curve gives the heading.)
+      const offNow = playerOff(P.edge, P.s);
+      const k = 1 - Math.exp(-dt * 16);
+      if (turnOf(P) < 0 && P.offEdge === P.edge && P.offD === P.d && dt > 0) {
+        const want = -Math.atan2((offNow - P.offPrev) / dt, Math.max(P.v, 40));
+        P.latYaw += (clamp(want, -.32, .32) - P.latYaw) * k;
+      } else P.latYaw -= P.latYaw * k;
+      P.offPrev = offNow; P.offEdge = P.edge; P.offD = P.d;
+      if (P.uturn && (P.uturn.t += dt) >= P.uturn.dur) P.uturn = null;
     }
 
     function playerOff(e, s) {
       if (e.main) return 24 - 16 * player.laneF;
       return laneOff(e, 0, s, 'player') + player.tuckF * 4;
+    }
+    // Where the player's car comes out on the road it is turning into (its left-hand lane).
+    const playerOffOut = (ne, s) => ne.main ? 8 : laneOff(ne, 0, s, 'player') + player.tuckF * 4;
+
+    // The curve a vehicle will take through the junction at the end of its road (needs v.next), and the one it
+    // is coming out of at the start of its road (needs v.prev). Each sets the curve up for curveAt() and returns
+    // its length.
+    function curveIn(v) {
+      const e = v.edge, end = endOf(e, v.d), ne = v.next.edge, isP = v === player;
+      const offIn = isP ? playerOff(e, e.L - end.nh) : laneOff(e, v.lane, e.L - end.nh, v.kind);
+      const offOut = isP ? playerOffOut(ne, end.nh) : laneOff(ne, laneFor(v.kind, ne), end.nh, v.kind);
+      return Math.max(1, curveSet(end, headingOf(e, v.d), offIn, v.next.D, offOut));
+    }
+    function curveOut(v) {
+      const e = v.edge, st = startOf(e, v.d);
+      const offOut = v === player ? playerOff(e, st.nh) : laneOff(e, v.lane, st.nh, v.kind);
+      return Math.max(1, curveSet(st, v.prev.h, v.prev.off, headingOf(e, v.d), offOut));
+    }
+    // The junction curve a vehicle is on, if any: sets it up for curveAt() and returns how far along it the
+    // vehicle is (0..1 of the 2·nh of road it spans), or -1 on the straight.
+    function turnOf(v) {
+      const e = v.edge, end = endOf(e, v.d), st = startOf(e, v.d);
+      if (v.next && v.s > e.L - end.nh) { curveIn(v); return (v.s - (e.L - end.nh)) / (2 * end.nh); }
+      if (v.prev && v.s < st.nh) { curveOut(v); return .5 + v.s / (2 * st.nh); }
+      return -1;
+    }
+    // How far along its road (s) a vehicle gets when it really travels `dist`. A junction curve's 2·nh of road
+    // is stretched or squeezed to the curve's true length, so the vehicle moves at its real speed through the
+    // turn, and a step that crosses into or out of a curve is split at the boundary.
+    function roadStep(v, dist) {
+      const e = v.edge, end = endOf(e, v.d), st = startOf(e, v.d), zs = e.L - end.nh;
+      let s = v.s, left = dist, ds = 0;
+      if (v.prev && s < st.nh) {
+        const k = 2 * st.nh / curveOut(v), room = (st.nh - s) / k;
+        if (left <= room) return left * k;
+        ds = st.nh - s; s = st.nh; left -= room;
+      }
+      if (v.next && s + left > zs) {
+        const k = 2 * end.nh / curveIn(v);
+        if (s < zs) { ds += zs - s; left -= zs - s; }
+        return ds + left * k;
+      }
+      return ds + left;
+    }
+    // A comfortable speed for a curve of this length (a quarter circle): slower for a tight left turn.
+    const turnSpeed = len => clamp(Math.sqrt(TURN_A * len / (Math.PI / 2)), 26, 60);
+
+    // A point on the road the player is about to drive, `ds` ahead along its lane and through the junction it
+    // has chosen. The driver's eyes are on it, so the view turns into a corner ahead of the car.
+    function playerAhead(ds) {
+      const P = player, e = P.edge, d = P.d, L = e.L, end = endOf(e, d), st = startOf(e, d), h = headingOf(e, d);
+      const s = P.s + ds;
+      if (P.prev && s < st.nh) {
+        curveSet(st, P.prev.h, P.prev.off, h, playerOff(e, st.nh));
+        return curveAt(.5 + s / (2 * st.nh));
+      }
+      if (s <= L - end.nh) return edgePoint(e, d, s, playerOff(e, s));
+      if (!P.next) return edgePoint(e, d, s, playerOff(e, L - end.nh));
+      const ne = P.next.edge;
+      if (s < L + end.nh) {
+        curveSet(end, h, playerOff(e, L - end.nh), P.next.D, playerOffOut(ne, end.nh));
+        return curveAt((s - (L - end.nh)) / (2 * end.nh));
+      }
+      const s2 = Math.min(s - L, ne.L);
+      return edgePoint(ne, P.next.d, s2, playerOffOut(ne, s2));
+    }
+
+    // U-turns are animated: the car swings round to the right in a half circle instead of flipping on the spot.
+    function startUTurn() {
+      const P = player;
+      P.uturn = { t: 0, dur: 1.4, x: P.x, y: P.y, a: P.ang, ex: P.x, ey: P.y };
+    }
+    function endUTurn() {
+      const P = player;
+      if (!P.uturn) return;
+      const [x, y] = edgePoint(P.edge, P.d, P.s, playerOff(P.edge, P.s));
+      P.uturn.ex = x; P.uturn.ey = y;
+    }
+    function uturnPose(base) {
+      const U = player.uturn, k = clamp(U.t / U.dur, 0, 1);
+      const u = k * k * (3 - 2 * k), th = Math.PI * u;
+      const cx = (U.x + U.ex) / 2, cy = (U.y + U.ey) / 2, lx = U.x - cx, ly = U.y - cy, R = Math.hypot(lx, ly);
+      const fx = Math.cos(U.a), fy = Math.sin(U.a);
+      return [cx + lx * Math.cos(th) + fx * R * Math.sin(th) + base[0] - U.ex,
+        cy + ly * Math.cos(th) + fy * R * Math.sin(th) + base[1] - U.ey, U.a + th];
     }
 
     function checksAlong(e, d, a, b) {
@@ -1725,9 +1877,11 @@
       if (state !== 'play') return;
       if (!uTurnOk()) { bubbles.push({ x: player.x, y: player.y - 20, text: player.edge.oneWay ? 'One-way street' : 'Stop between junctions to U-turn', t: 1.4, color: '#fff' }); return; }
       const P = player, e = P.edge;
+      startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
-      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
       P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
+      endUTurn();
       gps.followed = false; gps.timer = 0;
       syncIndicators();
       hudTimer = 0;
@@ -1865,15 +2019,18 @@
     function placePlayer(id, d, s, mph = 0) {
       const P = player, e = E(id);
       Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null,
-        busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, auto: null, tuck: 0, tuckF: 0 });
+        busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, auto: null, tuck: 0, tuckF: 0,
+        laneV: 0, latYaw: 0, brakeT: 0, uturn: null, offEdge: null });
       P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
       const [x, y] = edgePoint(e, d, s, playerOff(e, s));
       const en = endOf(e, d);
       vehicles = vehicles.filter(v => v === P || (Math.hypot(v.x - x, v.y - y) > 240 && Math.hypot(v.x - en.x, v.y - en.y) > 150));
       for (const st of stalls) if (!st.temp && st.edge === e && st.d === d) { st.state = 'off'; st.t = 30; st.s = st.s0; }
       P.x = x; P.y = y;
+      const hv = DIRV[headingOf(e, d)];
+      P.ang = Math.atan2(hv[1], hv[0]);
       P.next = playerNext();
-      camX = camY = 0;
+      camX = camY = 0; camSnap = true;
       syncIndicators();
       rebuildOccupancy();
       updateHud(true);
@@ -1895,9 +2052,11 @@
     }
     function forceUTurn() {
       const P = player, e = P.edge;
+      startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
-      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
       P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
+      endUTurn();
       syncIndicators();
     }
     function laneBackOut() {
@@ -2248,7 +2407,7 @@
         noFn: () => loseTime(5) },
       { id: 12, key: 'satnav', group: 'instruction', weight: 6,
         title: 'Sat-nav says turn',
-        text: ev2 => `"Faster route found." The sat-nav wants you to go ${dirWord(ev2.c.rel)}, into ${ev2.c.xe.name}. It has not heard about the new traffic filter.`,
+        text: ev2 => `"Faster route found." The sat-nav wants you to go ${dirWord(ev2.c.rel)}, into ${ev2.c.xe.name}. It sounds very sure of itself.`,
         yes: 'Trust the sat-nav', no: 'Ignore it',
         why: 'Following the sat-nav into a new traffic filter', expect: FILTER_TYPES,
         quips: ['The sat-nav found a faster route. The council found a faster revenue stream.', 'Map data last updated: before the filter. Camera last updated: this morning.', '"You have reached your destination," said the camera.'],
@@ -2614,30 +2773,39 @@
 
     // ---------- Poses ----------
     function poseOf(v) {
-      const e = v.edge, L = e.L, end = endOf(e, v.d), st = startOf(e, v.d), h = headingOf(e, v.d);
-      const isP = v === player;
-      const offAt = s => isP ? playerOff(e, s) : laneOff(e, v.lane, s, v.kind);
-      if (v.next && v.s > L - end.nh) {
-        const t = (v.s - (L - end.nh)) / (2 * end.nh);
-        const ne = v.next.edge;
-        const offOut = isP ? (ne.main ? 8 : laneOff(ne, 0, end.nh, 'player')) : laneOff(ne, laneFor(v.kind, ne), end.nh, v.kind);
-        return curvePose(end, h, offAt(L - end.nh), v.next.D, offOut, t);
+      const e = v.edge, isP = v === player;
+      const f = turnOf(v);
+      let pose;
+      if (f >= 0) pose = curveAt(f);
+      else {
+        const [x, y] = edgePoint(e, v.d, v.s, isP ? playerOff(e, v.s) : laneOff(e, v.lane, v.s, v.kind));
+        const hv = DIRV[headingOf(e, v.d)];
+        pose = [x, y, Math.atan2(hv[1], hv[0]) + (isP ? player.latYaw : 0)];
       }
-      if (v.prev && v.s < st.nh) {
-        const t = .5 + v.s / (2 * st.nh);
-        return curvePose(st, v.prev.h, v.prev.off, h, offAt(st.nh), t);
+      return isP && player.uturn ? uturnPose(pose) : pose;
+    }
+
+    // The driver's line of sight: towards a point a little way along the road ahead (further at speed), so the
+    // view turns into a corner smoothly and early, then eased so nothing snaps. U-turns follow the car round.
+    let camYaw = 0, camSnap = true;
+    function updateCamYaw(dt) {
+      const P = player;
+      let target = P.ang;
+      if (!P.uturn) {
+        const a = playerAhead(clamp(8 + P.v * .4, 8, 32));
+        target = Math.atan2(a[1] - P.y, a[0] - P.x) + P.latYaw * .5;
       }
-      const off = offAt(v.s);
-      const [x, y] = edgePoint(e, v.d, v.s, off);
-      const hv = DIRV[h];
-      let ang = Math.atan2(hv[1], hv[0]);
-      if (isP && e.main) ang += (player.laneT - player.laneF) * .35;
-      return [x, y, ang];
+      if (camSnap) { camYaw = target; camSnap = false; return; }
+      let dA = target - camYaw;
+      dA -= Math.round(dA / (2 * Math.PI)) * 2 * Math.PI;
+      camYaw += dA * (1 - Math.exp(-dt / .14));
+      camYaw -= Math.round(camYaw / (2 * Math.PI)) * 2 * Math.PI;
     }
 
     // ---------- Drawing ----------
-    let viewW = 0, viewH = 0, dpr = 1, zoom = 1, camX = 0, camY = 0, arrowTop = 150, arrowBottom = 400;
+    let viewW = 0, viewH = 0, dpr = 1, cdpr = 1, zoom = 1, camX = 0, camY = 0, arrowTop = 150, arrowBottom = 400;
     const blocks = [];
+    const MAX_CANVAS_PX = 4.5e6;
 
     function buildBlocks() {
       const vhw = c => MAIN_COLS.includes(c) ? 32 : 17;
@@ -2692,8 +2860,11 @@
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       viewW = window.innerWidth; viewH = window.innerHeight;
-      canvas.width = Math.round(viewW * dpr);
-      canvas.height = Math.round(viewH * dpr);
+      // Very large Retina screens draw the street at a slightly lower resolution (never below one pixel per CSS
+      // pixel), so the frame rate holds up. The HUD, sat-nav and mirror stay at full sharpness.
+      cdpr = Math.max(Math.min(1, dpr), Math.min(dpr, Math.sqrt(MAX_CANVAS_PX / Math.max(1, viewW * viewH))));
+      canvas.width = Math.round(viewW * cdpr);
+      canvas.height = Math.round(viewH * cdpr);
       zoom = clamp(Math.min(viewW, viewH) / 560, .62, 1.35);
       const mw = mini.clientWidth || 132, mh = mini.clientHeight || 100;
       mini.width = Math.round(mw * dpr); mini.height = Math.round(mh * dpr);
@@ -2851,6 +3022,10 @@
               ctx.fillRect(bs2, 15.2, be2 - bs2, 1.6);
               roadText('BUS\nLANE', bs + 22, -24, 1, 6);
               roadText('BUS\nLANE', be2 - 22, 24, -1, 6);
+              // Its hours, written along the lane (the blue plate where it starts says the same).
+              ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `900 4.6px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(e.busLane.short, (bs + be) / 2 + 12, -24);
+              ctx.fillText(e.busLane.short, (bs2 + be2) / 2 - 12, 24);
             }
             ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2;
             ctx.setLineDash([10, 10]);
@@ -2876,15 +3051,15 @@
               ctx.restore();
             }
           }
-          // Painted 20 roundels.
-          if (!e.main && !e.restr.length) {
+          // Painted speed limit roundels (main roads too).
+          if (!e.restr.length) {
             for (const dir of [1, -1]) {
-              const x = dir > 0 ? na + 46 : L - nb - 46, y = dir > 0 ? -8.5 : 8.5;
+              const lane = e.main ? 8 : 8.5, x = dir > 0 ? na + 46 : L - nb - 46, y = dir > 0 ? -lane : lane;
               ctx.save(); ctx.translate(x, y); ctx.rotate(dir > 0 ? Math.PI / 2 : -Math.PI / 2);
               ctx.strokeStyle = 'rgba(214,40,40,.85)'; ctx.lineWidth = 1.6;
               ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.stroke();
               ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '900 6px ui-sans-serif, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('20', 0, .4);
+              ctx.fillText(String(e.limit), 0, .4);
               ctx.restore();
             }
           }
@@ -2952,10 +3127,10 @@
     }
 
     function drawSign(type, x, y, size = 14) {
-      const img = signImg[type];
+      const img = signPic(type);
       ctx.fillStyle = '#6b6f78';
       ctx.fillRect(x - .8, y, 1.6, size * .7);
-      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+      if (img) ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
     }
 
     function drawFurniture(vx0, vy0, vx1, vy1) {
@@ -2977,7 +3152,10 @@
           for (const f of e.cams) {
             const sp = d > 0 ? f * L : L - f * L;
             drawCamera(...edgePoint(e, d, sp, e.hw + 4));
+            const at = camSignAt(e, d, f);
+            if (at) { const [x, y] = edgePoint(e, d, at, e.hw + 9); drawSign('camera', x, y, 12); }
           }
+          if (e.main && e.busLane) { const [x, y] = edgePoint(e, d, st.nh + 30, e.hw + 9); drawSign('busLane', x, y, 13); }
           // Turn bans on the approach to a junction.
           const h = headingOf(e, d);
           for (const ban of en.bans) {
@@ -3156,21 +3334,24 @@
       return [x, y, Math.atan2(hv[1], hv[0])];
     }
 
-    function render() {
+    function render(dt) {
       for (const v of vehicles) { const p = poseOf(v); v.x = p[0]; v.y = p[1]; v.ang = p[2]; }
-      if (view === 'seat') renderSeat(); else renderMap();
+      updateCamYaw(dt);
+      if (view === 'seat') renderSeat(dt); else renderMap(dt);
     }
 
-    function renderMap() {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function renderMap(dt) {
+      ctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
       ctx.fillStyle = '#b9b5ab';
       ctx.fillRect(0, 0, viewW, viewH);
 
       // Camera leads the car a little.
       const lead = 50 + player.v * .5;
-      const tx = player.x + Math.cos(player.ang) * lead, ty = player.y + Math.sin(player.ang) * lead;
+      const tx = player.x + Math.cos(camYaw) * lead, ty = player.y + Math.sin(camYaw) * lead;
       if (!camX && !camY) { camX = tx; camY = ty; }
-      camX += (tx - camX) * .08; camY += (ty - camY) * .08;
+      // Follows at the same pace at any frame rate.
+      const kc = 1 - Math.exp(-dt * 5);
+      camX += (tx - camX) * kc; camY += (ty - camY) * kc;
       const sx = shake > 0 ? (rand() - .5) * 6 * shake : 0, sy = shake > 0 ? (rand() - .5) * 6 * shake : 0;
 
       const hw = viewW / 2 / zoom, hh = viewH / 2 / zoom;
@@ -3229,7 +3410,6 @@
       }
     }
 
-    let miniTimer = 0;
     // ---------- Driver's seat (first-person) view ----------
     // A small software 3D renderer on the same 2D canvas. World x/y are the map; z is height.
     // The camera sits on the right-hand side of the car (a right-hand-drive London car) at eye height.
@@ -3239,7 +3419,7 @@
     const seatCam = { x: 0, y: 0, c: 1, s: 0, tan: 1 };
     const facades = [], trees3 = [], occluders = [];
     const mirrorCv = document.createElement('canvas');
-    let mirrorRect = null, mirrorTick = 0, seenSigns = new Set();
+    let mirrorRect = null, mirrorAge = 1, seenSigns = new Set();
 
     const rgb = (c, k = 1, fogT = 0) => {
       const f = C.fog;
@@ -3294,26 +3474,45 @@
       return [C.cx + r / f * C.F, C.cy + (C.z - z) / f * C.F, f];
     }
     // Fill (or just build the path of) a world polygon, clipped against the near plane.
+    // Scratch space for poly(): camera-space points before and after clipping, and their screen positions.
+    let PF = new Float64Array(256), PR = new Float64Array(256), PZ = new Float64Array(256);
+    let QF = new Float64Array(512), QR = new Float64Array(512), QZ = new Float64Array(512), SX = new Float64Array(512), SY = new Float64Array(512);
+    // Polygons drawn with fill === BATCH are added to the current path and filled together by batchFill(): one
+    // draw call for a whole row of windows or road markings instead of one each. They are all wound the same
+    // way, so overlapping ones (the criss-cross of a yellow box) stay filled.
+    const BATCH = 1;
+    const batchBegin = () => C.g.beginPath();
+    function batchFill(col) { C.g.fillStyle = col; C.g.fill(); }
     function poly(pts, fill) {
-      const out = [];
       const n = pts.length;
-      const cs = new Array(n);
-      for (let i = 0; i < n; i++) { const p = pts[i], dx = p[0] - C.x, dy = p[1] - C.y; cs[i] = [dx * C.c + dy * C.s, -dx * C.s + dy * C.c, p[2] || 0]; }
+      if (n * 2 > QF.length) {
+        PF = new Float64Array(n * 2); PR = new Float64Array(n * 2); PZ = new Float64Array(n * 2);
+        QF = new Float64Array(n * 4); QR = new Float64Array(n * 4); QZ = new Float64Array(n * 4); SX = new Float64Array(n * 4); SY = new Float64Array(n * 4);
+      }
       for (let i = 0; i < n; i++) {
-        const a = cs[i], b = cs[(i + 1) % n];
-        const ain = a[0] >= NEAR, bin = b[0] >= NEAR;
-        if (ain) out.push(a);
-        if (ain !== bin) { const t = (NEAR - a[0]) / (b[0] - a[0]); out.push([NEAR, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); }
+        const p = pts[i], dx = p[0] - C.x, dy = p[1] - C.y;
+        PF[i] = dx * C.c + dy * C.s; PR[i] = -dx * C.s + dy * C.c; PZ[i] = p[2] || 0;
       }
-      if (out.length < 3) return false;
+      // Clip against the near plane.
+      let m = 0;
+      for (let i = 0; i < n; i++) {
+        const j = i + 1 === n ? 0 : i + 1, af = PF[i], bf = PF[j], ain = af >= NEAR, bin = bf >= NEAR;
+        if (ain) { QF[m] = af; QR[m] = PR[i]; QZ[m] = PZ[i]; m++; }
+        if (ain !== bin) {
+          const t = (NEAR - af) / (bf - af);
+          QF[m] = NEAR; QR[m] = PR[i] + (PR[j] - PR[i]) * t; QZ[m] = PZ[i] + (PZ[j] - PZ[i]) * t; m++;
+        }
+      }
+      if (m < 3) return false;
+      let area = 0;
+      for (let i = 0; i < m; i++) { SX[i] = C.cx + QR[i] / QF[i] * C.F; SY[i] = C.cy + (C.z - QZ[i]) / QF[i] * C.F; }
       const g = C.g;
-      g.beginPath();
-      for (let i = 0; i < out.length; i++) {
-        const q = out[i], sx = C.cx + q[1] / q[0] * C.F, sy = C.cy + (C.z - q[2]) / q[0] * C.F;
-        if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy);
-      }
+      if (fill === BATCH) for (let i = 0, j = m - 1; i < m; j = i++) area += (SX[j] - SX[i]) * (SY[j] + SY[i]);
+      else g.beginPath();
+      if (area < 0) { g.moveTo(SX[m - 1], SY[m - 1]); for (let i = m - 2; i >= 0; i--) g.lineTo(SX[i], SY[i]); }
+      else { g.moveTo(SX[0], SY[0]); for (let i = 1; i < m; i++) g.lineTo(SX[i], SY[i]); }
       g.closePath();
-      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (fill && fill !== BATCH) { g.fillStyle = fill; g.fill(); }
       return true;
     }
     const near2D = (x0, y0, x1, y1) => {
@@ -3383,6 +3582,9 @@
       return { top: mix([96, 146, 205], [44, 52, 98]), hor: mix([212, 222, 230], [214, 150, 120]), dusk };
     }
 
+    // Roads are drawn colour by colour rather than road by road: every pavement in one fill, every stretch of
+    // tarmac in another, then the coloured surfaces, the paint and the words. Far fewer draw calls, and the
+    // pavement of one road can no longer be painted across the mouth of the next.
     function drawRoads3D() {
       const g = C.g, lite = C.lite;
       const vis = edgeList.filter(e => {
@@ -3391,111 +3593,116 @@
         const fa = camSpace(e.a.x, e.a.y)[0], fb = camSpace(e.b.x, e.b.y)[0];
         return Math.max(fa, fb) > -40;
       });
-      for (const e of vis) {
-        gRect(e, 0, -e.hw - 4, e.L, -e.hw, '#b4b0a5');
-        gRect(e, 0, e.hw, e.L, e.hw + 4, '#b4b0a5');
-        gRect(e, 0, -e.hw, e.L, e.hw, e.main ? '#3a3c43' : '#43454c');
-      }
+      const nearE = vis.filter(e => near2D(e.a.x, e.a.y, e.b.x, e.b.y) < 700), isNear = new Set(nearE);
+      const pass = (col, list, fn) => { batchBegin(); for (const e of list) fn(e, e.L, e.a.nh, e.b.nh, e.hw, e.restr[0]); batchFill(col); };
+      pass('#b4b0a5', vis, (e, L, na, nb, hw) => { gRect(e, 0, -hw - 4, L, -hw, BATCH); gRect(e, 0, hw, L, hw + 4, BATCH); });
+      pass('#3a3c43', vis, (e, L, na, nb, hw) => { if (e.main) gRect(e, 0, -hw, L, hw, BATCH); });
+      pass('#43454c', vis, (e, L, na, nb, hw) => { if (!e.main) gRect(e, 0, -hw, L, hw, BATCH); });
+      batchBegin();
       for (const n of nodes) {
         if (Math.hypot(n.x - C.x, n.y - C.y) > C.far + 60) continue;
-        poly([[n.x - n.nh, n.y - n.nh], [n.x + n.nh, n.y - n.nh], [n.x + n.nh, n.y + n.nh], [n.x - n.nh, n.y + n.nh]], '#3d3f46');
+        poly([[n.x - n.nh, n.y - n.nh], [n.x + n.nh, n.y - n.nh], [n.x + n.nh, n.y + n.nh], [n.x - n.nh, n.y + n.nh]], BATCH);
       }
-      for (const e of vis) {
-        const L = e.L, na = e.a.nh, nb = e.b.nh, hw = e.hw;
-        const near = near2D(e.a.x, e.a.y, e.b.x, e.b.y) < 700;
-        const r = e.restr[0];
-        if (r && (r.type === 'busGate' || r.type === 'busOnly')) {
-          gRect(e, na, -hw, L - nb, hw, '#8c2f2f');
-          const t = r.type === 'busGate' ? 'BUS\nGATE' : 'BUS\nONLY';
-          gTextE(e, na + 30, -8.5, 1, t, 7.5, '#fff'); gTextE(e, L - nb - 30, 8.5, -1, t, 7.5, '#fff');
-        }
-        if (r && r.type === 'pedZone') gRect(e, na, -hw, L - nb, hw, '#8a8172');
-        if (r && r.type === 'school' && near && !lite) {
+      batchFill('#3d3f46');
+      // Coloured surfaces: bus gates and buses-only roads, the pedestrian zone, bus lanes, pinch-point build-outs.
+      pass('#8c2f2f', vis, (e, L, na, nb, hw, r) => { if (r && (r.type === 'busGate' || r.type === 'busOnly')) gRect(e, na, -hw, L - nb, hw, BATCH); });
+      pass('#8a8172', vis, (e, L, na, nb, hw, r) => { if (r && r.type === 'pedZone') gRect(e, na, -hw, L - nb, hw, BATCH); });
+      pass('#7d3232', vis, (e, L, na, nb, hw) => { if (e.main && e.busLane) { gRect(e, na + 40, -hw, L - nb - 50, -16, BATCH); gRect(e, na + 50, 16, L - nb - 40, hw, BATCH); } });
+      pass('#a7a397', vis, (e, L, na, nb, hw) => {
+        if (!e.pinch) return;
+        const m = L / 2;
+        for (const side of [-1, 1]) gPolyE(e, [[m - PW - 18, side * hw], [m - PW, side * 10], [m + PW, side * 10], [m + PW + 18, side * hw]], BATCH);
+      });
+      pass('#5f9a4c', vis, (e, L, na, nb, hw) => { if (e.pinch) for (const side of [-1, 1]) gRect(e, L / 2 - PW + 4, side * 13, L / 2 + PW - 4, side * hw, BATCH); });
+      // White paint.
+      pass('#f2f2f2', vis, (e, L, na, nb) => { if (e.main && e.busLane) { gRect(e, na + 40, -16.8, L - nb - 50, -15.2, BATCH); gRect(e, na + 50, 15.2, L - nb - 40, 16.8, BATCH); } });
+      pass('rgba(255,255,255,.9)', vis, (e, L, na, nb) => { if (e.main) { gRect(e, na, -1.8, L - nb, -.6, BATCH); gRect(e, na, .6, L - nb, 1.8, BATCH); } });
+      pass('rgba(255,255,255,.85)', nearE, (e, L, na, nb) => { if (e.main) { gDashE(e, na, L - nb, -16, 10, 10, 1.3, BATCH); gDashE(e, na, L - nb, 16, 10, 10, 1.3, BATCH); } });
+      pass('rgba(255,255,255,.6)', nearE, (e, L, na, nb, hw, r) => {
+        if (e.main) return;
+        if (e.pinch) { gDashE(e, na, L / 2 - PW - 20, 0, 8, 12, 1.3, BATCH); gDashE(e, L / 2 + PW + 20, L - nb, 0, 8, 12, 1.3, BATCH); }
+        else if (!r || r.type !== 'pedZone') gDashE(e, na, L - nb, 0, 8, 12, 1.3, BATCH);
+      });
+      pass('rgba(255,255,255,.8)', nearE, (e, L) => {
+        if (!e.oneWay) return;
+        const s = e.oneWay;
+        for (const x of [L * .35, L * .65]) gPolyE(e, [[x + 10 * s, 0], [x, -6], [x, -2], [x - 10 * s, -2], [x - 10 * s, 2], [x, 2], [x, 6]], BATCH);
+      });
+      pass('#fff', nearE, (e, L, na, nb, hw) => {
+        if (!e.pinch) return;
+        const m = L / 2;
+        if (e.pinch.prio > 0) for (let y = 0; y < hw; y += 6) gRect(e, m + PW + 1, y, m + PW + 3, y + 3, BATCH);
+        else for (let y = 0; y > -hw; y -= 6) gRect(e, m - PW - 3, y - 3, m - PW - 1, y, BATCH);
+      });
+      // Yellow paint: school-street zig-zags and bus stop boxes.
+      if (!lite) pass('#f5c518', nearE, (e, L, na, nb, hw, r) => {
+        if (r && r.type === 'school') {
           for (const side of [-1, 1]) {
             let px = na + 30, py = side * (hw - 2);
             for (let x = na + 38, k = 1; x < L - nb - 30; x += 8, k++) {
               const ny = side * (hw - 2 - (k % 2) * 4);
-              gLineE(e, px, py, x, ny, 1.4, '#f5c518');
+              gLineE(e, px, py, x, ny, 1.4, BATCH);
               px = x; py = ny;
             }
           }
-          gTextE(e, na + 44, -8.5, 1, 'SCHOOL', 6, '#f5c518'); gTextE(e, L - nb - 44, 8.5, -1, 'SCHOOL', 6, '#f5c518');
         }
-        if (e.main) {
-          if (e.busLane) {
-            const bs = na + 40, be = L - nb - 50, bs2 = na + 50, be2 = L - nb - 40;
-            gRect(e, bs, -hw, be, -16, '#7d3232');
-            gRect(e, bs2, 16, be2, hw, '#7d3232');
-            gRect(e, bs, -16.8, be, -15.2, '#f2f2f2');
-            gRect(e, bs2, 15.2, be2, 16.8, '#f2f2f2');
-            gTextE(e, bs + 26, -24, 1, 'BUS\nLANE', 6, '#fff'); gTextE(e, be2 - 26, 24, -1, 'BUS\nLANE', 6, '#fff');
-          }
-          if (near) { gDashE(e, na, L - nb, -16, 10, 10, 1.3, 'rgba(255,255,255,.85)'); gDashE(e, na, L - nb, 16, 10, 10, 1.3, 'rgba(255,255,255,.85)'); }
-          gRect(e, na, -1.8, L - nb, -.6, 'rgba(255,255,255,.9)');
-          gRect(e, na, .6, L - nb, 1.8, 'rgba(255,255,255,.9)');
-        } else if (near) {
-          if (e.pinch) { gDashE(e, na, L / 2 - PW - 20, 0, 8, 12, 1.3, 'rgba(255,255,255,.6)'); gDashE(e, L / 2 + PW + 20, L - nb, 0, 8, 12, 1.3, 'rgba(255,255,255,.6)'); }
-          else if (!r || r.type !== 'pedZone') gDashE(e, na, L - nb, 0, 8, 12, 1.3, 'rgba(255,255,255,.6)');
+        for (const st of e.stops) {
+          const x = st.d > 0 ? st.s : L - st.s, y = st.d > 0 ? -hw + 1 : hw - 15;
+          gRect(e, x - 26, y, x + 26, y + 1.2, BATCH); gRect(e, x - 26, y + 12.8, x + 26, y + 14, BATCH);
+          gRect(e, x - 26, y, x - 24.8, y + 14, BATCH); gRect(e, x + 24.8, y, x + 26, y + 14, BATCH);
         }
-        if (e.oneWay && near) {
-          for (const x of [L * .35, L * .65]) {
-            const s = e.oneWay;
-            gPolyE(e, [[x + 10 * s, 0], [x, -6], [x, -2], [x - 10 * s, -2], [x - 10 * s, 2], [x, 2], [x, 6]], 'rgba(255,255,255,.8)');
-          }
+      });
+      // Words and roundels painted on the road. Every 20 mph road has its 20s, main roads included.
+      for (const e of vis) {
+        const L = e.L, na = e.a.nh, nb = e.b.nh, r = e.restr[0], near = isNear.has(e);
+        if (r && (r.type === 'busGate' || r.type === 'busOnly')) {
+          const t = r.type === 'busGate' ? 'BUS\nGATE' : 'BUS\nONLY';
+          gTextE(e, na + 30, -8.5, 1, t, 7.5, '#fff'); gTextE(e, L - nb - 30, 8.5, -1, t, 7.5, '#fff');
         }
-        if (!e.main && !e.restr.length && near && !lite) {
+        if (r && r.type === 'school' && near) { gTextE(e, na + 44, -8.5, 1, 'SCHOOL', 6, '#f5c518'); gTextE(e, L - nb - 44, 8.5, -1, 'SCHOOL', 6, '#f5c518'); }
+        if (e.main && e.busLane) { gTextE(e, na + 66, -24, 1, 'BUS\nLANE', 6, '#fff'); gTextE(e, L - nb - 66, 24, -1, 'BUS\nLANE', 6, '#fff'); }
+        if (!e.restr.length && e.limit === 20 && near && !lite) {
           for (const dir of [1, -1]) {
-            const x = dir > 0 ? na + 46 : L - nb - 46, y = dir > 0 ? -8.5 : 8.5;
+            const lane = e.main ? 8 : 8.5, x = dir > 0 ? na + 46 : L - nb - 46, y = dir > 0 ? -lane : lane;
             const [wx, wy] = lw(e, x, y);
             gRing(wx, wy, 6, 1.6, 'rgba(214,40,40,.85)');
             gTextE(e, x, y, dir, '20', 6, 'rgba(255,255,255,.9)');
           }
         }
-        if (e.pinch) {
-          const m = L / 2;
-          for (const side of [-1, 1]) {
-            gPolyE(e, [[m - PW - 18, side * hw], [m - PW, side * 10], [m + PW, side * 10], [m + PW + 18, side * hw]], '#a7a397');
-            gRect(e, m - PW + 4, side * 13, m + PW - 4, side * hw, '#5f9a4c');
-          }
-          if (near) {
-            if (e.pinch.prio > 0) for (let y = 0; y < hw; y += 6) gRect(e, m + PW + 1, y, m + PW + 3, y + 3, '#fff');
-            else for (let y = 0; y > -hw; y -= 6) gRect(e, m - PW - 3, y - 3, m - PW - 1, y, '#fff');
-          }
-        }
-        if (near && !lite) {
-          for (const st of e.stops) {
-            const x = st.d > 0 ? st.s : L - st.s, y = st.d > 0 ? -hw + 1 : hw - 15;
-            gRect(e, x - 26, y, x + 26, y + 1.2, '#f5c518'); gRect(e, x - 26, y + 12.8, x + 26, y + 14, '#f5c518');
-            gRect(e, x - 26, y, x - 24.8, y + 14, '#f5c518'); gRect(e, x + 24.8, y, x + 26, y + 14, '#f5c518');
-          }
-        }
       }
-      // Yellow boxes and stop lines.
+      // Yellow boxes (the criss-cross clipped to the box) and stop lines.
+      const boxes = [], lit = [];
       for (const n of nodes) {
-        const dn = Math.hypot(n.x - C.x, n.y - C.y);
-        if (dn > 800) continue;
-        if (n.box) {
-          const s = n.nh - 3;
-          const sq = [[n.x - s, n.y - s], [n.x + s, n.y - s], [n.x + s, n.y + s], [n.x - s, n.y + s]];
-          g.save();
-          if (poly(sq, null)) {
-            g.clip();
-            for (let k = -2 * s; k <= 2 * s; k += 9) {
-              gLine([n.x - s + k, n.y - s], [n.x - s + k + 2 * s, n.y + s], 1.6, '#f5c518');
-              gLine([n.x + s - k, n.y - s], [n.x + s - k - 2 * s, n.y + s], 1.6, '#f5c518');
-            }
+        if (Math.hypot(n.x - C.x, n.y - C.y) > 800) continue;
+        if (n.box) boxes.push(n);
+        if (n.lights) lit.push(n);
+      }
+      const boxSq = n => { const s = n.nh - 3; return [[n.x - s, n.y - s], [n.x + s, n.y - s], [n.x + s, n.y + s], [n.x - s, n.y + s]]; };
+      for (const n of boxes) {
+        const s = n.nh - 3;
+        g.save();
+        if (poly(boxSq(n), null)) {
+          g.clip();
+          batchBegin();
+          for (let k = -2 * s; k <= 2 * s; k += 9) {
+            gLine([n.x - s + k, n.y - s], [n.x - s + k + 2 * s, n.y + s], 1.6, BATCH);
+            gLine([n.x + s - k, n.y - s], [n.x + s - k - 2 * s, n.y + s], 1.6, BATCH);
           }
-          g.restore();
-          for (let i = 0; i < 4; i++) gLine(sq[i], sq[(i + 1) % 4], 2.2, '#f5c518');
+          batchFill('#f5c518');
         }
-        if (n.lights) {
-          for (const [D, e] of Object.entries(n.edges)) {
-            const d = dOf(BACK[D]);
-            const stop = e.L - n.nh - 1;
-            gLine(edgePoint(e, d, stop, 0), edgePoint(e, d, stop, e.hw), 2.4, '#fff');
-          }
+        g.restore();
+      }
+      batchBegin();
+      for (const n of boxes) { const sq = boxSq(n); for (let i = 0; i < 4; i++) gLine(sq[i], sq[(i + 1) % 4], 2.2, BATCH); }
+      batchFill('#f5c518');
+      batchBegin();
+      for (const n of lit) {
+        for (const [D, e] of Object.entries(n.edges)) {
+          const d = dOf(BACK[D]), stop = e.L - n.nh - 1;
+          gLine(edgePoint(e, d, stop, 0), edgePoint(e, d, stop, e.hw), 2.4, BATCH);
         }
       }
+      batchFill('#fff');
     }
     const BACK = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
@@ -3539,16 +3746,28 @@
       const len = Math.hypot(fc.x1 - fc.x0, fc.y1 - fc.y0);
       const glass = rgb([40, 52, 70], k, fogT), lit = rgb([255, 214, 140], 1, fogT);
       const duskLit = clock > hm(17, 0);
+      // All the windows of a facade go in one fill (and the lit ones, after five, in another).
+      batchBegin();
       if (fc.win === 'office') {
-        for (let z = 6; z < fc.h - 6; z += 8) poly([P(.03, z), P(.97, z), P(.97, z + 5), P(.03, z + 5)], glass);
+        for (let z = 6; z < fc.h - 6; z += 8) poly([P(.03, z), P(.97, z), P(.97, z + 5), P(.03, z + 5)], BATCH);
+        batchFill(glass);
       } else {
         const cols = Math.max(1, Math.round(len / (fc.win === 'big' ? 22 : 13)));
+        const isLit = (i, fl) => duskLit && ((i * 7 + fl * 3 + (fc.x0 | 0)) % 5 === 0);
+        let anyLit = false;
         for (let z = 12, fl = 0; z < fc.h - 6; z += 13, fl++) {
           for (let i = 0; i < cols; i++) {
-            const t0 = (i + .28) / cols, t1 = (i + .72) / cols;
-            const on = duskLit && ((i * 7 + fl * 3 + (fc.x0 | 0)) % 5 === 0);
-            poly([P(t0, z), P(t1, z), P(t1, z + 7), P(t0, z + 7)], on ? lit : glass);
+            if (isLit(i, fl)) { anyLit = true; continue; }
+            poly([P((i + .28) / cols, z), P((i + .72) / cols, z), P((i + .72) / cols, z + 7), P((i + .28) / cols, z + 7)], BATCH);
           }
+        }
+        batchFill(glass);
+        if (anyLit) {
+          batchBegin();
+          for (let z = 12, fl = 0; z < fc.h - 6; z += 13, fl++) {
+            for (let i = 0; i < cols; i++) if (isLit(i, fl)) poly([P((i + .28) / cols, z), P((i + .72) / cols, z), P((i + .72) / cols, z + 7), P((i + .28) / cols, z + 7)], BATCH);
+          }
+          batchFill(lit);
         }
         if (fc.door) poly([P(.44, 0), P(.56, 0), P(.56, 9), P(.44, 9)], rgb([60, 40, 34], k, fogT));
       }
@@ -3559,11 +3778,8 @@
         if (p0 && pr && pd) {
           g.save();
           setAff(pr[0] - p0[0], pr[1] - p0[1], pd[0] - p0[0], pd[1] - p0[1], p0[0], p0[1]);
-          g.font = '900 7px ui-sans-serif, system-ui, sans-serif';
-          const w = g.measureText(fc.label).width + 8;
-          g.fillStyle = 'rgba(20,24,34,.9)'; g.fillRect(-w / 2, -6, w, 12);
-          g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(fc.label, 0, .5);
+          const b = boardBmp(fc.label);
+          g.drawImage(b.c, -b.w / 2, -6, b.w, b.h);
           g.restore();
         }
       }
@@ -3646,8 +3862,8 @@
         if (v.label && dist < 300) {
           const p = proj(x + Math.cos(a) * L / 2, y + Math.sin(a) * L / 2, 22.5);
           if (p && (C.x - x) * Math.cos(a) + (C.y - y) * Math.sin(a) > 0) {
-            g.fillStyle = '#ffb21f'; g.font = `900 ${Math.max(6, 4 / p[2] * C.F)}px ui-sans-serif, system-ui, sans-serif`;
-            g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v.label, p[0], p[1]);
+            const sz = Math.max(6, 4 / p[2] * C.F);
+            g.drawImage(busNoBmp(v.label), p[0] - sz, p[1] - sz * .6, sz * 2, sz * 1.2);
           }
         }
       } else if (kind === 'lorry') {
@@ -3712,8 +3928,8 @@
       const facing = -(vx * hx + vy * hy) / dl;
       const sw = s * Math.max(.08, Math.abs(facing));
       if (facing > 0) {
-        const img = signImg[type];
-        if (img && img.complete && img.naturalWidth) g.drawImage(img, p[0] - sw / 2, p[1] - s / 2, sw, s);
+        const img = signPic(type);
+        if (img) g.drawImage(img, p[0] - sw / 2, p[1] - s / 2, sw, s);
       } else {
         g.fillStyle = '#8b9099';
         g.beginPath(); g.ellipse(p[0], p[1], sw / 2, s / 2, 0, 0, Math.PI * 2); g.fill();
@@ -3757,14 +3973,15 @@
       if (-((C.x - x) * hx + (C.y - y) * hy) > 0) { g.fillStyle = '#222'; g.beginPath(); g.arc(p[0], p[1], 1.5 * sc, 0, Math.PI * 2); g.fill(); }
       // One of London's top 10: a red tag with its rank on top of the camera.
       if (rank && sc > .25) {
-        const w = 10 * sc, h = 6 * sc, ty = p[1] - 3.4 * sc - h - .8 * sc;
-        g.fillStyle = '#b3121a'; g.fillRect(p[0] - w / 2, ty, w, h);
-        if (sc > .55) {
-          g.fillStyle = '#fff'; g.font = `900 ${4.4 * sc}px ui-sans-serif, system-ui, sans-serif`;
-          g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText('#' + rank, p[0], ty + h / 2 + .2 * sc);
-        }
+        const w = 10 * sc, h = 6 * sc;
+        g.drawImage(tagBmp(rank), p[0] - w / 2, p[1] - 3.4 * sc - h - .8 * sc, w, h);
       }
+    }
+    // Where the camera sign stands before a fixed speed camera at fraction f of road e, for traffic heading d
+    // (60 units before it, but clear of the junction and the signs at the start of the road), or 0 for none.
+    function camSignAt(e, d, f) {
+      const sp = d > 0 ? f * e.L : e.L - f * e.L, at = Math.max(startOf(e, d).nh + 40, sp - 60);
+      return at <= sp - 15 ? at : 0;
     }
     // The top 10 rank of a road's restriction or speed camera, if it is one of them (0 if not).
     const hotRank = (e, type) => { const h = TOP10.find(t => !t.node && t.off.includes(type) && t.edges.includes(e.id)); return h ? h.n : 0; };
@@ -3848,24 +4065,44 @@
       }
       drawNav3D();
 
-      // Everything that stands up, sorted far to near.
-      const items = [];
-      const add = (d, fn) => { if (d < C.far) items.push([d, fn]); };
+      // Everything that stands up, painted far to near. Anything the eye can see without a building in the way
+      // (checked across its width) is painted after all the buildings: a long terrace beside the road has its
+      // nearest corner closer than a sign standing in front of its far end, so sorting by distance alone would
+      // paint the wall over the sign.
+      const items = [], inClear = [];
+      const clearTo = (px, py) => {
+        const x0 = Math.min(C.x, px), x1 = Math.max(C.x, px), y0 = Math.min(C.y, py), y1 = Math.max(C.y, py);
+        for (const b of occluders) if (!(b.x1 < x0 || b.x0 > x1 || b.y1 < y0 || b.y0 > y1) && segHitsBox(C.x, C.y, px, py, b)) return false;
+        return true;
+      };
+      // (ex, ey): half the object's length, for things long enough to poke out from behind a corner.
+      const add = (d, fn, x, y, ex = 0, ey = 0) => {
+        if (d >= C.far) return;
+        const clear = x !== undefined && clearTo(x, y) && (!(ex || ey) || (clearTo(x + ex, y + ey) && clearTo(x - ex, y - ey)));
+        (clear ? inClear : items).push([d, fn]);
+      };
+      // Only what can be seen: facades turned away, or wholly off to the left or right of the view, are skipped.
+      const T = C.T;
       for (const fc of facades) {
+        if ((C.x - fc.x0) * fc.nx + (C.y - fc.y0) * fc.ny <= 0) continue;
         const d = near2D(fc.x0, fc.y0, fc.x1, fc.y1);
         if (d > C.far) continue;
-        const fa = camSpace(fc.x0, fc.y0)[0], fb = camSpace(fc.x1, fc.y1)[0];
+        const [fa, ra] = camSpace(fc.x0, fc.y0), [fb, rb] = camSpace(fc.x1, fc.y1);
         if (fa < NEAR && fb < NEAR) continue;
+        if (fa > NEAR && fb > NEAR && ((ra > fa * T + 4 && rb > fb * T + 4) || (ra < -fa * T - 4 && rb < -fb * T - 4))) continue;
         add(d, () => drawFacade(fc, d));
       }
-      const inFront = (x, y, pad = 30) => camSpace(x, y)[0] > -pad;
-      for (const t of trees3) { if (!inFront(t.x, t.y)) continue; const d = Math.hypot(t.x - C.x, t.y - C.y); add(d, () => drawTree3D(t, d)); }
+      const inFront = (x, y, pad = 30) => {
+        const dx = x - C.x, dy = y - C.y, f = dx * C.c + dy * C.s, r = -dx * C.s + dy * C.c;
+        return f > -pad && Math.abs(r) < Math.max(0, f) * T + pad;
+      };
+      for (const t of trees3) { if (!inFront(t.x, t.y)) continue; const d = Math.hypot(t.x - C.x, t.y - C.y); add(d, () => drawTree3D(t, d), t.x, t.y, -C.s * t.r * 1.3, C.c * t.r * 1.3); }
       const addVeh = (v, pose) => {
         if (v === player) return;
         const [x, y, ang] = pose;
         if (!inFront(x, y, 40)) return;
         const d = Math.hypot(x - C.x, y - C.y);
-        add(d, () => drawVehicle3D(v, x, y, ang, d));
+        add(d, () => drawVehicle3D(v, x, y, ang, d), x, y, Math.cos(ang) * v.len / 2, Math.sin(ang) * v.len / 2);
       };
       for (const s of stalls) if (s.state !== 'off') addVeh(s, stallPose(s));
       for (const v of vehicles) addVeh(v, [v.x, v.y, v.ang]);
@@ -3876,7 +4113,7 @@
         if (p.kind) { addVeh(p, pose); continue; }
         if (!inFront(pose[0], pose[1])) continue;
         const d = Math.hypot(pose[0] - C.x, pose[1] - C.y);
-        add(d, () => drawProp3D(p, pose[0], pose[1], pose[2], d));
+        add(d, () => drawProp3D(p, pose[0], pose[1], pose[2], d), pose[0], pose[1]);
       }
       if (mobileVan) {
         const e = mobileVan.edge, [x, y] = edgePoint(e, 1, mobileVan.sa, mobileVan.side * (e.hw + 2));
@@ -3892,29 +4129,40 @@
               const [x, y] = edgePoint(e, d, s, off);
               if (!inFront(x, y)) return;
               const dd = Math.hypot(x - C.x, y - C.y);
-              add(dd, () => drawSign3D(type, x, y, hv[0], hv[1], z, size, dd));
+              add(dd, () => drawSign3D(type, x, y, hv[0], hv[1], z, size, dd), x, y);
             };
             const r = restrFor(e, d);
             if (r) {
               sign(r.type, st.nh + 6, e.hw + 9, 17, 10);
               if (r.plate) {
                 const [x, y] = edgePoint(e, d, st.nh + 6, e.hw + 9);
-                if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd - .1, () => drawPlate3D(r.plate, x, y, hv[0], hv[1], dd)); }
+                if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd - .1, () => drawPlate3D(r.plate, x, y, hv[0], hv[1], dd), x, y); }
               }
               if (r.type !== 'access') {
                 const [x, y] = edgePoint(e, d, st.nh + 10, e.hw + 4);
                 const rk = hotRank(e, r.type);
-                if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], rk));
+                if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], rk), x, y);
               }
             }
             if (e.pinch) sign(e.pinch.prio === d ? 'priority' : 'oncoming', L / 2 - PW - 34, e.hw + 9, 15, 9);
             for (const f of e.cams) {
               const [x, y] = edgePoint(e, d, d > 0 ? f * L : L - f * L, e.hw + 4);
               const rk = hotRank(e, 'speed');
-              if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], rk));
+              if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], rk), x, y);
             }
-            if (!e.main && !e.restr.length) sign('limit20', st.nh + 18, e.hw + 8, 15, 7);
-            if (e.limit === 30) sign('limit30', st.nh + 18, e.hw + 8, 15, 7);
+            // The signs are the only place to read the rules (nothing in the car warns you), so every road has its
+            // speed limit where it starts, main roads included; every bus lane has its sign and its hours on a blue
+            // plate; and a camera sign stands before each fixed speed camera.
+            if (!r) sign(e.limit === 30 ? 'limit30' : 'limit20', st.nh + 18, e.hw + 8, 15, 7);
+            if (e.main && e.busLane) {
+              sign('busLane', st.nh + 30, e.hw + 8, 17, 9);
+              const [x, y] = edgePoint(e, d, st.nh + 30, e.hw + 8);
+              if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd - .1, () => drawPlate3D(e.busLane.plate, x, y, hv[0], hv[1], dd, 12.2, true), x, y); }
+            }
+            for (const f of e.cams) {
+              const at = camSignAt(e, d, f);
+              if (at) sign('camera', at, e.hw + 8, 15, 8);
+            }
             for (const ban of en.bans) {
               const [from, to] = ban.split('>');
               if (from !== h) continue;
@@ -3923,36 +4171,36 @@
             if (en.lights) {
               const stt = lightState(en, e.horiz);
               const [x, y] = edgePoint(e, d, L - en.nh - 1, e.hw + 5);
-              if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd, () => drawLight3D(stt, x, y, hv[0], hv[1], dd)); }
+              if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd, () => drawLight3D(stt, x, y, hv[0], hv[1], dd), x, y); }
               // Secondary signal across the junction, on the far right.
               const x2 = en.x + hv[0] * (en.nh + 6) - DIRV[LEFT[h]][0] * (en.nh + 4), y2 = en.y + hv[1] * (en.nh + 6) - DIRV[LEFT[h]][1] * (en.nh + 4);
-              if (inFront(x2, y2)) { const dd = Math.hypot(x2 - C.x, y2 - C.y); add(dd, () => drawLight3D(stt, x2, y2, hv[0], hv[1], dd)); }
+              if (inFront(x2, y2)) { const dd = Math.hypot(x2 - C.x, y2 - C.y); add(dd, () => drawLight3D(stt, x2, y2, hv[0], hv[1], dd), x2, y2); }
             }
           }
         }
         if (jobPt) {
           const d = Math.hypot(jobPt[0] - C.x, jobPt[1] - C.y);
-          if (inFront(jobPt[0], jobPt[1], 0)) add(Math.max(0, d - 1), () => drawBeacon(jobPt[0], jobPt[1], d));
+          if (inFront(jobPt[0], jobPt[1], 0)) add(Math.max(0, d - 1), () => drawBeacon(jobPt[0], jobPt[1], d), jobPt[0], jobPt[1]);
         }
       }
       items.sort((a, b) => b[0] - a[0]);
       for (const it of items) it[1]();
+      inClear.sort((a, b) => b[0] - a[0]);
+      for (const it of inClear) it[1]();
 
       // Dusk and the camera flash.
       if (sky.dusk > 0) { g.fillStyle = `rgba(20,24,60,${sky.dusk * .28})`; g.fillRect(-10, -10, C.w + 20, C.h + 20); }
     }
 
-    function drawPlate3D(text, x, y, hx, hy, dist) {
-      const g = C.g, p = proj(x, y, 10.5);
-      if (!p || dist > 260 || -((C.x - x) * hx + (C.y - y) * hy) <= 0) return;
-      const sc = C.F / p[2];
-      const fs = 2.2 * sc;
-      if (fs < 3) { g.fillStyle = '#fff'; g.fillRect(p[0] - 5 * sc, p[1] - 1.5 * sc, 10 * sc, 3 * sc); return; }
-      g.font = `800 ${fs}px ui-sans-serif, system-ui, sans-serif`;
-      const w = Math.min(g.measureText(text).width, 24 * sc) + 2 * sc;
-      g.fillStyle = '#fff'; g.fillRect(p[0] - w / 2, p[1] - fs * .8, w, fs * 1.6);
-      g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(text, p[0], p[1], 24 * sc);
+    // The plate under a sign (times, "Except cycles", bus lane hours), hanging from height zTop. Like the sign,
+    // it narrows when seen at an angle, and from behind it is not drawn.
+    function drawPlate3D(text, x, y, hx, hy, dist, zTop = 11.7, blue = false) {
+      const vx = C.x - x, vy = C.y - y, facing = -(vx * hx + vy * hy) / (Math.hypot(vx, vy) || 1);
+      if (dist > 320 || facing <= 0) return;
+      const p = proj(x, y, zTop);
+      if (!p) return;
+      const b = plateBmp(text, blue), sc = C.F / p[2], w = b.w * sc * Math.max(.08, facing);
+      C.g.drawImage(b.c, p[0] - w / 2, p[1], w, b.h * sc);
     }
 
     function drawBeacon(x, y, dist) {
@@ -3971,6 +4219,7 @@
       C.x = x; C.y = y; C.c = Math.cos(ang); C.s = Math.sin(ang);
       C.w = w; C.h = h;
       C.F = (w / 2) / Math.tan(hfov / 2);
+      C.T = Math.tan(hfov / 2);
       C.cx = w / 2; C.cy = h * horizon;
       C.bx = base[0]; C.by = base[1]; C.tx = base[2];
     }
@@ -3979,17 +4228,17 @@
       const P = player;
       const c = Math.cos(P.ang), s = Math.sin(P.ang);
       // Right-hand drive: sit a little right of the car's centre line.
-      return [P.x - s * 2.6 + c * 1, P.y + c * 2.6 + s * 1, P.ang];
+      return [P.x - s * 2.6 + c * 1, P.y + c * 2.6 + s * 1, camYaw];
     }
 
-    function renderSeat() {
+    function renderSeat(dt) {
       const w = viewW, h = viewH;
       const [ex, ey, ea] = eyePose();
       const portrait = h > w;
       const hfov = (portrait ? 78 : 72) * Math.PI / 180;
       const sx = shake > 0 ? (rand() - .5) * 8 * shake : 0, sy = shake > 0 ? (rand() - .5) * 8 * shake : 0;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      setCam(ex, ey, ea, w, h, hfov, portrait ? .5 : .47, [dpr, dpr, 0]);
+      ctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+      setCam(ex, ey, ea, w, h, hfov, portrait ? .5 : .47, [cdpr, cdpr, 0]);
       C.cx += sx; C.cy += sy;
       C.g = ctx; C.lite = false; C.far = FAR; C.z = EYE;
       seatCam.x = ex; seatCam.y = ey; seatCam.c = C.c; seatCam.s = C.s; seatCam.tan = Math.tan(hfov / 2);
@@ -3997,7 +4246,7 @@
       drawNavSign3D();
       drawBubbles3D();
       drawDash(w, h);
-      drawMirror();
+      drawMirror(dt);
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, w, h); }
     }
 
@@ -4063,13 +4312,15 @@
       }
     }
 
-    function drawMirror() {
+    // The mirror is redrawn every frame up to about 70 times a second (every other frame on 120 Hz screens).
+    function drawMirror(dt) {
       if (!mirrorRect) return;
       const { x, y, w, h } = mirrorRect;
       const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
-      if (mirrorCv.width !== cw || mirrorCv.height !== ch) { mirrorCv.width = cw; mirrorCv.height = ch; mirrorTick = 0; }
-      if (--mirrorTick <= 0) {
-        mirrorTick = 2;
+      if (mirrorCv.width !== cw || mirrorCv.height !== ch) { mirrorCv.width = cw; mirrorCv.height = ch; mirrorAge = 1; }
+      mirrorAge += dt;
+      if (mirrorAge >= 1 / 70) {
+        mirrorAge = 0;
         const m = mirrorCv.getContext('2d');
         const [ex, ey, ea] = eyePose();
         const saved = { g: C.g, lite: C.lite, far: C.far };
@@ -4081,7 +4332,7 @@
         C.g = saved.g; C.lite = saved.lite; C.far = saved.far; C.z = EYE;
         m.setTransform(1, 0, 0, 1, 0, 0);
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
       ctx.save();
       roundRect(ctx, x - 3, y - 3, w + 6, h + 6, 10); ctx.fillStyle = '#111317'; ctx.fill();
       roundRect(ctx, x, y, w, h, 8); ctx.clip();
@@ -4089,7 +4340,7 @@
       ctx.restore();
     }
 
-    // ----- What the driver can actually see (for the "next junction" panel) -----
+    // ----- What the driver can actually see (a trap you spotted and drove past teaches the sat-nav) -----
     function segHitsBox(x0, y0, x1, y1, b) {
       let t0 = 0, t1 = 1;
       const dx = x1 - x0, dy = y1 - y0;
@@ -4133,7 +4384,9 @@
     // school streets and turn bans, and it thinks those roads are quiet short cuts.
     const GPS_M = .4;                        // sat-nav metres per world unit
     const HIX = { N: 0, E: 1, S: 2, W: 3 };
-    const gps = { unknown: new Set(), unknownBans: new Set(), route: null, timer: 0, recalc: 0, followed: false, said: '', lastEdge: null, chimed: null, lastNext: null };
+    const gps = { unknown: new Set(), unknownBans: new Set(), oldLimits: new Set(), route: null, timer: 0, recalc: 0, followed: false, said: '', lastEdge: null, chimed: null, lastNext: null };
+    const SAT_LIMIT_QUIPS = ['The sat-nav said 30. The signs said 20. The camera sided with the signs.', 'Map data: 2019. The 20 mph limit: last spring.',
+      'Your sat-nav is still driving in the past. Your fine is very much in the present.'];
     const GPS_QUIPS = ['The sat-nav said turn. The sat-nav does not pay penalty charges.', 'Map data: 2019. Traffic filter: last Tuesday.',
       '"Fastest route", it said. It was, for the council.', 'You followed the blue line. The blue line is not liable.', '"Your destination is on the left." So was the camera.'];
 
@@ -4144,6 +4397,10 @@
       const bans = [];
       for (const n of nodes) for (const b of n.bans) bans.push(n.id + ':' + b);
       gps.unknownBans = new Set(bans.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)));
+      // Its speed limits are as old as its map: the borough has since cut one or two of its 30 mph main roads to
+      // 20, and the sat-nav still shows 30 there.
+      const mains = [[...Array(COLS - 1).keys()].map(c => `h${c}_4`), [...Array(ROWS - 1).keys()].map(r => `v2_${r}`), [...Array(ROWS - 1).keys()].map(r => `v5_${r}`)];
+      gps.oldLimits = new Set(mains.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)).flat());
       gps.route = null; gps.timer = 0; gps.recalc = 0; gps.followed = false; gps.said = ''; gps.lastEdge = null; gps.chimed = null; gps.lastNext = null;
       seenSigns = new Set();
     }
@@ -4159,6 +4416,7 @@
       bubbles.push({ x: player.x, y: player.y - 24, text, t: 2.8, color: '#8cc2ff' });
       announce(text);
     }
+    const gpsLimit = e => gps.oldLimits.has(e.id) ? 30 : e.limit;
     const gpsKnows = (e, d) => { const r = restrFor(e, d); return !!r && r.type !== 'access' && (r.type === 'noEntry' || !gps.unknown.has(e.id)); };
 
     function gpsPlan() {
@@ -4291,16 +4549,20 @@
       m.save();
       m.beginPath(); m.rect(0, topH, w, h - topH - botH); m.clip();
       m.translate(w / 2, topH + (h - topH - botH) * .72);
-      m.rotate(-Math.PI / 2 - player.ang);
+      // Heading up, turning with the driver's (smoothed) view rather than jerking round with the car.
+      m.rotate(-Math.PI / 2 - camYaw);
       m.scale(sc, sc);
       m.translate(-player.x, -player.y);
       m.fillStyle = '#26323f';
       for (const b of blocks) if (b.special && b.special.kind === 'park') m.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
       m.lineCap = 'round';
-      for (const e of edgeList) {
-        m.strokeStyle = e.main ? '#e9e2c9' : '#a9b2c0';
-        m.lineWidth = e.main ? 30 : 20;
-        m.beginPath(); m.moveTo(e.a.x, e.a.y); m.lineTo(e.b.x, e.b.y); m.stroke();
+      // Side streets, then main roads over them: one stroke each.
+      for (const main of [false, true]) {
+        m.strokeStyle = main ? '#e9e2c9' : '#a9b2c0';
+        m.lineWidth = main ? 30 : 20;
+        m.beginPath();
+        for (const e of edgeList) if (e.main === main) { m.moveTo(e.a.x, e.a.y); m.lineTo(e.b.x, e.b.y); }
+        m.stroke();
       }
       if (r) {
         m.lineJoin = 'round';
@@ -4318,6 +4580,12 @@
       m.fillStyle = '#ffffff'; m.strokeStyle = '#0b5bd3'; m.lineWidth = 2.5 * u;
       m.beginPath(); m.moveTo(0, -11 * u); m.lineTo(8 * u, 8 * u); m.lineTo(0, 4 * u); m.lineTo(-8 * u, 8 * u); m.closePath(); m.fill(); m.stroke();
       m.restore();
+      // The sat-nav's idea of the speed limit, bottom left of the map. It is as out of date as the map.
+      const rr = (small ? 11 : 14) * u, lx = 6 * u + rr, ly = h - botH - 6 * u - rr;
+      m.fillStyle = '#fff'; m.beginPath(); m.arc(lx, ly, rr, 0, Math.PI * 2); m.fill();
+      m.strokeStyle = '#d42027'; m.lineWidth = rr * .26; m.beginPath(); m.arc(lx, ly, rr - rr * .13, 0, Math.PI * 2); m.stroke();
+      m.fillStyle = '#111'; m.font = `900 ${rr * .95}px ${UI_FONT}`; m.textAlign = 'center'; m.textBaseline = 'middle';
+      m.fillText(String(gpsLimit(player.edge)), lx, ly + rr * .06);
       // Instruction bar.
       m.fillStyle = gps.recalc > 0 ? '#5a4a12' : '#0f5132';
       m.fillRect(0, 0, w, topH);
@@ -4370,15 +4638,17 @@
 
     // ---------- Turn guidance ----------
     // Works out the next junction you can still choose at (the one after this if you are already turning),
-    // what the sat-nav wants there, where your indicator will take you, and whether a sign you have already
-    // seen says that way costs money. The turn card, the pulsing buttons and the route arrows all read it.
+    // what the sat-nav wants there and where your indicator will take you. The turn card, the pulsing buttons
+    // and the route arrows all read it. None of them warns you about a fine: they only know what the sat-nav
+    // knows, and its map is out of date. Spotting the signs is your job. (planTrap, a trap you have seen on the
+    // sat-nav's way, is kept only so the sat-nav can learn when you drive past it.)
     const SIDE_WORD = { L: 'left', R: 'right', A: 'straight on' };
     const TRAP_NAME = { busGate: 'a bus gate', busOnly: 'a buses-only road', noMotor: 'a traffic filter', school: 'a school street', pedZone: 'a pedestrian zone', noEntry: 'no entry', ban: 'a banned turn' };
     const relOf = (h, D) => D === h ? 'A' : D === LEFT[h] ? 'L' : D === RIGHT[h] ? 'R' : null;
     const dirOf = (h, rel) => rel === 'L' ? LEFT[h] : rel === 'R' ? RIGHT[h] : h;
     const capOf = k => k === 'L' ? '◀' : k === 'R' ? '▶' : '↺';
     const keyOf = k => k === 'L' ? '←' : k === 'R' ? '→' : 'U';
-    let guide = null, guideWarned = '';
+    let guide = null, turnBarVal = -1;
 
     // Where the car goes at junction J (approached heading h) with indicator `wish`, as playerNext() decides.
     function moveAt(J, h, wish) {
@@ -4386,6 +4656,7 @@
       return J.edges[h] ? 'A' : null;
     }
     // The penalty waiting down exit `rel`, but only once its sign has been seen (the map view shows every sign).
+    // Only used to let the sat-nav learn about a trap you spotted and avoided; it is never shown as a warning.
     function exitTrap(J, h, rel) {
       const D = dirOf(h, rel), xe = J.edges[D];
       if (!xe) return null;
@@ -4411,7 +4682,7 @@
       const span = Math.max(1, onE.L - J.nh - st.nh);
       const g = {
         J, h, mine, wish, turning, plan: null, cls: 'info', icon: 'A', head: '', sub: '', key: null, cancel: false, hints: null,
-        bar: turning ? 0 : clamp(1 - toJ / span, 0, 1), mineTrap: null, planTrap: null
+        bar: turning ? 0 : clamp(1 - toJ / span, 0, 1), planTrap: null
       };
       let arrive = false, uturn = false;
       if (r && r.steps) {
@@ -4423,7 +4694,6 @@
       }
       // How far to the errand's ring, when it is on this road (fresher than the route, which replans every 0.35 s).
       g.goalDist = arrive ? Math.max(0, r.steps[0].s1 - (turning ? 0 : P.s) + (turning ? P.edge.L - P.s : 0)) : null;
-      g.mineTrap = mine ? exitTrap(J, h, mine) : null;
       g.planTrap = g.plan ? exitTrap(J, h, g.plan) : null;
       const inDist = u => u > 28 ? 'in ' + gpsDist(u) : 'now';
       const dJ = toJ + J.nh;
@@ -4435,28 +4705,12 @@
         Object.assign(g, here
           ? { cls: 'todo', icon: 'arrive', head: errandHold > 0 ? 'Hold it there…' : 'Stop here', sub: 'Stop on the yellow ring to finish the errand', hints: P.v > 3 ? ['B'] : [], bar: clamp(errandHold, 0, 1) }
           : { cls: 'info', icon: 'arrive', head: 'Destination ahead', sub: 'Stop on the yellow ring · ' + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1) });
-      } else if (g.mineTrap) {
-        // You are about to drive into a restriction you have already seen.
-        const trap = TRAP_NAME[g.mineTrap];
-        if (mine === 'A') {
-          const alt = sides.find(s => !exitTrap(J, h, s)) || null;
-          Object.assign(g, { cls: 'danger', icon: 'A', head: 'Not straight on!', sub: `Straight ahead is ${trap}` + (alt ? `. Turn ${SIDE_WORD[alt]}` : ''), key: alt });
-        } else {
-          Object.assign(g, { cls: 'danger', icon: mine, head: `Don't turn ${SIDE_WORD[mine]}!`, sub: `It's ${trap}. Cancel the indicator`, key: mine, cancel: true });
-        }
       } else if (uturn) {
         const can = uTurnOk();
         Object.assign(g, {
           cls: 'todo', icon: 'U', head: 'Turn around', key: can ? 'U' : null, hints: ['U'],
           sub: can ? 'U-turn here, then follow the arrows' : P.v > 4 ? 'Stop between junctions, then U-turn' : 'Pull forward clear of the junction, then U-turn'
         });
-      } else if (g.planTrap) {
-        // The sat-nav's out-of-date map wants a road you can see is closed to you (and you are not going that way).
-        if (mine) Object.assign(g, { cls: 'ok', icon: mine, head: 'Ignore the sat-nav', sub: `It wants ${SIDE_WORD[g.plan]} into ${TRAP_NAME[g.planTrap]}` });
-        else {
-          const alt = sides.find(s => s !== g.plan && !exitTrap(J, h, s)) || null;
-          Object.assign(g, { cls: 'warn', icon: alt || 'T', head: alt ? `Turn ${SIDE_WORD[alt]} instead` : 'Road ends', sub: `The sat-nav wants ${TRAP_NAME[g.planTrap]}`, key: alt });
-        }
       } else if (g.plan === 'L' || g.plan === 'R') {
         const road = J.edges[dirOf(h, g.plan)].name;
         if (mine === g.plan) {
@@ -4501,7 +4755,7 @@
       guide = g;
       for (const [id, k] of [['leftBtn', 'L'], ['rightBtn', 'R'], ['uturnBtn', 'U'], ['brakeBtn', 'B']]) $(id).classList.toggle('hint', state === 'play' && !!g && g.hints.includes(k));
       const card = $('turnCard');
-      if (!g) { if (!card.hidden) { card.hidden = true; measureGuide(); } guideWarned = ''; return; }
+      if (!g) { if (!card.hidden) { card.hidden = true; measureGuide(); } return; }
       if (card.hidden) { card.hidden = false; measureGuide(); }
       const cls = 'turn ' + g.cls;
       if (card.className !== cls) card.className = cls;
@@ -4517,11 +4771,8 @@
         const lbl = g.key === 'U' ? 'U-turn' : (g.cancel ? 'Cancel the ' : 'Indicate ') + SIDE_WORD[g.key] + (g.cancel ? ' indicator' : '');
         if (btn.getAttribute('aria-label') !== lbl) btn.setAttribute('aria-label', lbl);
       }
-      $('turnBar').style.transform = `scaleX(${g.bar.toFixed(3)})`;
-      // Spotting a sign that says your way will cost you: a warning beep and an announcement, once per junction.
-      const warnKey = g.cls === 'danger' ? g.J.id + ':' + g.mine : '';
-      if (warnKey && warnKey !== guideWarned) { sfx.warn(); announce(g.head + ' ' + g.sub + '.'); }
-      guideWarned = warnKey;
+      const bar = Math.round(g.bar * 500) / 500;
+      if (bar !== turnBarVal) { turnBarVal = bar; $('turnBar').style.transform = `scaleX(${bar})`; }
     }
 
     // The card's own button does what the card says.
@@ -4582,22 +4833,30 @@
       const nav = navPath(540);
       if (!nav) return;
       const { pts, a0 } = nav;
-      // Past the junction the route turns red once you have seen that it leads somewhere you will be fined.
-      const redFrom = guide.planTrap ? .5 : Infinity;
+      // Always blue, wherever the sat-nav is taking you: it has no idea what the signs say.
       const L = [], R = [];
       for (const [x, y, a] of pts) { const nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5; L.push([x + nx, y + ny, 0]); R.push([x - nx, y - ny, 0]); }
       poly(L.concat(R.reverse()), 'rgba(70,150,255,.2)');
-      alongPath(pts, 20, navPhase(a0, 20), (x, y, a, k) => {
-        // Fade with distance, and soften the ones right in front of the bonnet.
+      // Chevrons fade with distance (and soften right in front of the bonnet). Ones of the same strength share
+      // a single fill.
+      const buckets = [];
+      alongPath(pts, 20, navPhase(a0, 20), (x, y, a) => {
         const dist = Math.hypot(x - C.x, y - C.y);
-        const al = clamp(1.05 - dist / 540, .22, .9) * clamp((dist - 12) / 40, .4, 1);
-        const c = Math.cos(a), s = Math.sin(a);
-        poly(CHEV.map(([f, q]) => [x + c * f - s * q, y + s * f + c * q, 0]), k >= redFrom ? `rgba(245,72,72,${al})` : `rgba(96,170,255,${al})`);
+        const b = Math.round(clamp(1.05 - dist / 540, .22, .9) * clamp((dist - 12) / 40, .4, 1) * 12);
+        (buckets[b] || (buckets[b] = [])).push(x, y, a);
+      });
+      buckets.forEach((list, b) => {
+        batchBegin();
+        for (let i = 0; i < list.length; i += 3) {
+          const x = list[i], y = list[i + 1], c = Math.cos(list[i + 2]), s = Math.sin(list[i + 2]);
+          poly(CHEV.map(([f, q]) => [x + c * f - s * q, y + s * f + c * q, 0]), BATCH);
+        }
+        batchFill(`rgba(96,170,255,${(b / 12).toFixed(3)})`);
       });
     }
 
-    // A sat-nav arrow floating over the junction where the route turns: blue, green once you are indicating
-    // that way, red if you have seen that the turn is a trap. Drawn over everything, like a head-up display.
+    // A sat-nav arrow floating over the junction where the route turns: blue, or green once you are indicating
+    // that way. Drawn over everything, like a head-up display. It never knows the turn is a trap.
     function drawNavSign3D() {
       const r = gps.route, gd = guide;
       if (!gd || !r || !r.instr || !r.instr.node || (r.instr.type !== 'L' && r.instr.type !== 'R')) return;
@@ -4610,16 +4869,14 @@
       const B = clamp(C.F * 13 / f, 28, 66);
       const bob = reduceMotion.matches ? 0 : Math.sin(performance.now() / 300) * B * .05;
       const x = top[0], y = top[1] - B / 2 + bob;
-      const here = n === gd.J;
-      const bad = here && gd.planTrap;
-      const ok = here && gd.mine === gd.plan && !bad;
+      const ok = n === gd.J && gd.mine === gd.plan;
       const k = r.instr.type === 'L' ? -1 : 1;
       g.save();
       g.globalAlpha = alpha;
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1.5, B * .05);
       g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(x, y + B / 2); g.stroke();
       roundRect(g, x - B / 2, y - B / 2, B, B, B * .22);
-      g.fillStyle = bad ? '#c62828' : ok ? '#1f9d55' : '#1f6fe0'; g.fill();
+      g.fillStyle = ok ? '#1f9d55' : '#1f6fe0'; g.fill();
       g.lineWidth = Math.max(2, B * .07); g.strokeStyle = '#fff'; g.stroke();
       drawTurnArrow(g, r.instr.type, x - k * B * .12, y - B * .08, B * .5, B / 34);
       g.restore();
@@ -4630,24 +4887,24 @@
       const nav = navPath(900);
       if (!nav) return;
       const { pts, a0 } = nav;
-      const redFrom = guide.planTrap ? .5 : Infinity;
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(40,120,240,.5)'; ctx.lineWidth = 7;
       ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-      alongPath(pts, 22, navPhase(a0, 22), (x, y, a, k) => {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-        ctx.fillStyle = k >= redFrom ? '#ff6b6b' : '#ffffff';
-        ctx.beginPath(); CHEV.forEach(([f, q], i) => i ? ctx.lineTo(f * .6, q * .5) : ctx.moveTo(f * .6, q * .5)); ctx.closePath(); ctx.fill();
-        ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      alongPath(pts, 22, navPhase(a0, 22), (x, y, a) => {
+        const c = Math.cos(a), sn = Math.sin(a);
+        CHEV.forEach(([f, q], i) => { const px = x + c * f * .6 - sn * q * .5, py = y + sn * f * .6 + c * q * .5; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+        ctx.closePath();
       });
+      ctx.fill();
       // A ring round the junction where the route turns.
       const r = gps.route;
       if (r && r.instr && r.instr.node && (r.instr.type === 'L' || r.instr.type === 'R')) {
-        const n = r.instr.node, here = n === guide.J;
-        const bad = here && guide.planTrap, ok = here && guide.mine === guide.plan && !bad;
+        const n = r.instr.node, ok = n === guide.J && guide.mine === guide.plan;
         const pulse = reduceMotion.matches ? 0 : Math.sin(performance.now() / 260) * 2.5;
-        ctx.strokeStyle = bad ? '#ff5a5f' : ok ? '#4ee08a' : '#4c9bff'; ctx.lineWidth = 3.5;
+        ctx.strokeStyle = ok ? '#4ee08a' : '#4c9bff'; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.nh + 8 + pulse, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
@@ -4664,10 +4921,7 @@
       setText('clockText', fmt(clock));
       setText('fineText', money(totalFine));
       setText('ptsText', points + '/12');
-      const mph = Math.round(P.v * K);
-      setText('mphText', String(mph));
-      setText('limitSign', String(P.edge.limit));
-      $('speedo').classList.toggle('over', mph > P.edge.limit);
+      setText('mphText', String(Math.round(P.v * K)));
       const job = ERRANDS[errandIx];
       if (job) {
         setText('taskTitle', `${errandIx + 1}/${ERRANDS.length} · ${job.title}`);
@@ -4675,55 +4929,27 @@
         const late = clock > job.due;
         setHtml('taskDue', `${late ? 'late' : 'due'}<b>${fmt(job.due)}</b>`);
         $('taskDue').classList.toggle('late', late);
-        const e = E(job.edge);
-        const [x, y] = edgePoint(e, 1, job.at * e.L, 0);
-        let a = Math.atan2(y - P.y, x - P.x) * 180 / Math.PI;
-        if (view === 'seat') a -= P.ang * 180 / Math.PI + 90;
-        $('taskArrow').style.transform = `rotate(${Math.round(a / 5) * 5}deg)`;
       }
       $('uturnBtn').disabled = !uTurnOk();
       $('laneBtn').disabled = !P.edge.main;
       if (view === 'seat' && state === 'play') updateSeen();
       updateGuide();
-      updateSigns();
     }
 
-    function chip(type, label) {
-      return `<div class="chip">${signSvg(type, 'aria-hidden="true"')}${label ? `<em>${label}</em>` : ''}</div>`;
-    }
-
-    function updateSigns() {
-      const P = player, e = P.edge, d = P.d, en = endOf(e, d), h = headingOf(e, d);
-      let road = chip(e.limit === 30 ? 'limit30' : 'limit20', 'Limit');
-      if (e.main && e.busLane) road += chip('busLane', e.busLane.label);
-      const r = restrFor(e, d);
-      if (r) road += chip(r.type, r.plate || '');
-      if (e.pinch) road += chip(e.pinch.prio === d ? 'priority' : 'oncoming', e.pinch.prio === d ? 'You have priority' : 'Give way to oncoming');
-      if (e.cams.length) road += chip('camera', 'Speed camera');
-      if (en.box) road += chip('box', 'Box junction ahead');
-      // On (or heading for) one of the borough's versions of London's top 10.
-      const hot = TOP10.find(t => t.node ? en === N(t.node[0], t.node[1])
-        : t.edges.includes(e.id) && (t.fixedCam ? e.cams.length : t.off.includes('busLane') ? e.busLane && activeAt(e.busLane.times, clock) : r && t.off.includes(r.type)));
-      if (hot) road += `<div class="chip"><span class="hot-chip">#${hot.n}</span><em>London top 10</em></div>`;
-      setHtml('roadSigns', road);
-
-      let ex = '';
-      const chosen = P.next ? P.next.D : null;
-      const navD = guide && guide.J === en && guide.plan ? dirOf(h, guide.plan) : null;
-      for (const [rel, D, lbl] of [['L', LEFT[h], '◀'], ['A', h, '▲'], ['R', RIGHT[h], '▶']]) {
-        const xe = en.edges[D];
-        let inner;
-        const hidden = view === 'seat' && xe && !(en.bans.has(h + '>' + D) ? seenSigns.has('ban:' + en.id + ':' + h + '>' + D) : seenSigns.has(exitSignKey(xe, dOf(D))));
-        if (!xe) inner = '<div class="none">—</div>';
-        else if (hidden) inner = '<div class="none">?</div><em>Can\'t see yet</em>';
-        else if (en.bans.has(h + '>' + D)) inner = signSvg(rel === 'R' ? 'noRight' : rel === 'L' ? 'noLeft' : 'noAhead', 'aria-hidden="true"') + '<em>Banned turn</em>';
-        else {
-          const rr = restrFor(xe, dOf(D));
-          inner = rr ? signSvg(rr.type, 'aria-hidden="true"') + (rr.plate ? `<em>${rr.plate}</em>` : (rr.type === 'busOnly' ? '<em>Buses &amp; cycles</em>' : rr.type === 'noEntry' ? '<em>One way</em>' : '')) : '<div class="open">✓</div>';
-        }
-        ex += `<div class="exit${D === chosen ? ' chosen' : ''}${D === navD ? ' nav' : ''}"><span class="lbl">${lbl}</span>${inner}</div>`;
+    // The arrow on the errand panel points at the errand: relative to where you are looking in the driver's seat.
+    let taskArrowDeg = null;
+    function updateTaskArrow() {
+      const job = ERRANDS[errandIx], P = player;
+      if (!job || !P) return;
+      const e = E(job.edge);
+      const [x, y] = edgePoint(e, 1, job.at * e.L, 0);
+      let a = Math.atan2(y - P.y, x - P.x) * 180 / Math.PI;
+      if (view === 'seat') a -= camYaw * 180 / Math.PI + 90;
+      a = ((a % 360) + 540) % 360 - 180;
+      if (taskArrowDeg === null || Math.abs(a - taskArrowDeg) > .3) {
+        taskArrowDeg = a;
+        $('taskArrow').style.transform = `rotate(${a.toFixed(1)}deg)`;
       }
-      setHtml('exitSigns', ex);
     }
 
     function bump(el) {
@@ -4768,8 +4994,12 @@
         const why = document.createElement('div'); why.className = 't-why';
         why.textContent = `Sat-nav: "${fine.gps}." Its map is older than the ${fine.type === 'turnBan' ? 'turn ban' : 'restriction'}.`;
         parts.push(why);
+      } else if (fine.satLimit) {
+        const why = document.createElement('div'); why.className = 't-why';
+        why.textContent = `The sat-nav said ${fine.satLimit}. This road went ${player.edge.limit} mph after its map was made; the signs say so.`;
+        parts.push(why);
       }
-      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : o.quips);
+      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
       const small = document.createElement('div'); small.className = 't-small';
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : PCN_SMALL;
       const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
@@ -4820,16 +5050,16 @@
     function buildRulebook() {
       const rows = [
         ['box', 'Yellow box junction', 'Never stop on the yellow criss-cross. Wait before it until your exit is clear — even if the light is green and everyone behind you is honking.', 'box'],
-        ['busLane', 'Bus lane', 'Each bus lane has its own hours on the blue plate. In hours, the nearside lane is for buses, cycles and taxis.', 'busLane'],
+        ['busLane', 'Bus lane', 'Each bus lane has its own hours, on the blue plate under the sign where it starts. In hours, the nearside lane is for buses, cycles and taxis.', 'busLane'],
         ['busGate', 'Bus gate', 'A short stretch of red road marked BUS GATE. Buses, cycles and taxis only, 7 am – 7 pm.', 'busGate'],
         ['busOnly', 'Buses and cycles only', 'Blue circle with a bus and a bicycle: no cars at any time.', 'busOnly'],
         ['noMotor', 'Traffic filter', 'Red ring with a car and a motorbike: no motor vehicles. No barrier, just a camera.', 'noMotor'],
         ['school', 'School street', 'The same sign with a timed plate: closed to cars at drop-off and pick-up time.', 'school'],
         ['pedZone', 'Pedestrian zone', 'A white sign with an empty red ring: no vehicles at all, however wide and empty the street looks. Cycles are let off.', 'pedZone'],
         ['noEntry', 'No entry', 'One-way streets. The arrows on the road point the legal way.', 'noEntry'],
-        ['noRight', 'Banned turn', 'Some junctions ban a turn. Check the "Next junction" panel before you indicate.', 'turnBan'],
+        ['noRight', 'Banned turn', 'Some junctions ban a turn. The sign is on your side of the road, just before the junction.', 'turnBan'],
         ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: wait for oncoming traffic. A blue square means you have priority.', 'oncoming'],
-        ['limit20', '20 mph (and one 30)', 'Cameras trigger at 10% + 2 mph over the limit. A mobile camera van moves around during the day.', 'speed'],
+        ['limit20', '20 mph (and one 30)', 'The limit is on the round sign where each road starts. Cameras trigger at 10% + 2 mph over it. A camera sign stands before each fixed camera; the mobile camera van that moves around during the day has none.', 'speed'],
         ['redLight', 'Red lights', 'Cross the stop line on red and the camera flashes. Amber is fine.', 'redLight'],
         ['asl', 'Advanced stop line (cycle box)', 'On red, stop at the first white line. The green box beyond it is for cycles, even when an ambulance would like you in it.', 'asl'],
         ['noStopping', 'Red route or clearway', 'Double red lines and this sign mean no stopping at any time: not to answer the phone, not to drop off your mum.', 'stopRed'],
@@ -4987,7 +5217,6 @@
       done() { tone(660, .12, 'triangle', .12); tone(880, .12, 'triangle', .12, .1); tone(1320, .25, 'triangle', .12, .2); },
       event() { tone(784, .14, 'sine', .1); tone(1046, .22, 'sine', .1, .14); },
       gps(recalc) { if (recalc) { tone(523, .12, 'sine', .07); tone(392, .2, 'sine', .07, .12); } else { tone(880, .1, 'sine', .07); tone(1175, .16, 'sine', .07, .1); } },
-      warn() { tone(330, .13, 'square', .05); tone(330, .13, 'square', .05, .2); },
       ring() { for (let i = 0; i < 4; i++) { tone(1318, .07, 'square', .03, i * .1); tone(1568, .07, 'square', .03, i * .1 + .05); } }
     };
     function syncSound() {
@@ -5006,8 +5235,7 @@
       state = 'play';
       audio();
       syncIndicators();
-      setLimiter(false);
-      showBanner('Monday, 07:40', 'Hold Go. Follow the blue arrows: when the turn card says so, tap ◀ or ▶ (or swipe) before the junction. Stop on the yellow ring to drop the kids.', 5);
+      showBanner('Monday, 07:40', 'Hold Go. The sat-nav\'s blue arrows show its route: when the turn card says so, tap ◀ or ▶ (or swipe) before the junction. Nothing warns you about fines, so watch the signs. Stop on the yellow ring to drop the kids.', 5.5);
       canvas.focus({ preventScroll: true });
     }
 
@@ -5035,12 +5263,6 @@
       if (state !== 'pause') return;
       $('pauseOverlay').hidden = true;
       state = 'play';
-    }
-
-    function setLimiter(on) {
-      limiter = on;
-      $('limiterBtn').setAttribute('aria-pressed', String(on));
-      $('limiterBtn').innerHTML = on ? 'Limiter<br>on' : 'Limiter<br>off';
     }
 
     // ---------- Input ----------
@@ -5077,7 +5299,6 @@
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.6) indicate(dx < 0 ? 'L' : 'R');
     });
     canvas.addEventListener('pointercancel', () => { swipe = null; });
-    tapButton('limiterBtn', () => { if (state === 'play') setLimiter(!limiter); });
     tapButton('evYes', () => { if (state === 'play') chooseEvent('yes'); });
     tapButton('evNo', () => { if (state === 'play') chooseEvent('no'); });
 
@@ -5125,7 +5346,6 @@
       else if (k === 'ArrowRight' || k === 'd' || k === 'D') { indicate('R'); e.preventDefault(); }
       else if (k === ' ' || k === 'Shift') { switchLane(); e.preventDefault(); }
       else if (k === 'u' || k === 'U') doUTurn();
-      else if (k === 'l' || k === 'L') setLimiter(!limiter);
     });
     window.addEventListener('keyup', e => {
       const k = e.key;
@@ -5139,13 +5359,17 @@
     // ---------- Loop ----------
     let last = performance.now(), hudTimer = 0;
     function frame(now) {
-      const dt = Math.min(.05, (now - last) / 1000);
+      const dt = clamp((now - last) / 1000, 0, .05);
       last = now;
       if (state === 'play') update(dt);
-      render();
-      hudTimer -= dt; miniTimer -= dt;
+      render(dt);
+      // Text in the HUD changes ten times a second; anything that moves (the turn card's bar, the errand arrow,
+      // the sat-nav map) is updated every frame so it glides.
+      hudTimer -= dt;
       if (hudTimer <= 0) { hudTimer = .1; updateHud(false); }
-      if (miniTimer <= 0) { miniTimer = .1; drawGps(); }
+      else updateGuide();
+      updateTaskArrow();
+      drawGps();
       requestAnimationFrame(frame);
     }
 
@@ -5172,10 +5396,11 @@
       get tickets() { return ticketCards.map(c => ({ type: c.fine.type, out: c.out })); },
       rateDriver, endDay: r => endDay(r || 'done'), get lightClock() { return lightClock; },
       // Driver's seat and sat-nav.
-      get view() { return view; }, setView, get gps() { return { route: gps.route, unknown: [...gps.unknown], unknownBans: [...gps.unknownBans], followed: gps.followed, said: gpsSay(gps.route && gps.route.instr) }; },
-      set gpsUnknown(ids) { gps.unknown = new Set(ids); gps.timer = 0; }, get seen() { return [...seenSigns]; },
+      get view() { return view; }, setView, get gps() { return { route: gps.route, unknown: [...gps.unknown], unknownBans: [...gps.unknownBans], oldLimits: [...gps.oldLimits], followed: gps.followed, said: gpsSay(gps.route && gps.route.instr) }; },
+      set gpsUnknown(ids) { gps.unknown = new Set(ids); gps.timer = 0; }, set gpsOldLimits(ids) { gps.oldLimits = new Set(ids); }, get seen() { return [...seenSigns]; },
+      get camYaw() { return camYaw; },
       // Turn guidance.
-      get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, mineTrap: guide.mineTrap, goalDist: guide.goalDist } : null; },
+      get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, goalDist: guide.goalDist, bar: guide.bar } : null; },
       indicate, guideAction, placePlayer,
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
