@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1c2230">
-  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Get through one Monday of London errands without paying the council a penny in yellow box, bus lane, bus gate, school street, traffic filter, pedestrian zone or speeding fines, past copies of London's ten most lucrative cameras.">
+  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Beat the school-run clock, with a hold-up every few seconds, then get through one Monday of London errands without paying the council a penny in yellow box, bus lane, bus gate, school street, traffic filter, pedestrian zone or speeding fines, past copies of London's ten most lucrative cameras.">
   <title>A Fine Day — Side Quest</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -114,6 +114,8 @@
     .row2 { display: flex; align-items: flex-start; gap: 8px; }
 
     .task {
+      position: relative;
+      overflow: hidden;
       flex: 1;
       min-width: 0;
       max-width: 560px;
@@ -146,6 +148,14 @@
     .task-due { margin-left: auto; flex: none; text-align: right; font-size: 11px; color: var(--muted); font-weight: 700; line-height: 1.2; }
     .task-due b { display: block; color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
     .task-due.late b { color: #ff8a8f; }
+    /* Time left for the errand: drains from green through amber to red. */
+    .task-time { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .1); }
+    .task-time i { display: block; height: 100%; background: #5fe08f; transform-origin: left center; transition: transform .12s linear, background-color .4s; }
+    .task-time.amber i { background: #ffd23f; }
+    .task-time.red i { background: #ff5a5f; }
+    .task.hurry { border-color: rgba(255, 90, 95, .95); }
+    @media (prefers-reduced-motion: no-preference) { .task.hurry { animation: hurry 1s ease-in-out infinite; } }
+    @keyframes hurry { 50% { box-shadow: 0 0 0 3px rgba(255, 90, 95, .5); } }
 
     /* The sat-nav: a dash-mounted unit. Tap it to swap between the driver's seat and the map view. */
     .gps {
@@ -421,6 +431,14 @@
     }
 
     .btn.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+    /* Start screen: links into the Rulebook for anyone who wants more. */
+    .more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 2px; margin: 12px 0 0 !important; font-size: 13.5px !important; }
+    .linkbtn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--accent); font-size: 14px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .linkbtn:hover { color: #ffe27a; }
+    .linkbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .kb-only { display: none; }
+    @media (hover: hover) and (pointer: fine) { .kb-only { display: block; } }
+    .panel h3[tabindex]:focus { outline: none; }
 
     .rule-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .rule-list li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
@@ -520,6 +538,11 @@
       animation: ticket-in .3s ease-out;
     }
     .evcard[hidden] { display: none; }
+    /* A school-run set piece: what just happened, no buttons. */
+    .evcard.note { pointer-events: none; border-color: rgba(255, 138, 143, .85); }
+    .evcard.note .ev-siren { background: #ff8a8f; box-shadow: 0 0 10px rgba(255, 138, 143, .8); }
+    .evcard.note .ev-bar { margin-bottom: 0; }
+    .evcard.note .ev-bar i { background: #ff8a8f; }
     .evcard.blue { border-color: rgba(90, 150, 255, .9); box-shadow: 0 0 0 2px rgba(60, 120, 255, .35), 0 0 26px rgba(60, 120, 255, .45), 0 14px 30px rgba(0, 0, 0, .45); }
     .ev-head { display: flex; align-items: center; gap: 8px; }
     .ev-head b { font-size: 15px; color: var(--accent); }
@@ -570,6 +593,10 @@
       .tickets.busy .ticket-list { display: none; }
       .tickets { width: min(420px, calc(100% - 300px)); min-width: 260px; }
     }
+    /* Landscape phones wide enough: cards go between the turn card and the sat-nav instead of over the turn card. */
+    @media (max-height: 500px) and (min-width: 760px) {
+      .tickets { left: calc(max(10px, env(safe-area-inset-left)) + min(310px, 42vw) + 8px); right: calc(max(10px, env(safe-area-inset-right)) + 158px); width: auto; min-width: 0; transform: none; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .ticket, .pill.bump, .evcard { animation: none; }
@@ -607,13 +634,19 @@
         <div class="task" id="task">
           <span class="task-arrow" id="taskArrow" aria-hidden="true">➤</span>
           <div class="task-body"><b id="taskTitle">School run</b><span id="taskText"></span></div>
-          <div class="task-due" id="taskDue">due<b>08:50</b></div>
+          <div class="task-due" id="taskDue">due<b>08:40</b></div>
+          <span class="task-time" id="taskTime" aria-hidden="true"><i id="taskTimeBar"></i></span>
         </div>
         <button class="gps" id="gpsBtn" type="button" aria-label="Sat-nav. Switch to the map view"><canvas id="mini" width="210" height="166" aria-hidden="true"></canvas></button>
       </div>
     </div>
 
     <div class="tickets" id="tickets">
+      <div class="evcard note" id="runNote" hidden>
+        <div class="ev-head"><span class="ev-siren" aria-hidden="true"></span><b id="noteTitle"></b><small id="noteNum"></small></div>
+        <p id="noteText"></p>
+        <div class="ev-bar" aria-hidden="true"><i id="noteBar"></i></div>
+      </div>
       <div class="evcard" id="evCard" role="group" aria-labelledby="evTitle" hidden>
         <div class="ev-head"><span class="ev-siren" aria-hidden="true"></span><b id="evTitle"></b><small id="evNum"></small></div>
         <p id="evText"></p>
@@ -661,18 +694,15 @@
       <div class="panel" role="dialog" aria-labelledby="startTitle">
         <span class="tag">London Borough of Kerching</span>
         <h1 id="startTitle">A <span>Fine</span> Day</h1>
-        <p>It's Monday. Do the school run, get to work, run your errands and get home — without handing the council a single penny.</p>
-        <p>Yellow boxes, bus lanes, bus gates, school streets, traffic filters, a pedestrian zone, give-way pinch points, red lights and 20&nbsp;mph cameras are all waiting. The council has budgeted for you.</p>
-        <p>Ten of the borough's traps are copies of London's ten most lucrative cameras, numbered <b>#1</b> to <b>#10</b> in the map view. The Rulebook says which real camera each one is and what it takes in a year.</p>
-        <p>Every so often an ambulance, a bus or your mum will ask you to do the decent thing. Doing it is often an offence.</p>
-        <p>You're in the driver's seat, and the sat-nav knows a short cut. Its map is out of date: it happily sends you down roads the council has closed to cars, and it still thinks some main roads are 30&nbsp;mph.</p>
-        <p><b>Nothing warns you.</b> Watch the street for the signs yourself: miss one and you pay. There is no speed limiter either.</p>
-        <p class="keys"><kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> indicate for the next junction · <kbd>Space</kbd> change lane · <kbd>U</kbd> U-turn · <kbd>1</kbd>/<kbd>2</kbd> do it / refuse · <kbd>V</kbd> map view · <kbd>P</kbd> pause</p>
+        <p>Monday, 07:40, and you're already late for the school run: the gates shut at 08:40. Then work, errands and home, without paying the council a penny.</p>
+        <p>Something happens every few seconds, and <b>nothing warns you</b> about fines. Watch the signs.</p>
+        <p class="keys">Hold <b>Go</b> to drive · tap <b>◀</b> or <b>▶</b> before a junction to turn</p>
+        <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>1</kbd> <kbd>2</kbd> choose</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start the day</button>
-          <button class="btn secondary" id="rulesBtn2" type="button">Rulebook</button>
         </div>
+        <p class="more"><span>More:</span><button class="linkbtn" type="button" data-rules="rulesTop10">Top 10 fines</button><button class="linkbtn" type="button" data-rules="rulesSigns">Road signs</button><button class="linkbtn" type="button" data-rules="rulesDrive">How to drive</button></p>
       </div>
     </div>
 
@@ -680,20 +710,22 @@
       <div class="panel wide" role="dialog" aria-labelledby="rulesTitle">
         <h2 id="rulesTitle">The Rulebook</h2>
         <p>Every sign below is camera-enforced. The game clock matters: bus lanes, bus gates and school streets only bite at certain times of day. Read the little white plates.</p>
-        <h3>Ways to fund the council</h3>
+        <h3 id="rulesSigns" tabindex="-1">The signs: ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
-        <h3>How to drive</h3>
+        <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <h3>The school run</h3>
+        <p>Monday starts at a red light on Kerching Road, already late: the school gates shut at 08:40. The errand panel counts down the minutes, and its bar drains from green to red; the sat-nav's arrival time turns red when it thinks you will be late. Something happens every few seconds on the way to school, and the sat-nav's route goes straight through all of it. Leave the route and the sat-nav plans a new one as usual. Being late costs no money, only an "on time" in the end-of-day report.</p>
         <h3>The sat-nav</h3>
         <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the day. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
-        <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. About once every couple of hours of game time something will ask you to be decent: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
+        <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. After the school run, something asks you to be decent every few seconds, wherever the road allows: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
         <ul class="rule-list" id="vehList"></ul>
         <ul class="facts" id="eventList"></ul>
         <h3>Your driver rating</h3>
         <p class="keys">Every penalty is added to your tally at the full rate. At the end of the day your fines and points decide what kind of London driver you are, from <b>Novice</b> (the council has budgeted for you) through <b>Learner</b>, <b>Regular</b> and <b>Seasoned</b> to <b>Pro</b>: no fines, no points, and not a penny for the council. The report also lists which of London's top 10 you paid into.</p>
-        <h3>London's top 10, mapped onto the borough</h3>
+        <h3 id="rulesTop10" tabindex="-1">London's top 10, mapped onto the borough</h3>
         <p>London's ten most lucrative camera sites that can catch a car, ranked by notional value: the penalties issued in a year (or the period shown) times the full penalty at the time. Each one has a counterpart here, the same kind of trap, marked with its number in the map view (<kbd>V</kbd>). Councils collect less than the notional value, because most drivers pay the 14-day half rate and some never pay at all.</p>
         <ol class="top10" id="top10List"></ol>
         <p class="fine-print" id="top10Note"></p>
@@ -775,7 +807,9 @@
       { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'London\'s top 10: the ten London camera sites a car can be caught by with the highest notional value (penalties a year times the full rate), each mapped onto a trap in the borough and numbered on the map view. Adds a pedestrian zone (code 53) and a second buses-and-cycles-only road, top 10 tags on cameras and tickets, a Rulebook table with sources, and a top 10 line in the end-of-day report.',
         prompt: 'for the london driving game; find out the larges fines by notional value find the top 10; then using this map it onto the game' },
       { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'No more fine warnings: the turn card only repeats the sat-nav, the route never turns red and the sign panel is gone, so you have to spot the signs on the street (bus lane signs with their hours, 20 mph signs on the main roads and speed camera signs were added). The out-of-date sat-nav leads you into traps without a word and shows 30 mph on some main roads that are now 20. No speed limiter. Smoother driving: the view looks into corners, the car slows for them and moves at an even speed through them, lane changes and U-turns are animated, braking for the car ahead is gentler, the sat-nav and HUD arrows update every frame, and far fewer draw calls (camera tags no longer re-rasterise text every frame).',
-        prompt: "For the london driving game: don't warnthe user they are about to enter a fine; they need to lookout fo rth esigns and if they missi it; they get fined; allow the sat nav to trip them up. make the graphics a bit smoother; there's a lot of jerkyness. don't allow the limiter;" }
+        prompt: "For the london driving game: don't warnthe user they are about to enter a fine; they need to lookout fo rth esigns and if they missi it; they get fined; allow the sat nav to trip them up. make the graphics a bit smoother; there's a lot of jerkyness. don't allow the limiter;" },
+      { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'The school run: Monday starts at a red light, already late, with a set piece every few seconds on the sat-nav\'s route to school (an ambulance behind you at the red light, a van that stops dead past a yellow box as the light goes green, another parent who cuts into the road you are turning into at a new box junction, a buses-and-cycles-only road, and a 20 mph camera on a road the sat-nav still thinks is 30). A countdown, a draining bar, back-seat nagging and a red arrival time show the gates are about to shut. Random incidents then come every few seconds for the rest of the day, without repeating the last few. Speed cameras flash above 22 mph in a 20. A much shorter start screen with links into the Rulebook for London\'s top 10 fines, the road signs and how to drive.',
+        prompt: 'For the London driving game; we need incidents every 5 seconds. start off with being in traffic at the red light. ambulance behind you; if you move out the way for it; you get a fine for red light. make the next one a yellow box junction and fine; make the one after that a turn into a road with a box junction where a car intercepts your space. then go through a road only for buses and cyclists in blue sign; then one for speeding camera for going over 22mph (if the user does). show the user is runnign ouw out of time for school drop off. also make the instructions at the start less; give links if a user is interested to see more like top 10 fines; or the different signs.' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -931,7 +965,7 @@
         src: 'council data, reported by Regit, February 2026', off: ['pedZone'], edges: ['v4_4'], game: 'Tribunal Walk pedestrian zone' },
       { n: 8, site: 'Tottenham Court Road', area: 'Camden', what: 'bus and cycle only section, busiest camera',
         stat: '35,387 PCNs in the 18 months to March 2024, about 23,600 a year', perYear: 23591, rate: 130,
-        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], game: 'Clampton Grove buses and cycles only, 8 am – 7 pm' },
+        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], game: 'Clampton Grove buses and cycles only, 7 am – 7 pm' },
       { n: 9, site: 'Lewisham\'s bus lane camera', area: 'Lewisham', what: 'bus lane; the council then had just this one camera',
         stat: '9,261 PCNs in 2017', perYear: 9261, rate: 130,
         src: 'RAC FOI, April 2018', off: ['busLane'], edges: ['h0_4', 'h1_4', 'h2_4', 'h3_4', 'h4_4', 'h5_4', 'h6_4'], badge: 'h3_4', game: 'Revenue Road bus lane, at any time' },
@@ -1101,7 +1135,7 @@
     restrict('v1_2', 'noMotor', { plate: 'Except cycles' });
     restrict('v4_4', 'pedZone', { plate: 'Except cycles' });
     restrict('h6_3', 'noMotor', { plate: 'Except cycles' });
-    restrict('h4_2', 'busOnly', { times: [[hm(8), hm(19)]], plate: '8 am – 7 pm' });
+    restrict('h4_2', 'busOnly', { times: [[hm(7), hm(19)]], plate: '7 am – 7 pm' });   // from 7, so the school run always meets it
     restrict('h3_3', 'school', { times: [[hm(8, 15), hm(9, 15)], [hm(14, 45), hm(15, 45)]], plate: 'School street\nMon–Fri\n8.15–9.15 am\n2.45–3.45 pm' });
     restrict('v0_3', 'access', { plate: 'Except for access' });
     for (const id of ['v7_2', 'v7_3']) { restrict(id, 'noEntry', { dirs: [-1] }); E(id).oneWay = 1; }
@@ -1128,6 +1162,8 @@
 
     for (const n of [N(2, 1), N(5, 1), N(2, 4), N(5, 4)]) { n.lights = true; n.box = true; }
     N(2, 1).phase = 0; N(5, 1).phase = 6; N(2, 4).phase = 11; N(5, 4).phase = 3;
+    // A yellow box without lights, where Tribunal Walk leaves Kerching Road (the school run turns in here).
+    N(4, 1).box = true;
 
     E('h3_1').stops.push({ d: 1, s: 200 });
     E('h3_4').stops.push({ d: -1, s: 200 });
@@ -1138,7 +1174,7 @@
     const MOBILE_SPOTS = ['h1_3', 'v3_1', 'h5_2', 'v1_4', 'h2_5', 'v7_1', 'h4_0', 'v6_4'];
 
     const ERRANDS = [
-      { title: 'School run', text: 'Drop the kids on Surplus Street. Their school is on School Street, which shuts at drop-off time.', edge: 'h4_3', at: .2, from: DAY_START, due: hm(8, 50), done: 'Kids delivered. They forgot their PE kits.' },
+      { title: 'School run', text: 'Drop the kids on Surplus Street before the school gates shut.', edge: 'h4_3', at: .2, from: DAY_START, due: hm(8, 40), done: 'Kids delivered. They forgot their PE kits.' },
       { title: 'Work', text: 'Park at the office on Quota Street.', edge: 'v6_0', at: .5, from: 0, due: hm(9, 45), done: 'You made it to work. Nobody noticed.' },
       { title: 'Parcel depot', text: 'Collect a parcel from the depot on Docket Drive.', edge: 'v0_2', at: .5, from: hm(11, 10), due: hm(12, 10), done: 'Parcel collected. It is a speed camera detector. It does not work.', skip: 'Morning at work. The morning bus lanes have closed. Probably.' },
       { title: 'Dentist', text: 'Check-up at the surgery on Budget Lane.', edge: 'v7_4', at: .5, from: hm(12, 40), due: hm(13, 50), done: 'Teeth fine. Wallet sore.', skip: 'Lunch eaten at your desk. Off to the dentist.' },
@@ -1234,7 +1270,7 @@
     // ---------- Game state ----------
     let vehicles = [], stalls = [], player = null, bubbles = [];
     let clock = DAY_START, lightClock = 0, vid = 0;
-    let fines = [], totalFine = 0, points = 0, errandIx = 0, errandHold = 0, errandLog = [];
+    let fines = [], totalFine = 0, points = 0, errandIx = 0, errandHold = 0, errandLog = [], errandStart = DAY_START;
     let mobileVan = null, mobileMoveAt = 0;
     let state = 'start';       // start | play | pause | over
     let flash = 0, shake = 0, lastFineAt = {}, ticketNo = 0, bannerTimer = 0, honkCooldown = 0, tickTimer = 0;
@@ -1280,8 +1316,9 @@
       rand = mulberry((Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff);
       vehicles = []; stalls = []; bubbles = [];
       clock = DAY_START; lightClock = 0; vid = 0;
-      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = [];
+      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START;
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
+      run = newRun();
       input.gas = input.brake = false;
       pendingEnd = null;
       resetEvents();
@@ -1352,6 +1389,7 @@
       st('h1_4', 1, 1, 150, 'lorry', 12, 12);
 
       moveMobileVan();
+      stageStart();
       updateHud(true);
     }
 
@@ -1526,7 +1564,8 @@
           if (spaceFree(s.edge, s.d, s.lane, s.s0, s.len)) { s.state = 'on'; s.t = s.on * (.8 + rand() * .5); s.s = s.s0; s.alpha = 0; }
           else s.t = 1;
         } else if (s.state === 'on') {
-          s.alpha = Math.min(1, s.alpha + dt * 2.5);
+          // A ghost is already in the way (traffic stops for it) but stays invisible until the car playing it arrives.
+          if (!s.ghost) s.alpha = Math.min(1, s.alpha + dt * 2.5);
           if (s.t <= 0) { s.state = 'leaving'; s.t = 1.3; }
         } else if (s.state === 'leaving') {
           s.s += 70 * dt;
@@ -1569,6 +1608,9 @@
       ticketNo += 1 + Math.floor(rand() * 40);
       const where = player.edge.name;
       const hot = hotspotFor(type, at);
+      // Committing an event's offence yourself while its card is still up (pulling over the line with Go, say) is
+      // doing the decent thing by hand.
+      if (ev && ev.phase === 'choose' && ev.def.watch && ev.def.expect.includes(type)) chooseEvent('yes', true);
       // A penalty that is the direct result of doing the decent thing in an event carries the event's tag.
       const tag = ev && ev.choice === 'yes' && ev.phase !== 'choose' && ev.def.expect.includes(type) ? ev : null;
       const fine = {
@@ -1691,10 +1733,7 @@
       }
 
       // Yellow boxes.
-      const en = endOf(ce, P.d), sn = startOf(ce, P.d);
-      let boxNode = null;
-      if (en.box && P.s > ce.L - en.nh) boxNode = en;
-      else if (sn.box && P.s < sn.nh) boxNode = sn;
+      const boxNode = boxNodeOf();
       if (boxNode && P.v < 4) {
         P.boxTime += dt;
         if (P.boxTime > .7 && P.boxFinedNode !== boxNode) { P.boxFinedNode = boxNode; issue('box', null, { node: boxNode }); }
@@ -1721,6 +1760,14 @@
       } else P.latYaw -= P.latYaw * k;
       P.offPrev = offNow; P.offEdge = P.edge; P.offD = P.d;
       if (P.uturn && (P.uturn.t += dt) >= P.uturn.dur) P.uturn = null;
+    }
+
+    // The yellow box the player's car is standing in (its centre inside the box), if any.
+    function boxNodeOf() {
+      const P = player, e = P.edge, en = endOf(e, P.d), sn = startOf(e, P.d);
+      if (en.box && P.s > e.L - en.nh) return en;
+      if (sn.box && P.s < sn.nh) return sn;
+      return null;
     }
 
     function playerOff(e, s) {
@@ -1813,6 +1860,9 @@
         cy + ly * Math.cos(th) + fy * R * Math.sin(th) + base[1] - U.ey, U.a + th];
     }
 
+    // The speed a camera flashes above (whole mph, as the speedometer shows it): 22 in a 20, 33 in a 30.
+    const camThr = e => Math.round(e.limit * 1.1);
+
     function checksAlong(e, d, a, b) {
       if (b <= a) return;
       const P = player, L = e.L, end = endOf(e, d), st = startOf(e, d);
@@ -1832,14 +1882,16 @@
         const stop = L - end.nh - 3;
         if (a + half < stop && b + half >= stop && lightState(end, e.horiz) === 'red') issue('redLight');
       }
-      // Speed cameras.
-      const thr = Math.floor(e.limit * 1.1) + 2;
+      // Speed cameras: they flash at 10% over the limit (above 22 in a 20), as shown on the speedometer.
+      const thr = camThr(e), shown = Math.round(mph);
       const camList = e.cams.map(f => [f * L, false]);
       if (mobileVan && mobileVan.edge === e) camList.push([mobileVan.sa, true]);
       for (const [sa, mobile] of camList) {
         const sp = d > 0 ? sa : L - sa;
-        if (a < sp && b >= sp && mph > thr) issue('speed', ` ${Math.round(mph)} in a ${e.limit}`, { mobile });
-        else if (a < sp && b >= sp) bubbles.push({ x: P.x, y: P.y - 18, text: 'Camera: ' + Math.round(mph) + ' mph ✓', t: 1.3, color: '#9be7a6' });
+        if (!(a < sp && b >= sp)) continue;
+        if (shown > thr) issue('speed', ` ${shown} in a ${e.limit}`, { mobile });
+        else bubbles.push({ x: P.x, y: P.y - 18, text: 'Camera: ' + shown + ' mph ✓', t: 1.3, color: '#9be7a6' });
+        runCamera(shown, shown > thr, e);
       }
       // Pinch points.
       if (e.pinch) {
@@ -1856,12 +1908,21 @@
       sfx.done();
       errandIx++;
       const nextJob = ERRANDS[errandIx];
-      if (!nextJob) { if (!pendingEnd) pendingEnd = { reason: 'done', t: .9 }; showBanner(job.title + (late ? ' — late' : ' ✓'), job.done); return; }
+      let title = job.title + (late ? ' — late' : ' ✓'), text = job.done;
+      if (job === ERRANDS[0]) {
+        // The school run: how close it was, and what it cost.
+        const mins = Math.round(Math.abs(job.due - clock)), n = fines.length, sum = fines.reduce((a, f) => a + f.fee, 0);
+        title = late ? `School run: ${mins} min late` : mins ? `School run ✓ ${mins} min to spare` : 'School run ✓ just in time';
+        text = (n ? `${n} ticket${n > 1 ? 's' : ''} (${money(sum)}) on the way. ` : 'Not a single ticket on the way. ') + job.done;
+        endRun();
+      }
+      if (!nextJob) { if (!pendingEnd) pendingEnd = { reason: 'done', t: .9 }; showBanner(title, text); return; }
       if (nextJob.from && nextJob.from > clock) {
         showBanner('⏩ ' + fmt(nextJob.from), job.done + ' ' + (nextJob.skip || ''));
         clock = nextJob.from;
-      } else showBanner(job.title + (late ? ' — late' : ' ✓'), job.done);
-      announce(job.title + ' done. Next: ' + nextJob.title + '.');
+      } else showBanner(title, text, job === ERRANDS[0] ? 4 : 3.2);
+      errandStart = clock;
+      announce(title + '. ' + text + ' Next: ' + nextJob.title + '.');
       updateHud(true);
     }
 
@@ -1926,7 +1987,10 @@
     // (honks, lost minutes or a quip). Penalties caused by doing the decent thing are tagged with the event.
     const EV_GROUPS = { emergency: 'Making way', polite: 'Being polite', instruction: 'Following instructions', careful: 'Being careful' };
     const FILTER_TYPES = ['busGate', 'busOnly', 'noMotor', 'school', 'pedZone'];
-    const EV_FIRST = [30, 25], EV_GAP = [95, 45];   // game minutes: first event, then spacing (min + random)
+    // Game minutes: the first event (if there is no school run), then the gap from the start of one to the start of
+    // the next (min + random), and the least breather after one ends. At 1.5 game minutes a second, that is
+    // something new every five to seven seconds, wherever the road allows.
+    const EV_FIRST = [30, 25], EV_GAP = [7.5, 3], EV_REST = 2.5;
     let ev = null, evNextAt = 0, evCheck = 0, eventLog = [], evProps = [], sirenTimer = 0, sirenHi = false, ringTimer = 0, lastEvId = 0;
 
     function resetEvents() {
@@ -1936,6 +2000,9 @@
       ticketCards = [];
       const card = document.getElementById('evCard');
       if (card) card.hidden = true;
+      noteTimer = 0;
+      const note = document.getElementById('runNote');
+      if (note) note.hidden = true;
       const t = document.getElementById('tickets');
       if (t) t.classList.remove('busy');
     }
@@ -2222,6 +2289,9 @@
         quips: ['The paramedics thank you. The camera thanks you more.', 'Rule 219: let them pass while obeying every sign. Rule 219 has never been to this junction.', 'You moved two metres for a stranger in need. That is £50 a metre.'],
         noQuips: ['The ambulance squeezes round through the oncoming lane. The paramedic\'s look will stay with you.', 'You held the line. So, for forty seconds, did the ambulance.'],
         ctx: () => ctxRed(false), force: () => forceRed(6), window: redWindow,
+        // Pulling forward with Go counts as moving out of the way.
+        stage: ev2 => { ev2.data.f0 = here().front; },
+        watch: ev2 => input.gas && here().front > ev2.data.f0 + 2,
         yesFn: ev2 => autopilot({ stopAt: ev2.c.stop + 9 - player.len / 2, v: 24, hold: 2 }),
         tick: () => !player.auto, noFn: () => { honk(); return ''; } },
       { id: 2, key: 'fireBusLane', group: 'emergency', kind: 'fire', weight: 6,
@@ -2261,7 +2331,7 @@
         noQuips: ['You pootle along at 20 with an ambulance in your boot. Pedestrians stare.', 'It overtakes at the next junction. The siren sounded personal.'],
         ctx: () => { const c = ctxRoad(190); return c && c.mph >= 8 && c.mph <= 23 ? c : null; },
         force: () => placePlayer('v3_1', 1, 46, 17),
-        watch: () => player.v * K > Math.floor(player.edge.limit * 1.1) + 2,
+        watch: () => Math.round(player.v * K) > camThr(player.edge),
         yesFn: ev2 => {
           const P = player, e = P.edge, en = endOf(e, P.d);
           const sp = Math.min(P.s + 125, e.L - en.nh - 12);
@@ -2525,7 +2595,7 @@
     ];
 
     // ----- Running an event -----
-    function startEvent(def, c) {
+    function startEvent(def, c, label) {
       ev = { def, c, e: c.e, d: c.d, phase: 'choose', t: 0, window: 7, choice: null, physical: false, data: {}, fines: 0, at: clock };
       if (def.kind) spawnSiren(def.kind);
       if (def.stage) def.stage(ev);
@@ -2533,7 +2603,7 @@
       lastEvId = def.id;
       const text = typeof def.text === 'function' ? def.text(ev) : def.text;
       $('evTitle').textContent = def.title;
-      $('evNum').textContent = `#${def.id} · ${EV_GROUPS[def.group]}`;
+      $('evNum').textContent = label || `#${def.id} · ${EV_GROUPS[def.group]}`;
       $('evText').textContent = text;
       $('evYesTxt').textContent = def.yes;
       $('evNoTxt').textContent = def.no;
@@ -2580,14 +2650,17 @@
       const def = ev.def;
       eventLog.push({ id: def.id, key: def.key, title: def.title, group: def.group, choice: ev.choice, timedOut: !!ev.timedOut, at: ev.at, fined: ev.fines > 0 });
       if (ev.choice === 'yes' && !ev.fines) showBanner('Got away with it', 'No ticket this time. The camera was looking the other way.', 2.6);
+      const startedAt = ev.at;
       cleanupEvent();
-      evNextAt = clock + EV_GAP[0] + rand() * EV_GAP[1];
+      // The next one is due a few seconds after this one started, with a short breather once it is over.
+      evNextAt = Math.max(startedAt + EV_GAP[0] + rand() * EV_GAP[1], clock + EV_REST);
     }
 
     function cleanupEvent() {
       if (ev && ev.data.blocker) { ev.data.blocker.state = 'leaving'; ev.data.blocker.t = 1.3; }
-      for (const s of stalls) if (s.temp && s.state === 'on') { s.state = 'leaving'; s.t = 1.3; }
-      for (const p of evProps) { if (p.siren && p.mode !== 'pass') p.dead = true; else if (!p.siren) p.fade = p.fade || .6; }
+      // (The school run's own set pieces outlive the event that overlaps them.)
+      for (const s of stalls) if (s.temp && !s.run && s.state === 'on') { s.state = 'leaving'; s.t = 1.3; }
+      for (const p of evProps) { if (p.siren && p.mode !== 'pass') p.dead = true; else if (!p.siren && !p.run) p.fade = p.fade || .6; }
       if (player) { player.auto = null; player.tuck = 0; }
       $('evCard').hidden = true;
       $('tickets').classList.remove('busy');
@@ -2595,13 +2668,15 @@
     }
 
     function pickEvent() {
-      const options = [];
+      // With something every few seconds, nothing repeats within four events, and the more often an event has
+      // come up today the less likely it is to come up again.
+      const options = [], recent = eventLog.slice(-4).map(x => x.id);
       for (const def of EVENTS) {
-        if (def.id === lastEvId) continue;
+        if (def.id === lastEvId || recent.includes(def.id)) continue;
         const c = def.ctx();
         if (!c) continue;
-        const seen = eventLog.some(x => x.id === def.id);
-        options.push([def, c, def.weight * (seen ? 1 : 3)]);
+        const seen = eventLog.filter(x => x.id === def.id).length;
+        options.push([def, c, def.weight * (seen ? 1 / seen : 3)]);
       }
       if (!options.length) return null;
       let r = rand() * options.reduce((a, o) => a + o[2], 0);
@@ -2613,9 +2688,11 @@
       updateProps(dt);
       if (!ev) {
         evCheck -= dt;
-        if (evCheck <= 0 && clock >= evNextAt && clock < DAY_END - 25 && !pendingEnd && !player.auto && errandHold <= 0 && bannerTimer <= .4) {
+        // (The school run has its own set pieces.)
+        if (evCheck <= 0 && !run.active && clock >= evNextAt && clock < DAY_END - 25 && !pendingEnd && !player.auto && errandHold <= 0 && bannerTimer <= .4) {
           evCheck = .5;
-          if (rand() < .6) { const o = pickEvent(); if (o) startEvent(o[0], o[1]); }
+          const o = pickEvent();
+          if (o) startEvent(o[0], o[1]);
         }
         return;
       }
@@ -2642,6 +2719,7 @@
       if (!def) return false;
       if (state === 'start' || state === 'over') startDay();
       if (state === 'pause') resume();
+      endRun();
       if (ev) cleanupEvent();
       evProps = [];
       $('banner').hidden = true; bannerTimer = 0;
@@ -2650,6 +2728,261 @@
       if (!c) { console.warn('forceEvent(' + id + '): could not stage the situation'); return false; }
       startEvent(def, c);
       return true;
+    }
+
+    // ---------- The school run: a set piece every few seconds ----------
+    // Monday starts at the red light where Kerching Road meets Bailiff Broadway, already late: the gates shut at
+    // 08:40. The sat-nav's route to school (RUN_PATH) is lined with five set pieces a few seconds apart:
+    //   1. an ambulance behind you at the red light (event #1: creep over the line for it, or stay put);
+    //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
+    //   3. turning into Tribunal Walk at a second box, another school-run parent cuts in and stops in your space;
+    //   4. the sat-nav turns you into Clampton Grove: buses and cycles only, on a blue sign it has never heard of;
+    //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22.
+    // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
+    // place you can no longer reach are skipped, the cut-in happens at the next box junction you turn at, and the
+    // camera turns up as a mobile van on the road you are on.
+    const SCHOOL_GATES = ERRANDS[0].due;
+    const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
+    const RUN_N = 5, RUN_BUSONLY = 3, RUN_CAMERA = 4;   // set pieces; RUN_PATH index of the buses-only and camera roads
+    const RUN_NAGS = [[25, '"Are we going to be late?"'], [12, '"The bell goes at twenty to!"'], [4, '"We are SO late."']];
+    let run = null, noteTimer = 0, noteLen = 1;
+    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, nag: 0, shut: false });
+
+    // Sets a junction's light to colour `col` with `left` seconds of it to go (for traffic on a horiz road or not).
+    function setLightLeft(n, horiz, col, left) {
+      const end = horiz ? { green: 7.5, amber: 9, red: 18 }[col] : { red: 9, green: 16.5, amber: 18 }[col];
+      lightClock = ((end - left - n.phase) % 18 + 18) % 18;
+    }
+
+    // First in the queue at the red light, with a bus beside you in the bus lane, cars waiting across the
+    // junction and the side road moving.
+    function stageStart() {
+      const { e, d } = RUN_PATH[0], J = endOf(e, d), stop = e.L - J.nh - 3;
+      placePlayer(e.id, d, stop - player.len / 2 - 4, 0);
+      setLightLeft(J, e.horiz, 'red', 7.2);
+      const add = (kind, id, dd, s, v) => {
+        const x = E(id), o = makeVeh(kind, x, dd, s), en = endOf(x, dd), h = headingOf(x, dd);
+        o.v = v;
+        if (en.edges[h]) o.next = { edge: en.edges[h], d: dOf(h), D: h };   // straight on, clear of the set pieces
+        vehicles.push(o);
+        return o;
+      };
+      add('bus', e.id, d, stop - 24, 0).label = '7';
+      const oppStop = E('h4_1').L - J.nh - 3;
+      add('car', 'h4_1', 1, oppStop - 12, 0); add('taxi', 'h4_1', 1, oppStop - 44, 0);
+      add('car', 'v5_0', 1, 130, 55); add('van', 'v5_1', -1, 200, 50); add('car', 'v5_1', -1, 262, 55);
+      rebuildOccupancy();
+    }
+
+    function startRun() {
+      run = newRun();
+      run.active = true;
+      // The borough's own vans that stop in the exits along the route stay away: the set pieces stop there instead.
+      for (const s of stalls) if (!s.temp && RUN_PATH.some(p => p.e === s.edge && p.d === s.d)) { s.state = 'off'; s.t = 1e9; s.runHeld = true; }
+      gps.timer = 0;
+    }
+    function endRun() {
+      if (!run || !run.active) return;
+      run.active = false;
+      for (const s of stalls) {
+        if (s.runHeld) { s.runHeld = false; s.t = s.off * (.7 + rand() * .6); }
+        if (s.run) runRelease(s);
+      }
+      for (const p of evProps) if (p.run) p.dead = true;
+      evNextAt = clock + EV_GAP[0];
+      gps.timer = 0;
+    }
+    // Where the car is on the route: an index into RUN_PATH, or -1 off it.
+    const runIndex = () => RUN_PATH.findIndex(p => p.e === player.edge && p.d === player.d);
+    function runNext() { run.step++; run.st = 0; run.data = {}; }
+
+    // A card saying what has just happened (no buttons: there is nothing to choose).
+    function runNote(n, title, text, secs = 3) {
+      $('noteTitle').textContent = title;
+      $('noteNum').textContent = `School run · ${n} of ${RUN_N}`;
+      $('noteText').textContent = text;
+      $('noteBar').style.transform = 'scaleX(1)';
+      $('runNote').hidden = false;
+      noteTimer = noteLen = secs;
+      announce(title + '. ' + text);
+    }
+    function updateNote(dt) {
+      if (noteTimer <= 0) return;
+      noteTimer -= dt;
+      $('noteBar').style.transform = `scaleX(${clamp(noteTimer / noteLen, 0, 1).toFixed(3)})`;
+      if (noteTimer <= 0) $('runNote').hidden = true;
+    }
+    const kidSays = text => bubbles.push({ x: player.x, y: player.y - 16, text, t: 2.6, color: '#ffd9a8' });
+
+    // Something stopped in the exit of a box junction, 22 units in, in the lane the player's car will use. A
+    // ghost is already in the way but stays invisible until the car playing it arrives.
+    function runBlocker(e, d, kind, ghost = false) {
+      const car = kind === 'car', s0 = startOf(e, d).nh + 22;
+      const b = { stall: true, temp: true, run: true, ghost, kind, edge: e, d, lane: e.main ? 1 : 0, s0, s: s0, len: car ? 22 : 26, wid: car ? 11 : 12,
+        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: car ? '#2b2f36' : '#eceae4' };
+      stalls.push(b);
+      return b;
+    }
+    function runRelease(b) { if (b.state === 'on') { b.state = 'leaving'; b.t = 1.3; b.ghost = false; } }
+
+    // A car's way through junction J: the last 26 units of road e1 (heading d1), the curve, then 22 units into
+    // road e2 (heading d2), where it stops. pathPose gives [x, y, heading] u units along it.
+    function carPath(e1, d1, e2, d2) {
+      const J = endOf(e1, d1), h1 = headingOf(e1, d1), h2 = headingOf(e2, d2);
+      const off1 = e1.main ? 8 : 8.5, off2 = e2.main ? 8 : 8.5, l1 = 26, l3 = 22;
+      const lc = curveSet(J, h1, off1, h2, off2);
+      return { e1, d1, e2, d2, J, h1, h2, off1, off2, s1: e1.L - J.nh - l1, l1, lc, l3, len: l1 + lc + l3 };
+    }
+    function pathPose(p, u) {
+      if (u < p.l1) { const [x, y] = edgePoint(p.e1, p.d1, p.s1 + u, p.off1), hv = DIRV[p.h1]; return [x, y, Math.atan2(hv[1], hv[0])]; }
+      if (u < p.l1 + p.lc) return curvePose(p.J, p.h1, p.off1, p.h2, p.off2, (u - p.l1) / p.lc);
+      const [x, y] = edgePoint(p.e2, p.d2, p.J.nh + Math.min(p.l3, u - p.l1 - p.lc), p.off2), hv = DIRV[p.h2];
+      return [x, y, Math.atan2(hv[1], hv[0])];
+    }
+    // Who cuts in: oncoming traffic turning into your road (across your bows if you are turning left; if you are
+    // turning right, the classic: you wait in the box for a gap and an oncoming car turns left into your space),
+    // or else traffic from the road opposite going straight across.
+    function cutInPath(J, h, nx) {
+      for (const [e1, h1] of [[J.edges[h], BACK[h]], [J.edges[BACK[nx.D]], nx.D]]) {
+        if (!e1 || e1 === player.edge || e1 === nx.edge) continue;
+        const d1 = dOf(h1);
+        if (e1.oneWay && e1.oneWay !== d1) continue;
+        return carPath(e1, d1, nx.edge, nx.d);
+      }
+      return null;
+    }
+
+    function updateRun(dt) {
+      updateNote(dt);
+      if (!run.active) return;
+      run.t += dt; run.st += dt;
+      runClock();
+      const pi = runIndex();
+      if (run.step === 0) runAmbulance();
+      else if (run.step === 1) runBox(dt, pi);
+      else if (run.step === 2) runCutIn(dt, pi);
+      else if (run.step === 3) runBusOnly(pi);
+      else if (run.step === 4) runCamStep(pi);
+    }
+
+    // The gates are shutting: the kids say so, and a banner says when they have.
+    function runClock() {
+      const left = SCHOOL_GATES - clock;
+      while (run.nag < RUN_NAGS.length && left <= RUN_NAGS[run.nag][0]) { if (left > 0) kidSays(RUN_NAGS[run.nag][1]); run.nag++; }
+      if (left <= 0 && !run.shut) {
+        run.shut = true;
+        showBanner(fmt(SCHOOL_GATES) + ': the gates have shut', 'Drop the kids anyway. They will need a late slip.', 3);
+      }
+    }
+
+    // 1. An ambulance behind you at the red light. Event #1, on a card: creep over the line for it (or pull
+    //    forward with Go) and the camera has you for the red light.
+    function runAmbulance() {
+      const D = run.data;
+      if (!D.ev) {
+        if (run.t < 1) return;
+        const def = EVENTS.find(x => x.key === 'redAmbulance'), c = def.ctx();
+        if (!c || ev) { runNext(); return; }
+        startEvent(def, c, `School run · 1 of ${RUN_N}`);
+        D.ev = ev;
+      } else if (ev !== D.ev || ev.phase !== 'choose') runNext();
+    }
+
+    // 2. The light goes green and a van stops dead just past the yellow box. Go anyway and you wait on the box.
+    function runBox(dt, pi) {
+      const P = player, D = run.data;
+      if (!D.block) {
+        if (pi !== 0) { runNext(); return; }   // through the junction (or gone another way) before it could happen
+        const c = here(), J = c.en;
+        if (!J.box || !P.next || P.locked || c.front < c.stop - 70 || c.front > c.e.L - J.nh + 12) return;
+        if (J.lights ? lightState(J, c.e.horiz) !== 'green' : P.v < 1) return;
+        D.J = J; run.st = 0;   // (the wait is timed from here)
+        D.block = runBlocker(P.next.edge, P.next.d, 'van');
+        runNote(2, 'Van stops dead', 'Green light, and a delivery van pulls in just past the yellow box, hazards on.');
+        return;
+      }
+      runHold(dt, D, 3.2);
+    }
+
+    // 3. Turning at a box junction (into Tribunal Walk, on the route), another school-run parent cuts in ahead of
+    //    you and stops to drop off: you are left on the box. Off the route, it happens at the next box you turn at.
+    function runCutIn(dt, pi) {
+      const P = player, D = run.data;
+      if (!D.block) {
+        if (pi >= 2 || (pi < 0 && run.st > 12)) { runNext(); return; }
+        const c = here(), J = c.en, nx = P.next, boxAt = c.e.L - J.nh;
+        if (!J.box || !nx || nx.D === c.h || P.locked || P.v < 1 || c.front < boxAt - 55 || c.front > boxAt - 4) return;
+        if (J.lights && lightState(J, c.e.horiz) !== 'green') return;
+        const path = cutInPath(J, c.h, nx);
+        if (!path) return;
+        D.J = J; run.st = 0;
+        D.block = runBlocker(nx.edge, nx.d, 'car', true);
+        const [x, y, ang] = pathPose(path, 0);
+        D.car = prop({ kind: 'car', run: true, fixed: true, x, y, ang, len: 22, wid: 11, color: D.block.color, v: 60, path, u: 0 });
+        runNote(3, 'Cut up', `Another school-run parent swings into ${nx.edge.name} ahead of you and stops dead to drop off.`);
+        return;
+      }
+      // The car that cuts in drives its path; once there, the blocker it was playing appears in its place.
+      const car = D.car;
+      if (car && !car.dead) {
+        const p = car.path;
+        car.u = Math.min(p.len, car.u + Math.min(72, 12 + Math.sqrt(2 * 160 * (p.len - car.u))) * dt);
+        [car.x, car.y, car.ang] = pathPose(p, car.u);
+        if (car.u >= p.len) {
+          car.dead = true; D.block.ghost = false; D.block.alpha = 1;
+          bubbles.push({ x: car.x, y: car.y - 12, text: '"Just dropping off!"', t: 2.2, color: '#fff' });
+        }
+      }
+      runHold(dt, D, 4.2);
+    }
+
+    // The blocker stays until you have been stuck on the box long enough for the camera, or have waited it out
+    // before the box, then drives off. The set piece is over once it has gone and you are off the box.
+    function runHold(dt, D, wait) {
+      const P = player, b = D.block, inBox = boxNodeOf() === D.J, ready = !D.car || D.car.dead;
+      if (inBox && P.v < 1) D.stuck = (D.stuck || 0) + dt;
+      if (ready && b.state === 'on' && ((D.stuck || 0) > 1.3 || (!inBox && run.st > wait) || run.st > 10)) runRelease(b);
+      if (run.st > 16) { runRelease(b); runNext(); }
+      else if ((b.state === 'off' || !stalls.includes(b)) && !inBox) runNext();
+    }
+
+    // 4. The sat-nav turns you into Clampton Grove: buses and cycles only. Nothing is staged, it is just the
+    //    sat-nav's route: spot the blue sign and go another way, or pay.
+    function runBusOnly(pi) {
+      const P = player, D = run.data, bo = RUN_PATH[RUN_BUSONLY];
+      if (pi === RUN_BUSONLY) { if (P.s > startOf(bo.e, bo.d).nh + 14) runNext(); return; }
+      if (pi === RUN_BUSONLY - 1) { D.near = true; return; }
+      if (pi >= 0 && pi < RUN_BUSONLY - 1) return;
+      if (pi < 0 && D.near) runNote(4, 'Buses and cycles only', `The sat-nav wanted you down ${bo.e.name}. The blue sign says buses and cycles only, and you are neither.`);
+      runNext();
+    }
+
+    // 5. A 20 mph camera on Bailiff Broadway, which the sat-nav still thinks is 30: it flashes above 22. Off the
+    //    route, a mobile camera van turns up on the road you are on instead.
+    function runCamStep(pi) {
+      const P = player, D = run.data;
+      if (D.passed) {
+        const p = D.passed;
+        if (!p.fined) runNote(5, 'Speed camera', `${p.mph} mph in a ${p.limit}: no flash.` + (gpsLimit(p.e) > p.limit ? ' The sat-nav still says 30.' : ''));
+        runNext();
+        return;
+      }
+      const hurry = () => { if (!D.told) { D.told = true; kidSays('"Faster! The bell\'s about to go!"'); } };
+      if (pi === RUN_CAMERA) { hurry(); return; }
+      if (pi >= 0 && pi < RUN_CAMERA) return;
+      if (pi > RUN_CAMERA || run.st > 30) { runNext(); return; }
+      const e = P.edge, job = ERRANDS[errandIx];
+      if (P.locked || D.vanOn === e || (job && job.edge === e.id)) return;
+      const sp = P.s + 120;
+      if (sp > e.L - endOf(e, P.d).nh - 20) return;
+      mobileVan = { edge: e, sa: P.d > 0 ? sp : e.L - sp, side: 1 };
+      mobileMoveAt = clock + 40;
+      D.vanOn = e;
+      hurry();
+    }
+    // checksAlong reports every camera the car passes.
+    function runCamera(mph, fined, e) {
+      if (run && run.active && run.step === 4) run.data.passed = { mph, fined, limit: e.limit, e };
     }
 
     // ----- Drawing props -----
@@ -2755,6 +3088,7 @@
       rebuildOccupancy();
       updatePlayer(dt);
       updateGps(dt);
+      updateRun(dt);
       updateEvents(dt);
       updateTickets(dt);
 
@@ -4394,13 +4728,16 @@
       const restricted = edgeList.filter(e => e.restr.some(r => FILTER_TYPES.includes(r.type)));
       const pool = restricted.slice().sort(() => rand() - .5);
       gps.unknown = new Set(pool.slice(0, 3 + Math.floor(rand() * 2)).map(e => e.id));
+      // It has never heard of the buses-only stretch of Clampton Grove: its route to school goes straight down it.
+      gps.unknown.add('h4_2');
       const bans = [];
       for (const n of nodes) for (const b of n.bans) bans.push(n.id + ':' + b);
       gps.unknownBans = new Set(bans.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)));
       // Its speed limits are as old as its map: the borough has since cut one or two of its 30 mph main roads to
       // 20, and the sat-nav still shows 30 there.
-      const mains = [[...Array(COLS - 1).keys()].map(c => `h${c}_4`), [...Array(ROWS - 1).keys()].map(r => `v2_${r}`), [...Array(ROWS - 1).keys()].map(r => `v5_${r}`)];
-      gps.oldLimits = new Set(mains.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)).flat());
+      // Bailiff Broadway, with the school run's speed camera on it, is always one of them.
+      const [rev, cash, bailiff] = [[...Array(COLS - 1).keys()].map(c => `h${c}_4`), [...Array(ROWS - 1).keys()].map(r => `v2_${r}`), [...Array(ROWS - 1).keys()].map(r => `v5_${r}`)];
+      gps.oldLimits = new Set([...bailiff, ...(rand() < .5 ? (rand() < .5 ? rev : cash) : [])]);
       gps.route = null; gps.timer = 0; gps.recalc = 0; gps.followed = false; gps.said = ''; gps.lastEdge = null; gps.chimed = null; gps.lastNext = null;
       seenSigns = new Set();
     }
@@ -4430,52 +4767,60 @@
         const ahead = d > 0 ? at - sa : sa - at;
         return ahead >= -18 ? Math.max(0, ahead) : Infinity;
       };
-      const best = new Map(), prev = new Map(), heap = [];
-      const push = (key, cost, from) => { if (cost < (best.has(key) ? best.get(key) : Infinity)) { best.set(key, cost); prev.set(key, from); heap.push([cost, key]); } };
-      let goalCost = Infinity, goalFrom = null;
       const starts = [];
       if (P.locked && P.next) starts.push({ e: P.next.edge, d: P.next.d, s: 0, cost: Math.max(0, P.edge.L - P.s), pre: { node: endOf(P.edge, P.d) } });
       else {
         starts.push({ e: P.edge, d: P.d, s: P.s, cost: 0 });
         if (!P.edge.oneWay) starts.push({ e: P.edge, d: -P.d, s: P.edge.L - P.s, cost: 260, uturn: true });
       }
-      for (const st of starts) {
-        const direct = st.cost + toGoal(st.e, st.d, st.s);
-        if (direct < goalCost) { goalCost = direct; goalFrom = { start: st }; }
-        push(endOf(st.e, st.d).id * 4 + HIX[headingOf(st.e, st.d)], st.cost + st.e.L - st.s, { start: st });
-      }
-      while (heap.length) {
-        let bi = 0;
-        for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;
-        const [cost, key] = heap[bi];
-        heap[bi] = heap[heap.length - 1]; heap.pop();
-        if (cost > best.get(key)) continue;
-        if (cost >= goalCost) break;
-        const node = nodes[key >> 2], h = 'NESW'[key & 3];
-        for (const D of [h, LEFT[h], RIGHT[h]]) {
-          const xe = node.edges[D];
-          if (!xe) continue;
-          const d = dOf(D);
-          if (xe.oneWay && xe.oneWay !== d) continue;
-          if (node.bans.has(h + '>' + D) && !gps.unknownBans.has(node.id + ':' + h + '>' + D)) continue;
-          if (gpsKnows(xe, d)) continue;
-          const c = cost + (D === h ? 0 : 30);
-          const w = gps.unknown.has(xe.id) ? .5 : 1;
-          const g2 = c + toGoal(xe, d, 0) * w;
-          if (g2 < goalCost) { goalCost = g2; goalFrom = { key, D }; }
-          push(endOf(xe, d).id * 4 + HIX[D], c + xe.L * w, { key, D });
+      // On the school run it sticks to its route for as long as you do.
+      let start = null, moves = null;
+      const ri = run && run.active && errandIx === 0 ? RUN_PATH.findIndex(p => p.e === starts[0].e && p.d === starts[0].d) : -1;
+      if (ri >= 0 && (ri < RUN_PATH.length - 1 || toGoal(starts[0].e, starts[0].d, starts[0].s) < Infinity)) {
+        start = starts[0];
+        moves = RUN_PATH.slice(ri + 1).map((p, k) => ({ node: startOf(p.e, p.d), h: headingOf(RUN_PATH[ri + k].e, RUN_PATH[ri + k].d), D: headingOf(p.e, p.d) }));
+      } else {
+        const best = new Map(), prev = new Map(), heap = [];
+        const push = (key, cost, from) => { if (cost < (best.has(key) ? best.get(key) : Infinity)) { best.set(key, cost); prev.set(key, from); heap.push([cost, key]); } };
+        let goalCost = Infinity, goalFrom = null;
+        for (const st of starts) {
+          const direct = st.cost + toGoal(st.e, st.d, st.s);
+          if (direct < goalCost) { goalCost = direct; goalFrom = { start: st }; }
+          push(endOf(st.e, st.d).id * 4 + HIX[headingOf(st.e, st.d)], st.cost + st.e.L - st.s, { start: st });
         }
+        while (heap.length) {
+          let bi = 0;
+          for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;
+          const [cost, key] = heap[bi];
+          heap[bi] = heap[heap.length - 1]; heap.pop();
+          if (cost > best.get(key)) continue;
+          if (cost >= goalCost) break;
+          const node = nodes[key >> 2], h = 'NESW'[key & 3];
+          for (const D of [h, LEFT[h], RIGHT[h]]) {
+            const xe = node.edges[D];
+            if (!xe) continue;
+            const d = dOf(D);
+            if (xe.oneWay && xe.oneWay !== d) continue;
+            if (node.bans.has(h + '>' + D) && !gps.unknownBans.has(node.id + ':' + h + '>' + D)) continue;
+            if (gpsKnows(xe, d)) continue;
+            const c = cost + (D === h ? 0 : 30);
+            const w = gps.unknown.has(xe.id) ? .5 : 1;
+            const g2 = c + toGoal(xe, d, 0) * w;
+            if (g2 < goalCost) { goalCost = g2; goalFrom = { key, D }; }
+            push(endOf(xe, d).id * 4 + HIX[D], c + xe.L * w, { key, D });
+          }
+        }
+        if (!goalFrom) return;
+        // Walk back to the start.
+        moves = [];
+        let cur = goalFrom;
+        while (cur) {
+          if (cur.start) { start = cur.start; break; }
+          moves.unshift({ node: nodes[cur.key >> 2], h: 'NESW'[cur.key & 3], D: cur.D });
+          cur = prev.get(cur.key);
+        }
+        if (!start) return;
       }
-      if (!goalFrom) return;
-      // Walk back to the start.
-      const moves = [];
-      let cur = goalFrom, start = null;
-      while (cur) {
-        if (cur.start) { start = cur.start; break; }
-        moves.unshift({ node: nodes[cur.key >> 2], h: 'NESW'[cur.key & 3], D: cur.D });
-        cur = prev.get(cur.key);
-      }
-      if (!start) return;
       // Geometry and the next instruction.
       const pts = [[P.x, P.y]];
       if (start.pre) pts.push([start.pre.node.x, start.pre.node.y]);
@@ -4608,8 +4953,9 @@
       // ETA bar.
       m.fillStyle = '#10161d'; m.fillRect(0, h - botH, w, botH);
       if (r) {
-        const eta = clock + r.total / 55 * TIME_RATE;
-        m.fillStyle = '#cfd6e0'; m.font = `700 ${(small ? 9.5 : 11) * u}px ui-sans-serif, system-ui, sans-serif`;
+        // The arrival time goes red when it is after the errand is due.
+        const eta = clock + r.total / 55 * TIME_RATE, job = ERRANDS[errandIx];
+        m.fillStyle = job && eta > job.due ? '#ff8a8f' : '#cfd6e0'; m.font = `700 ${(small ? 9.5 : 11) * u}px ui-sans-serif, system-ui, sans-serif`;
         m.textAlign = 'left'; m.fillText(fmt(eta), 6 * u, h - botH / 2);
         m.textAlign = 'right'; m.fillText(gpsDist(r.total), w - 6 * u, h - botH / 2);
       }
@@ -4925,10 +5271,18 @@
       const job = ERRANDS[errandIx];
       if (job) {
         setText('taskTitle', `${errandIx + 1}/${ERRANDS.length} · ${job.title}`);
-        setText('taskText', job.text);
-        const late = clock > job.due;
+        const left = job.due - clock, late = left < 0, school = errandIx === 0;
+        // The school run counts down to the gates shutting.
+        setText('taskText', !school ? job.text : late ? 'The gates have shut. Drop the kids on Surplus Street anyway.'
+          : `Gates shut in ${Math.ceil(left)} min. Drop the kids on Surplus Street.`);
         setHtml('taskDue', `${late ? 'late' : 'due'}<b>${fmt(job.due)}</b>`);
         $('taskDue').classList.toggle('late', late);
+        // The time-left bar drains from green through amber to red; the school run's panel pulses near the end.
+        const f = clamp(left / Math.max(1, job.due - errandStart), 0, 1), w = f.toFixed(3);
+        if (hudCache.taskTime !== w) { hudCache.taskTime = w; $('taskTimeBar').style.transform = `scaleX(${w})`; }
+        const tone = 'task-time' + (f > .5 ? '' : f > .2 ? ' amber' : ' red');
+        if ($('taskTime').className !== tone) $('taskTime').className = tone;
+        $('task').classList.toggle('hurry', school && !late && f < .25 && state === 'play');
       }
       $('uturnBtn').disabled = !uTurnOk();
       $('laneBtn').disabled = !P.edge.main;
@@ -5059,7 +5413,7 @@
         ['noEntry', 'No entry', 'One-way streets. The arrows on the road point the legal way.', 'noEntry'],
         ['noRight', 'Banned turn', 'Some junctions ban a turn. The sign is on your side of the road, just before the junction.', 'turnBan'],
         ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: wait for oncoming traffic. A blue square means you have priority.', 'oncoming'],
-        ['limit20', '20 mph (and one 30)', 'The limit is on the round sign where each road starts. Cameras trigger at 10% + 2 mph over it. A camera sign stands before each fixed camera; the mobile camera van that moves around during the day has none.', 'speed'],
+        ['limit20', '20 mph (and one 30)', 'The limit is on the round sign where each road starts. Cameras flash at 10% over it, as the speedometer shows it: above 22 in a 20, above 33 in a 30. A camera sign stands before each fixed camera; the mobile camera van that moves around during the day has none.', 'speed'],
         ['redLight', 'Red lights', 'Cross the stop line on red and the camera flashes. Amber is fine.', 'redLight'],
         ['asl', 'Advanced stop line (cycle box)', 'On red, stop at the first white line. The green box beyond it is for cycles, even when an ambulance would like you in it.', 'asl'],
         ['noStopping', 'Red route or clearway', 'Double red lines and this sign mean no stopping at any time: not to answer the phone, not to drop off your mum.', 'stopRed'],
@@ -5110,6 +5464,8 @@
     function endDay(reason) {
       if (state === 'over') return;
       state = 'over';
+      endRun();
+      noteTimer = 0; $('runNote').hidden = true;
       if (ev) cleanupEvent();
       evProps = [];
       input.gas = input.brake = false;
@@ -5229,22 +5585,29 @@
     // ---------- Flow ----------
     function startDay() {
       resetWorld();
+      startRun();
       camX = camY = 0;
       ['startOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
       $('ticketList').innerHTML = '';
       state = 'play';
       audio();
       syncIndicators();
-      showBanner('Monday, 07:40', 'Hold Go. The sat-nav\'s blue arrows show its route: when the turn card says so, tap ◀ or ▶ (or swipe) before the junction. Nothing warns you about fines, so watch the signs. Stop on the yellow ring to drop the kids.', 5.5);
+      showBanner('Monday, 07:40', `Late for school: the gates shut at ${fmt(SCHOOL_GATES)}.`, 1);
       canvas.focus({ preventScroll: true });
     }
 
+    // The Rulebook, opened at the top or at one of its sections (the start screen links to some).
     let rulesReturn = null;
-    function openRules() {
+    function openRules(section) {
       rulesReturn = state;
       if (state === 'play') state = 'pause';
       $('rulesOverlay').hidden = false;
-      $('rulesClose').focus({ preventScroll: true });
+      const panel = $('rulesOverlay').querySelector('.panel'), el = typeof section === 'string' ? $(section) : null;
+      panel.scrollTop = 0;
+      if (el) {
+        panel.scrollTop = el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+        el.focus({ preventScroll: true });
+      } else $('rulesClose').focus({ preventScroll: true });
     }
     function closeRules() {
       $('rulesOverlay').hidden = true;
@@ -5319,9 +5682,9 @@
     $('restartBtn').addEventListener('click', startDay);
     $('resumeBtn').addEventListener('click', resume);
     $('pauseBtn').addEventListener('click', () => state === 'pause' ? resume() : pause());
-    $('rulesBtn').addEventListener('click', openRules);
-    $('rulesBtn2').addEventListener('click', openRules);
-    $('rulesBtn3').addEventListener('click', openRules);
+    $('rulesBtn').addEventListener('click', () => openRules());
+    $('rulesBtn3').addEventListener('click', () => openRules());
+    for (const b of document.querySelectorAll('[data-rules]')) b.addEventListener('click', () => openRules(b.dataset.rules));
     $('rulesClose').addEventListener('click', closeRules);
     $('soundBtn').addEventListener('click', () => {
       muted = !muted;
@@ -5394,7 +5757,7 @@
       get eventLog() { return eventLog; }, get nextEventAt() { return evNextAt; }, set nextEventAt(v) { evNextAt = v; },
       get props() { return evProps; }, get stalls() { return stalls; },
       get tickets() { return ticketCards.map(c => ({ type: c.fine.type, out: c.out })); },
-      rateDriver, endDay: r => endDay(r || 'done'), get lightClock() { return lightClock; },
+      rateDriver, endDay: r => endDay(r || 'done'), get lightClock() { return lightClock; }, lightState,
       // Driver's seat and sat-nav.
       get view() { return view; }, setView, get gps() { return { route: gps.route, unknown: [...gps.unknown], unknownBans: [...gps.unknownBans], oldLimits: [...gps.oldLimits], followed: gps.followed, said: gpsSay(gps.route && gps.route.instr) }; },
       set gpsUnknown(ids) { gps.unknown = new Set(ids); gps.timer = 0; }, set gpsOldLimits(ids) { gps.oldLimits = new Set(ids); }, get seen() { return [...seenSigns]; },
@@ -5402,6 +5765,9 @@
       // Turn guidance.
       get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, goalDist: guide.goalDist, bar: guide.bar } : null; },
       indicate, guideAction, placePlayer,
+      // The school run.
+      get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex() } : null; },
+      endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
     };
