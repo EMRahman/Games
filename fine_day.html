@@ -1041,6 +1041,8 @@
         prompt: 'For driving game: When a fine appears; have a button to clear it. For the ambulence part; have options: "Move out of way" or "stay put". Ensure there\'s a turning on a yellow box which results in a fine.' },
       { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Two more real London cameras, mapped onto the borough alongside the top 10: the one-way railway bridge on Larkhall Rise in Lambeth (now the one-way end of Tariff Terrace, no entry except cycles) and the Blackwall Way bus gate by East India in Tower Hamlets (a new bus gate on Budget Lane, at any time). Each has a badge on the map view, says which real camera it is on its penalty notice, and is listed in the Rulebook and the end-of-trip report.',
         prompt: 'for the car game include similar examples of borough of lambth pcn  larkhall rise and also this bus gate near thames path NE extension [street-level map link at 51.508903, -0.0028683] (paraphrased: the map service\'s name and the full link are left out)' },
+      { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'A speed camera near the start: Kerching Road just past the first junction (west of Bailiff Broadway) is now 20 mph, though the sat-nav still says 30, and a fixed camera halfway along flashes anyone pulling away from the yellow box at more than 22 mph.',
+        prompt: 'for car game; add a camera near the start; so when a player goes over 20mp after going past the junction they might get flashed' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1419,6 +1421,11 @@
     E('h6_4').cams.push(.5);
     E('v2_2').cams.push(.55);
     E('h2_0').cams.push(.5);
+    // Just past the first junction on the school run: Kerching Road west of Bailiff Broadway is now 20 mph (the
+    // sat-nav still says 30), with a fixed camera halfway along. Pull away from the box with your foot down and
+    // it flashes above 22.
+    E('h4_1').limit = 20;
+    E('h4_1').cams.push(.45);
 
     for (const n of [N(2, 1), N(5, 1), N(2, 4), N(5, 4)]) { n.lights = true; n.box = true; }
     // No lights here: a box across the mouth of Surplus Street, where the sat-nav turns you right for the car park.
@@ -5262,9 +5269,10 @@
       gps.unknownBans = new Set(bans.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)));
       // Its speed limits are as old as its map: the borough has since cut one or two of its 30 mph main roads to
       // 20, and the sat-nav still shows 30 there.
-      // Bailiff Broadway, with the school run's speed camera on it, is always one of them.
+      // Bailiff Broadway, with the school run's speed camera on it, is always one of them, and so is the 20 mph
+      // stretch of Kerching Road just past the first junction, with its own camera.
       const [rev, cash, bailiff] = [[...Array(COLS - 1).keys()].map(c => `h${c}_4`), [...Array(ROWS - 1).keys()].map(r => `v2_${r}`), [...Array(ROWS - 1).keys()].map(r => `v5_${r}`)];
-      gps.oldLimits = new Set([...bailiff, ...(rand() < .5 ? (rand() < .5 ? rev : cash) : [])]);
+      gps.oldLimits = new Set([...bailiff, 'h4_1', ...(rand() < .5 ? (rand() < .5 ? rev : cash) : [])]);
       gps.route = null; gps.timer = 0; gps.recalc = 0; gps.followed = false; gps.said = ''; gps.lastEdge = null; gps.chimed = null; gps.lastNext = null;
       seenSigns = new Set();
     }
