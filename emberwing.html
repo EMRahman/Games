@@ -143,9 +143,31 @@
     .score { color: var(--muted); font-size: 12px; font-weight: 700; }
 
     .reticle { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; border-radius: 50%; will-change: transform; }
-    #retFar { width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid rgba(255, 228, 170, .9); box-shadow: 0 0 6px rgba(0, 0, 0, .5); }
+    #retFar {
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border: 2px solid rgba(255, 228, 170, .9);
+      box-shadow: 0 0 8px rgba(0, 0, 0, .55);
+      transition: border-color .12s, box-shadow .12s;
+    }
+    #retFar::before, #retFar::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: currentColor;
+      color: rgba(255, 228, 170, .85);
+      pointer-events: none;
+    }
+    #retFar::before { width: 42px; height: 2px; margin: -1px 0 0 -21px; background: linear-gradient(90deg, currentColor 0 8px, transparent 8px 34px, currentColor 34px 42px); }
+    #retFar::after { width: 2px; height: 42px; margin: -21px 0 0 -1px; background: linear-gradient(180deg, currentColor 0 8px, transparent 8px 34px, currentColor 34px 42px); }
     #retNear { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid rgba(255, 228, 170, .55); }
-    #retFar.lock { border-color: #ff5a3c; }
+    #retFar.firing { border-color: #ffb347; box-shadow: 0 0 14px rgba(255, 130, 45, .85); }
+    #retFar.firing::before, #retFar.firing::after { color: #ffb347; }
+    #retFar.lock { border-color: #ff5a3c; box-shadow: 0 0 14px rgba(255, 80, 45, .9); }
+    #retFar.lock::before, #retFar.lock::after { color: #ff5a3c; }
+    #retFar.hot { border-color: rgba(255, 110, 70, .55); border-style: dashed; }
 
     #vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 140px 50px rgba(220, 20, 10, .85); opacity: 0; transition: opacity .35s; }
     #fade { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: #fff3df; opacity: 0; transition: opacity .9s; }
@@ -173,7 +195,7 @@
       position: absolute;
       z-index: 5;
       left: 50%;
-      bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px));
+      bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px));
       transform: translateX(-50%);
       width: max-content;
       max-width: min(560px, calc(100vw - 32px));
@@ -192,12 +214,55 @@
     #toast b { color: var(--accent); }
     .touch #toast { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 118px); font-size: 14px; }
 
+    /* Desktop bottom control legend */
+    #ctrlBar {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 179, 71, .22);
+      border-radius: 99px;
+      background: rgba(24, 11, 8, .66);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .35s;
+    }
+    #ctrlBar.show { opacity: .88; }
+    #ctrlBar.dim { opacity: .48; }
+    #ctrlBar .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #ctrlBar .pill {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    #ctrlBar .pill-move { background: rgba(125, 200, 255, .2); color: #bfe6ff; }
+    #ctrlBar .pill-shoot { background: rgba(255, 110, 50, .28); color: #ffd166; }
+    #ctrlBar .sep { width: 1px; height: 14px; background: rgba(255, 255, 255, .18); }
+    .touch #ctrlBar { display: none; }
+
     /* Touch controls */
     .touch-ui { display: none; }
     .touch .touch-ui { display: block; }
-    .zone { position: absolute; bottom: 0; z-index: 3; height: 70%; touch-action: none; }
+    .zone { position: absolute; bottom: 0; z-index: 3; height: 74%; touch-action: none; }
     #stickZone { left: 0; width: 50%; }
     #fireZone { right: 0; width: 50%; }
+    .tilt-on #stickZone { display: none; }
+    .tilt-on #fireZone { left: 0; right: 0; width: 100%; }
     #stick {
       position: absolute;
       z-index: 4;
@@ -206,27 +271,105 @@
       width: 124px;
       height: 124px;
       margin: -62px 0 0 -62px;
-      border: 2px solid rgba(255, 220, 180, .4);
+      border: 2px solid rgba(170, 220, 255, .55);
       border-radius: 50%;
-      background: rgba(255, 190, 140, .08);
+      background: rgba(120, 195, 255, .1);
       pointer-events: none;
       opacity: 0;
     }
     #stick.on { opacity: 1; }
-    #knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255, 180, 110, .5); }
-    .stick-hint {
+    #knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(160, 215, 255, .55); }
+    .move-hud {
       position: absolute;
-      z-index: 3;
-      left: max(18px, env(safe-area-inset-left));
-      bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px));
-      padding: 8px 12px;
-      border-radius: 99px;
-      background: rgba(0, 0, 0, .35);
-      color: rgba(255, 240, 220, .8);
-      font-size: 13px;
-      font-weight: 700;
+      z-index: 5;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+      display: flex;
+      align-items: center;
+      gap: 10px;
       pointer-events: none;
     }
+    .stick-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(155, 215, 255, .4);
+      border-radius: 99px;
+      background: rgba(16, 26, 36, .62);
+      color: #dff2ff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      pointer-events: none;
+    }
+    .stick-hint svg { width: 16px; height: 16px; flex: none; color: #8cd0ff; }
+    .tilt-on .stick-hint { display: none; }
+    .tilt-hud {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 8px;
+      border: 1px solid rgba(155, 215, 255, .36);
+      border-radius: 99px;
+      background: rgba(16, 24, 34, .62);
+      pointer-events: auto;
+    }
+    .tilt-on .tilt-hud { display: inline-flex; }
+    .tilt-ring {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 2px solid rgba(155, 215, 255, .55);
+      border-radius: 50%;
+      background: rgba(125, 200, 255, .08);
+      flex: none;
+    }
+    .tilt-ring::before, .tilt-ring::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: rgba(155, 215, 255, .28);
+    }
+    .tilt-ring::before { width: 26px; height: 1px; margin-left: -13px; }
+    .tilt-ring::after { width: 1px; height: 26px; margin-top: -13px; }
+    #tiltDot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: #8cd0ff;
+      box-shadow: 0 0 10px rgba(140, 208, 255, .9);
+      will-change: transform;
+    }
+    .tilt-meta {
+      display: grid;
+      gap: 1px;
+      text-align: left;
+      line-height: 1.15;
+    }
+    .tilt-meta b { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #bfe6ff; }
+    .tilt-meta span { font-size: 11px; color: rgba(255, 244, 230, .78); }
+    #tLevel {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border: 1px solid rgba(155, 215, 255, .45);
+      border-radius: 99px;
+      background: rgba(25, 42, 58, .72);
+      color: #dff2ff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      touch-action: none;
+      cursor: pointer;
+    }
+    #tLevel:active { background: rgba(120, 195, 255, .35); }
     .tbtns {
       position: absolute;
       z-index: 5;
@@ -252,7 +395,23 @@
       touch-action: none;
       cursor: pointer;
     }
-    #tFire { width: 86px; height: 86px; font-size: 14px; background: rgba(232, 96, 44, .6); }
+    #tFire {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      border-color: rgba(255, 210, 120, .9);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 160, 60, .82), rgba(215, 62, 24, .78));
+      box-shadow: 0 0 18px rgba(232, 96, 44, .45);
+    }
+    #tFire svg { width: 22px; height: 22px; flex: none; }
+    #tFire small { font-size: 9px; letter-spacing: .08em; opacity: .88; text-transform: uppercase; }
+    #tFire.on { background: radial-gradient(circle at 35% 30%, rgba(255, 210, 95, .95), rgba(240, 82, 28, .92)); box-shadow: 0 0 24px rgba(255, 140, 50, .85); transform: scale(.96); }
+    #tFire.hot { background: rgba(90, 32, 24, .75); border-color: rgba(255, 110, 70, .6); box-shadow: none; }
     #tInferno { opacity: .55; }
     #tInferno.ready { opacity: 1; background: rgba(255, 123, 46, .7); box-shadow: 0 0 18px #ff7b2e; }
     .tbtn.on { background: rgba(255, 150, 70, .75); }
@@ -285,6 +444,41 @@
     .tagline { margin: 0 0 8px !important; color: var(--accent) !important; font-size: 13px !important; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     .panel p { margin: 8px 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
     .keys { font-size: 13px !important; }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 8px;
+      text-align: left;
+    }
+    .ctrl-card {
+      padding: 10px 11px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .035);
+    }
+    .ctrl-card.move { border-color: rgba(140, 208, 255, .36); background: rgba(90, 165, 230, .09); }
+    .ctrl-card.shoot { border-color: rgba(255, 130, 60, .42); background: rgba(232, 96, 44, .12); }
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .ctrl-card.move .ctrl-head { color: #bfe6ff; }
+    .ctrl-card.shoot .ctrl-head { color: #ffd166; }
+    .ctrl-head svg { width: 15px; height: 15px; flex: none; }
+    .ctrl-card p { margin: 0 !important; font-size: 12.5px !important; line-height: 1.38 !important; color: var(--ink) !important; }
+    .ctrl-sub { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+    .toggles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+    .toggles .toggle { margin-top: 0; }
+    .toggle[hidden] { display: none; }
+    .tilt-note { font-size: 12px !important; color: #bfe6ff !important; margin: 6px 0 0 !important; }
+    .tilt-note[hidden] { display: none; }
     kbd {
       display: inline-block;
       min-width: 1.6em;
@@ -344,25 +538,37 @@
       .panel { padding: 14px 18px; }
       .panel h1 { font-size: 32px; }
       .panel p { margin: 4px 0; font-size: 14px; }
+      .ctrl-grid { margin: 8px 0 6px; }
+      .ctrl-card { padding: 7px 9px; }
       .actions { margin-top: 10px; }
       .bars { padding: 6px 8px; gap: 4px; }
       .touch #toast { top: calc(max(10px, env(safe-area-inset-top)) + 96px); }
       .tbtn { width: 54px; height: 54px; }
-      #tFire { width: 76px; height: 76px; }
+      #tFire { width: 78px; height: 78px; }
+      #tFire svg { width: 18px; height: 18px; }
+      .tilt-ring { width: 38px; height: 38px; }
     }
     @media (max-width: 480px) {
       .icon-btn .label { display: none; }
       .chapter { font-size: 10px; letter-spacing: .08em; }
       .gold { font-size: 16px; }
+      .tilt-hud { flex-direction: column; gap: 6px; padding: 8px; border-radius: 20px; }
+      .tilt-meta { text-align: center; }
+      .tilt-meta b { font-size: 10px; }
+      .tilt-meta span { display: none; }
+      .stick-hint { padding: 7px 10px; gap: 6px; font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #card, #toast, #vignette, #fade { transition: none; }
+      #card, #toast, #vignette, #fade, #ctrlBar, #retFar { transition: none; }
     }
   </style>
 </head>
 <body>
   <div class="stage" id="stage" data-no-zoom>
-    <canvas id="game" tabindex="-1" aria-label="Emberwing flight view. Steer with the arrow keys, mouse, or the touch stick; breathe fire with Space, a click, or the Fire button."></canvas>
+    <canvas id="game" tabindex="-1" aria-label="Emberwing flight view. Move the dragon with device tilt, the touch stick, arrow keys, WASD, or the mouse; shoot fire with Space, a click, or the Fire button."></canvas>
 
     <div class="reticle" id="retNear" aria-hidden="true"></div>
     <div class="reticle" id="retFar" aria-hidden="true"></div>
@@ -410,16 +616,38 @@
     <div id="card" aria-hidden="true"><div class="k" id="cardK"></div><div class="t" id="cardT"></div><div class="s" id="cardS"></div></div>
     <div id="toast" role="status" aria-live="polite"></div>
 
+    <div id="ctrlBar" aria-hidden="true">
+      <span class="tag"><span class="pill pill-move">Move</span> <kbd>WASD</kbd> / Arrows / Mouse</span>
+      <span class="sep"></span>
+      <span class="tag"><span class="pill pill-shoot">Shoot</span> <kbd>Space</kbd> / Click</span>
+      <span class="sep"></span>
+      <span class="tag"><kbd>Q</kbd><kbd>E</kbd> Roll</span>
+    </div>
+
     <div class="touch-ui" id="touchUi">
       <div class="zone" id="stickZone"></div>
       <div class="zone" id="fireZone"></div>
       <div id="stick"><div id="knob"></div></div>
-      <div class="stick-hint" id="stickHint">Drag here to fly</div>
+      <div class="move-hud" id="moveHud">
+        <div class="stick-hint" id="stickHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+          <span>MOVE · Drag left</span>
+        </div>
+        <div class="tilt-hud" id="tiltHud">
+          <div class="tilt-ring" aria-hidden="true"><div id="tiltDot"></div></div>
+          <div class="tilt-meta" aria-hidden="true"><b>Tilt · Move</b><span>Hold anywhere to fire</span></div>
+          <button id="tLevel" type="button" aria-label="Recenter tilt level">Level</button>
+        </div>
+      </div>
       <div class="tbtns">
         <button class="tbtn" id="tInferno" type="button" aria-label="Inferno breath">INFERNO</button>
         <button class="tbtn" id="tBoost" type="button" aria-label="Boost">BOOST</button>
         <button class="tbtn" id="tRoll" type="button" aria-label="Wing roll">ROLL</button>
-        <button class="tbtn" id="tFire" type="button" aria-label="Breathe fire">FIRE</button>
+        <button class="tbtn" id="tFire" type="button" aria-label="Shoot fire">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.7 2.4c.4 2.7-.8 4.4-2.1 5.8-1.4 1.5-2.6 2.9-2.6 5.1 0 2.5 1.8 4.4 4.2 4.6-1.1-.9-1.5-2.2-1.1-3.5.4-1.2 1.4-2.1 2-3.2.8 1.5 2.5 2.4 2.5 4.6 0 1.4-.6 2.5-1.4 3.2 2.9-.8 4.8-3.4 4.8-6.6 0-4.3-3.1-7.4-6.3-10zM12 22c-4.4 0-7.5-3.2-7.5-7.4 0-3.1 1.7-5.5 3.6-7.5 1.1-1.2 2.1-2.4 2.1-4.2 0-.5.5-.8.9-.6C15.9 4.7 19.5 8.8 19.5 14c0 4.6-3.2 8-7.5 8z"/></svg>
+          <span id="tFireLabel">FIRE</span>
+          <small>Shoot</small>
+        </button>
       </div>
     </div>
 
@@ -429,10 +657,28 @@
       <div class="panel" role="dialog" aria-labelledby="startTitle">
         <h1 id="startTitle">Ember<span>wing</span></h1>
         <p class="tagline">The last flight of Aldmere</p>
-        <p>Morvath, the Hollow King, has risen from the Ashen Rift and his shadow is swallowing the kingdom. Every knight has fallen but you — and Emberwing, the last of the great fire dragons.</p>
-        <p>Ride through Greenvale, Frostspire Pass and the Hollow Reach. Burn his beasts and barriers, gather gold, and end his reign.</p>
-        <p class="keys">Fly with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, the arrow keys or the mouse · <kbd>Space</kbd> or click to breathe fire · <kbd>Shift</kbd> boost · <kbd>Q</kbd>/<kbd>E</kbd> or right-click to wing-roll (turns enemy bolts back) · <kbd>F</kbd> Inferno · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
-        <p class="keys">On touch: drag on the left to fly, hold the right side or <b>FIRE</b> to breathe fire.</p>
+        <p>Morvath, the Hollow King, has risen from the Ashen Rift and his shadow is swallowing the kingdom. Ride Emberwing through Greenvale, Frostspire Pass and the Hollow Reach to end his reign.</p>
+        <div class="ctrl-grid" aria-label="Controls">
+          <div class="ctrl-card move">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+              Move Dragon
+            </div>
+            <p id="startMoveCopy"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse<span class="ctrl-sub">iPhone / iPad: <b>tilt device</b> (or drag left)</span></p>
+          </div>
+          <div class="ctrl-card shoot">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.7 2.4c.4 2.7-.8 4.4-2.1 5.8-1.4 1.5-2.6 2.9-2.6 5.1 0 2.5 1.8 4.4 4.2 4.6-1.1-.9-1.5-2.2-1.1-3.5.4-1.2 1.4-2.1 2-3.2.8 1.5 2.5 2.4 2.5 4.6 0 1.4-.6 2.5-1.4 3.2 2.9-.8 4.8-3.4 4.8-6.6 0-4.3-3.1-7.4-6.3-10z"/></svg>
+              Shoot Fire
+            </div>
+            <p id="startShootCopy">Hold <kbd>Space</kbd> or left-click<span class="ctrl-sub">iPhone / iPad: hold <b>FIRE</b> or screen</span></p>
+          </div>
+        </div>
+        <p class="keys"><kbd>Shift</kbd> / <b>BOOST</b> · <kbd>Q</kbd>/<kbd>E</kbd> or right-click / <b>ROLL</b> (deflects bolts) · <kbd>F</kbd> / <b>INFERNO</b> · <kbd>P</kbd> pause</p>
+        <div class="toggles" id="startToggles">
+          <button class="toggle" id="startTiltBtn" type="button" aria-pressed="true" hidden><span class="dot" aria-hidden="true"></span>Tilt iPhone / iPad to move</button>
+        </div>
+        <p class="tilt-note" id="startTiltNote" hidden></p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Take flight</button>
@@ -444,9 +690,30 @@
       <div class="panel" role="dialog" aria-labelledby="pauseTitle">
         <h2 id="pauseTitle">Paused</h2>
         <p>Emberwing glides on a warm updraft, waiting for you.</p>
-        <button class="toggle" id="invertBtn" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Invert up and down</button>
+        <div class="ctrl-grid" aria-label="Controls reminder">
+          <div class="ctrl-card move">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+              Move Dragon
+            </div>
+            <p id="pauseMoveCopy"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse</p>
+          </div>
+          <div class="ctrl-card shoot">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.7 2.4c.4 2.7-.8 4.4-2.1 5.8-1.4 1.5-2.6 2.9-2.6 5.1 0 2.5 1.8 4.4 4.2 4.6-1.1-.9-1.5-2.2-1.1-3.5.4-1.2 1.4-2.1 2-3.2.8 1.5 2.5 2.4 2.5 4.6 0 1.4-.6 2.5-1.4 3.2 2.9-.8 4.8-3.4 4.8-6.6 0-4.3-3.1-7.4-6.3-10z"/></svg>
+              Shoot Fire
+            </div>
+            <p id="pauseShootCopy">Hold <kbd>Space</kbd> or left-click</p>
+          </div>
+        </div>
+        <div class="toggles">
+          <button class="toggle" id="tiltBtn" type="button" aria-pressed="true" hidden><span class="dot" aria-hidden="true"></span>Tilt to move</button>
+          <button class="toggle" id="invertBtn" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Invert up and down</button>
+        </div>
+        <p class="tilt-note" id="pauseTiltNote" hidden></p>
         <div class="actions">
           <button class="btn" id="resumeBtn" type="button">Resume</button>
+          <button class="btn secondary" id="recenterBtn" type="button" hidden>Recenter tilt</button>
           <button class="btn secondary" id="restartChBtn" type="button">Restart chapter</button>
           <a class="btn secondary" href="index.html">Library</a>
         </div>
@@ -1323,7 +1590,8 @@
     const hud = {
       hp: $('hpFill'), heat: $('heatFill'), inf: $('infFill'), prog: $('progFill'), boss: $('bossFill'),
       gold: $('goldText'), score: $('scoreText'), chapter: $('chapterText'), bossBar: $('bossBar'), bossName: $('bossName'), shield: $('bossShield'),
-      heatBar: $('heatBar'), infBar: $('infBar'), tInf: $('tInferno'), retN: $('retNear'), retF: $('retFar'), vig: $('vignette')
+      heatBar: $('heatBar'), infBar: $('infBar'), tInf: $('tInferno'), tFire: $('tFire'), tFireLabel: $('tFireLabel'),
+      tiltDot: $('tiltDot'), ctrlBar: $('ctrlBar'), retN: $('retNear'), retF: $('retFar'), vig: $('vignette')
     };
     const setFill = (el, v) => { v = Math.round(clamp(v, 0, 1) * 200) / 200; if (el._v !== v) { el._v = v; el.style.transform = 'scaleX(' + v + ')'; } };
     const setText = (el, t) => { if (el._t !== t) { el._t = t; el.textContent = t; } };
@@ -1600,8 +1868,17 @@
     // ---------- Update ----------
     const keys = {};
     let mouseAim = null, mouseFire = false, touchFire = false, keyFire = false, keyBoost = false, touchBoost = false;
+    let isFiringNow = false, seenMove = false, seenFire = false;
     const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    const hasMotion = typeof window.DeviceOrientationEvent !== 'undefined';
+    const needsMotionPerm = hasMotion && typeof window.DeviceOrientationEvent.requestPermission === 'function';
+    let tiltPref = store.get('emberwing.tilt', '1') !== '0';
+    const tilt = { active: false, listening: false, denied: false, cal: null, x: 0, y: 0 };
     let invertY = store.get('emberwing.invert', '0') === '1';
+
+    function tiltSteeringOn() {
+      return tiltPref && tilt.active && stage.classList.contains('touch');
+    }
 
     function inputVec() {
       if (state === 'menu') {
@@ -1614,7 +1891,9 @@
       let ix = 0, iy = 0;
       if (kx || ky) { ix = kx; iy = ky; }
       else if (stick.id !== null) { ix = stick.x; iy = stick.y; }
+      else if (tiltSteeringOn()) { ix = tilt.x; iy = tilt.y; }
       else if (mouseAim) { ix = mouseAim.x; iy = mouseAim.y; }
+      if (Math.abs(ix) > .15 || Math.abs(iy) > .15) seenMove = true;
       if (invertY) iy = -iy;
       return [ix, iy];
     }
@@ -1665,6 +1944,8 @@
       if (overheated && heat < 35) overheated = false;
       fireCd -= dt;
       const firing = playing && (keyFire || mouseFire || touchFire);
+      isFiringNow = firing && !overheated;
+      if (firing) seenFire = true;
       if (firing && !overheated && fireCd <= 0 && infernoT <= 0) {
         shoot(); fireCd = .13; heat += 8.5;
         if (heat >= 100) {
@@ -2181,6 +2462,15 @@
       setCls(hud.heatBar, 'hot', overheated);
       setCls(hud.infBar, 'ready', inferno >= 100);
       setCls(hud.tInf, 'ready', inferno >= 100);
+      setCls(hud.tFire, 'hot', overheated);
+      setText(hud.tFireLabel, overheated ? 'COOL' : 'FIRE');
+      setCls(hud.ctrlBar, 'show', state === 'play');
+      setCls(hud.ctrlBar, 'dim', seenMove && seenFire);
+      if (tiltSteeringOn()) {
+        const dx = clamp(tilt.x, -1, 1) * 14;
+        const dy = clamp(invertY ? tilt.y : -tilt.y, -1, 1) * 14;
+        hud.tiltDot.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      }
       setFill(hud.prog, bossDone ? 1 : Math.min(1, dist / REGION_LEN));
       setText(hud.gold, '◈ ' + gold);
       setText(hud.score, score.toLocaleString());
@@ -2203,6 +2493,8 @@
       let lock = false;
       for (const s of shots) if (s.tgt && !s.tgt.dead) { lock = true; break; }
       setCls(hud.retF, 'lock', lock);
+      setCls(hud.retF, 'firing', isFiringNow || infernoT > 0);
+      setCls(hud.retF, 'hot', overheated);
       hud.vig.style.opacity = vigT > 0 ? Math.min(1, vigT * 2.5) : (health < 30 && state === 'play' ? .35 : 0);
       if (cardT > 0) { cardT -= dt; if (cardT <= 0) $('card').style.opacity = 0; }
       updateToast(dt);
@@ -2235,15 +2527,20 @@
         showCard(R.num, R.name, R.sub);
         toastQ = []; toastT = 0; $('toast').classList.remove('show');
         toast(R.intro);
+        recenterTilt(false);
       }
     }
     function startGame() {
       initAudio();
+      requestTiltIfWanted();
       score = 0; gold = 0; inferno = 0;
+      seenMove = seenFire = false;
+      $('stickHint').hidden = false;
       for (const k in once) delete once[k];
       state = 'play';
       hideOverlays();
       startRegion(0);
+      syncControlUi();
       canvas.focus({ preventScroll: true });
     }
     function hideOverlays() { ['startOverlay', 'pauseOverlay', 'overOverlay', 'winOverlay'].forEach(id => { $(id).hidden = true; }); }
@@ -2251,14 +2548,18 @@
       if (state !== 'play') return;
       state = 'paused';
       clearInputs();
+      syncControlUi();
       $('pauseOverlay').hidden = false;
       $('resumeBtn').focus({ preventScroll: true });
     }
     function resume() {
       if (state !== 'paused') return;
+      requestTiltIfWanted();
+      recenterTilt(false);
       state = 'play';
       $('pauseOverlay').hidden = true;
       initAudio();
+      syncControlUi();
       canvas.focus({ preventScroll: true });
     }
     function gameOver() {
@@ -2342,13 +2643,169 @@
     canvas.addEventListener('pointercancel', () => { mouseFire = false; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-    // Touch: a floating stick on the left half, fire on the right half, plus buttons.
-    function enableTouch() { if (!stage.classList.contains('touch')) { stage.classList.add('touch'); mouseAim = null; } }
+    // Tilt steering (iPhone / iPad & motion-capable touch devices)
+    function screenAngle() {
+      const a = (screen.orientation && typeof screen.orientation.angle === 'number')
+        ? screen.orientation.angle
+        : (typeof window.orientation === 'number' ? window.orientation : 0);
+      return ((a % 360) + 360) % 360;
+    }
+    function wrapDeg(d) {
+      while (d > 180) d -= 360;
+      while (d < -180) d += 360;
+      return d;
+    }
+    function tiltAxes(e) {
+      if (typeof e.beta !== 'number' || typeof e.gamma !== 'number' || !isFinite(e.beta) || !isFinite(e.gamma)) return null;
+      const a = screenAngle();
+      if (a === 90) return { lr: e.beta, ud: -e.gamma };
+      if (a === 270) return { lr: -e.beta, ud: e.gamma };
+      if (a === 180) return { lr: -e.gamma, ud: -e.beta };
+      return { lr: e.gamma, ud: e.beta };
+    }
+    function recenterTilt(announce) {
+      tilt.cal = null;
+      tilt.x = 0;
+      tilt.y = 0;
+      hud.tiltDot.style.transform = '';
+      if (announce && tiltSteeringOn()) toast('Tilt level <b>recentered</b> to how you\'re holding it.', true);
+    }
+    function onDeviceOrientation(e) {
+      const ax = tiltAxes(e);
+      if (!ax) return;
+      if (!tilt.active) {
+        tilt.active = true;
+        syncControlUi();
+      }
+      if (!tiltPref || !stage.classList.contains('touch')) {
+        tilt.x = tilt.y = 0;
+        return;
+      }
+      if (!tilt.cal) {
+        tilt.cal = { lr: ax.lr, ud: ax.ud };
+        tilt.x = tilt.y = 0;
+        return;
+      }
+      const dlr = wrapDeg(ax.lr - tilt.cal.lr);
+      const dud = wrapDeg(ax.ud - tilt.cal.ud);
+      const dz = (v, dead, max) => Math.abs(v) <= dead ? 0 : clamp((v - Math.sign(v) * dead) / (max - dead), -1, 1);
+      const tx = dz(dlr, 3, 22);
+      const ty = dz(dud, 3, 18);
+      tilt.x = lerp(tilt.x, tx, .32);
+      tilt.y = lerp(tilt.y, ty, .32);
+    }
+    function attachTiltListener() {
+      if (!hasMotion || tilt.listening) return;
+      tilt.listening = true;
+      window.addEventListener('deviceorientation', onDeviceOrientation);
+    }
+    function requestTiltIfWanted() {
+      if (!hasMotion || !tiltPref || !stage.classList.contains('touch')) return;
+      if (needsMotionPerm) {
+        try {
+          DeviceOrientationEvent.requestPermission().then(res => {
+            if (res === 'granted') {
+              tilt.denied = false;
+              attachTiltListener();
+              recenterTilt(false);
+            } else {
+              tilt.denied = true;
+              tilt.active = false;
+            }
+            syncControlUi();
+          }).catch(() => {
+            tilt.denied = true;
+            tilt.active = false;
+            syncControlUi();
+          });
+        } catch (err) {
+          tilt.denied = true;
+          tilt.active = false;
+          syncControlUi();
+        }
+      } else {
+        attachTiltListener();
+      }
+    }
+    window.addEventListener('orientationchange', () => { recenterTilt(false); });
+    if (screen.orientation && screen.orientation.addEventListener) {
+      try { screen.orientation.addEventListener('change', () => { recenterTilt(false); }); } catch (err) { /* optional */ }
+    }
+
+    function syncControlUi() {
+      const isTouch = stage.classList.contains('touch');
+      const tiltOn = tiltSteeringOn();
+      stage.classList.toggle('tilt-on', tiltOn);
+      if (tiltOn) {
+        stick.id = null; stick.x = stick.y = 0; $('stick').classList.remove('on');
+      }
+      const showTiltToggle = hasMotion && (isTouch || tilt.active);
+      $('startTiltBtn').hidden = !showTiltToggle;
+      $('tiltBtn').hidden = !showTiltToggle;
+      $('startTiltBtn').setAttribute('aria-pressed', String(tiltPref));
+      $('tiltBtn').setAttribute('aria-pressed', String(tiltPref));
+      $('recenterBtn').hidden = !tiltOn;
+
+      const note = !showTiltToggle ? ''
+        : tilt.denied ? 'Motion access was denied — drag on the left to move, or allow Motion & Orientation in Safari Settings.'
+        : tiltOn ? 'Tilt steering is active. Hold your device comfortably and tap Level to recenter anytime.'
+        : tiltPref && needsMotionPerm ? 'Tap Take flight to allow tilt steering on iPhone & iPad.'
+        : '';
+      $('startTiltNote').hidden = !note;
+      $('startTiltNote').textContent = note;
+      $('pauseTiltNote').hidden = !note;
+      $('pauseTiltNote').textContent = note;
+
+      if (isTouch) {
+        const useTiltCopy = tiltOn || (tiltPref && hasMotion && !tilt.denied);
+        $('startMoveCopy').innerHTML = useTiltCopy
+          ? '<b>Tilt your iPhone / iPad</b> to weave, climb &amp; dive<span class="ctrl-sub">Tap <b>Level</b> anytime to recenter</span>'
+          : '<b>Drag on the left side</b> with the thumb stick<span class="ctrl-sub">Toggle Tilt below to steer by tilting</span>';
+        $('startShootCopy').innerHTML = useTiltCopy
+          ? 'Hold <b>FIRE</b> or press &amp; hold anywhere on screen<span class="ctrl-sub">Moving never shoots — fire is always separate</span>'
+          : 'Hold <b>FIRE</b> or the right side of the screen<span class="ctrl-sub">Left side moves · right side shoots</span>';
+        $('pauseMoveCopy').innerHTML = tiltOn
+          ? '<b>Tilt your device</b> to move the dragon'
+          : '<b>Drag on the left side</b> to move the dragon';
+        $('pauseShootCopy').innerHTML = tiltOn
+          ? 'Hold <b>FIRE</b> or anywhere on screen to shoot'
+          : 'Hold <b>FIRE</b> or the right side to shoot';
+      } else {
+        $('startMoveCopy').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse<span class="ctrl-sub">iPhone / iPad: <b>tilt device</b> (or drag left)</span>';
+        $('startShootCopy').innerHTML = 'Hold <kbd>Space</kbd> or left-click<span class="ctrl-sub">iPhone / iPad: hold <b>FIRE</b> or screen</span>';
+        $('pauseMoveCopy').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse';
+        $('pauseShootCopy').innerHTML = 'Hold <kbd>Space</kbd> or left-click';
+      }
+    }
+
+    function toggleTilt() {
+      tiltPref = !tiltPref;
+      store.set('emberwing.tilt', tiltPref ? '1' : '0');
+      if (tiltPref) {
+        tilt.denied = false;
+        requestTiltIfWanted();
+        recenterTilt(false);
+      } else {
+        tilt.x = tilt.y = 0;
+      }
+      syncControlUi();
+    }
+
+    // Touch: tilt steering when active (with full-screen fire), or floating stick on left + fire on right.
+    function enableTouch() {
+      if (!stage.classList.contains('touch')) {
+        stage.classList.add('touch');
+        mouseAim = null;
+        if (hasMotion && tiltPref && !needsMotionPerm) attachTiltListener();
+        syncControlUi();
+      }
+    }
     function disableTouch() {
-      stage.classList.remove('touch');
+      stage.classList.remove('touch', 'tilt-on');
       stick.id = null; stick.x = stick.y = 0; touchFire = touchBoost = false;
       $('stick').classList.remove('on');
       ['tFire', 'tBoost'].forEach(id => $(id).classList.remove('on'));
+      syncControlUi();
     }
     stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); }, true);
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) enableTouch();
@@ -2356,7 +2813,7 @@
     const zoneS = $('stickZone');
     zoneS.addEventListener('pointerdown', e => {
       e.preventDefault(); initAudio(); enableTouch();
-      if (stick.id !== null) return;
+      if (tiltSteeringOn() || stick.id !== null) return;
       stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.x = stick.y = 0;
       try { zoneS.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
       stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px';
@@ -2372,30 +2829,35 @@
     });
     const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; stickEl.classList.remove('on'); };
     zoneS.addEventListener('pointerup', endStick); zoneS.addEventListener('pointercancel', endStick);
-    const holdBtn = (el, set) => {
-      const on = e => { e.preventDefault(); initAudio(); set(true); el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } };
-      const off = () => { set(false); el.classList.remove('on'); };
+    const holdBtn = (el, set, mirror) => {
+      const on = e => { e.preventDefault(); initAudio(); set(true); el.classList.add('on'); if (mirror) mirror.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } };
+      const off = () => { set(false); el.classList.remove('on'); if (mirror) mirror.classList.remove('on'); };
       el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
     };
-    holdBtn($('fireZone'), v => { touchFire = v; });
+    holdBtn($('fireZone'), v => { touchFire = v; }, $('tFire'));
     holdBtn($('tFire'), v => { touchFire = v; });
     holdBtn($('tBoost'), v => { touchBoost = v; });
     $('tRoll').addEventListener('pointerdown', e => { e.preventDefault(); doRoll(0); });
     $('tInferno').addEventListener('pointerdown', e => { e.preventDefault(); doInferno(); });
-    ['tFire', 'tBoost', 'tRoll', 'tInferno'].forEach(id => $(id).addEventListener('click', e => e.preventDefault()));
+    $('tLevel').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); recenterTilt(true); });
+    ['tFire', 'tBoost', 'tRoll', 'tInferno', 'tLevel'].forEach(id => $(id).addEventListener('click', e => e.preventDefault()));
 
     // Buttons
     $('playBtn').addEventListener('click', startGame);
     $('againBtn').addEventListener('click', startGame);
     $('restartBtn').addEventListener('click', () => { saveBest(); startGame(); });
-    $('retryBtn').addEventListener('click', () => { initAudio(); state = 'play'; hideOverlays(); startRegion(region, true); canvas.focus({ preventScroll: true }); });
-    $('restartChBtn').addEventListener('click', () => { state = 'play'; hideOverlays(); startRegion(region, true); canvas.focus({ preventScroll: true }); });
+    $('retryBtn').addEventListener('click', () => { initAudio(); requestTiltIfWanted(); state = 'play'; hideOverlays(); startRegion(region, true); syncControlUi(); canvas.focus({ preventScroll: true }); });
+    $('restartChBtn').addEventListener('click', () => { requestTiltIfWanted(); state = 'play'; hideOverlays(); startRegion(region, true); syncControlUi(); canvas.focus({ preventScroll: true }); });
     $('pauseBtn').addEventListener('click', () => { if (state === 'play') pause(); else if (state === 'paused') resume(); });
     $('resumeBtn').addEventListener('click', resume);
+    $('recenterBtn').addEventListener('click', () => { recenterTilt(true); resume(); });
+    $('startTiltBtn').addEventListener('click', toggleTilt);
+    $('tiltBtn').addEventListener('click', toggleTilt);
     $('soundBtn').addEventListener('click', () => { initAudio(); setMuted(!muted); });
     const invBtn = $('invertBtn');
     invBtn.setAttribute('aria-pressed', String(invertY));
     invBtn.addEventListener('click', () => { invertY = !invertY; store.set('emberwing.invert', invertY ? '1' : '0'); invBtn.setAttribute('aria-pressed', String(invertY)); });
+    syncControlUi();
 
     // ---------- Main loop ----------
     let last = performance.now(), ema = 16, perfT = 0, goodT = 0;
