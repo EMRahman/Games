@@ -670,7 +670,7 @@
     let popups = [];
     let trail = [];
     let clearBonus = 0;
-    const snail = { cx: 0, cy: 0, dir: null, t: 0, ang: 0, glide: false, queued: null, face: 1 };
+    const snail = { cx: 0, cy: 0, dir: null, t: 0, ang: 0, swipe: null, bumped: false, face: 1 };
 
     function open(c, d) { return !(maze.walls[c] & (1 << d)); }
     function cellOf(x, y) { return y * maze.cols + x; }
@@ -712,7 +712,7 @@
         leaves.push({ x: cells[i].c % cols, y: (cells[i].c / cols) | 0, rot: Math.random() * 6.28, eaten: false });
       }
 
-      Object.assign(snail, { cx: maze.sx, cy: maze.sy, dir: null, t: 0, ang: 0, glide: false, queued: null });
+      Object.assign(snail, { cx: maze.sx, cy: maze.sy, dir: null, t: 0, ang: 0, swipe: null, bumped: false });
       trail = [[maze.sx, maze.sy]];
       popups = [];
       lastTick = Math.ceil(timeLeft);
@@ -747,29 +747,33 @@
     }
 
     // ---------- Input ----------
+    // The snail only ever crawls in a direction the player chose: one held on the keyboard or pad,
+    // or the last swipe. It never turns a corner or picks a branch by itself.
     const held = [];       // directions currently held, most recent last
     function press(d) {
       const i = held.indexOf(d);
       if (i >= 0) held.splice(i, 1);
       held.push(d);
-      snail.glide = false;
-      snail.queued = null;
+      snail.swipe = null;
+      snail.bumped = false;
     }
     function release(d) {
       const i = held.indexOf(d);
       if (i >= 0) held.splice(i, 1);
     }
+    // A swipe means "crawl this way": straight on until a wall, never round a bend.
     function swipe(d) {
       if (state !== 'play' || paused) return;
       held.length = 0;
-      snail.glide = true;
-      snail.queued = d;
+      snail.swipe = d;
+      snail.bumped = false;
       if (snail.dir !== null && d === OPP[snail.dir]) reverse();
     }
 
     const KEY_DIRS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
 
     window.addEventListener('keydown', e => {
+      if (e.key === 'Meta') { held.length = 0; return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const d = KEY_DIRS[e.code];
       if (d !== undefined) {
@@ -789,10 +793,11 @@
       }
     });
     window.addEventListener('keyup', e => {
+      if (e.key === 'Meta') { held.length = 0; return; }
       const d = KEY_DIRS[e.code];
       if (d !== undefined) release(d);
     });
-    window.addEventListener('blur', () => { held.length = 0; });
+    window.addEventListener('blur', () => { held.length = 0; snail.swipe = null; });
 
     // Swipes on the play area.
     let swipeStart = null;
@@ -812,6 +817,7 @@
     const endSwipe = e => { if (swipeStart && swipeStart.id === e.pointerId) swipeStart = null; };
     canvas.addEventListener('pointerup', endSwipe);
     canvas.addEventListener('pointercancel', endSwipe);
+    canvas.addEventListener('lostpointercapture', endSwipe);
 
     // Direction pad: one surface, direction from the angle to its centre, so a thumb can roll between arrows.
     let padPointer = null, padDir = null;
@@ -867,29 +873,26 @@
       snail.t = 1 - snail.t;
     }
 
+    // Which way to crawl from the current cell: only a direction the player is holding or last swiped.
+    // If none of those is open the snail stops; it never keeps going the old way or turns by itself.
     function decide() {
       const c = cellOf(snail.cx, snail.cy);
-      const want = held.length ? held[held.length - 1] : null;
-      if (want !== null) {
-        if (open(c, want)) return want;
-        if (snail.dir !== null && snail.dir !== want && open(c, snail.dir)) return snail.dir;
-        if (snail.dir === null) sfx.bump();
+      if (held.length) {
+        // Most recent key first, then any other key still held (holding two keys lets you pre-turn).
+        for (let i = held.length - 1; i >= 0; i--) if (open(c, held[i])) { snail.bumped = false; return held[i]; }
+        bump();
         return null;
       }
-      if (snail.queued !== null && open(c, snail.queued)) {
-        const d = snail.queued;
-        snail.queued = null;
-        return d;
+      if (snail.swipe !== null) {
+        if (open(c, snail.swipe)) return snail.swipe;
+        snail.swipe = null;
+        bump();
       }
-      if (snail.glide && snail.dir !== null) {
-        const opts = [];
-        for (let d = 0; d < 4; d++) if (d !== OPP[snail.dir] && open(c, d)) opts.push(d);
-        if (opts.length === 1) return opts[0];
-      }
-      if (snail.queued !== null && snail.dir === null) sfx.bump();
-      snail.glide = false;
-      snail.queued = null;
       return null;
+    }
+    function bump() {
+      if (!snail.bumped) sfx.bump();
+      snail.bumped = true;
     }
 
     function arrive() {
