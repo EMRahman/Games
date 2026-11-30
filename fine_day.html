@@ -1043,6 +1043,8 @@
         prompt: 'for the car game include similar examples of borough of lambth pcn  larkhall rise and also this bus gate near thames path NE extension [street-level map link at 51.508903, -0.0028683] (paraphrased: the map service\'s name and the full link are left out)' },
       { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'A speed camera near the start: Kerching Road just past the first junction (west of Bailiff Broadway) is now 20 mph, though the sat-nav still says 30, and a fixed camera halfway along flashes anyone pulling away from the yellow box at more than 22 mph.',
         prompt: 'for car game; add a camera near the start; so when a player goes over 20mp after going past the junction they might get flashed' },
+      { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The trip now visibly starts at a red light. From the driver\'s seat the opening junction used to look green: the cross street\'s signal, seen side on, was drawn lit, and your own red head was hidden behind the back of the opposite head on the same pole (and under the sat-nav). Signals now only show their colour to drivers they face, back-facing heads are drawn behind, and the car waits a little further back from the stop line so the red is in plain view on phones too.',
+        prompt: 'ensure red light at start of driving game' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -3211,10 +3213,12 @@
     }
 
     // First in the queue at the red light, with a bus beside you in the bus lane, cars waiting across the
-    // junction and the side road moving.
+    // junction and the side road moving. The car waits a few lengths back from the line so the red signal on
+    // the near-side corner is in plain view from the driver's seat (not beside the car or under the sat-nav).
+    const START_GAP = 40;   // how far back from the stop line the car starts
     function stageStart() {
       const { e, d } = RUN_PATH[0], J = endOf(e, d), stop = e.L - J.nh - 3;
-      placePlayer(e.id, d, stop - player.len / 2 - 4, 0);
+      placePlayer(e.id, d, stop - player.len / 2 - START_GAP, 0);
       setLightLeft(J, e.horiz, 'red', 7.2);
       const add = (kind, id, dd, s, v) => {
         const x = E(id), o = makeVeh(kind, x, dd, s), en = endOf(x, dd), h = headingOf(x, dd);
@@ -3223,7 +3227,7 @@
         vehicles.push(o);
         return o;
       };
-      add('bus', e.id, d, stop - 24, 0).label = '7';
+      add('bus', e.id, d, stop - 20 - START_GAP, 0).label = '7';   // alongside, in the bus lane
       const oppStop = E('h4_1').L - J.nh - 3;
       add('car', 'h4_1', 1, oppStop - 12, 0); add('taxi', 'h4_1', 1, oppStop - 44, 0);
       add('car', 'v5_0', 1, 130, 55); add('van', 'v5_1', -1, 200, 50); add('car', 'v5_1', -1, 262, 55);
@@ -4786,11 +4790,13 @@
       const sc = C.F / p[2];
       g.strokeStyle = '#2a2d33'; g.lineWidth = Math.max(1, 1.1 * sc);
       g.beginPath(); g.moveTo(pb[0], pb[1]); g.lineTo(p[0], p[1]); g.stroke();
-      const facing = -((C.x - x) * hx + (C.y - y) * hy);
+      // How squarely the signal faces the camera (1 = head on). Signal heads have hoods, so a light for the
+      // cross street, seen side on from across the junction, shows a dark housing rather than its colour.
+      const facing = -((C.x - x) * hx + (C.y - y) * hy) / Math.max(1e-6, Math.hypot(C.x - x, C.y - y));
       const w = 5 * sc, h = 13 * sc;
       g.fillStyle = '#16181c';
       roundRect(g, p[0] - w / 2, p[1] - h / 2, w, h, Math.min(2 * sc, w / 3)); g.fill();
-      if (facing <= 0) return;
+      if (facing < .55) return;
       const cols = { red: ['#ff3b30', '#3a2a12', '#0f2a17'], amber: ['#3a1414', '#ffb21f', '#0f2a17'], green: ['#3a1414', '#3a2a12', '#34d168'] }[st];
       cols.forEach((c, i) => {
         g.fillStyle = c;
@@ -5028,10 +5034,17 @@
             if (en.lights) {
               const stt = lightState(en, e.horiz);
               const [x, y] = edgePoint(e, d, L - en.nh - 1, e.hw + 5);
-              if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd, () => drawLight3D(stt, x, y, hv[0], hv[1], dd), x, y); }
+              // A head that faces away is drawn a little further back, and never in the in-the-clear pass, so where
+              // two share a pole the one facing the camera (and its colour) is drawn over the other's dark back.
+              const lightAt = (lx, ly) => {
+                if (!inFront(lx, ly)) return;
+                const dd = Math.hypot(lx - C.x, ly - C.y), back = (C.x - lx) * hv[0] + (C.y - ly) * hv[1] > 0;
+                const draw = () => drawLight3D(stt, lx, ly, hv[0], hv[1], dd);
+                if (back) add(dd + 2, draw); else add(dd, draw, lx, ly);
+              };
+              lightAt(x, y);
               // Secondary signal across the junction, on the far right.
-              const x2 = en.x + hv[0] * (en.nh + 6) - DIRV[LEFT[h]][0] * (en.nh + 4), y2 = en.y + hv[1] * (en.nh + 6) - DIRV[LEFT[h]][1] * (en.nh + 4);
-              if (inFront(x2, y2)) { const dd = Math.hypot(x2 - C.x, y2 - C.y); add(dd, () => drawLight3D(stt, x2, y2, hv[0], hv[1], dd), x2, y2); }
+              lightAt(en.x + hv[0] * (en.nh + 6) - DIRV[LEFT[h]][0] * (en.nh + 4), en.y + hv[1] * (en.nh + 6) - DIRV[LEFT[h]][1] * (en.nh + 4));
             }
           }
         }
