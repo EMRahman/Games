@@ -713,7 +713,7 @@
         <h3 id="rulesSigns" tabindex="-1">The signs: ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
         <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
-        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself — it does not stop you doing anything the council would charge for.</p>
+        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>The school run</h3>
         <p>Monday starts at a red light on Kerching Road, already late: the school gates shut at 08:40. The errand panel counts down the minutes, and its bar drains from green to red; the sat-nav's arrival time turns red when it thinks you will be late. Something happens every few seconds on the way to school, and the sat-nav's route goes straight through all of it. Leave the route and the sat-nav plans a new one as usual. Being late costs no money, only an "on time" in the end-of-day report.</p>
@@ -809,7 +809,9 @@
       { date: '2026-11-29', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'No more fine warnings: the turn card only repeats the sat-nav, the route never turns red and the sign panel is gone, so you have to spot the signs on the street (bus lane signs with their hours, 20 mph signs on the main roads and speed camera signs were added). The out-of-date sat-nav leads you into traps without a word and shows 30 mph on some main roads that are now 20. No speed limiter. Smoother driving: the view looks into corners, the car slows for them and moves at an even speed through them, lane changes and U-turns are animated, braking for the car ahead is gentler, the sat-nav and HUD arrows update every frame, and far fewer draw calls (camera tags no longer re-rasterise text every frame).',
         prompt: "For the london driving game: don't warnthe user they are about to enter a fine; they need to lookout fo rth esigns and if they missi it; they get fined; allow the sat nav to trip them up. make the graphics a bit smoother; there's a lot of jerkyness. don't allow the limiter;" },
       { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'The school run: Monday starts at a red light, already late, with a set piece every few seconds on the sat-nav\'s route to school (an ambulance behind you at the red light, a van that stops dead past a yellow box as the light goes green, another parent who cuts into the road you are turning into at a new box junction, a buses-and-cycles-only road, and a 20 mph camera on a road the sat-nav still thinks is 30). A countdown, a draining bar, back-seat nagging and a red arrival time show the gates are about to shut. Random incidents then come every few seconds for the rest of the day, without repeating the last few. Speed cameras flash above 22 mph in a 20. A much shorter start screen with links into the Rulebook for London\'s top 10 fines, the road signs and how to drive.',
-        prompt: 'For the London driving game; we need incidents every 5 seconds. start off with being in traffic at the red light. ambulance behind you; if you move out the way for it; you get a fine for red light. make the next one a yellow box junction and fine; make the one after that a turn into a road with a box junction where a car intercepts your space. then go through a road only for buses and cyclists in blue sign; then one for speeding camera for going over 22mph (if the user does). show the user is runnign ouw out of time for school drop off. also make the instructions at the start less; give links if a user is interested to see more like top 10 fines; or the different signs.' }
+        prompt: 'For the London driving game; we need incidents every 5 seconds. start off with being in traffic at the red light. ambulance behind you; if you move out the way for it; you get a fine for red light. make the next one a yellow box junction and fine; make the one after that a turn into a road with a box junction where a car intercepts your space. then go through a road only for buses and cyclists in blue sign; then one for speeding camera for going over 22mph (if the user does). show the user is runnign ouw out of time for school drop off. also make the instructions at the start less; give links if a user is interested to see more like top 10 fines; or the different signs.' },
+      { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'A new start to the school run: the ambulance card asks "Move out of the way and cross the red light?"; then the yellow box; then "Let oncoming traffic through": Tribunal Walk now narrows to one lane just after you turn in, and a car and a van come up it timed to meet you at the narrowing, so going first makes the car brake and costs a code 37 penalty; then the buses-and-cycles-only road (the 20 mph camera still follows). This replaces the parent who cut in at a box junction, and that box. At every pinch point you are now fined only when oncoming traffic with priority has to brake for you, the give-way line is where the build-out starts, and your car waits at the line if something is already coming through.',
+        prompt: 'Update the start of london driving to be "ambulance behind you; move out of the way and cross the red light?" then have yellow box; then have "let oncoming traffic through" and be fined for making the oncoming car brake ahead; thrn go through a road for only bus and cyclists (blue sign).' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -835,7 +837,8 @@
     const TURN_A = 90, TURN_DEC = 70, FOLLOW_DEC = 70;   // grip in a corner, braking into a corner and for the car ahead
     const LANE_W = 5.5;                // lane-change spring (rad/s)
     const AI_ACC = 55, AI_BRAKE = 120;
-    const PW = 24;                     // half-length of a pinch point
+    const PW = 24;                     // half-length of a pinch point's one-lane bit
+    const PINCH_HALF = PW + 18;        // ...and with the build-outs either side: traffic waits at the line short of them
     const DAY_START = 7 * 60 + 40, DAY_END = 19 * 60;
     const DIRV = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
     const LEFT = { N: 'W', W: 'S', S: 'E', E: 'N' };
@@ -900,7 +903,8 @@
         'The junction is wide, empty and clearly built for turning. That is the bait.'] },
       oncoming: { code: '37', name: 'Failing to give way to oncoming vehicles', fee: 160, pts: 0, sign: 'oncoming', fact: 'any', quips: [
         'Their arrow was bigger than yours. Size matters on a pinch point.',
-        'Red arrow means you wait. Black arrow means they win.'] },
+        'Red arrow means you wait. Black arrow means they win.',
+        'You saved four seconds. They lost two, and reported both.'] },
       speed: { code: 'FPN', name: 'Exceeding the speed limit', fee: 100, pts: 3, fpn: true, sign: 'camera', fact: 'speed', quips: [
         '20 feels like walking. 25 feels like a letter from the police.',
         'The camera has no sense of humour and an excellent memory.',
@@ -1152,6 +1156,8 @@
     E('h3_5').pinch = { prio: 1 };
     E('v4_2').pinch = { prio: -1 };
     E('h5_5').pinch = { prio: -1 };
+    // Tribunal Walk narrows just after the school run turns into it: traffic coming up it has priority.
+    E('v4_1').pinch = { prio: -1 };
 
     E('h0_1').cams.push(.5);
     E('v5_2').cams.push(.45);
@@ -1162,8 +1168,6 @@
 
     for (const n of [N(2, 1), N(5, 1), N(2, 4), N(5, 4)]) { n.lights = true; n.box = true; }
     N(2, 1).phase = 0; N(5, 1).phase = 6; N(2, 4).phase = 11; N(5, 4).phase = 3;
-    // A yellow box without lights, where Tribunal Walk leaves Kerching Road (the school run turns in here).
-    N(4, 1).box = true;
 
     E('h3_1').stops.push({ d: 1, s: 200 });
     E('h3_4').stops.push({ d: -1, s: 200 });
@@ -1327,7 +1331,7 @@
       player = makeVeh('player', E('h0_5'), 1, 110);
       player.color = '#19c3b1';
       player.ind = null; player.indPending = null; player.locked = false; player.laneT = 0;
-      player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null;
+      player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null; player.pinchFined = null;
       player.stopHonk = 0;
       player.auto = null; player.tuck = 0; player.tuckF = 0;
       player.laneV = 0; player.latYaw = 0; player.brakeT = 0; player.uturn = null; player.offEdge = null; player.offPrev = 0; player.offD = 0;
@@ -1446,6 +1450,8 @@
       const r = restrFor(e, d);
       if (r && activeAt(r.times, clock) && !EXEMPT[r.type].includes(kind)) return false;
       if (r && r.type === 'access' && rand() < .7) return false;
+      // The school run's oncoming car and van have Tribunal Walk to themselves until you are through.
+      if (kind !== 'cyclist' && run && run.active && run.step === RUN_PINCH && run.data.cars && e === RUN_PATH[RUN_PINCH].e && d !== RUN_PATH[RUN_PINCH].d) return false;
       return true;
     }
 
@@ -1475,20 +1481,43 @@
       return { edge: end.edges[D], d: dOf(D), D };
     }
 
-    function pinchBlocked(v, pe, givesWay) {
-      const e = v.edge, L = e.L;
+    // Pinch points: one lane between the build-outs. Traffic waits at the give-way line, pe = L/2 - PINCH_HALF,
+    // where the build-out starts; the narrow bit runs to L/2 + PINCH_HALF, the same in either direction, so a car
+    // waiting at the line is clear of one coming out. The vehicle coming the other way already in it, if any.
+    function pinchInside(v, pe) {
+      const e = v.edge;
       for (const o of e.occ[-v.d]) {
         if (o.kind === 'cyclist' || o.stall) continue;
-        const front = o.s + o.len / 2, rear = o.s - o.len / 2;
-        const inside = front > pe && rear < L / 2 + PW;
-        if (inside) return true;
-        if (givesWay && front <= pe && pe - front < 85 && o.v > 4) return true;
+        if (o.s + o.len / 2 > pe && o.s - o.len / 2 < e.L / 2 + PINCH_HALF) return o;
+      }
+      return null;
+    }
+    function pinchBlocked(v, pe, givesWay) {
+      if (pinchInside(v, pe)) return true;
+      if (!givesWay) return false;
+      for (const o of v.edge.occ[-v.d]) {
+        if (o.kind === 'cyclist' || o.stall) continue;
+        const front = o.s + o.len / 2;
+        if (front <= pe && pe - front < 85 && o.v > 4) return true;
       }
       return false;
+    }
+    // Oncoming traffic with priority has had to brake because the player went into the narrow bit first: that is
+    // the penalty (code 37). The other driver flashes and honks; one ticket per pinch point.
+    function pinchBraked(v) {
+      const P = player;
+      if (P.pinchFined === P.edge) return;
+      P.pinchFined = P.edge;
+      v.flashLights = true; v.flashT = 1.4;
+      bubbles.push({ x: v.x, y: v.y - 14, text: 'SCREECH!', t: 1.6, color: '#fff' });
+      sfx.honk();
+      if (run.active && run.step === RUN_PINCH) run.data.braked = v;
+      issue('oncoming', null, { braked: v.kind });
     }
 
     function updateAI(v, dt) {
       const e = v.edge, L = e.L, end = endOf(e, v.d);
+      if (v.flashT > 0 && (v.flashT -= dt) <= 0) v.flashLights = false;
       if (!v.next) v.next = chooseNext(v);
       if (v.wait > 0) {
         v.wait -= dt;
@@ -1511,11 +1540,18 @@
         }
       }
       if (end.box && v.kind !== 'cyclist' && front <= L - end.nh + .5 && !exitClear(v)) room = Math.min(room, L - end.nh - front - 1);
+      let braked = false;
       if (e.pinch && v.kind !== 'cyclist') {
-        const pe = L / 2 - PW;
-        if (front <= pe + .5 && pe - front < 140 && pinchBlocked(v, pe, e.pinch.prio !== v.d)) room = Math.min(room, pe - front - 1);
+        const pe = L / 2 - PINCH_HALF;
+        if (front <= pe + .5 && pe - front < 140 && pinchBlocked(v, pe, e.pinch.prio !== v.d)) {
+          room = Math.min(room, pe - front - 1);
+          // Its right of way, and the player in the narrow bit makes it brake.
+          braked = e.pinch.prio === v.d && v.v > 12 && Math.sqrt(2 * AI_BRAKE * Math.max(0, pe - front - 1)) < v.v - 1 && pinchInside(v, pe) === player;
+        }
       }
-      let cruise = v.kind === 'cyclist' ? 46 : (e.limit / K) * v.cruise;
+      if (braked) pinchBraked(v);
+      // (A school-run set piece can set the pace, so that oncoming traffic meets you at the right moment.)
+      let cruise = v.pace != null ? v.pace : v.kind === 'cyclist' ? 46 : (e.limit / K) * v.cruise;
       // Slow for a turn in good time, to a speed that suits how tight it is.
       if (v.next && v.next.D !== headingOf(e, v.d)) { const vt = turnSpeed(curveIn(v)) * .95; cruise = Math.min(cruise, Math.sqrt(vt * vt + 2 * TURN_DEC * Math.max(0, L - end.nh - front))); }
       if (v.prev && v.s < startOf(e, v.d).nh && v.prev.h !== headingOf(e, v.d)) cruise = Math.min(cruise, turnSpeed(curveOut(v)) * .95);
@@ -1564,8 +1600,7 @@
           if (spaceFree(s.edge, s.d, s.lane, s.s0, s.len)) { s.state = 'on'; s.t = s.on * (.8 + rand() * .5); s.s = s.s0; s.alpha = 0; }
           else s.t = 1;
         } else if (s.state === 'on') {
-          // A ghost is already in the way (traffic stops for it) but stays invisible until the car playing it arrives.
-          if (!s.ghost) s.alpha = Math.min(1, s.alpha + dt * 2.5);
+          s.alpha = Math.min(1, s.alpha + dt * 2.5);
           if (s.t <= 0) { s.state = 'leaving'; s.t = 1.3; }
         } else if (s.state === 'leaving') {
           s.s += 70 * dt;
@@ -1620,7 +1655,9 @@
         gps: !tag && gps.followed && (FILTER_TYPES.includes(type) || type === 'turnBan') ? gps.lockSaid : null,
         // Caught speeding on a road the sat-nav still thinks is 30.
         satLimit: type === 'speed' && gpsLimit(player.edge) > player.edge.limit ? gpsLimit(player.edge) : null,
-        hot: hot ? hot.n : null
+        hot: hot ? hot.n : null,
+        // Made an oncoming vehicle brake at a pinch point: which kind.
+        braked: at && at.braked || null
       };
       if (tag) tag.fines++;
       fines.push(fine);
@@ -1680,6 +1717,8 @@
       const [g, lead] = gapAhead(P);
       let room = g - 3, vLead = lead && !lead.stall ? lead.v || 0 : 0;
       if (!P.next) { const line = L - end.nh - 2 - front; if (line < room) { room = line; vLead = 0; } }
+      // Something already coming through a pinch point: the car waits at the line, as it would behind a car.
+      if (e.pinch && front <= L / 2 - PINCH_HALF + .5 && pinchInside(P, L / 2 - PINCH_HALF)) { const line = L / 2 - PINCH_HALF - 1 - front; if (line < room) { room = line; vLead = 0; } }
       if (!P.auto) {
         // Corners: the car slows itself to a sensible speed for the turn, braking gently on the way in.
         let cap = Infinity;
@@ -1714,7 +1753,7 @@
         P.edge = P.next.edge; P.d = P.next.d; P.s = s1 - L;
         P.next = null; P.locked = false;
         P.laneT = P.edge.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
-        P.busTime = 0; P.busFined = false;
+        P.busTime = 0; P.busFined = false; P.pinchFined = null;
         P.ind = P.indPending; P.indPending = null;
         syncIndicators();
         checksAlong(P.edge, P.d, 0, P.s);
@@ -1893,11 +1932,7 @@
         else bubbles.push({ x: P.x, y: P.y - 18, text: 'Camera: ' + shown + ' mph ✓', t: 1.3, color: '#9be7a6' });
         runCamera(shown, shown > thr, e);
       }
-      // Pinch points.
-      if (e.pinch) {
-        const pe = L / 2 - PW;
-        if (a + half < pe && b + half >= pe && pinchBlocked(P, pe, e.pinch.prio !== d)) issue('oncoming');
-      }
+      // (Pinch points: the oncoming traffic reports you, if it has to brake. See pinchBraked.)
     }
 
     function completeErrand() {
@@ -2086,7 +2121,7 @@
     function placePlayer(id, d, s, mph = 0) {
       const P = player, e = E(id);
       Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null,
-        busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, auto: null, tuck: 0, tuckF: 0,
+        busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, pinchFined: null, auto: null, tuck: 0, tuckF: 0,
         laneV: 0, latYaw: 0, brakeT: 0, uturn: null, offEdge: null });
       P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
       const [x, y] = edgePoint(e, d, s, playerOff(e, s));
@@ -2283,9 +2318,10 @@
       // ----- Making way for emergency vehicles -----
       { id: 1, key: 'redAmbulance', group: 'emergency', kind: 'ambulance', weight: 6,
         title: 'Ambulance behind you',
-        text: 'You are first at a red light and there is an ambulance in your mirror, sirens going. Creep over the stop line to make room?',
-        yes: 'Creep over the line', no: 'Stay behind the line',
-        why: 'Creeping over a red stop line to let an ambulance through', expect: ['redLight'],
+        // (The school run opens with it: there, the question alone.)
+        text: () => (run.active ? '' : 'You are first at a red light, sirens in your mirror. ') + 'Move out of the way and cross the red light?',
+        yes: 'Cross the red light', no: 'Stay behind the line',
+        why: 'Crossing a red light to get out of an ambulance\'s way', expect: ['redLight'],
         quips: ['The paramedics thank you. The camera thanks you more.', 'Rule 219: let them pass while obeying every sign. Rule 219 has never been to this junction.', 'You moved two metres for a stranger in need. That is £50 a metre.'],
         noQuips: ['The ambulance squeezes round through the oncoming lane. The paramedic\'s look will stay with you.', 'You held the line. So, for forty seconds, did the ambulance.'],
         ctx: () => ctxRed(false), force: () => forceRed(6), window: redWindow,
@@ -2733,17 +2769,17 @@
     // ---------- The school run: a set piece every few seconds ----------
     // Monday starts at the red light where Kerching Road meets Bailiff Broadway, already late: the gates shut at
     // 08:40. The sat-nav's route to school (RUN_PATH) is lined with five set pieces a few seconds apart:
-    //   1. an ambulance behind you at the red light (event #1: creep over the line for it, or stay put);
+    //   1. an ambulance behind you at the red light: move out of the way and cross the red light? (event #1);
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
-    //   3. turning into Tribunal Walk at a second box, another school-run parent cuts in and stops in your space;
+    //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
+    //      make the car brake for you and pay for it;
     //   4. the sat-nav turns you into Clampton Grove: buses and cycles only, on a blue sign it has never heard of;
     //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
-    // place you can no longer reach are skipped, the cut-in happens at the next box junction you turn at, and the
-    // camera turns up as a mobile van on the road you are on.
+    // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
     const SCHOOL_GATES = ERRANDS[0].due;
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
-    const RUN_N = 5, RUN_BUSONLY = 3, RUN_CAMERA = 4;   // set pieces; RUN_PATH index of the buses-only and camera roads
+    const RUN_N = 5, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4;   // set pieces; RUN_PATH index of the pinch point, buses-only and camera roads
     const RUN_NAGS = [[25, '"Are we going to be late?"'], [12, '"The bell goes at twenty to!"'], [4, '"We are SO late."']];
     let run = null, noteTimer = 0, noteLen = 1;
     const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, nag: 0, shut: false });
@@ -2789,6 +2825,7 @@
         if (s.run) runRelease(s);
       }
       for (const p of evProps) if (p.run) p.dead = true;
+      for (const v of vehicles) v.pace = null;
       evNextAt = clock + EV_GAP[0];
       gps.timer = 0;
     }
@@ -2814,43 +2851,15 @@
     }
     const kidSays = text => bubbles.push({ x: player.x, y: player.y - 16, text, t: 2.6, color: '#ffd9a8' });
 
-    // Something stopped in the exit of a box junction, 22 units in, in the lane the player's car will use. A
-    // ghost is already in the way but stays invisible until the car playing it arrives.
-    function runBlocker(e, d, kind, ghost = false) {
-      const car = kind === 'car', s0 = startOf(e, d).nh + 22;
-      const b = { stall: true, temp: true, run: true, ghost, kind, edge: e, d, lane: e.main ? 1 : 0, s0, s: s0, len: car ? 22 : 26, wid: car ? 11 : 12,
-        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: car ? '#2b2f36' : '#eceae4' };
+    // A van stopped in the exit of a box junction, 22 units in, in the lane the player's car will use.
+    function runBlocker(e, d) {
+      const s0 = startOf(e, d).nh + 22;
+      const b = { stall: true, temp: true, run: true, kind: 'van', edge: e, d, lane: e.main ? 1 : 0, s0, s: s0, len: 26, wid: 12,
+        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: '#eceae4' };
       stalls.push(b);
       return b;
     }
-    function runRelease(b) { if (b.state === 'on') { b.state = 'leaving'; b.t = 1.3; b.ghost = false; } }
-
-    // A car's way through junction J: the last 26 units of road e1 (heading d1), the curve, then 22 units into
-    // road e2 (heading d2), where it stops. pathPose gives [x, y, heading] u units along it.
-    function carPath(e1, d1, e2, d2) {
-      const J = endOf(e1, d1), h1 = headingOf(e1, d1), h2 = headingOf(e2, d2);
-      const off1 = e1.main ? 8 : 8.5, off2 = e2.main ? 8 : 8.5, l1 = 26, l3 = 22;
-      const lc = curveSet(J, h1, off1, h2, off2);
-      return { e1, d1, e2, d2, J, h1, h2, off1, off2, s1: e1.L - J.nh - l1, l1, lc, l3, len: l1 + lc + l3 };
-    }
-    function pathPose(p, u) {
-      if (u < p.l1) { const [x, y] = edgePoint(p.e1, p.d1, p.s1 + u, p.off1), hv = DIRV[p.h1]; return [x, y, Math.atan2(hv[1], hv[0])]; }
-      if (u < p.l1 + p.lc) return curvePose(p.J, p.h1, p.off1, p.h2, p.off2, (u - p.l1) / p.lc);
-      const [x, y] = edgePoint(p.e2, p.d2, p.J.nh + Math.min(p.l3, u - p.l1 - p.lc), p.off2), hv = DIRV[p.h2];
-      return [x, y, Math.atan2(hv[1], hv[0])];
-    }
-    // Who cuts in: oncoming traffic turning into your road (across your bows if you are turning left; if you are
-    // turning right, the classic: you wait in the box for a gap and an oncoming car turns left into your space),
-    // or else traffic from the road opposite going straight across.
-    function cutInPath(J, h, nx) {
-      for (const [e1, h1] of [[J.edges[h], BACK[h]], [J.edges[BACK[nx.D]], nx.D]]) {
-        if (!e1 || e1 === player.edge || e1 === nx.edge) continue;
-        const d1 = dOf(h1);
-        if (e1.oneWay && e1.oneWay !== d1) continue;
-        return carPath(e1, d1, nx.edge, nx.d);
-      }
-      return null;
-    }
+    function runRelease(b) { if (b.state === 'on') { b.state = 'leaving'; b.t = 1.3; } }
 
     function updateRun(dt) {
       updateNote(dt);
@@ -2860,7 +2869,7 @@
       const pi = runIndex();
       if (run.step === 0) runAmbulance();
       else if (run.step === 1) runBox(dt, pi);
-      else if (run.step === 2) runCutIn(dt, pi);
+      else if (run.step === 2) runOncoming(dt, pi);
       else if (run.step === 3) runBusOnly(pi);
       else if (run.step === 4) runCamStep(pi);
     }
@@ -2875,8 +2884,8 @@
       }
     }
 
-    // 1. An ambulance behind you at the red light. Event #1, on a card: creep over the line for it (or pull
-    //    forward with Go) and the camera has you for the red light.
+    // 1. An ambulance behind you at the red light. Event #1, on a card: "Move out of the way and cross the red
+    //    light?" Do it (or pull forward with Go) and the camera has you for the red light.
     function runAmbulance() {
       const D = run.data;
       if (!D.ev) {
@@ -2897,51 +2906,85 @@
         if (!J.box || !P.next || P.locked || c.front < c.stop - 70 || c.front > c.e.L - J.nh + 12) return;
         if (J.lights ? lightState(J, c.e.horiz) !== 'green' : P.v < 1) return;
         D.J = J; run.st = 0;   // (the wait is timed from here)
-        D.block = runBlocker(P.next.edge, P.next.d, 'van');
+        D.block = runBlocker(P.next.edge, P.next.d);
         runNote(2, 'Van stops dead', 'Green light, and a delivery van pulls in just past the yellow box, hazards on.');
         return;
       }
       runHold(dt, D, 3.2);
     }
 
-    // 3. Turning at a box junction (into Tribunal Walk, on the route), another school-run parent cuts in ahead of
-    //    you and stops to drop off: you are left on the box. Off the route, it happens at the next box you turn at.
-    function runCutIn(dt, pi) {
-      const P = player, D = run.data;
-      if (!D.block) {
-        if (pi >= 2 || (pi < 0 && run.st > 12)) { runNext(); return; }
-        const c = here(), J = c.en, nx = P.next, boxAt = c.e.L - J.nh;
-        if (!J.box || !nx || nx.D === c.h || P.locked || P.v < 1 || c.front < boxAt - 55 || c.front > boxAt - 4) return;
-        if (J.lights && lightState(J, c.e.horiz) !== 'green') return;
-        const path = cutInPath(J, c.h, nx);
-        if (!path) return;
-        D.J = J; run.st = 0;
-        D.block = runBlocker(nx.edge, nx.d, 'car', true);
-        const [x, y, ang] = pathPose(path, 0);
-        D.car = prop({ kind: 'car', run: true, fixed: true, x, y, ang, len: 22, wid: 11, color: D.block.color, v: 60, path, u: 0 });
-        runNote(3, 'Cut up', `Another school-run parent swings into ${nx.edge.name} ahead of you and stops dead to drop off.`);
+    // 3. Let oncoming traffic through. Tribunal Walk narrows to one lane just after you turn in, and traffic coming
+    //    up it has priority: the red arrow on the sign is yours. A car and a van come up it, paced out of sight to
+    //    reach the narrowing just after you would. Wait at the give-way line and they come through (to the kids'
+    //    disgust); go first and the car has to brake for you, which is a penalty (see pinchBraked). Leave the
+    //    route before Tribunal Walk and it is skipped.
+    function runOncoming(dt, pi) {
+      const P = player, D = run.data, { e, d } = RUN_PATH[RUN_PINCH], pe = e.L / 2 - PINCH_HALF;
+      const below = startOf(e, -d).edges[BACK[headingOf(e, -d)]];   // the road beyond its far end
+      const onIt = P.edge === e && P.d === d, turning = P.locked && P.next && P.next.edge === e && P.next.d === d;
+      const release = () => { D.pacing = false; for (const c of D.cars || []) c.pace = null; };
+      if (!D.cars) {
+        if (pi === 0) return;                                   // still at the first junction
+        if (pi !== RUN_PINCH - 1) { runNext(); return; }        // gone another way
+        // Clear Tribunal Walk of other traffic (out of sight round the corner), then line up a car and a van just
+        // beyond its far end, facing you (clear of the junction there and of the pinch point beyond it). The car
+        // has to brake if it is 18 short of its line with you in the narrow bit.
+        vehicles = vehicles.filter(v => v === P || !((v.edge === e && (v.d === d ? v.s : e.L - v.s) > 60) || (v.edge === below && v.d === -d)));
+        const add = (kind, gap) => {
+          const o = makeVeh(kind, e, -d, 0);
+          let s0 = pe - 18 - gap - o.len / 2;
+          if (s0 < 0 && below) { o.edge = below; s0 += below.L; o.next = { edge: e, d: -d, D: headingOf(e, -d) }; }
+          o.s = s0; o.lane = o.laneF = laneFor(kind, o.edge);
+          o.v = 0; o.cruise = .86; o.pace = 0;
+          vehicles.push(o);
+          return o;
+        };
+        D.cars = [add('car', 118), add('van', 168)];
+        D.pacing = true;
+        rebuildOccupancy();
         return;
       }
-      // The car that cuts in drives its path; once there, the blocker it was playing appears in its place.
-      const car = D.car;
-      if (car && !car.dead) {
-        const p = car.path;
-        car.u = Math.min(p.len, car.u + Math.min(72, 12 + Math.sqrt(2 * 160 * (p.len - car.u))) * dt);
-        [car.x, car.y, car.ang] = pathPose(p, car.u);
-        if (car.u >= p.len) {
-          car.dead = true; D.block.ghost = false; D.block.alpha = 1;
-          bubbles.push({ x: car.x, y: car.y - 12, text: '"Just dropping off!"', t: 2.2, color: '#fff' });
+      const A = D.cars[0];
+      // How far the front of your car is from the give-way line.
+      const toLine = (onIt ? pe - P.s : P.edge.L - P.s + pe) - P.len / 2, nh = startOf(e, d).nh;
+      if (D.pacing) {
+        // The car keeps to a schedule: 62 a second, reaching 18 short of its line about half a second after you
+        // reach yours, while you are still in the narrow bit. You will be doing at least 60 by then, and the corner
+        // is shorter than the road it takes up; the car allows for getting up to speed. Out of sight it waits if it
+        // is early; once you are turning in it keeps coming.
+        if (A.edge !== e && A.edge !== below) release();
+        else {
+          const lag = A.v < 62 ? (62 - A.v) * (62 - A.v) / (2 * AI_ACC) : 0;
+          const left = pe - 18 - ((A.edge === e ? A.s : A.s - A.edge.L) + A.len / 2) - lag;
+          const due = 62 * ((toLine - (onIt ? Math.max(0, nh - P.s) : nh) * .4) / Math.max(P.v, 60) + .55);
+          const pace = clamp(62 + 1.5 * (left - due), onIt || turning ? 25 : 0, 85);
+          for (const c of D.cars) c.pace = pace;
+          // You have stopped (it carries on as normal) or gone into the narrow bit (it carries on, and brakes).
+          if ((pi !== RUN_PINCH - 1 && !onIt) || (onIt && (toLine < 0 || (P.v < 2 && P.s > nh)))) release();
         }
       }
-      runHold(dt, D, 4.2);
+      if ((turning || onIt) && !D.noted) {
+        D.noted = true;
+        runNote(3, 'Let oncoming traffic through', `${e.name} narrows to one lane. The red arrow on the sign is you, the black one is them: they go first.`);
+      }
+      // The back seat has views either way.
+      if (onIt && P.v < 1 && toLine < 30 && toLine > -2 && !D.braked && !D.nag && (D.still = (D.still || 0) + dt) > .8) { D.nag = true; kidSays('"Why have we stopped? Just go!"'); }
+      if (D.braked && !D.told) { D.told = true; kidSays('"They had right of way, you know."'); }
+      // A driver you waited for says thanks on the way out of the narrow bit.
+      if (!D.braked && !D.thanked && onIt && toLine > -2 && P.v < 8 && A.edge === e && A.s - A.len / 2 > e.L / 2 + PINCH_HALF) {
+        D.thanked = true;
+        bubbles.push({ x: A.x, y: A.y - 14, text: '"Cheers!"', t: 1.8, color: '#9be7a6' });
+      }
+      // Over once you are out of the narrow bit (or off Tribunal Walk).
+      if ((onIt && P.s - P.len / 2 > e.L / 2 + PINCH_HALF) || (pi !== RUN_PINCH && pi !== RUN_PINCH - 1) || run.st > 40) { release(); runNext(); }
     }
 
     // The blocker stays until you have been stuck on the box long enough for the camera, or have waited it out
     // before the box, then drives off. The set piece is over once it has gone and you are off the box.
     function runHold(dt, D, wait) {
-      const P = player, b = D.block, inBox = boxNodeOf() === D.J, ready = !D.car || D.car.dead;
+      const P = player, b = D.block, inBox = boxNodeOf() === D.J;
       if (inBox && P.v < 1) D.stuck = (D.stuck || 0) + dt;
-      if (ready && b.state === 'on' && ((D.stuck || 0) > 1.3 || (!inBox && run.st > wait) || run.st > 10)) runRelease(b);
+      if (b.state === 'on' && ((D.stuck || 0) > 1.3 || (!inBox && run.st > wait) || run.st > 10)) runRelease(b);
       if (run.st > 16) { runRelease(b); runNext(); }
       else if ((b.state === 'off' || !stalls.includes(b)) && !inBox) runNext();
     }
@@ -3415,8 +3458,8 @@
             // Give-way lines on the side that must wait.
             ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
             ctx.beginPath();
-            if (e.pinch.prio > 0) { ctx.moveTo(m + PW + 2, 0); ctx.lineTo(m + PW + 2, e.hw); }
-            else { ctx.moveTo(m - PW - 2, 0); ctx.lineTo(m - PW - 2, -e.hw); }
+            if (e.pinch.prio > 0) { ctx.moveTo(m + PINCH_HALF + 2, 0); ctx.lineTo(m + PINCH_HALF + 2, e.hw); }
+            else { ctx.moveTo(m - PINCH_HALF - 2, 0); ctx.lineTo(m - PINCH_HALF - 2, -e.hw); }
             ctx.stroke(); ctx.setLineDash([]);
           }
           // Bus stops.
@@ -3480,7 +3523,7 @@
             if (r.type !== 'access') drawCamera(...edgePoint(e, d, st.nh + 10, e.hw + 4));
           }
           if (e.pinch) {
-            const [x, y] = edgePoint(e, d, L / 2 - PW - 34, e.hw + 9);
+            const [x, y] = edgePoint(e, d, L / 2 - PINCH_HALF - 26, e.hw + 9);
             drawSign(e.pinch.prio === d ? 'priority' : 'oncoming', x, y, 14);
           }
           for (const f of e.cams) {
@@ -3965,8 +4008,8 @@
       pass('#fff', nearE, (e, L, na, nb, hw) => {
         if (!e.pinch) return;
         const m = L / 2;
-        if (e.pinch.prio > 0) for (let y = 0; y < hw; y += 6) gRect(e, m + PW + 1, y, m + PW + 3, y + 3, BATCH);
-        else for (let y = 0; y > -hw; y -= 6) gRect(e, m - PW - 3, y - 3, m - PW - 1, y, BATCH);
+        if (e.pinch.prio > 0) for (let y = 0; y < hw; y += 6) gRect(e, m + PINCH_HALF + 1, y, m + PINCH_HALF + 3, y + 3, BATCH);
+        else for (let y = 0; y > -hw; y -= 6) gRect(e, m - PINCH_HALF - 3, y - 3, m - PINCH_HALF - 1, y, BATCH);
       });
       // Yellow paint: school-street zig-zags and bus stop boxes.
       if (!lite) pass('#f5c518', nearE, (e, L, na, nb, hw, r) => {
@@ -4478,7 +4521,7 @@
                 if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], rk), x, y);
               }
             }
-            if (e.pinch) sign(e.pinch.prio === d ? 'priority' : 'oncoming', L / 2 - PW - 34, e.hw + 9, 15, 9);
+            if (e.pinch) sign(e.pinch.prio === d ? 'priority' : 'oncoming', L / 2 - PINCH_HALF - 26, e.hw + 9, 15, 9);
             for (const f of e.cams) {
               const [x, y] = edgePoint(e, d, d > 0 ? f * L : L - f * L, e.hw + 4);
               const rk = hotRank(e, 'speed');
@@ -5352,6 +5395,10 @@
         const why = document.createElement('div'); why.className = 't-why';
         why.textContent = `The sat-nav said ${fine.satLimit}. This road went ${player.edge.limit} mph after its map was made; the signs say so.`;
         parts.push(why);
+      } else if (fine.braked) {
+        const why = document.createElement('div'); why.className = 't-why';
+        why.textContent = `The oncoming ${fine.braked === 'van' ? 'van' : fine.braked === 'bus' ? 'bus' : 'car'} had to brake for you. The big black arrow on the sign was theirs.`;
+        parts.push(why);
       }
       const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
       const small = document.createElement('div'); small.className = 't-small';
@@ -5412,7 +5459,7 @@
         ['pedZone', 'Pedestrian zone', 'A white sign with an empty red ring: no vehicles at all, however wide and empty the street looks. Cycles are let off.', 'pedZone'],
         ['noEntry', 'No entry', 'One-way streets. The arrows on the road point the legal way.', 'noEntry'],
         ['noRight', 'Banned turn', 'Some junctions ban a turn. The sign is on your side of the road, just before the junction.', 'turnBan'],
-        ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: wait for oncoming traffic. A blue square means you have priority.', 'oncoming'],
+        ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: let oncoming traffic through. If an oncoming car has to brake because you went first, that is a penalty. A blue square means you have priority.', 'oncoming'],
         ['limit20', '20 mph (and one 30)', 'The limit is on the round sign where each road starts. Cameras flash at 10% over it, as the speedometer shows it: above 22 in a 20, above 33 in a 30. A camera sign stands before each fixed camera; the mobile camera van that moves around during the day has none.', 'speed'],
         ['redLight', 'Red lights', 'Cross the stop line on red and the camera flashes. Amber is fine.', 'redLight'],
         ['asl', 'Advanced stop line (cycle box)', 'On red, stop at the first white line. The green box beyond it is for cycles, even when an ambulance would like you in it.', 'asl'],
@@ -5766,7 +5813,7 @@
       get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, goalDist: guide.goalDist, bar: guide.bar } : null; },
       indicate, guideAction, placePlayer,
       // The school run.
-      get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex() } : null; },
+      get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
