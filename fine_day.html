@@ -431,6 +431,7 @@
     }
 
     .btn.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+    .btn[hidden], [hidden] { display: none !important; }
     /* Start screen: links into the Rulebook for anyone who wants more. */
     .more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 2px; margin: 12px 0 0 !important; font-size: 13.5px !important; }
     .linkbtn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--accent); font-size: 14px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -1514,7 +1515,7 @@
       rand = mulberry((Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff);
       vehicles = []; stalls = []; bubbles = [];
       clock = DAY_START; lightClock = 0; vid = 0;
-      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START; carParkOutcome = null;
+      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START; carParkOutcome = null; appTrapStep = 0;
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
       run = newRun();
       input.gas = input.brake = false;
@@ -2276,6 +2277,7 @@
       $('phoneSignal').innerHTML = '📶 <b style="color:#ffd23f">1 bar (GPRS)</b> Connecting…';
       setTimeout(() => {
         if (state !== 'carpark_app') return;
+        appTrapStep = 2;
         $('phoneSignal').innerHTML = '📶 <b style="color:#ff6b6b">No Service</b>';
         $('appSpinner').hidden = true;
         $('appError').hidden = false;
@@ -2297,7 +2299,7 @@
     }
 
     function finishAppTrap() {
-      if (state !== 'carpark_app') return;
+      if (state !== 'carpark_app' || appTrapStep !== 2) return;
       $('carParkAppOverlay').hidden = true;
       state = 'play';
       errandIx = ERRANDS.length;
@@ -6128,8 +6130,8 @@
       }
       if (!$('carParkAppOverlay').hidden) {
         if (!e.repeat) {
-          if (!$('appRetryBtn').hidden && (k === '1' || k === ' ' || k === 'Enter')) { retryAppSignal(); e.preventDefault(); return; }
-          if (!$('appContinueBtn').hidden && (k === '1' || k === '2' || k === ' ' || k === 'Enter')) { finishAppTrap(); e.preventDefault(); return; }
+          if (appTrapStep === 0 && (k === '1' || k === ' ' || k === 'Enter')) { retryAppSignal(); e.preventDefault(); return; }
+          if (appTrapStep === 2 && (k === '1' || k === '2' || k === ' ' || k === 'Enter')) { finishAppTrap(); e.preventDefault(); return; }
         }
         return;
       }
@@ -6205,7 +6207,7 @@
       // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
-      openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; },
+      openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
     };
