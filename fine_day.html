@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1c2230">
-  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Follow the sat-nav to a car park near a coffee shop to meet a friend, dodging London's yellow boxes, bus lanes, bus gates, traffic filters, 20 mph cameras, and the car park's 5-minute ticket rule.">
+  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Follow the sat-nav to a car park near a coffee shop to meet a friend, dodging London's yellow boxes, bus lanes, bus gates, traffic filters, 20 mph cameras, and the car park trap.">
   <title>A Fine Day — Side Quest</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -470,6 +470,147 @@
     .fine-log li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
     .fine-log li b { color: #ff9da2; white-space: nowrap; }
 
+    /* Parking sign inside car park panel */
+    .parking-sign {
+      margin: 10px 0;
+      border: 2px solid #fff;
+      border-radius: 10px;
+      background: #1d3354;
+      color: #fff;
+      overflow: hidden;
+      text-align: left;
+    }
+    .ps-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: #134280;
+      border-bottom: 2px solid #fff;
+    }
+    .ps-p {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      color: #134280;
+      font: 900 24px/1 ui-sans-serif, system-ui, sans-serif;
+      border-radius: 4px;
+    }
+    .ps-title b {
+      display: block;
+      font: 900 15px/1.1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .04em;
+    }
+    .ps-title span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffd23f;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .ps-body {
+      padding: 10px 12px;
+      display: grid;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+    .ps-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ps-row b {
+      color: #ffd23f;
+      font-weight: 800;
+    }
+    .ps-warning {
+      margin: 6px 0 0 !important;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, .15);
+      color: #ff9da2 !important;
+      font-size: 11px !important;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Smartphone screen simulation */
+    .phone-box {
+      margin: 10px 0 6px;
+      border: 2px solid #4a5060;
+      border-radius: 14px;
+      background: #11141c;
+      color: #e0e4ee;
+      overflow: hidden;
+      text-align: left;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    }
+    .phone-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      background: #1c202a;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      font-size: 11px;
+      font-weight: 750;
+      color: var(--muted);
+    }
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .phone-content {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      text-align: center;
+    }
+    .phone-content p {
+      margin: 0 !important;
+      font-size: 13px !important;
+      line-height: 1.35;
+    }
+    .app-error {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 75, 80, .15);
+      border: 1px solid rgba(255, 75, 80, .35);
+      color: #ff8a8f !important;
+      font-size: 12px !important;
+      text-align: left;
+    }
+    .grace-counter {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .05);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .grace-counter b {
+      color: #ffd23f;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      margin-left: 4px;
+    }
+    .grace-counter.expired b {
+      color: #ff5a5f;
+    }
+    .app-spinner {
+      width: 24px;
+      height: 24px;
+      margin: 2px auto;
+      border: 3px solid rgba(255, 255, 255, .15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* Phones in portrait. */
@@ -714,7 +855,7 @@
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>Coffee shop car park</h3>
-        <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you pull into the car park, watch out for the 5-minute ANPR grace period: if you help your friend to the venue before buying a ticket, it takes over 5 minutes and the car park fines you.</p>
+        <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, look out for the signs: private ANPR car parks enforce a strict 5-minute payment rule.</p>
         <h3>The sat-nav</h3>
         <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the coffee shop's car park, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the trip. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
@@ -752,13 +893,50 @@
 
     <div class="overlay" id="carParkOverlay" hidden>
       <div class="panel" role="dialog" aria-labelledby="cpTitle">
-        <span class="tag">Coffee shop car park · ANPR</span>
+        <span class="tag">Coffee shop car park · Bay 4</span>
         <h2 id="cpTitle">Help friend get to venue?</h2>
-        <p>You've pulled into the car park near the coffee shop. Your friend needs a hand getting to the venue first, and you haven't bought a parking ticket yet.</p>
-        <p class="fine-print">The sign by the entrance mentions a 5-minute grace period.</p>
+        <p>You've turned into the car park and parked in bay 4. Your friend asks for a hand getting to the coffee shop venue.</p>
         <div class="actions">
           <button class="btn" id="cpYesBtn" type="button">Yes — help friend <kbd>1</kbd></button>
-          <button class="btn secondary" id="cpNoBtn" type="button">No — buy a ticket first <kbd>2</kbd></button>
+          <button class="btn secondary" id="cpNoBtn" type="button">Don't help <kbd>2</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="carParkAppOverlay" hidden>
+      <div class="panel cp-app-panel" role="dialog" aria-labelledby="appTitle">
+        <span class="tag">Coffee shop car park · Pay by App</span>
+        <h2 id="appTitle">Pay for parking</h2>
+        
+        <div class="parking-sign" aria-label="Parking payment instructions sign">
+          <div class="ps-header">
+            <span class="ps-p">P</span>
+            <div class="ps-title"><b>PARKKERCHING</b><span>Pay by app only</span></div>
+          </div>
+          <div class="ps-body">
+            <div class="ps-row"><span>Location code:</span> <b>4021</b></div>
+            <div class="ps-row"><span>Tariff:</span> <b>£4.50 / hr + 50p fee</b></div>
+            <div class="ps-row"><span>Payment:</span> <b>Download ParkKerching App</b></div>
+            <p class="ps-warning">⚠️ Strict 5-minute ANPR grace period. Unregistered vehicles will be issued a £100 Parking Charge Notice.</p>
+          </div>
+        </div>
+
+        <div class="phone-box" id="phoneBox">
+          <div class="phone-status">
+            <span id="phoneClock">08:42</span>
+            <span class="signal-badge" id="phoneSignal">📶 Searching… <b style="color:#ff6b6b">No Service</b></span>
+          </div>
+          <div class="phone-content" id="phoneContent">
+            <div class="app-spinner" id="appSpinner"></div>
+            <p id="appStatus">Connecting to ParkKerching payment network…</p>
+            <p class="app-error" id="appError" hidden>⚠️ Connection failed: No internet connection. In London, car parks are mobile dead zones.</p>
+            <div class="grace-counter" id="graceCounter">Grace period remaining: <b id="graceTimer">04:58</b></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="appRetryBtn" type="button">Hold phone in air for signal <kbd>1</kbd></button>
+          <button class="btn secondary" id="appContinueBtn" type="button" hidden>Continue to coffee <kbd>Space</kbd></button>
         </div>
       </div>
     </div>
@@ -823,7 +1001,9 @@
       { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'A new start to the school run: the ambulance card asks "Move out of the way and cross the red light?"; then the yellow box; then "Let oncoming traffic through": Tribunal Walk now narrows to one lane just after you turn in, and a car and a van come up it timed to meet you at the narrowing, so going first makes the car brake and costs a code 37 penalty; then the buses-and-cycles-only road (the 20 mph camera still follows). This replaces the parent who cut in at a box junction, and that box. At every pinch point you are now fined only when oncoming traffic with priority has to brake for you, the give-way line is where the build-out starts, and your car waits at the line if something is already coming through.',
         prompt: 'Update the start of london driving to be "ambulance behind you; move out of the way and cross the red light?" then have yellow box; then have "let oncoming traffic through" and be fined for making the oncoming car brake ahead; thrn go through a road for only bus and cyclists (blue sign).' },
       { date: '2026-11-30', model: 'Gemini 4 Neon', change: 'Simplified the game into a single sat-nav drive to a car park near a coffee shop to meet a friend, with no countdown timer, due times, or lateness tracking. On pulling into the car park, a prompt asks "Help friend get to venue?": choosing yes takes over 5 minutes and triggers an ANPR car park fine for not having a ticket; buying a ticket first avoids the fine.',
-        prompt: 'change the london drivign game to simply go to a car park for a coffe witha friend. when getting into the car park; have quesiton "help friend get to venue?" then if so it\'s over 5 min and the car park fines them for not having a tickt. no time countdown/lateness of the game needed; just using the satnav to get to the coffee shop\'s nearby carpark.' }
+        prompt: 'change the london drivign game to simply go to a car park for a coffe witha friend. when getting into the car park; have quesiton "help friend get to venue?" then if so it\'s over 5 min and the car park fines them for not having a tickt. no time countdown/lateness of the game needed; just using the satnav to get to the coffee shop\'s nearby carpark.' },
+      { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: 'The car park trap: the car now turns off Surplus Street into the car park lot and drives into a parking spot in front of the coffee shop and parking sign. Replaced the "buy a ticket first" reveal with "Don\'t help". If the player chooses not to help, they are prompted to pay via the app as shown on the parking sign, but have no mobile signal—causing the 5-minute grace period to expire and the ANPR camera to fine them anyway, dooming the player in all outcomes.',
+        prompt: 'for the london dirivng game; have the car turn into a car park and get to a parking spot. dont reveal "need to pay ticket first"; that\'s the trap! have option: "don\'t help". ensure there\'s a parking sign with how to pay for app; but then you have no signal; and then you get a fine. doom the player to never get out of this one.' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -938,8 +1118,10 @@
         'You were loading a phone call. That is not loading.'] },
       carPark: { code: 'ANPR', name: 'Car park: no valid ticket within 5-minute grace period', fee: 100, pts: 0, sign: 'carPark', fact: 'any', small: '£60 if paid within 14 days · £170 after debt recovery', quips: [
         'You helped your friend to the coffee shop. It took 6 minutes. The ANPR camera counted every second.',
-        'Over 5 minutes without a ticket. Kindness is not a valid payment method.',
-        'The coffee cost £4.20. The 6-minute walk to the venue cost £100.'] }
+        'Over 5 minutes trying to pay. You held your phone in the air for signal; the ANPR camera had 5G.',
+        'The sign said "Pay by App". Your phone said "No Service". The camera said "£100".',
+        'Kindness or no signal — either way, London car parks never let anyone leave without a fine.',
+        'The coffee cost £4.20. The car park cost £100.'] }
     };
 
     const FACTS = [
@@ -1347,8 +1529,13 @@
       player.stopHonk = 0;
       player.auto = null; player.tuck = 0; player.tuckF = 0;
       player.laneV = 0; player.latYaw = 0; player.brakeT = 0; player.uturn = null; player.offEdge = null; player.offPrev = 0; player.offD = 0;
+      player.parking = null; player.parked = false;
       camSnap = true;
       vehicles.push(player);
+
+      // Parked vehicles in the coffee shop car park
+      stalls.push({ kind: 'car', color: '#b8423f', len: 24, wid: 11, x: 1445, y: 1180, ang: Math.PI / 2, state: 'parked', isBay: true });
+      stalls.push({ kind: 'van', color: '#6c8fb7', len: 26, wid: 12, x: 1550, y: 1180, ang: Math.PI / 2, state: 'parked', isBay: true });
 
       // Buses on their loops.
       const busPlan = [['A', false], ['A', false], ['A', true], ['A', true], ['B', false], ['B', true]];
@@ -1419,7 +1606,7 @@
     function rebuildOccupancy() {
       for (const e of edgeList) { e.occ['1'].length = 0; e.occ['-1'].length = 0; }
       for (const v of vehicles) v.edge.occ[v.d].push(v);
-      for (const s of stalls) if (s.state !== 'off') s.edge.occ[s.d].push(s);
+      for (const s of stalls) if (s.state !== 'off' && s.edge) s.edge.occ[s.d].push(s);
     }
 
     const laneOn = (v, e) => v.kind === 'player' ? (e.main ? 1 : 0) : laneFor(v.kind, e);
@@ -1607,6 +1794,7 @@
     function updateStalls(dt) {
       stalls = stalls.filter(s => !(s.temp && s.state === 'off'));
       for (const s of stalls) {
+        if (s.isBay) continue;
         s.t -= dt;
         if (s.state === 'off' && s.t <= 0) {
           if (spaceFree(s.edge, s.d, s.lane, s.s0, s.len)) { s.state = 'on'; s.t = s.on * (.8 + rand() * .5); s.s = s.s0; s.alpha = 0; }
@@ -1692,6 +1880,24 @@
       const e = P.edge, L = e.L, end = endOf(e, P.d), start = startOf(e, P.d), h = headingOf(e, P.d);
 
       if (pendingEnd && errandIx >= ERRANDS.length) { P.v = 0; return; }
+      if (P.parking) {
+        P.parking.t += dt;
+        const u = clamp(P.parking.t / P.parking.dur, 0, 1);
+        P.v = Math.max(0, 24 * (1 - u));
+        if (P.parking.t >= P.parking.dur) {
+          P.parking = null;
+          P.parked = true;
+          P.ind = null;
+          syncIndicators();
+          P.v = 0;
+          P.x = 1495; P.y = 1180; P.ang = Math.PI / 2;
+          sfx.done();
+          bubbles.push({ x: P.x, y: P.y - 18, text: 'Parked in Bay 4 ✓', t: 1.8, color: '#7cf08c' });
+          completeErrand();
+        }
+        return;
+      }
+      if (P.parked) { P.v = 0; return; }
       if (P.auto && P.auto.edge && P.auto.edge !== e) P.auto = null;
       if (P.auto) {
         // An event is driving for a moment (creeping over a line, pulling in, braking for amber).
@@ -1792,13 +1998,17 @@
       } else if (!boxNode) { P.boxTime = 0; P.boxFinedNode = null; }
       else P.boxTime = 0;
 
-      // Errand marker.
+      // Errand marker (Coffee shop car park on Surplus Street).
       const job = ERRANDS[errandIx];
-      if (job && ce.id === job.edge) {
+      if (job && ce.id === job.edge && !P.parking && !P.parked) {
         const sa = P.d > 0 ? P.s : ce.L - P.s;
-        if (Math.abs(sa - job.at * ce.L) < 30 && P.v < 3) {
-          errandHold += dt;
-          if (errandHold > 1) completeErrand();
+        if (Math.abs(sa - job.at * ce.L) < 35) {
+          if (P.ind === (P.d < 0 ? 'L' : 'R')) {
+            startParking();
+          } else if (P.v < 4) {
+            errandHold += dt;
+            if (errandHold > .5) startParking();
+          } else errandHold = 0;
         } else errandHold = 0;
       } else errandHold = 0;
 
@@ -1948,6 +2158,57 @@
       // (Pinch points: the oncoming traffic reports you, if it has to brake. See pinchBraked.)
     }
 
+    function canTurnIntoCarPark(side) {
+      const P = player;
+      if (!P || P.edge.id !== 'h4_3') return false;
+      const wantSide = P.d < 0 ? 'L' : 'R';
+      if (side !== wantSide) return false;
+      const sa = P.d > 0 ? P.s : P.edge.L - P.s;
+      return Math.abs(sa - 150) < 65;
+    }
+
+    function startParking() {
+      const P = player;
+      if (!P || P.parking || P.parked || state !== 'play') return;
+      P.parking = {
+        t: 0,
+        dur: 3.2,
+        startX: P.x,
+        startY: P.y,
+        startAng: P.ang,
+        d: P.d
+      };
+      P.auto = null;
+      P.v = 24;
+      P.ind = P.d < 0 ? 'L' : 'R';
+      syncIndicators();
+      sfx.tick();
+      showBanner('Coffee shop car park', 'Turning into car park and finding a spot…', 2.8);
+      announce('Turning into car park and finding a parking spot.');
+    }
+
+    function parkingPose() {
+      const pk = player.parking;
+      if (!pk) return [player.x, player.y, player.ang];
+      const u = clamp(pk.t / pk.dur, 0, 1);
+      const k = u * u * (3 - 2 * u);
+
+      const p0 = [pk.startX, pk.startY];
+      const p1 = pk.d < 0 ? [pk.startX - 35, pk.startY] : [pk.startX + 35, pk.startY];
+      const p2 = [1495, 1125];
+      const p3 = [1495, 1180];
+
+      const mt = 1 - k;
+      const x = mt * mt * mt * p0[0] + 3 * mt * mt * k * p1[0] + 3 * mt * k * k * p2[0] + k * k * k * p3[0];
+      const y = mt * mt * mt * p0[1] + 3 * mt * mt * k * p1[1] + 3 * mt * k * k * p2[1] + k * k * k * p3[1];
+
+      const dx = 3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * k * (p2[0] - p1[0]) + 3 * k * k * (p3[0] - p2[0]);
+      const dy = 3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * k * (p2[1] - p1[1]) + 3 * k * k * (p3[1] - p2[1]);
+
+      const ang = Math.atan2(dy, dx);
+      return [x, y, ang];
+    }
+
     function completeErrand() {
       openCarParkPrompt();
     }
@@ -1960,30 +2221,89 @@
       if (ev) cleanupEvent();
       input.gas = input.brake = false;
       player.v = 0;
+      player.parked = true;
       state = 'carpark';
       sfx.done();
       $('carParkOverlay').hidden = false;
       $('cpYesBtn').focus({ preventScroll: true });
-      announce('You have arrived at the coffee shop car park. Help friend get to venue? Press 1 for yes, or 2 to buy a ticket first.');
+      announce('You have parked in bay 4. Help friend get to venue? Press 1 for yes, or 2 for don\'t help.');
     }
 
     function chooseCarPark(helpFriend) {
       if (state !== 'carpark') return;
       $('carParkOverlay').hidden = true;
+      if (helpFriend) {
+        state = 'play';
+        errandIx = ERRANDS.length;
+        errandLog.push({ title: ERRANDS[0].title, at: clock });
+        carParkOutcome = 'helped';
+        clock += 6;
+        issue('carPark');
+        showBanner('Over 5 minutes — no ticket', 'Helping your friend to the coffee shop took 6 minutes. The car park ANPR camera fined you £100 for having no ticket within the 5-minute grace period.', 3.6);
+        pendingEnd = { reason: 'done', t: 2.2 };
+        updateHud(true);
+      } else {
+        openAppPaymentTrap();
+      }
+    }
+
+    let appTrapStep = 0;
+    function openAppPaymentTrap() {
+      state = 'carpark_app';
+      $('carParkOverlay').hidden = true;
+      $('carParkAppOverlay').hidden = false;
+      $('phoneClock').textContent = fmt(clock);
+      $('phoneSignal').innerHTML = '📶 Searching… <b style="color:#ff6b6b">No Service</b>';
+      $('appStatus').textContent = 'Connecting to ParkKerching payment network…';
+      $('appError').hidden = true;
+      $('appSpinner').hidden = false;
+      $('graceTimer').textContent = '04:58';
+      $('graceCounter').classList.remove('expired');
+      $('appRetryBtn').hidden = false;
+      $('appRetryBtn').textContent = 'Hold phone in air for signal (1)';
+      $('appRetryBtn').disabled = false;
+      $('appContinueBtn').hidden = true;
+      $('appRetryBtn').focus({ preventScroll: true });
+      appTrapStep = 0;
+      announce('Pay for parking. Parking sign says: ParkKerching pay by app only. No service on phone.');
+    }
+
+    function retryAppSignal() {
+      if (state !== 'carpark_app' || appTrapStep !== 0) return;
+      appTrapStep = 1;
+      $('appRetryBtn').disabled = true;
+      $('appStatus').textContent = 'Searching for cellular signal… walking around bay 4…';
+      $('phoneSignal').innerHTML = '📶 <b style="color:#ffd23f">1 bar (GPRS)</b> Connecting…';
+      setTimeout(() => {
+        if (state !== 'carpark_app') return;
+        $('phoneSignal').innerHTML = '📶 <b style="color:#ff6b6b">No Service</b>';
+        $('appSpinner').hidden = true;
+        $('appError').hidden = false;
+        $('appError').innerHTML = '⚠️ Connection failed: Server timed out. In London, private car parks are mobile dead zones.';
+        clock += 5;
+        $('phoneClock').textContent = fmt(clock);
+        $('graceTimer').textContent = '00:00 — EXPIRED!';
+        $('graceCounter').classList.add('expired');
+        flash = 1;
+        shake = .8;
+        sfx.honk();
+        $('appStatus').innerHTML = '<b style="color:#ff6b6b">📸 FLASH! The ANPR camera recorded your plate.</b><br>The 5-minute grace period expired while waiting for mobile signal.<br><b>Fine issued: £100 Parking Charge Notice.</b>';
+        issue('carPark');
+        $('appRetryBtn').hidden = true;
+        $('appContinueBtn').hidden = false;
+        $('appContinueBtn').focus({ preventScroll: true });
+        announce('Connection failed. 5-minute grace period expired. FLASH! The ANPR camera fined you 100 pounds for having no ticket.');
+      }, 1200);
+    }
+
+    function finishAppTrap() {
+      if (state !== 'carpark_app') return;
+      $('carParkAppOverlay').hidden = true;
       state = 'play';
       errandIx = ERRANDS.length;
       errandLog.push({ title: ERRANDS[0].title, at: clock });
-      carParkOutcome = helpFriend ? 'helped' : 'ticket';
-      if (helpFriend) {
-        clock += 6;
-        issue('carPark');
-        showBanner('Over 5 minutes — no ticket', 'Helping your friend to the coffee shop took 6 minutes. The car park fined you for not having a ticket.', 3.4);
-        pendingEnd = { reason: 'done', t: 2.2 };
-      } else {
-        clock += 2;
-        showBanner('Ticket bought in time', 'You bought a parking ticket first. No car park fine — enjoy your coffee.', 2.6);
-        pendingEnd = { reason: 'done', t: 1.6 };
-      }
+      carParkOutcome = 'no_signal';
+      pendingEnd = { reason: 'done', t: 1.0 };
       updateHud(true);
     }
 
@@ -2026,6 +2346,10 @@
     function indicate(side, fromCard) {
       if (state !== 'play') return;
       const P = player;
+      if (canTurnIntoCarPark(side)) {
+        startParking();
+        return;
+      }
       const slot = P.locked ? 'indPending' : 'ind';
       P[slot] = P[slot] === side ? null : side;
       // Already in the junction: say so, rather than quietly turning at the next one.
@@ -3157,6 +3481,8 @@
     // ---------- Poses ----------
     function poseOf(v) {
       const e = v.edge, isP = v === player;
+      if (isP && player.parking) return parkingPose();
+      if (isP && player.parked) return [1495, 1180, Math.PI / 2];
       const f = turnOf(v);
       let pose;
       if (f >= 0) pose = curveAt(f);
@@ -3174,14 +3500,16 @@
     function updateCamYaw(dt) {
       const P = player;
       let target = P.ang;
-      if (!P.uturn) {
+      if (P.parking || P.parked) {
+        target = P.ang;
+      } else if (!P.uturn) {
         const a = playerAhead(clamp(8 + P.v * .4, 8, 32));
         target = Math.atan2(a[1] - P.y, a[0] - P.x) + P.latYaw * .5;
       }
       if (camSnap) { camYaw = target; camSnap = false; return; }
       let dA = target - camYaw;
       dA -= Math.round(dA / (2 * Math.PI)) * 2 * Math.PI;
-      camYaw += dA * (1 - Math.exp(-dt / .14));
+      camYaw += dA * (1 - Math.exp(-dt / (P.parking ? .18 : .14)));
       camYaw -= Math.round(camYaw / (2 * Math.PI)) * 2 * Math.PI;
     }
 
@@ -3211,7 +3539,8 @@
           } else if (sp) {
             const colors = { home: '#5b6f8f', school: '#b97a4a', carpark: '#6e4c36', office: '#4d5a6d', depot: '#7b6d55', dentist: '#7fa6b8', shop: '#5f6670', hall: '#8b7a62' };
             if (sp.kind === 'carpark') {
-              b.items.push({ t: 'lot', x: ix0, y: iy0, w: ix1 - ix0, h: (iy1 - iy0) * .52 });
+              b.items.push({ t: 'entrance', x: 1485, y: y0, w: 70, h: iy0 - y0 + 6 });
+              b.items.push({ t: 'lot', x: ix0, y: iy0, w: ix1 - ix0, h: (iy1 - iy0) * .52, carpark: true });
               b.items.push({ t: 'rect', x: ix0, y: iy0 + (iy1 - iy0) * .56, w: ix1 - ix0, h: (iy1 - iy0) * .44, c: colors.carpark });
             } else if (sp.kind === 'shop' || sp.kind === 'depot') {
               b.items.push({ t: 'rect', x: ix0, y: iy0, w: ix1 - ix0, h: (iy1 - iy0) * .45, c: colors[sp.kind] });
@@ -3299,10 +3628,27 @@
           } else if (it.t === 'path') {
             ctx.strokeStyle = '#d8cfae'; ctx.lineWidth = 6;
             ctx.beginPath(); ctx.moveTo(it.x0, it.y0); ctx.lineTo(it.x1, it.y1); ctx.stroke();
+          } else if (it.t === 'entrance') {
+            ctx.fillStyle = '#373a42'; ctx.fillRect(it.x, it.y, it.w, it.h);
           } else if (it.t === 'lot') {
             ctx.fillStyle = '#4a4e57'; ctx.fillRect(it.x, it.y, it.w, it.h);
-            ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
-            for (let x = it.x + 6; x < it.x + it.w - 6; x += 14) { ctx.beginPath(); ctx.moveTo(x, it.y + 6); ctx.lineTo(x, it.y + 24); ctx.stroke(); }
+            if (it.carpark) {
+              ctx.fillStyle = '#373a42'; ctx.fillRect(1480, it.y, 70, it.h);
+              ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2;
+              for (let y = it.y + 10; y < it.y + it.h - 15; y += 26) {
+                ctx.strokeRect(it.x + 8, y, 68, 22);
+                ctx.strokeRect(it.x + it.w - 76, y, 68, 22);
+              }
+              // Bay 4 highlight
+              ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
+              ctx.strokeRect(1482, 1162, 28, 40);
+              ctx.fillStyle = '#ffd23f'; ctx.font = '800 8.5px ui-sans-serif, system-ui, sans-serif';
+              ctx.fillText('BAY 4', 1496, 1184);
+              ctx.fillStyle = '#1d5fb4'; ctx.fillRect(1472, 1162, 6, 6);
+            } else {
+              ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
+              for (let x = it.x + 6; x < it.x + it.w - 6; x += 14) { ctx.beginPath(); ctx.moveTo(x, it.y + 6); ctx.lineTo(x, it.y + 24); ctx.stroke(); }
+            }
           } else if (it.t === 'court') {
             ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
             ctx.strokeRect(it.x, it.y, it.w, it.h);
@@ -3714,6 +4060,7 @@
     }
 
     function stallPose(s) {
+      if (s.isBay) return [s.x, s.y, s.ang];
       const off = s.edge.main ? (s.lane === 0 ? 24 : 8) : 8.5;
       const [x, y] = edgePoint(s.edge, s.d, s.s, off);
       const hv = DIRV[headingOf(s.edge, s.d)];
@@ -3828,8 +4175,11 @@
           continue;
         }
         const ins = 13;
-        const x0 = Math.max(b.x0, -320) + ins, x1 = Math.min(b.x1, WORLD_W + 320) - ins;
-        const y0 = Math.max(b.y0, -320) + ins, y1 = Math.min(b.y1, WORLD_H + 320) - ins;
+        let x0 = Math.max(b.x0, -320) + ins, x1 = Math.min(b.x1, WORLD_W + 320) - ins;
+        let y0 = Math.max(b.y0, -320) + ins, y1 = Math.min(b.y1, WORLD_H + 320) - ins;
+        if (sp && sp.kind === 'carpark') {
+          y0 = y0 + (y1 - y0) * .52;
+        }
         occluders.push({ x0, y0, x1, y1 });
         const spec = sp && special[sp.kind];
         const h = spec ? spec[1] : 40 + Math.floor(rnd() * 5) * 7;
@@ -3844,7 +4194,7 @@
               x0: ax + (bx2 - ax) * t0, y0: ay + (by2 - ay) * t0, x1: ax + (bx2 - ax) * t1, y1: ay + (by2 - ay) * t1,
               nx, ny, h, col: spec ? spec[0] : bricks[Math.floor(rnd() * bricks.length)],
               win: spec ? (sp.kind === 'office' ? 'office' : 'big') : 'house', door: !spec && rnd() < .5,
-              label: spec && i === Math.floor(n / 2) ? sp.label : null
+              label: spec && i === Math.floor(n / 2) ? (sp.kind === 'carpark' ? 'COFFEE SHOP' : sp.label) : null
             });
           }
         }
@@ -4438,6 +4788,19 @@
         if (near2D(b.x0, (b.y0 + b.y1) / 2, b.x1, (b.y0 + b.y1) / 2) > C.far + 200) continue;
         poly([[b.x0 + 6, b.y0 + 6], [b.x1 - 6, b.y0 + 6], [b.x1 - 6, b.y1 - 6], [b.x0 + 6, b.y1 - 6]], '#6aa155');
       }
+      // Car park surface.
+      for (const b of blocks) {
+        if (!b.special || b.special.kind !== 'carpark') continue;
+        const ins = 13;
+        const x0 = b.x0 + ins, x1 = b.x1 - ins;
+        const y0 = b.y0 + ins, y1 = b.y0 + (b.y1 - b.y0) * .52;
+        poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#33363e');
+        poly([[1485, 1070], [1555, 1070], [1555, y0 + 1], [1485, y0 + 1]], '#33363e');
+        for (let bx = x0 + 16; bx < x1 - 25; bx += 32) {
+          poly([[bx, y1 - 42], [bx + 2, y1 - 42], [bx + 2, y1 - 4], [bx, y1 - 4]], '#dedede');
+        }
+        poly([[1480, 1164], [1510, 1164], [1510, 1196], [1480, 1196]], '#ffd23f');
+      }
       drawRoads3D();
       if (!lite) drawDecals3D();
       // The errand marker on the road.
@@ -4567,6 +4930,16 @@
         if (jobPt) {
           const d = Math.hypot(jobPt[0] - C.x, jobPt[1] - C.y);
           if (inFront(jobPt[0], jobPt[1], 0)) add(Math.max(0, d - 1), () => drawBeacon(jobPt[0], jobPt[1], d), jobPt[0], jobPt[1]);
+        }
+        // Car park sign, plate and ANPR camera at Bay 4
+        const sx = 1475, sy = 1198;
+        if (inFront(sx, sy, 0)) {
+          const dd = Math.hypot(sx - C.x, sy - C.y);
+          add(dd, () => {
+            drawSign3D('carPark', sx, sy, 0, 1, 16, 12, dd);
+            drawPlate3D('PAY BY APP\nLoc 4021', sx, sy, 0, 1, dd, 10.5, true);
+            drawCamera3D(sx, sy, 0, 1, 0);
+          }, sx, sy);
         }
       }
       items.sort((a, b) => b[0] - a[0]);
@@ -4889,7 +5262,10 @@
       }
       const [gx, gy] = edgePoint(goal, 1, at, 0);
       pts.push([gx, gy]);
-      if (!instr) instr = { type: 'arrive', dist: total, road: job.title };
+      if (!instr) {
+        const side = start.d < 0 ? 'L' : 'R';
+        instr = { type: side, dist: total, road: 'Car park', isCarPark: true };
+      }
       // The route as roads to drive, for the turn card and the arrows painted on the road.
       // s0 is where driving starts on each road and s1 (last road only) is the errand, both measured along the direction of travel.
       const steps = [{ e: start.e, d: start.d, s0: start.s }];
@@ -4906,6 +5282,7 @@
     function gpsSay(ins, plain) {
       if (!ins) return '';
       if (ins.type === 'U') return 'Make a U-turn when possible';
+      if (ins.isCarPark) return `Turn ${ins.type === 'L' ? 'left' : 'right'} into car park`;
       if (ins.type === 'arrive') return plain ? 'Your destination is ahead' : 'Arrive: ' + ins.road;
       return `Turn ${ins.type === 'L' ? 'left' : 'right'} onto ${ins.road}`;
     }
@@ -5097,10 +5474,11 @@
 
       if (arrive) {
         // The errand is on this road, before the junction: nothing else matters yet.
-        const here = g.goalDist < 30;
+        const here = g.goalDist < 35;
+        const side = onD < 0 ? 'L' : 'R';
         Object.assign(g, here
-          ? { cls: 'todo', icon: 'arrive', head: errandHold > 0 ? 'Pulling in…' : 'Stop here', sub: 'Stop on the yellow ring to enter the car park', hints: P.v > 3 ? ['B'] : [], bar: clamp(errandHold, 0, 1) }
-          : { cls: 'info', icon: 'arrive', head: 'Car park ahead', sub: 'Stop on the yellow ring · ' + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1) });
+          ? { cls: 'todo', icon: side, head: 'Turn into car park', sub: `Tap ${side === 'L' ? '◀' : '▶'} or stop to park`, hints: [side], bar: clamp(errandHold, 0, 1), key: side }
+          : { cls: 'info', icon: side, head: 'Car park ahead', sub: `Turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1), key: side });
       } else if (uturn) {
         const can = uTurnOk();
         Object.assign(g, {
@@ -5466,7 +5844,7 @@
         ['schoolKeep', 'School keep clear', 'Yellow zig-zags outside a school: no stopping, even for a moment, even to be nice.', 'stopSchool'],
         ['busStop', 'Bus stop clearway', 'The yellow box at a bus stop is for buses. Tucking in to let traffic pass counts as stopping.', 'stopBus'],
         ['loading', 'Loading bay', 'Loading only. Taking a phone call is not loading. Cameras cannot enforce this one, but a civil enforcement officer will be along.', 'loading'],
-        ['carPark', 'Car park (ANPR 5-min rule)', 'Buy a ticket within 5 minutes of driving in. Help a friend to the venue first and the ANPR camera fines you for not having a ticket.', 'carPark'],
+        ['carPark', 'Car park (ANPR 5-min rule)', 'Private car parks allow only 5 minutes to pay by app before an ANPR camera issues a £100 fine. Between mobile blackspots and helping friends, London drivers rarely leave without one.', 'carPark'],
         ['access', 'Except for access', 'Looks scary, cannot be enforced by camera. You are probably fine. Probably.', null]
       ];
       $('ruleList').innerHTML = rows.map(([sign, title, text, off]) => {
@@ -5514,6 +5892,7 @@
       endRun();
       noteTimer = 0; $('runNote').hidden = true;
       $('carParkOverlay').hidden = true;
+      $('carParkAppOverlay').hidden = true;
       if (ev) cleanupEvent();
       evProps = [];
       input.gas = input.brake = false;
@@ -5524,10 +5903,10 @@
         $('overReason').textContent = 'Twelve points. Enjoy the bus — just stay out of its lane.';
       } else {
         tag.textContent = 'Arrived · Coffee shop car park';
-        titleEl.textContent = carParkOutcome === 'helped' ? 'Fined at the car park' : 'Coffee time';
+        titleEl.textContent = 'Fined at the car park';
         $('overReason').textContent = carParkOutcome === 'helped'
-          ? 'You helped your friend get to the coffee shop. It took over 5 minutes, so the car park fined you for not having a ticket.'
-          : 'You bought a parking ticket first and avoided the car park fine. Enjoy your coffee.';
+          ? 'You helped your friend get to the coffee shop venue. It took over 5 minutes, so the car park ANPR camera fined you £100 for having no valid ticket.'
+          : 'You refused to help your friend so you could pay by app, but you had no mobile signal. The 5-minute grace period expired and the ANPR camera fined you £100 anyway.';
       }
       $('repFines').textContent = money(totalFine);
       $('repCount').textContent = String(fines.length);
@@ -5630,7 +6009,7 @@
       resetWorld();
       startRun();
       camX = camY = 0;
-      ['startOverlay', 'carParkOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
+      ['startOverlay', 'carParkOverlay', 'carParkAppOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
       $('ticketList').innerHTML = '';
       state = 'play';
       audio();
@@ -5725,6 +6104,8 @@
     $('restartBtn').addEventListener('click', startDay);
     $('cpYesBtn').addEventListener('click', () => chooseCarPark(true));
     $('cpNoBtn').addEventListener('click', () => chooseCarPark(false));
+    $('appRetryBtn').addEventListener('click', retryAppSignal);
+    $('appContinueBtn').addEventListener('click', finishAppTrap);
     $('resumeBtn').addEventListener('click', resume);
     $('pauseBtn').addEventListener('click', () => state === 'pause' ? resume() : pause());
     $('rulesBtn').addEventListener('click', () => openRules());
@@ -5743,6 +6124,13 @@
       if (!$('rulesOverlay').hidden) { if (k === 'Escape') { closeRules(); e.preventDefault(); } return; }
       if (!$('carParkOverlay').hidden) {
         if (!e.repeat && (k === '1' || k === '2')) { chooseCarPark(k === '1'); e.preventDefault(); }
+        return;
+      }
+      if (!$('carParkAppOverlay').hidden) {
+        if (!e.repeat) {
+          if (!$('appRetryBtn').hidden && (k === '1' || k === ' ' || k === 'Enter')) { retryAppSignal(); e.preventDefault(); return; }
+          if (!$('appContinueBtn').hidden && (k === '1' || k === '2' || k === ' ' || k === 'Enter')) { finishAppTrap(); e.preventDefault(); return; }
+        }
         return;
       }
       if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'play') pause(); else if (state === 'pause') resume(); e.preventDefault(); return; }
@@ -5817,7 +6205,7 @@
       // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
-      openCarParkPrompt, chooseCarPark, get carParkOutcome() { return carParkOutcome; },
+      openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
     };
