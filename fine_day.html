@@ -203,6 +203,29 @@
     .ticket.fpn { border-top-color: #1f4fa8; background: #eef4ff; }
     .ticket.out { opacity: 0; transform: translateY(-10px); }
     .ticket .t-head { display: flex; justify-content: space-between; gap: 8px; font: 900 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+    .ticket .t-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ticket .t-clear {
+      flex: none;
+      min-width: 64px;
+      min-height: 36px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid rgba(42, 36, 16, .35);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .7);
+      color: #2a2410;
+      font: 800 12.5px/1 ui-sans-serif, system-ui, sans-serif;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+    .ticket .t-clear:focus-visible { outline: 3px solid #1f4fa8; outline-offset: 2px; }
+    .ticket .t-clear kbd { display: none; font: 800 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 4px; border: 1px solid rgba(42, 36, 16, .35); border-radius: 4px; }
+    @media (hover: hover) and (pointer: fine) { .ticket .t-clear kbd { display: inline-block; } }
+    @media (pointer: coarse) { .ticket .t-clear { min-width: 72px; min-height: 44px; } }
     .ticket .t-amt { margin: 4px 0 2px; font: 900 20px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; color: #b3121a; }
     .ticket.fpn .t-amt { color: #1f4fa8; }
     .ticket .t-name { font-weight: 750; }
@@ -1006,7 +1029,9 @@
       { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: 'The car park trap: the car now turns off Surplus Street into the car park lot and drives into a parking spot in front of the coffee shop and parking sign. Replaced the "buy a ticket first" reveal with "Don\'t help". If the player chooses not to help, they are prompted to pay via the app as shown on the parking sign, but have no mobile signal—causing the 5-minute grace period to expire and the ANPR camera to fine them anyway, dooming the player in all outcomes.',
         prompt: 'for the london dirivng game; have the car turn into a car park and get to a parking spot. dont reveal "need to pay ticket first"; that\'s the trap! have option: "don\'t help". ensure there\'s a parking sign with how to pay for app; but then you have no signal; and then you get a fine. doom the player to never get out of this one.' },
       { date: '2026-11-30', model: 'Gemini 3.8 Flash', change: "Buses-and-cycles-only roads (such as Clampton Grove on the sat-nav's route) now appear as normal looking roads with standard asphalt and centre dashed lines instead of red paint and 'BUS ONLY' road markings, warning drivers only with the blue bus-and-cycle-only roundel signs on both sides of the road entrance.",
-        prompt: 'for the london driving game; have the player go through a normal looking road but only with the "blue bus and bycle only" signs to trip them up; happened to me once' }
+        prompt: 'for the london driving game; have the player go through a normal looking road but only with the "blue bus and bycle only" signs to trip them up; happened to me once' },
+      { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Penalty notices have a Clear button (or press C) that takes them off the screen; the fine stays on your tally. The ambulance card now offers "Move out of the way" or "Stay put". A new sixth set piece on the way: the sat-nav\'s right turn off Bailiff Broadway into Surplus Street crosses a new yellow box, and a car pulling out of a parking space stops just inside Surplus Street as you turn, leaving you waiting on the box for a code 31 penalty.',
+        prompt: 'For driving game: When a fine appears; have a button to clear it. For the ambulence part; have options: "Move out of way" or "stay put". Ensure there\'s a turning on a yellow box which results in a fine.' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1371,6 +1396,8 @@
     E('h2_0').cams.push(.5);
 
     for (const n of [N(2, 1), N(5, 1), N(2, 4), N(5, 4)]) { n.lights = true; n.box = true; }
+    // No lights here: a box across the mouth of Surplus Street, where the sat-nav turns you right for the car park.
+    N(5, 3).box = true;
     N(2, 1).phase = 0; N(5, 1).phase = 6; N(2, 4).phase = 11; N(5, 4).phase = 3;
 
     E('h3_1').stops.push({ d: 1, s: 200 });
@@ -2428,7 +2455,7 @@
     }
     function ctxBox() {
       const c = here(), P = c.P;
-      if (!c.en.box || P.locked || !P.next || c.mph > 16) return null;
+      if (!c.en.box || !c.en.lights || P.locked || !P.next || c.mph > 16) return null;
       if (c.en.bans.has(c.h + '>' + P.next.D)) return null;
       if (c.front > c.stop - 1 || c.front < c.stop - 110) return null;
       const col = lightState(c.en, c.e.horiz), left = lightLeft(c.en, c.e.horiz);
@@ -2675,8 +2702,8 @@
       { id: 1, key: 'redAmbulance', group: 'emergency', kind: 'ambulance', weight: 6,
         title: 'Ambulance behind you',
         // (The school run opens with it: there, the question alone.)
-        text: () => (run.active ? '' : 'You are first at a red light, sirens in your mirror. ') + 'Move out of the way and cross the red light?',
-        yes: 'Cross the red light', no: 'Stay behind the line',
+        text: () => (run.active ? 'An ambulance is right behind you at the red light, sirens going. ' : 'You are first at a red light, sirens in your mirror. ') + 'Move out of the way, or stay put?',
+        yes: 'Move out of the way', no: 'Stay put',
         why: 'Crossing a red light to get out of an ambulance\'s way', expect: ['redLight'],
         quips: ['The paramedics thank you. The camera thanks you more.', 'Rule 219: let them pass while obeying every sign. Rule 219 has never been to this junction.', 'You moved two metres for a stranger in need. That is £50 a metre.'],
         noQuips: ['The ambulance squeezes round through the oncoming lane. The paramedic\'s look will stay with you.', 'You held the line. So, for forty seconds, did the ambulance.'],
@@ -3124,17 +3151,19 @@
 
     // ---------- The drive to the coffee shop car park: set pieces along the sat-nav route ----------
     // Starts at the red light where Kerching Road meets Bailiff Broadway. The sat-nav's route (RUN_PATH) is lined
-    // with five set pieces on the way to the coffee shop's car park on Surplus Street:
-    //   1. an ambulance behind you at the red light: move out of the way and cross the red light? (event #1);
+    // with six set pieces on the way to the coffee shop's car park on Surplus Street:
+    //   1. an ambulance behind you at the red light: move out of the way (over the red light) or stay put? (event #1);
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
     //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
     //      make the car brake for you and pay for it;
     //   4. the sat-nav turns you into Clampton Grove: a normal looking road with only blue buses-and-cycles-only signs;
-    //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22.
+    //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22;
+    //   6. the right turn into Surplus Street crosses a yellow box: as you turn, a car pulling out of a space stops
+    //      just inside Surplus Street, and you are left waiting on the box.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
     // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
-    const RUN_N = 5, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4;   // set pieces; RUN_PATH index of the pinch point, buses-only and camera roads
+    const RUN_N = 6, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4, RUN_TURNBOX = 5;   // set pieces; RUN_PATH index of the pinch point, buses-only, camera and turn-in roads
     let run = null, noteTimer = 0, noteLen = 1;
     const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {} });
 
@@ -3205,10 +3234,10 @@
     }
 
     // A van stopped in the exit of a box junction, 22 units in, in the lane the player's car will use.
-    function runBlocker(e, d) {
-      const s0 = startOf(e, d).nh + 22;
-      const b = { stall: true, temp: true, run: true, kind: 'van', edge: e, d, lane: e.main ? 1 : 0, s0, s: s0, len: 26, wid: 12,
-        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: '#eceae4' };
+    function runBlocker(e, d, kind = 'van') {
+      const s0 = startOf(e, d).nh + 22, car = kind === 'car';
+      const b = { stall: true, temp: true, run: true, kind, edge: e, d, lane: e.main ? 1 : 0, s0, s: s0, len: car ? 22 : 26, wid: car ? 11 : 12,
+        v: 0, state: 'on', t: 999, on: 999, off: 9, alpha: 0, id: ++vid, color: car ? '#c0392b' : '#eceae4' };
       stalls.push(b);
       return b;
     }
@@ -3224,6 +3253,7 @@
       else if (run.step === 2) runOncoming(dt, pi);
       else if (run.step === 3) runBusOnly(pi);
       else if (run.step === 4) runCamStep(pi);
+      else if (run.step === 5) runTurnBox(dt, pi);
     }
 
     // 1. An ambulance behind you at the red light. Event #1, on a card: "Move out of the way and cross the red
@@ -3360,6 +3390,22 @@
       mobileMoveAt = clock + 40;
       D.vanOn = e;
     }
+    // 6. Turning right off Bailiff Broadway into Surplus Street, across the yellow box. Once the car is committed
+    //    to the turn (into the box), a car pulling out of a parking space stops just inside Surplus Street. Your car
+    //    brakes behind it, on the box, and the camera has you. Go another way and it is skipped.
+    function runTurnBox(dt, pi) {
+      const P = player, D = run.data, to = RUN_PATH[RUN_TURNBOX];
+      if (!D.block) {
+        if (pi !== RUN_TURNBOX - 1) { runNext(); return; }   // past it already, or gone another way
+        if (!P.locked || !P.next || P.next.edge !== to.e || P.next.d !== to.d) return;
+        D.J = endOf(P.edge, P.d); run.st = 0;
+        D.block = runBlocker(to.e, to.d, 'car');
+        runNote(6, 'Exit blocked', `You turn right into ${to.e.name} and a car pulling out of a parking space stops dead in front of you. You are on the yellow box.`);
+        return;
+      }
+      runHold(dt, D, 3.2);
+    }
+
     // checksAlong reports every camera the car passes.
     function runCamera(mph, fined, e) {
       if (run && run.active && run.step === 4) run.data.passed = { mph, fined, limit: e.limit, e };
@@ -5770,7 +5816,12 @@
       amt.textContent = o.fpn ? `${money(o.fee)} + ${o.pts} points` : `${money(o.fee)} · code ${o.code}`;
       const name = document.createElement('div'); name.className = 't-name';
       name.textContent = o.name + (detail ? ` (${detail.trim()} mph)` : '') + ' — ' + where + ', ' + fmt(clock);
-      const parts = [head, amt, name];
+      const row = document.createElement('div'); row.className = 't-row';
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 't-clear';
+      clr.setAttribute('aria-label', 'Clear this penalty notice from the screen');
+      clr.innerHTML = 'Clear ✕ <kbd>C</kbd>';
+      row.append(amt, clr);
+      const parts = [head, row, name];
       if (def) {
         const why = document.createElement('div'); why.className = 't-why';
         why.textContent = `Event #${def.id}: ${def.why}.` + (fine.emerg ? ' Dashcam has the ' + { ambulance: 'ambulance', fire: 'fire engine', police: 'police car' }[def.kind] + ' on record.' : '');
@@ -5793,6 +5844,7 @@
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : (o.small || PCN_SMALL);
       const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
       const card = { el, fine, life: fine.hot ? 8 : 6, out: false };
+      clr.addEventListener('click', e => { e.stopPropagation(); clearTicket(card); });
       parts.push(quip, small);
       // A London top 10 hotspot says which real camera it is modelled on, in place of the general fact.
       const hot = fine.hot ? TOP10[fine.hot - 1] : null;
@@ -5808,6 +5860,19 @@
       wrap.prepend(el);
       ticketCards.push(card);
       trimTickets();
+    }
+
+    // The Clear button (or C): take a penalty notice off the screen now. It stays on your tally.
+    function clearTicket(card) {
+      if (!card) card = ticketCards.find(c => !c.out);
+      if (!card) return false;
+      const hadFocus = card.el.contains(document.activeElement);
+      card.out = true; card.life = -1;
+      card.el.remove();
+      ticketCards = ticketCards.filter(c => c !== card);
+      if (hadFocus) canvas.focus({ preventScroll: true });
+      announce('Penalty notice cleared. It is still on your tally.');
+      return true;
     }
 
     function trimTickets() {
@@ -6157,6 +6222,7 @@
       else if (k === 'ArrowRight' || k === 'd' || k === 'D') { indicate('R'); e.preventDefault(); }
       else if (k === ' ' || k === 'Shift') { switchLane(); e.preventDefault(); }
       else if (k === 'u' || k === 'U') doUTurn();
+      else if ((k === 'c' || k === 'C') && !e.repeat) clearTicket();
     });
     window.addEventListener('keyup', e => {
       const k = e.key;
