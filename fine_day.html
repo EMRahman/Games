@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1c2230">
-  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Beat the school-run clock, with a hold-up every few seconds, then get through one Monday of London errands without paying the council a penny in yellow box, bus lane, bus gate, school street, traffic filter, pedestrian zone or speeding fines, past copies of London's ten most lucrative cameras.">
+  <meta name="description" content="A Fine Day: an ironic driver's-seat driving game with an out-of-date sat-nav. Follow the sat-nav to a car park near a coffee shop to meet a friend, dodging London's yellow boxes, bus lanes, bus gates, traffic filters, 20 mph cameras, and the car park's 5-minute ticket rule.">
   <title>A Fine Day — Side Quest</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -461,7 +461,7 @@
     .facts li { margin: 4px 0; }
     .fine-print { font-size: 12px !important; }
 
-    .report { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 8px; }
+    .report { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 8px; }
     .report div { padding: 10px 4px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .03); text-align: center; }
     .report b { display: block; font: 850 22px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; }
     .report small { color: var(--muted); font-size: 10.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
@@ -633,9 +633,7 @@
       <div class="row2">
         <div class="task" id="task">
           <span class="task-arrow" id="taskArrow" aria-hidden="true">➤</span>
-          <div class="task-body"><b id="taskTitle">School run</b><span id="taskText"></span></div>
-          <div class="task-due" id="taskDue">due<b>08:40</b></div>
-          <span class="task-time" id="taskTime" aria-hidden="true"><i id="taskTimeBar"></i></span>
+          <div class="task-body"><b id="taskTitle">Coffee shop car park</b><span id="taskText"></span></div>
         </div>
         <button class="gps" id="gpsBtn" type="button" aria-label="Sat-nav. Switch to the map view"><canvas id="mini" width="210" height="166" aria-hidden="true"></canvas></button>
       </div>
@@ -694,13 +692,13 @@
       <div class="panel" role="dialog" aria-labelledby="startTitle">
         <span class="tag">London Borough of Kerching</span>
         <h1 id="startTitle">A <span>Fine</span> Day</h1>
-        <p>Monday, 07:40, and you're already late for the school run: the gates shut at 08:40. Then work, errands and home, without paying the council a penny.</p>
-        <p>Something happens every few seconds, and <b>nothing warns you</b> about fines. Watch the signs.</p>
+        <p>You're driving to a car park near a coffee shop to meet a friend. Follow the sat-nav — and try not to pay the council a penny.</p>
+        <p>Watch the signs: <b>nothing warns you</b> about fines, and the sat-nav's map is out of date.</p>
         <p class="keys">Hold <b>Go</b> to drive · tap <b>◀</b> or <b>▶</b> before a junction to turn</p>
         <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>1</kbd> <kbd>2</kbd> choose</p>
         <p id="startBest" hidden></p>
         <div class="actions">
-          <button class="btn" id="playBtn" type="button">Start the day</button>
+          <button class="btn" id="playBtn" type="button">Start driving</button>
         </div>
         <p class="more"><span>More:</span><button class="linkbtn" type="button" data-rules="rulesTop10">Top 10 fines</button><button class="linkbtn" type="button" data-rules="rulesSigns">Road signs</button><button class="linkbtn" type="button" data-rules="rulesDrive">How to drive</button></p>
       </div>
@@ -709,29 +707,29 @@
     <div class="overlay" id="rulesOverlay" hidden>
       <div class="panel wide" role="dialog" aria-labelledby="rulesTitle">
         <h2 id="rulesTitle">The Rulebook</h2>
-        <p>Every sign below is camera-enforced. The game clock matters: bus lanes, bus gates and school streets only bite at certain times of day. Read the little white plates.</p>
+        <p>Every sign below is camera-enforced. Some bus lanes, bus gates and school streets only bite at certain times of day — read the little white plates.</p>
         <h3 id="rulesSigns" tabindex="-1">The signs: ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
         <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
-        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker for a second to finish each errand. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
-        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> do the decent thing · <kbd>2</kbd> refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
-        <h3>The school run</h3>
-        <p>Monday starts at a red light on Kerching Road, already late: the school gates shut at 08:40. The errand panel counts down the minutes, and its bar drains from green to red; the sat-nav's arrival time turns red when it thinks you will be late. Something happens every few seconds on the way to school, and the sat-nav's route goes straight through all of it. Leave the route and the sat-nav plans a new one as usual. Being late costs no money, only an "on time" in the end-of-day report.</p>
+        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
+        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <h3>Coffee shop car park</h3>
+        <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you pull into the car park, watch out for the 5-minute ANPR grace period: if you help your friend to the venue before buying a ticket, it takes over 5 minutes and the car park fines you.</p>
         <h3>The sat-nav</h3>
-        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the next errand, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: each day it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the day. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
+        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the coffee shop's car park, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the trip. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
-        <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. After the school run, something asks you to be decent every few seconds, wherever the road allows: you hear it, a banner tells you, and a card gives you a few seconds to choose. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); if you do nothing, you have refused. Doing the decent thing often costs a penalty. Refusing costs honks, minutes or your dignity instead.</p>
+        <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); doing the decent thing often costs a penalty.</p>
         <ul class="rule-list" id="vehList"></ul>
         <ul class="facts" id="eventList"></ul>
         <h3>Your driver rating</h3>
-        <p class="keys">Every penalty is added to your tally at the full rate. At the end of the day your fines and points decide what kind of London driver you are, from <b>Novice</b> (the council has budgeted for you) through <b>Learner</b>, <b>Regular</b> and <b>Seasoned</b> to <b>Pro</b>: no fines, no points, and not a penny for the council. The report also lists which of London's top 10 you paid into.</p>
+        <p class="keys">Every penalty is added to your tally at the full rate. At the end of the trip your fines and points decide what kind of London driver you are, from <b>Novice</b> (the council has budgeted for you) through <b>Learner</b>, <b>Regular</b> and <b>Seasoned</b> to <b>Pro</b>: no fines, no points, and not a penny for the council. The report also lists which of London's top 10 you paid into.</p>
         <h3 id="rulesTop10" tabindex="-1">London's top 10, mapped onto the borough</h3>
         <p>London's ten most lucrative camera sites that can catch a car, ranked by notional value: the penalties issued in a year (or the period shown) times the full penalty at the time. Each one has a counterpart here, the same kind of trap, marked with its number in the map view (<kbd>V</kbd>). Councils collect less than the notional value, because most drivers pay the 14-day half rate and some never pay at all.</p>
         <ol class="top10" id="top10List"></ol>
         <p class="fine-print" id="top10Note"></p>
         <h3>Council league table</h3>
         <ul class="facts" id="factList"></ul>
-        <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Entering a pedestrian zone (code 53) is a moving traffic penalty too. Using a hand-held phone while driving is £200 and 6 points. Awareness course fees and court costs vary; this game uses £95 for a course and £400 for a lost court case (fine, costs and victim surcharge). The borough, streets and map in this game are made up.</p>
+        <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Entering a pedestrian zone (code 53) is a moving traffic penalty too. Private ANPR car park charges are typically £100 (£60 within 14 days), with strict 5-minute grace periods to buy a ticket. The borough, streets and map in this game are made up.</p>
         <div class="actions">
           <button class="btn" id="rulesClose" type="button">Got it</button>
         </div>
@@ -745,23 +743,35 @@
         <div class="actions">
           <button class="btn" id="resumeBtn" type="button">Resume</button>
           <button class="btn secondary" id="viewBtn" type="button">Map view</button>
-          <button class="btn secondary" id="restartBtn" type="button">Restart day</button>
+          <button class="btn secondary" id="restartBtn" type="button">Restart trip</button>
           <button class="btn secondary" id="rulesBtn3" type="button">Rulebook</button>
           <a class="btn secondary" href="index.html">Library</a>
         </div>
       </div>
     </div>
 
+    <div class="overlay" id="carParkOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="cpTitle">
+        <span class="tag">Coffee shop car park · ANPR</span>
+        <h2 id="cpTitle">Help friend get to venue?</h2>
+        <p>You've pulled into the car park near the coffee shop. Your friend needs a hand getting to the venue first, and you haven't bought a parking ticket yet.</p>
+        <p class="fine-print">The sign by the entrance mentions a 5-minute grace period.</p>
+        <div class="actions">
+          <button class="btn" id="cpYesBtn" type="button">Yes — help friend <kbd>1</kbd></button>
+          <button class="btn secondary" id="cpNoBtn" type="button">No — buy a ticket first <kbd>2</kbd></button>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay" id="overOverlay" hidden>
       <div class="panel" role="dialog" aria-labelledby="overTitle">
-        <span class="tag" id="overTag">End of day</span>
-        <h2 id="overTitle">Day done</h2>
+        <span class="tag" id="overTag">Arrived · Car park</span>
+        <h2 id="overTitle">Coffee time</h2>
         <p id="overReason"></p>
         <div class="report">
           <div><b id="repFines">£0</b><small id="repFinesLbl">Fines</small></div>
           <div><b id="repCount">0</b><small>Tickets</small></div>
           <div><b id="repPoints">0</b><small>Points</small></div>
-          <div><b id="repErrands">0/7</b><small>On time</small></div>
         </div>
         <div class="rank" id="repRank">
           <div class="rank-scale" id="repScale" aria-hidden="true"></div>
@@ -773,7 +783,7 @@
         <p class="fine-print" id="repTop"></p>
         <ul class="fine-log" id="repLog"></ul>
         <div class="actions">
-          <button class="btn" id="againBtn" type="button">Drive another Monday</button>
+          <button class="btn" id="againBtn" type="button">Drive again</button>
           <a class="btn secondary" href="index.html">Library</a>
         </div>
       </div>
@@ -811,7 +821,9 @@
       { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'The school run: Monday starts at a red light, already late, with a set piece every few seconds on the sat-nav\'s route to school (an ambulance behind you at the red light, a van that stops dead past a yellow box as the light goes green, another parent who cuts into the road you are turning into at a new box junction, a buses-and-cycles-only road, and a 20 mph camera on a road the sat-nav still thinks is 30). A countdown, a draining bar, back-seat nagging and a red arrival time show the gates are about to shut. Random incidents then come every few seconds for the rest of the day, without repeating the last few. Speed cameras flash above 22 mph in a 20. A much shorter start screen with links into the Rulebook for London\'s top 10 fines, the road signs and how to drive.',
         prompt: 'For the London driving game; we need incidents every 5 seconds. start off with being in traffic at the red light. ambulance behind you; if you move out the way for it; you get a fine for red light. make the next one a yellow box junction and fine; make the one after that a turn into a road with a box junction where a car intercepts your space. then go through a road only for buses and cyclists in blue sign; then one for speeding camera for going over 22mph (if the user does). show the user is runnign ouw out of time for school drop off. also make the instructions at the start less; give links if a user is interested to see more like top 10 fines; or the different signs.' },
       { date: '2026-11-30', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'A new start to the school run: the ambulance card asks "Move out of the way and cross the red light?"; then the yellow box; then "Let oncoming traffic through": Tribunal Walk now narrows to one lane just after you turn in, and a car and a van come up it timed to meet you at the narrowing, so going first makes the car brake and costs a code 37 penalty; then the buses-and-cycles-only road (the 20 mph camera still follows). This replaces the parent who cut in at a box junction, and that box. At every pinch point you are now fined only when oncoming traffic with priority has to brake for you, the give-way line is where the build-out starts, and your car waits at the line if something is already coming through.',
-        prompt: 'Update the start of london driving to be "ambulance behind you; move out of the way and cross the red light?" then have yellow box; then have "let oncoming traffic through" and be fined for making the oncoming car brake ahead; thrn go through a road for only bus and cyclists (blue sign).' }
+        prompt: 'Update the start of london driving to be "ambulance behind you; move out of the way and cross the red light?" then have yellow box; then have "let oncoming traffic through" and be fined for making the oncoming car brake ahead; thrn go through a road for only bus and cyclists (blue sign).' },
+      { date: '2026-11-30', model: 'Gemini 4 Neon', change: 'Simplified the game into a single sat-nav drive to a car park near a coffee shop to meet a friend, with no countdown timer, due times, or lateness tracking. On pulling into the car park, a prompt asks "Help friend get to venue?": choosing yes takes over 5 minutes and triggers an ANPR car park fine for not having a ticket; buying a ticket first avoids the fine.',
+        prompt: 'change the london drivign game to simply go to a car park for a coffe witha friend. when getting into the car park; have quesiton "help friend get to venue?" then if so it\'s over 5 min and the car park fines them for not having a tickt. no time countdown/lateness of the game needed; just using the satnav to get to the coffee shop\'s nearby carpark.' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -923,7 +935,11 @@
       stopSchool: { code: '48', name: 'Stopped in a restricted area outside a school when prohibited', fee: 160, pts: 0, sign: 'schoolKeep', fact: 'any', quips: [
         'Yellow zig-zags. The word SCHOOL. The words KEEP CLEAR. You read none of them.'] },
       loading: { code: '25', name: 'Parked in a loading place during restricted hours without loading', fee: 160, pts: 0, sign: 'loading', fact: 'any', quips: [
-        'You were loading a phone call. That is not loading.'] }
+        'You were loading a phone call. That is not loading.'] },
+      carPark: { code: 'ANPR', name: 'Car park: no valid ticket within 5-minute grace period', fee: 100, pts: 0, sign: 'carPark', fact: 'any', small: '£60 if paid within 14 days · £170 after debt recovery', quips: [
+        'You helped your friend to the coffee shop. It took 6 minutes. The ANPR camera counted every second.',
+        'Over 5 minutes without a ticket. Kindness is not a valid payment method.',
+        'The coffee cost £4.20. The 6-minute walk to the venue cost £100.'] }
     };
 
     const FACTS = [
@@ -1023,7 +1039,8 @@
       loading: '<rect x="3" y="12" width="58" height="40" rx="3" fill="#3a3c43"/><rect x="8" y="18" width="48" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="30" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">LOADING</text><text x="32" y="40" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">ONLY</text>',
       ambulance: '<rect x="4" y="18" width="56" height="28" rx="4" fill="#e6ea3c"/><g fill="#2f9a47"><rect x="6" y="34" width="8" height="5"/><rect x="22" y="34" width="8" height="5"/><rect x="38" y="34" width="8" height="5"/><rect x="14" y="39" width="8" height="5"/><rect x="30" y="39" width="8" height="5"/><rect x="46" y="39" width="8" height="5"/></g><rect x="44" y="22" width="12" height="9" rx="1.5" fill="#1c2633"/><rect x="24" y="12" width="14" height="6" rx="2" fill="#2f7bff"/><circle cx="16" cy="47" r="5" fill="#222"/><circle cx="48" cy="47" r="5" fill="#222"/>',
       fire: '<rect x="3" y="18" width="58" height="28" rx="3" fill="#c4161c"/><path d="M6 15h40M6 20h40M10 15v5M18 15v5M26 15v5M34 15v5M42 15v5" stroke="#d9d9d9" stroke-width="2"/><rect x="48" y="22" width="10" height="10" rx="1.5" fill="#1c2633"/><rect x="48" y="12" width="10" height="5" rx="2" fill="#2f7bff"/><rect x="3" y="36" width="58" height="3" fill="#f5f5f5"/><circle cx="14" cy="47" r="5" fill="#222"/><circle cx="50" cy="47" r="5" fill="#222"/>',
-      police: '<rect x="6" y="24" width="52" height="20" rx="5" fill="#f4f4f0"/><path d="M16 24l6-7h18l6 7z" fill="#f4f4f0"/><path d="M20 23l4-4h16l4 4z" fill="#1c2633"/><g fill="#1f4fb8"><rect x="8" y="34" width="8" height="5"/><rect x="24" y="34" width="8" height="5"/><rect x="40" y="34" width="8" height="5"/></g><g fill="#f5c518"><rect x="16" y="34" width="8" height="5"/><rect x="32" y="34" width="8" height="5"/><rect x="48" y="34" width="8" height="5"/></g><rect x="26" y="12" width="12" height="5" rx="2" fill="#2f7bff"/><circle cx="18" cy="45" r="5" fill="#222"/><circle cx="46" cy="45" r="5" fill="#222"/>'
+      police: '<rect x="6" y="24" width="52" height="20" rx="5" fill="#f4f4f0"/><path d="M16 24l6-7h18l6 7z" fill="#f4f4f0"/><path d="M20 23l4-4h16l4 4z" fill="#1c2633"/><g fill="#1f4fb8"><rect x="8" y="34" width="8" height="5"/><rect x="24" y="34" width="8" height="5"/><rect x="40" y="34" width="8" height="5"/></g><g fill="#f5c518"><rect x="16" y="34" width="8" height="5"/><rect x="32" y="34" width="8" height="5"/><rect x="48" y="34" width="8" height="5"/></g><rect x="26" y="12" width="12" height="5" rx="2" fill="#2f7bff"/><circle cx="18" cy="45" r="5" fill="#222"/><circle cx="46" cy="45" r="5" fill="#222"/>',
+      carPark: '<rect x="5" y="4" width="54" height="56" rx="6" fill="#1d5fb4" stroke="#fff" stroke-width="2.5"/><text x="32" y="38" font-family="Arial, sans-serif" font-size="30" font-weight="900" fill="#fff" text-anchor="middle">P</text><rect x="10" y="44" width="44" height="12" rx="2" fill="#f5c518"/><text x="32" y="53" font-family="Arial, sans-serif" font-size="8.5" font-weight="900" fill="#111" text-anchor="middle">ANPR 5m</text>'
     };
     const signSvg = (type, extra = '') => `<svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" ${extra}>${SIGN_ART[type] || ''}</svg>`;
 
@@ -1178,19 +1195,14 @@
     const MOBILE_SPOTS = ['h1_3', 'v3_1', 'h5_2', 'v1_4', 'h2_5', 'v7_1', 'h4_0', 'v6_4'];
 
     const ERRANDS = [
-      { title: 'School run', text: 'Drop the kids on Surplus Street before the school gates shut.', edge: 'h4_3', at: .2, from: DAY_START, due: hm(8, 40), done: 'Kids delivered. They forgot their PE kits.' },
-      { title: 'Work', text: 'Park at the office on Quota Street.', edge: 'v6_0', at: .5, from: 0, due: hm(9, 45), done: 'You made it to work. Nobody noticed.' },
-      { title: 'Parcel depot', text: 'Collect a parcel from the depot on Docket Drive.', edge: 'v0_2', at: .5, from: hm(11, 10), due: hm(12, 10), done: 'Parcel collected. It is a speed camera detector. It does not work.', skip: 'Morning at work. The morning bus lanes have closed. Probably.' },
-      { title: 'Dentist', text: 'Check-up at the surgery on Budget Lane.', edge: 'v7_4', at: .5, from: hm(12, 40), due: hm(13, 50), done: 'Teeth fine. Wallet sore.', skip: 'Lunch eaten at your desk. Off to the dentist.' },
-      { title: 'School pick-up', text: 'Collect the kids on Notice Way. School Street is shut again.', edge: 'v3_3', at: .25, from: hm(14, 40), due: hm(15, 30), done: 'Kids collected. One has a painting of a speed camera.', skip: 'Afternoon emails survived. School is nearly out.' },
-      { title: 'Big shop', text: 'Supermarket on Quota Street before the evening bus lanes fill up.', edge: 'v6_2', at: .5, from: 0, due: hm(16, 45), done: 'Shopping bought. Parking was free. Suspicious.' },
-      { title: 'Home', text: 'Head home to Ledger Lane.', edge: 'h0_5', at: .5, from: 0, due: hm(18, 0), done: 'Home at last.' }
+      { title: 'Coffee shop car park', text: 'Follow the sat-nav to the car park near the coffee shop on Surplus Street.', edge: 'h4_3', at: .5, from: DAY_START, done: 'You have arrived at the coffee shop car park.' }
     ];
 
     // Special blocks (by the node at their top-left corner).
     const SPECIAL = {
       '0,4': { kind: 'home', label: 'HOME' },
       '3,3': { kind: 'school', label: 'SCHOOL' },
+      '4,3': { kind: 'carpark', label: 'CAR PARK · COFFEE' },
       '6,0': { kind: 'office', label: 'OFFICE' },
       '0,2': { kind: 'depot', label: 'DEPOT' },
       '6,4': { kind: 'dentist', label: 'DENTIST' },
@@ -1274,9 +1286,9 @@
     // ---------- Game state ----------
     let vehicles = [], stalls = [], player = null, bubbles = [];
     let clock = DAY_START, lightClock = 0, vid = 0;
-    let fines = [], totalFine = 0, points = 0, errandIx = 0, errandHold = 0, errandLog = [], errandStart = DAY_START;
+    let fines = [], totalFine = 0, points = 0, errandIx = 0, errandHold = 0, errandLog = [], errandStart = DAY_START, carParkOutcome = null;
     let mobileVan = null, mobileMoveAt = 0;
-    let state = 'start';       // start | play | pause | over
+    let state = 'start';       // start | play | pause | carpark | over
     let flash = 0, shake = 0, lastFineAt = {}, ticketNo = 0, bannerTimer = 0, honkCooldown = 0, tickTimer = 0;
     // A day-ending event waits a moment in game time, so it pauses with the game and is cleared by a restart.
     let pendingEnd = null;
@@ -1320,7 +1332,7 @@
       rand = mulberry((Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff);
       vehicles = []; stalls = []; bubbles = [];
       clock = DAY_START; lightClock = 0; vid = 0;
-      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START;
+      fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START; carParkOutcome = null;
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
       run = newRun();
       input.gas = input.brake = false;
@@ -1679,6 +1691,7 @@
       const P = player;
       const e = P.edge, L = e.L, end = endOf(e, P.d), start = startOf(e, P.d), h = headingOf(e, P.d);
 
+      if (pendingEnd && errandIx >= ERRANDS.length) { P.v = 0; return; }
       if (P.auto && P.auto.edge && P.auto.edge !== e) P.auto = null;
       if (P.auto) {
         // An event is driving for a moment (creeping over a line, pulling in, braking for amber).
@@ -1936,28 +1949,41 @@
     }
 
     function completeErrand() {
-      const job = ERRANDS[errandIx];
-      const late = clock > job.due;
-      errandLog.push({ title: job.title, late, at: clock });
+      openCarParkPrompt();
+    }
+
+    function openCarParkPrompt() {
+      if (state !== 'play') return;
       errandHold = 0;
+      endRun();
+      noteTimer = 0; $('runNote').hidden = true;
+      if (ev) cleanupEvent();
+      input.gas = input.brake = false;
+      player.v = 0;
+      state = 'carpark';
       sfx.done();
-      errandIx++;
-      const nextJob = ERRANDS[errandIx];
-      let title = job.title + (late ? ' — late' : ' ✓'), text = job.done;
-      if (job === ERRANDS[0]) {
-        // The school run: how close it was, and what it cost.
-        const mins = Math.round(Math.abs(job.due - clock)), n = fines.length, sum = fines.reduce((a, f) => a + f.fee, 0);
-        title = late ? `School run: ${mins} min late` : mins ? `School run ✓ ${mins} min to spare` : 'School run ✓ just in time';
-        text = (n ? `${n} ticket${n > 1 ? 's' : ''} (${money(sum)}) on the way. ` : 'Not a single ticket on the way. ') + job.done;
-        endRun();
+      $('carParkOverlay').hidden = false;
+      $('cpYesBtn').focus({ preventScroll: true });
+      announce('You have arrived at the coffee shop car park. Help friend get to venue? Press 1 for yes, or 2 to buy a ticket first.');
+    }
+
+    function chooseCarPark(helpFriend) {
+      if (state !== 'carpark') return;
+      $('carParkOverlay').hidden = true;
+      state = 'play';
+      errandIx = ERRANDS.length;
+      errandLog.push({ title: ERRANDS[0].title, at: clock });
+      carParkOutcome = helpFriend ? 'helped' : 'ticket';
+      if (helpFriend) {
+        clock += 6;
+        issue('carPark');
+        showBanner('Over 5 minutes — no ticket', 'Helping your friend to the coffee shop took 6 minutes. The car park fined you for not having a ticket.', 3.4);
+        pendingEnd = { reason: 'done', t: 2.2 };
+      } else {
+        clock += 2;
+        showBanner('Ticket bought in time', 'You bought a parking ticket first. No car park fine — enjoy your coffee.', 2.6);
+        pendingEnd = { reason: 'done', t: 1.6 };
       }
-      if (!nextJob) { if (!pendingEnd) pendingEnd = { reason: 'done', t: .9 }; showBanner(title, text); return; }
-      if (nextJob.from && nextJob.from > clock) {
-        showBanner('⏩ ' + fmt(nextJob.from), job.done + ' ' + (nextJob.skip || ''));
-        clock = nextJob.from;
-      } else showBanner(title, text, job === ERRANDS[0] ? 4 : 3.2);
-      errandStart = clock;
-      announce(title + '. ' + text + ' Next: ' + nextJob.title + '.');
       updateHud(true);
     }
 
@@ -2766,9 +2792,9 @@
       return true;
     }
 
-    // ---------- The school run: a set piece every few seconds ----------
-    // Monday starts at the red light where Kerching Road meets Bailiff Broadway, already late: the gates shut at
-    // 08:40. The sat-nav's route to school (RUN_PATH) is lined with five set pieces a few seconds apart:
+    // ---------- The drive to the coffee shop car park: set pieces along the sat-nav route ----------
+    // Starts at the red light where Kerching Road meets Bailiff Broadway. The sat-nav's route (RUN_PATH) is lined
+    // with five set pieces on the way to the coffee shop's car park on Surplus Street:
     //   1. an ambulance behind you at the red light: move out of the way and cross the red light? (event #1);
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
     //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
@@ -2777,12 +2803,10 @@
     //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
     // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
-    const SCHOOL_GATES = ERRANDS[0].due;
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
     const RUN_N = 5, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4;   // set pieces; RUN_PATH index of the pinch point, buses-only and camera roads
-    const RUN_NAGS = [[25, '"Are we going to be late?"'], [12, '"The bell goes at twenty to!"'], [4, '"We are SO late."']];
     let run = null, noteTimer = 0, noteLen = 1;
-    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, nag: 0, shut: false });
+    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {} });
 
     // Sets a junction's light to colour `col` with `left` seconds of it to go (for traffic on a horiz road or not).
     function setLightLeft(n, horiz, col, left) {
@@ -2836,7 +2860,7 @@
     // A card saying what has just happened (no buttons: there is nothing to choose).
     function runNote(n, title, text, secs = 3) {
       $('noteTitle').textContent = title;
-      $('noteNum').textContent = `School run · ${n} of ${RUN_N}`;
+      $('noteNum').textContent = `On the way · ${n} of ${RUN_N}`;
       $('noteText').textContent = text;
       $('noteBar').style.transform = 'scaleX(1)';
       $('runNote').hidden = false;
@@ -2849,7 +2873,6 @@
       $('noteBar').style.transform = `scaleX(${clamp(noteTimer / noteLen, 0, 1).toFixed(3)})`;
       if (noteTimer <= 0) $('runNote').hidden = true;
     }
-    const kidSays = text => bubbles.push({ x: player.x, y: player.y - 16, text, t: 2.6, color: '#ffd9a8' });
 
     // A van stopped in the exit of a box junction, 22 units in, in the lane the player's car will use.
     function runBlocker(e, d) {
@@ -2865,23 +2888,12 @@
       updateNote(dt);
       if (!run.active) return;
       run.t += dt; run.st += dt;
-      runClock();
       const pi = runIndex();
       if (run.step === 0) runAmbulance();
       else if (run.step === 1) runBox(dt, pi);
       else if (run.step === 2) runOncoming(dt, pi);
       else if (run.step === 3) runBusOnly(pi);
       else if (run.step === 4) runCamStep(pi);
-    }
-
-    // The gates are shutting: the kids say so, and a banner says when they have.
-    function runClock() {
-      const left = SCHOOL_GATES - clock;
-      while (run.nag < RUN_NAGS.length && left <= RUN_NAGS[run.nag][0]) { if (left > 0) kidSays(RUN_NAGS[run.nag][1]); run.nag++; }
-      if (left <= 0 && !run.shut) {
-        run.shut = true;
-        showBanner(fmt(SCHOOL_GATES) + ': the gates have shut', 'Drop the kids anyway. They will need a late slip.', 3);
-      }
     }
 
     // 1. An ambulance behind you at the red light. Event #1, on a card: "Move out of the way and cross the red
@@ -2892,7 +2904,7 @@
         if (run.t < 1) return;
         const def = EVENTS.find(x => x.key === 'redAmbulance'), c = def.ctx();
         if (!c || ev) { runNext(); return; }
-        startEvent(def, c, `School run · 1 of ${RUN_N}`);
+        startEvent(def, c, `On the way · 1 of ${RUN_N}`);
         D.ev = ev;
       } else if (ev !== D.ev || ev.phase !== 'choose') runNext();
     }
@@ -2967,9 +2979,6 @@
         D.noted = true;
         runNote(3, 'Let oncoming traffic through', `${e.name} narrows to one lane. The red arrow on the sign is you, the black one is them: they go first.`);
       }
-      // The back seat has views either way.
-      if (onIt && P.v < 1 && toLine < 30 && toLine > -2 && !D.braked && !D.nag && (D.still = (D.still || 0) + dt) > .8) { D.nag = true; kidSays('"Why have we stopped? Just go!"'); }
-      if (D.braked && !D.told) { D.told = true; kidSays('"They had right of way, you know."'); }
       // A driver you waited for says thanks on the way out of the narrow bit.
       if (!D.braked && !D.thanked && onIt && toLine > -2 && P.v < 8 && A.edge === e && A.s - A.len / 2 > e.L / 2 + PINCH_HALF) {
         D.thanked = true;
@@ -3010,8 +3019,7 @@
         runNext();
         return;
       }
-      const hurry = () => { if (!D.told) { D.told = true; kidSays('"Faster! The bell\'s about to go!"'); } };
-      if (pi === RUN_CAMERA) { hurry(); return; }
+      if (pi === RUN_CAMERA) return;
       if (pi >= 0 && pi < RUN_CAMERA) return;
       if (pi > RUN_CAMERA || run.st > 30) { runNext(); return; }
       const e = P.edge, job = ERRANDS[errandIx];
@@ -3021,7 +3029,6 @@
       mobileVan = { edge: e, sa: P.d > 0 ? sp : e.L - sp, side: 1 };
       mobileMoveAt = clock + 40;
       D.vanOn = e;
-      hurry();
     }
     // checksAlong reports every camera the car passes.
     function runCamera(mph, fined, e) {
@@ -3145,7 +3152,6 @@
         pendingEnd.t -= dt;
         if (pendingEnd.t <= 0) { const r = pendingEnd.reason; pendingEnd = null; endDay(r); return; }
       }
-      if (clock >= DAY_END && state === 'play') endDay('time');
     }
 
     // ---------- Poses ----------
@@ -3203,8 +3209,11 @@
             for (let i = 0; i < 14; i++) b.items.push({ t: 'tree', x: ix0 + 14 + brand() * (ix1 - ix0 - 28), y: iy0 + 14 + brand() * (iy1 - iy0 - 28), r: 7 + brand() * 7 });
             b.items.push({ t: 'path', x0: ix0, y0: iy1 - 20, x1: ix1, y1: iy0 + 30 });
           } else if (sp) {
-            const colors = { home: '#5b6f8f', school: '#b97a4a', office: '#4d5a6d', depot: '#7b6d55', dentist: '#7fa6b8', shop: '#5f6670', hall: '#8b7a62' };
-            if (sp.kind === 'shop' || sp.kind === 'depot') {
+            const colors = { home: '#5b6f8f', school: '#b97a4a', carpark: '#6e4c36', office: '#4d5a6d', depot: '#7b6d55', dentist: '#7fa6b8', shop: '#5f6670', hall: '#8b7a62' };
+            if (sp.kind === 'carpark') {
+              b.items.push({ t: 'lot', x: ix0, y: iy0, w: ix1 - ix0, h: (iy1 - iy0) * .52 });
+              b.items.push({ t: 'rect', x: ix0, y: iy0 + (iy1 - iy0) * .56, w: ix1 - ix0, h: (iy1 - iy0) * .44, c: colors.carpark });
+            } else if (sp.kind === 'shop' || sp.kind === 'depot') {
               b.items.push({ t: 'rect', x: ix0, y: iy0, w: ix1 - ix0, h: (iy1 - iy0) * .45, c: colors[sp.kind] });
               b.items.push({ t: 'lot', x: ix0, y: iy0 + (iy1 - iy0) * .5, w: ix1 - ix0, h: (iy1 - iy0) * .5 });
             } else if (sp.kind === 'school') {
@@ -3811,7 +3820,7 @@
     function build3D() {
       const rnd = mulberry(9090);
       const bricks = [[150, 86, 66], [168, 120, 90], [124, 82, 66], [196, 176, 150], [118, 106, 100], [182, 140, 110], [140, 66, 54], [214, 204, 186], [158, 150, 138]];
-      const special = { school: [[185, 122, 74], 36], office: [[92, 110, 134], 82], depot: [[123, 109, 85], 30], dentist: [[127, 166, 184], 38], shop: [[95, 102, 112], 32], hall: [[139, 122, 98], 60], home: [[91, 111, 143], 40] };
+      const special = { school: [[185, 122, 74], 36], carpark: [[110, 76, 54], 34], office: [[92, 110, 134], 82], depot: [[123, 109, 85], 30], dentist: [[127, 166, 184], 38], shop: [[95, 102, 112], 32], hall: [[139, 122, 98], 60], home: [[91, 111, 143], 40] };
       for (const b of blocks) {
         const sp = b.special;
         if (sp && sp.kind === 'park') {
@@ -4982,7 +4991,7 @@
       const ax = 6 * u, ay = topH / 2, as = (small ? 13 : 16) * u;
       if (gps.recalc > 0 || !ins) {
         m.font = `800 ${(small ? 11 : 13) * u}px ui-sans-serif, system-ui, sans-serif`;
-        m.fillText(gps.recalc > 0 ? 'Recalculating…' : (ERRANDS[errandIx] ? 'No route' : 'Day done'), 8 * u, ay);
+        m.fillText(gps.recalc > 0 ? 'Recalculating…' : (ERRANDS[errandIx] ? 'No route' : 'Arrived'), 8 * u, ay);
       } else {
         drawTurnArrow(m, ins.type, ax + as, ay, as, u);
         const tx = ax + as * 2 + 6 * u, maxW = w - tx - 6 * u;
@@ -4993,13 +5002,11 @@
         const lbl = ins.type === 'U' ? 'U-turn' : ins.type === 'arrive' ? ins.road : (small ? ins.road : (ins.type === 'L' ? 'Left onto ' : 'Right onto ') + ins.road);
         m.fillText(lbl, tx, ay + (small ? 9 : 10) * u, maxW);
       }
-      // ETA bar.
+      // Distance bar.
       m.fillStyle = '#10161d'; m.fillRect(0, h - botH, w, botH);
       if (r) {
-        // The arrival time goes red when it is after the errand is due.
-        const eta = clock + r.total / 55 * TIME_RATE, job = ERRANDS[errandIx];
-        m.fillStyle = job && eta > job.due ? '#ff8a8f' : '#cfd6e0'; m.font = `700 ${(small ? 9.5 : 11) * u}px ui-sans-serif, system-ui, sans-serif`;
-        m.textAlign = 'left'; m.fillText(fmt(eta), 6 * u, h - botH / 2);
+        m.fillStyle = '#cfd6e0'; m.font = `700 ${(small ? 9.5 : 11) * u}px ui-sans-serif, system-ui, sans-serif`;
+        m.textAlign = 'left'; m.fillText('Car park', 6 * u, h - botH / 2);
         m.textAlign = 'right'; m.fillText(gpsDist(r.total), w - 6 * u, h - botH / 2);
       }
     }
@@ -5092,8 +5099,8 @@
         // The errand is on this road, before the junction: nothing else matters yet.
         const here = g.goalDist < 30;
         Object.assign(g, here
-          ? { cls: 'todo', icon: 'arrive', head: errandHold > 0 ? 'Hold it there…' : 'Stop here', sub: 'Stop on the yellow ring to finish the errand', hints: P.v > 3 ? ['B'] : [], bar: clamp(errandHold, 0, 1) }
-          : { cls: 'info', icon: 'arrive', head: 'Destination ahead', sub: 'Stop on the yellow ring · ' + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1) });
+          ? { cls: 'todo', icon: 'arrive', head: errandHold > 0 ? 'Pulling in…' : 'Stop here', sub: 'Stop on the yellow ring to enter the car park', hints: P.v > 3 ? ['B'] : [], bar: clamp(errandHold, 0, 1) }
+          : { cls: 'info', icon: 'arrive', head: 'Car park ahead', sub: 'Stop on the yellow ring · ' + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1) });
       } else if (uturn) {
         const can = uTurnOk();
         Object.assign(g, {
@@ -5313,19 +5320,11 @@
       setText('mphText', String(Math.round(P.v * K)));
       const job = ERRANDS[errandIx];
       if (job) {
-        setText('taskTitle', `${errandIx + 1}/${ERRANDS.length} · ${job.title}`);
-        const left = job.due - clock, late = left < 0, school = errandIx === 0;
-        // The school run counts down to the gates shutting.
-        setText('taskText', !school ? job.text : late ? 'The gates have shut. Drop the kids on Surplus Street anyway.'
-          : `Gates shut in ${Math.ceil(left)} min. Drop the kids on Surplus Street.`);
-        setHtml('taskDue', `${late ? 'late' : 'due'}<b>${fmt(job.due)}</b>`);
-        $('taskDue').classList.toggle('late', late);
-        // The time-left bar drains from green through amber to red; the school run's panel pulses near the end.
-        const f = clamp(left / Math.max(1, job.due - errandStart), 0, 1), w = f.toFixed(3);
-        if (hudCache.taskTime !== w) { hudCache.taskTime = w; $('taskTimeBar').style.transform = `scaleX(${w})`; }
-        const tone = 'task-time' + (f > .5 ? '' : f > .2 ? ' amber' : ' red');
-        if ($('taskTime').className !== tone) $('taskTime').className = tone;
-        $('task').classList.toggle('hurry', school && !late && f < .25 && state === 'play');
+        setText('taskTitle', job.title);
+        setText('taskText', job.text);
+      } else {
+        setText('taskTitle', 'Arrived');
+        setText('taskText', 'Coffee shop car park');
       }
       $('uturnBtn').disabled = !uTurnOk();
       $('laneBtn').disabled = !P.edge.main;
@@ -5402,7 +5401,7 @@
       }
       const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
       const small = document.createElement('div'); small.className = 't-small';
-      small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : PCN_SMALL;
+      small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : (o.small || PCN_SMALL);
       const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
       const card = { el, fine, life: fine.hot ? 8 : 6, out: false };
       parts.push(quip, small);
@@ -5467,6 +5466,7 @@
         ['schoolKeep', 'School keep clear', 'Yellow zig-zags outside a school: no stopping, even for a moment, even to be nice.', 'stopSchool'],
         ['busStop', 'Bus stop clearway', 'The yellow box at a bus stop is for buses. Tucking in to let traffic pass counts as stopping.', 'stopBus'],
         ['loading', 'Loading bay', 'Loading only. Taking a phone call is not loading. Cameras cannot enforce this one, but a civil enforcement officer will be along.', 'loading'],
+        ['carPark', 'Car park (ANPR 5-min rule)', 'Buy a ticket within 5 minutes of driving in. Help a friend to the venue first and the ANPR camera fines you for not having a ticket.', 'carPark'],
         ['access', 'Except for access', 'Looks scary, cannot be enforced by camera. You are probably fine. Probably.', null]
       ];
       $('ruleList').innerHTML = rows.map(([sign, title, text, off]) => {
@@ -5513,49 +5513,45 @@
       state = 'over';
       endRun();
       noteTimer = 0; $('runNote').hidden = true;
+      $('carParkOverlay').hidden = true;
       if (ev) cleanupEvent();
       evProps = [];
       input.gas = input.brake = false;
-      const onTime = errandLog.filter(x => !x.late).length;
       const titleEl = $('overTitle'), tag = $('overTag');
       if (reason === 'ban') {
         tag.textContent = 'Licence revoked';
         titleEl.textContent = 'Banned!';
         $('overReason').textContent = 'Twelve points. Enjoy the bus — just stay out of its lane.';
-      } else if (reason === 'time') {
-        tag.textContent = '7 pm';
-        titleEl.textContent = 'Out of day';
-        $('overReason').textContent = `It's 7 pm and you're still driving around. You finished ${errandLog.length} of ${ERRANDS.length} errands.`;
       } else {
-        tag.textContent = 'Home, ' + fmt(clock);
-        titleEl.textContent = 'Day done';
-        $('overReason').textContent = 'You made it home. The council has already spent your contribution.';
+        tag.textContent = 'Arrived · Coffee shop car park';
+        titleEl.textContent = carParkOutcome === 'helped' ? 'Fined at the car park' : 'Coffee time';
+        $('overReason').textContent = carParkOutcome === 'helped'
+          ? 'You helped your friend get to the coffee shop. It took over 5 minutes, so the car park fined you for not having a ticket.'
+          : 'You bought a parking ticket first and avoided the car park fine. Enjoy your coffee.';
       }
       $('repFines').textContent = money(totalFine);
       $('repCount').textContent = String(fines.length);
       $('repPoints').textContent = String(points);
-      $('repErrands').textContent = `${onTime}/${ERRANDS.length}`;
       const rank = rateDriver(reason);
       $('repScale').innerHTML = RANKS.map((r, i) => `<span class="${i === rank ? 'on' : ''}">${r.name}</span>`).join('');
       $('repRankName').textContent = 'Driver rating: ' + RANKS[rank].name;
       let verdict = RANKS[rank].line;
       if (reason === 'ban') verdict = 'Twelve points: disqualified. The council will miss you.';
-      else if (rank >= 3 && reason !== 'done') verdict += ' Mind you, you did not finish your errands.';
       $('repVerdict').textContent = verdict;
       $('repPay').textContent = fines.length
-        ? `${fines.length} ticket${fines.length > 1 ? 's' : ''} racked up today: ${money(totalFine)}${points ? ' and ' + points + ' points' : ''}.`
-        : 'Not a single ticket all day.';
+        ? `${fines.length} ticket${fines.length > 1 ? 's' : ''} racked up on the trip: ${money(totalFine)}${points ? ' and ' + points + ' points' : ''}.`
+        : 'Not a single ticket on the whole trip.';
       const deeds = eventLog.filter(x => x.choice === 'yes');
       const dEl = $('repDeeds');
       dEl.hidden = !eventLog.length;
       dEl.textContent = eventLog.length
-        ? `Good deeds today: ${deeds.length} of ${eventLog.length}. Punished for ${deeds.filter(x => x.fined).length}. ` + (deeds.length && deeds.every(x => x.fined) ? 'No good deed went unpunished.' : deeds.length ? 'Some went unnoticed. Do not tell the council.' : 'You refused every one. Legally spotless, morally a work in progress.')
+        ? `Good deeds on the way: ${deeds.length} of ${eventLog.length}. Punished for ${deeds.filter(x => x.fined).length}. ` + (deeds.length && deeds.every(x => x.fined) ? 'No good deed went unpunished.' : deeds.length ? 'Some went unnoticed. Do not tell the council.' : 'You refused every one. Legally spotless, morally a work in progress.')
         : '';
-      // London's top 10: which of the borough's versions of them you paid into today.
+      // London's top 10: which of the borough's versions of them you paid into on this trip.
       const hits = [...new Set(fines.filter(f => f.hot).map(f => f.hot))].sort((a, b) => a - b);
       $('repTop').textContent = hits.length
-        ? `London's top 10: you paid into ${hits.length === 1 ? 'one' : hits.length} of them today (${hits.map(n => '#' + n + ' ' + TOP10[n - 1].site).join(', ')}).`
-        : 'London\'s top 10: not one of the ten worst traps caught you today.';
+        ? `London's top 10: you paid into ${hits.length === 1 ? 'one' : hits.length} of them (${hits.map(n => '#' + n + ' ' + TOP10[n - 1].site).join(', ')}).`
+        : 'London\'s top 10: not one of the ten worst traps caught you.';
       const log = $('repLog');
       log.innerHTML = '';
       for (const f of fines) {
@@ -5567,12 +5563,12 @@
         li.append(span, b);
         log.append(li);
       }
-      // Personal best: finish every errand with the smallest bill.
+      // Personal best: reach the coffee shop car park with the smallest bill.
       if (reason === 'done') {
         let best = null;
         try { best = JSON.parse(store.get('fineday-best') || 'null'); } catch (e) { best = null; }
-        if (!best || totalFine < best.fines || (totalFine === best.fines && onTime > best.onTime)) {
-          store.set('fineday-best', JSON.stringify({ fines: totalFine, points, onTime, rank: RANKS[rank].name }));
+        if (!best || totalFine < best.fines || (totalFine === best.fines && points < (best.points || 0))) {
+          store.set('fineday-best', JSON.stringify({ fines: totalFine, points, rank: RANKS[rank].name }));
         }
       }
       $('overOverlay').hidden = false;
@@ -5584,7 +5580,7 @@
       let best = null;
       try { best = JSON.parse(store.get('fineday-best') || 'null'); } catch (e) { best = null; }
       const el = $('startBest');
-      if (best) { el.hidden = false; el.textContent = `Your best full day: ${money(best.fines)} in fines, ${best.onTime}/${ERRANDS.length} errands on time.`; }
+      if (best) { el.hidden = false; el.textContent = `Your best trip: ${money(best.fines)} in fines${best.rank ? ' (' + best.rank + ')' : ''}.`; }
       else el.hidden = true;
     }
 
@@ -5634,12 +5630,12 @@
       resetWorld();
       startRun();
       camX = camY = 0;
-      ['startOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
+      ['startOverlay', 'carParkOverlay', 'overOverlay', 'pauseOverlay', 'rulesOverlay'].forEach(id => { $(id).hidden = true; });
       $('ticketList').innerHTML = '';
       state = 'play';
       audio();
       syncIndicators();
-      showBanner('Monday, 07:40', `Late for school: the gates shut at ${fmt(SCHOOL_GATES)}.`, 1);
+      showBanner('Coffee with a friend', 'Follow the sat-nav to the coffee shop car park.', 1.6);
       canvas.focus({ preventScroll: true });
     }
 
@@ -5727,6 +5723,8 @@
     $('playBtn').addEventListener('click', startDay);
     $('againBtn').addEventListener('click', startDay);
     $('restartBtn').addEventListener('click', startDay);
+    $('cpYesBtn').addEventListener('click', () => chooseCarPark(true));
+    $('cpNoBtn').addEventListener('click', () => chooseCarPark(false));
     $('resumeBtn').addEventListener('click', resume);
     $('pauseBtn').addEventListener('click', () => state === 'pause' ? resume() : pause());
     $('rulesBtn').addEventListener('click', () => openRules());
@@ -5743,6 +5741,10 @@
     window.addEventListener('keydown', e => {
       const k = e.key;
       if (!$('rulesOverlay').hidden) { if (k === 'Escape') { closeRules(); e.preventDefault(); } return; }
+      if (!$('carParkOverlay').hidden) {
+        if (!e.repeat && (k === '1' || k === '2')) { chooseCarPark(k === '1'); e.preventDefault(); }
+        return;
+      }
       if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'play') pause(); else if (state === 'pause') resume(); e.preventDefault(); return; }
       if (k === 'm' || k === 'M') { $('soundBtn').click(); return; }
       if ((k === 'v' || k === 'V') && !e.repeat) { setView(view === 'seat' ? 'map' : 'seat'); return; }
@@ -5812,9 +5814,10 @@
       // Turn guidance.
       get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, goalDist: guide.goalDist, bar: guide.bar } : null; },
       indicate, guideAction, placePlayer,
-      // The school run.
+      // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
+      openCarParkPrompt, chooseCarPark, get carParkOutcome() { return carParkOutcome; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null }))
     };
