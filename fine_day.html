@@ -1045,6 +1045,8 @@
         prompt: 'for car game; add a camera near the start; so when a player goes over 20mp after going past the junction they might get flashed' },
       { date: '2026-11-30', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The trip now visibly starts at a red light. From the driver\'s seat the opening junction used to look green: the cross street\'s signal, seen side on, was drawn lit, and your own red head was hidden behind the back of the opposite head on the same pole (and under the sat-nav). Signals now only show their colour to drivers they face, back-facing heads are drawn behind, and the car waits a little further back from the stop line so the red is in plain view on phones too.',
         prompt: 'ensure red light at start of driving game' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The opening red light now waits for you: it stays red while the ambulance card is up, and the card has no time limit. Move out of the way and the light stays red until you are over the line, so the camera fines you. Choose Stay put and the card asks "Are you sure? Lives could be at stake. Should you move out of the way?"; stay put again and the light goes green ten seconds later.',
+        prompt: 'the driving game so that at the start the light is red and the user is given the option to move out of the way for an ambulance or not and it stays red so that if they move out of the way for the ambulance they cross the red light And then get the fine. And then Make sure the red light stays red until they\'ve made the choice of if they want to move over or not for the ambulance and then don\'t give a limit on The ambulance. So they choose to move up a baby or not. And if they don\'t I look saying are you sure life\'s good. Should move it out of the way, stay but And then After ten seconds make the traffic light go green.' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -3053,11 +3055,14 @@
     ];
 
     // ----- Running an event -----
-    function startEvent(def, c, label) {
+    // opts.untimed: no countdown, the card waits for an answer. opts.askSure: "Stay put" first asks "Are you sure?".
+    function startEvent(def, c, label, opts = {}) {
       ev = { def, c, e: c.e, d: c.d, phase: 'choose', t: 0, window: 7, choice: null, physical: false, data: {}, fines: 0, at: clock };
       if (def.kind) spawnSiren(def.kind);
       if (def.stage) def.stage(ev);
-      ev.window = def.window ? def.window(ev) : 7;
+      ev.window = opts.untimed ? Infinity : def.window ? def.window(ev) : 7;
+      ev.askSure = !!opts.askSure;
+      $('evBar').parentElement.style.display = isFinite(ev.window) ? '' : 'none';
       lastEvId = def.id;
       const text = typeof def.text === 'function' ? def.text(ev) : def.text;
       $('evTitle').textContent = def.title;
@@ -3079,6 +3084,7 @@
     function chooseEvent(choice, physical, timedOut) {
       if (!ev || ev.phase !== 'choose') return;
       const def = ev.def;
+      if (choice === 'no' && ev.askSure && !timedOut) { askSure(); return; }
       ev.choice = choice; ev.physical = !!physical; ev.timedOut = !!timedOut;
       ev.phase = 'act'; ev.t = 0;
       $('evCard').hidden = true;
@@ -3092,6 +3098,17 @@
         showBanner(timedOut ? def.title + ': too late to decide' : def.title, pick(def.noQuips) + extra, 3.6);
         announce((timedOut ? 'Too late to decide. ' : '') + 'You chose to ' + def.no.toLowerCase() + '.');
       }
+    }
+
+    // A second chance on the same card, before "Stay put" counts.
+    function askSure() {
+      ev.askSure = false;
+      const text = 'Lives could be at stake. Should you move out of the way?';
+      $('evTitle').textContent = 'Are you sure?';
+      $('evText').textContent = text;
+      $('evYesTxt').textContent = ev.def.yes;
+      $('evNoTxt').textContent = ev.def.no;
+      announce(`Are you sure? ${text} Press 1 to ${ev.def.yes.toLowerCase()}, or 2 to ${ev.def.no.toLowerCase()}.`);
     }
 
     function afterEvent() {
@@ -3158,7 +3175,7 @@
       const def = ev.def;
       if (ev.phase === 'choose') {
         const left = ev.window - ev.t;
-        $('evBar').style.transform = `scaleX(${clamp(left / ev.window, 0, 1).toFixed(3)})`;
+        if (isFinite(left)) $('evBar').style.transform = `scaleX(${clamp(left / ev.window, 0, 1).toFixed(3)})`;
         if (def.key === 'phoneCall') { ringTimer -= dt; if (ringTimer <= 0) { ringTimer = 1.6; sfx.ring(); } }
         if (def.watch && ev.t > .3 && def.watch(ev)) chooseEvent('yes', true);
         else if (player.edge !== ev.e || (def.stale && def.stale(ev)) || left <= 0) chooseEvent('no', false, true);
@@ -3191,7 +3208,8 @@
     // ---------- The drive to the coffee shop car park: set pieces along the sat-nav route ----------
     // Starts at the red light where Kerching Road meets Bailiff Broadway. The sat-nav's route (RUN_PATH) is lined
     // with six set pieces on the way to the coffee shop's car park on Surplus Street:
-    //   1. an ambulance behind you at the red light: move out of the way (over the red light) or stay put? (event #1);
+    //   1. an ambulance behind you at the red light, which stays red until you decide (no time limit): move out of
+    //      the way (over the red light, and fined) or stay put ("Are you sure?"; then green ten seconds later) (event #1);
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
     //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
     //      make the car brake for you and pay for it;
@@ -3204,7 +3222,9 @@
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
     const RUN_N = 6, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4, RUN_TURNBOX = 5;   // set pieces; RUN_PATH index of the pinch point, buses-only, camera and turn-in roads
     let run = null, noteTimer = 0, noteLen = 1;
-    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {} });
+    // hold: the opening light held red: 'choose' while the ambulance card is up, 'cross' until you are over the line,
+    // 'stay' for the ten seconds after you stay put.
+    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, hold: null, holdT: 0 });
 
     // Sets a junction's light to colour `col` with `left` seconds of it to go (for traffic on a horiz road or not).
     function setLightLeft(n, horiz, col, left) {
@@ -3237,6 +3257,7 @@
     function startRun() {
       run = newRun();
       run.active = true;
+      run.hold = 'choose';
       // The borough's own vans that stop in the exits along the route stay away: the set pieces stop there instead.
       for (const s of stalls) if (!s.temp && RUN_PATH.some(p => p.e === s.edge && p.d === s.d)) { s.state = 'off'; s.t = 1e9; s.runHeld = true; }
       gps.timer = 0;
@@ -3288,6 +3309,7 @@
       updateNote(dt);
       if (!run.active) return;
       run.t += dt; run.st += dt;
+      holdRunLight(dt);
       const pi = runIndex();
       if (run.step === 0) runAmbulance();
       else if (run.step === 1) runBox(dt, pi);
@@ -3297,17 +3319,45 @@
       else if (run.step === 5) runTurnBox(dt, pi);
     }
 
-    // 1. An ambulance behind you at the red light. Event #1, on a card: "Move out of the way and cross the red
-    //    light?" Do it (or pull forward with Go) and the camera has you for the red light.
+    // The opening light stays red for as long as the ambulance card is up, and, if you move out of the way, until
+    // you are over the line (so the camera has you). Stay put and it goes green ten seconds later.
+    // (lightClock is shared, so every signal waits with it.)
+    const STAY_RED = 10;   // seconds from staying put to green
+    function holdRunLight(dt) {
+      if (!run.hold) return;
+      const { e, d } = RUN_PATH[0], J = endOf(e, d);
+      if (run.hold === 'stay') {
+        // A red phase is only 9 seconds, so hold it for the first part and let it run out for the rest.
+        run.holdT += dt;
+        if (run.holdT >= STAY_RED - 7.2) { run.hold = null; setLightLeft(J, e.horiz, 'red', STAY_RED - run.holdT); return; }
+      }
+      if (run.hold === 'cross') {
+        run.holdT += dt;
+        if (player.edge !== e || here().front > e.L - J.nh + 1 || run.holdT > 15) {
+          run.hold = null;
+          setLightLeft(J, e.horiz, 'red', 2.5);
+          return;
+        }
+      }
+      setLightLeft(J, e.horiz, 'red', 7.2);
+    }
+
+    // 1. An ambulance behind you at the red light. Event #1, on a card with no time limit: move out of the way
+    //    (over the red light) or stay put? Stay put and the card asks "Are you sure?" first. Move (or pull forward
+    //    with Go) and the camera has you for the red light; stay and the light goes green ten seconds later.
     function runAmbulance() {
       const D = run.data;
       if (!D.ev) {
         if (run.t < 1) return;
         const def = EVENTS.find(x => x.key === 'redAmbulance'), c = def.ctx();
-        if (!c || ev) { runNext(); return; }
-        startEvent(def, c, `On the way · 1 of ${RUN_N}`);
+        if (!c || ev) { run.hold = null; runNext(); return; }
+        startEvent(def, c, `On the way · 1 of ${RUN_N}`, { untimed: true, askSure: true });
         D.ev = ev;
-      } else if (ev !== D.ev || ev.phase !== 'choose') runNext();
+      } else if (ev !== D.ev || ev.phase !== 'choose') {
+        if (D.ev.choice === 'yes') { run.hold = 'cross'; run.holdT = 0; }
+        else { run.hold = 'stay'; run.holdT = 0; }
+        runNext();
+      }
     }
 
     // 2. The light goes green and a van stops dead just past the yellow box. Go anyway and you wait on the box.
@@ -6363,6 +6413,7 @@
       indicate, guideAction, placePlayer,
       // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
+      get runLight() { const { e, d } = RUN_PATH[0]; return lightState(endOf(e, d), e.horiz); },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
       openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
       // London's top 10 and where each sits in the borough.
