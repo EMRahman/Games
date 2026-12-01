@@ -187,58 +187,110 @@
       pointer-events: none;
     }
 
+    /* Penalty notices live in a dock at the bottom of the windscreen (inside .guide, above the turn card), not over the
+       road ahead. A new notice peeks for a few seconds (one line plus its quip), then folds to a one-line chip. Tap,
+       click, Enter/Space on the chip, or N, opens the whole notice. Clear (or C) still takes it off the screen. */
+    .fine-dock {
+      justify-self: center;
+      width: min(440px, 100%);
+      display: grid;
+      gap: 5px;
+      pointer-events: none;
+    }
+    .fine-dock:empty { display: none; }
+    /* While an event card asks for a decision the notices wait out of sight (their timers wait too), so the card, its
+       banner and the road ahead have the room. */
+    .tickets.busy ~ .guide .fine-dock { visibility: hidden; }
+    /* While the roadworks queue chatter is up it sits just above the turn card: the dock rides above it. */
+    .qchat.on ~ .guide .fine-dock { margin-bottom: 56px; }
+
     .ticket {
-      padding: 10px 12px 10px;
-      border-radius: 6px;
+      border-radius: 10px;
       background: #fff8c9;
       color: #2a2410;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
-      border-top: 6px solid var(--red);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+      border-left: 6px solid var(--red);
       font-size: 12.5px;
       line-height: 1.3;
+      overflow: hidden;
       animation: ticket-in .35s ease-out;
       transition: opacity .4s, transform .4s;
     }
-
-    .ticket.fpn { border-top-color: #1f4fa8; background: #eef4ff; }
-    .ticket.out { opacity: 0; transform: translateY(-10px); }
-    .ticket .t-head { display: flex; justify-content: space-between; gap: 8px; font: 900 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
-    .ticket .t-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ticket .t-clear {
-      flex: none;
-      min-width: 64px;
-      min-height: 36px;
-      padding: 4px 10px;
-      display: inline-flex;
+    .ticket.fpn { border-left-color: #1f4fa8; background: #eef4ff; }
+    .ticket.out, .ticket.out * { opacity: 0; pointer-events: none; }
+    .ticket .t-top { display: flex; align-items: stretch; gap: 4px; padding: 3px 4px 3px 0; }
+    .ticket .t-sum {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 34px;
+      padding: 2px 6px 2px 8px;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 1px solid rgba(42, 36, 16, .35);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, .7);
-      color: #2a2410;
-      font: 800 12.5px/1 ui-sans-serif, system-ui, sans-serif;
+      gap: 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
       cursor: pointer;
       pointer-events: auto;
       touch-action: manipulation;
     }
-    .ticket .t-clear:focus-visible { outline: 3px solid #1f4fa8; outline-offset: 2px; }
+    .ticket .t-sum:focus-visible, .ticket .t-clear:focus-visible { outline: 3px solid #1f4fa8; outline-offset: -1px; }
+    .ticket .t-s-amt { flex: none; font: 900 16px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; color: #b3121a; white-space: nowrap; }
+    .ticket.fpn .t-s-amt { color: #1f4fa8; }
+    .ticket .t-s-name { flex: 1 1 auto; min-width: 0; overflow: hidden; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .ticket .t-chev { flex: none; font-size: 11px; opacity: .65; transition: transform .2s; }
+    .ticket.open .t-chev { transform: rotate(180deg); }
+    .ticket .t-clear {
+      flex: none;
+      min-width: 56px;
+      min-height: 34px;
+      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid rgba(42, 36, 16, .35);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .7);
+      color: #2a2410;
+      font: 800 12px/1 ui-sans-serif, system-ui, sans-serif;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
     .ticket .t-clear kbd { display: none; font: 800 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 4px; border: 1px solid rgba(42, 36, 16, .35); border-radius: 4px; }
     @media (hover: hover) and (pointer: fine) { .ticket .t-clear kbd { display: inline-block; } }
-    @media (pointer: coarse) { .ticket .t-clear { min-width: 72px; min-height: 44px; } }
-    .ticket .t-amt { margin: 4px 0 2px; font: 900 20px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; color: #b3121a; }
+    @media (pointer: coarse) { .ticket .t-sum, .ticket .t-clear { min-height: 44px; } .ticket .t-clear { min-width: 64px; } }
+    /* The newest notice shows its quip for a moment; the rest waits behind the chip. */
+    .ticket .t-quip { display: none; margin: 0 10px 6px 8px; font-style: italic; }
+    .ticket.peek .t-quip, .ticket.open .t-quip { display: block; }
+    .ticket .t-detail { display: none; padding: 0 10px 8px 8px; }
+    .ticket.open { pointer-events: auto; }
+    .ticket.open .t-detail {
+      display: block;
+      max-height: min(46vh, 300px);
+      max-height: min(46dvh, 300px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .ticket.open .t-chev { opacity: 1; }
+    .ticket .t-head { display: flex; justify-content: space-between; gap: 8px; font: 900 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+    .ticket .t-amt { margin: 3px 0 2px; font: 900 18px/1.1 ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif; color: #b3121a; }
     .ticket.fpn .t-amt { color: #1f4fa8; }
     .ticket .t-name { font-weight: 750; }
-    .ticket .t-quip { margin-top: 4px; font-style: italic; }
+    .ticket .t-why { margin-top: 4px; }
     .ticket .t-small { margin-top: 5px; font-size: 11px; color: #5d5638; }
     .ticket .t-fact { margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(0, 0, 0, .25); font-size: 11px; color: #3e3a2a; }
     /* A penalty at one of the borough's London top 10 hotspots. */
-    .ticket.hot { box-shadow: 0 0 0 2px #b3121a, 0 14px 30px rgba(0, 0, 0, .45); }
+    .ticket.hot { box-shadow: 0 0 0 2px #b3121a, 0 8px 20px rgba(0, 0, 0, .4); }
     .ticket .t-hot { margin-top: 6px; padding: 5px 7px; border-radius: 5px; background: #b3121a; color: #fff; font-size: 11px; line-height: 1.3; }
-    .ticket.hot.ex { box-shadow: 0 0 0 2px #1d4f91, 0 14px 30px rgba(0, 0, 0, .45); }
+    .ticket.hot.ex { box-shadow: 0 0 0 2px #1d4f91, 0 8px 20px rgba(0, 0, 0, .4); }
     .ticket .t-hot.ex { background: #1d4f91; }
     .ticket .t-hot b { display: block; font: 900 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #ffd23f; }
-    @keyframes ticket-in { from { opacity: 0; transform: translateY(-16px) rotate(-2deg); } }
+    @keyframes ticket-in { from { opacity: 0; transform: translateY(-8px); } }
 
     .banner {
       position: absolute;
@@ -707,7 +759,6 @@
     }
 
     /* ---------- "Doing the right thing" event card ---------- */
-    .ticket-list { display: grid; gap: 8px; }
     .evcard {
       pointer-events: auto;
       padding: 10px 12px 12px;
@@ -762,7 +813,6 @@
     .evbtn kbd { display: none; }
     @media (hover: hover) and (pointer: fine) { .evbtn kbd { display: inline-block; } }
     .evbtn.yes kbd { color: #2d1d00; border-color: rgba(45, 29, 0, .4); }
-    .tickets.busy .t-fact, .tickets.busy .t-small { display: none; }
     /* Keep event cards below the rear-view mirror so approaching emergency vehicles are visible in it,
        while keeping the card and its choice buttons reachable on short screens. */
     .tickets.busy { top: var(--ev-top, calc(max(8px, env(safe-area-inset-top)) + 210px)); }
@@ -784,8 +834,6 @@
     @media (max-height: 500px) {
       .evcard { padding: 7px 10px 8px; }
       .evcard p { margin: 3px 0 5px; font-size: 12px; }
-      .ticket .t-fact, .ticket .t-small, .ticket .t-hot span { display: none; }
-      .tickets.busy .ticket-list { display: none; }
       .tickets { width: min(420px, calc(100% - 300px)); min-width: 260px; }
     }
     /* Landscape phones wide enough: cards go between the turn card and the sat-nav instead of over the turn card. */
@@ -870,12 +918,12 @@
           <button class="evbtn no" id="evNo" type="button"><span id="evNoTxt">Refuse</span><kbd>2</kbd></button>
         </div>
       </div>
-      <div class="ticket-list" id="ticketList"></div>
     </div>
     <div class="banner" id="banner" hidden></div>
     <div class="qchat" id="queueChat" aria-hidden="true"><b id="qcTag">Sat-nav</b><span id="qcText"></span></div>
 
     <div class="guide" id="guide">
+      <div class="fine-dock" id="ticketList" role="region" aria-label="Penalty notices"></div>
       <div class="turn info" id="turnCard" hidden>
         <div class="turn-ico" id="turnIco" aria-hidden="true"></div>
         <div class="turn-body" aria-hidden="true"><b id="turnHead"></b><span id="turnSub"></span></div>
@@ -929,7 +977,7 @@
         <ul class="rule-list" id="ruleList"></ul>
         <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
-        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>C</kbd> clear a penalty notice · <kbd>N</kbd> open or fold the newest notice · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>Coffee shop car park</h3>
         <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, read the signs properly: private ANPR car parks enforce a strict 5-minute payment rule, and the small print is worth your time.</p>
         <h3>The sat-nav</h3>
@@ -1124,6 +1172,8 @@
         prompt: 'Fix a bug in A Fine Day: name boards on building facades are drawn mirrored. The "COFFEE SHOP" board above the car park on Surplus Street reads backwards from the driver\'s seat. [...] Fix the board mapping so the text reads correctly from the street for every labelled facade. (abridged)' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The opening red light can always be seen, and the ambulance choice comes first. A low signal head now stands on the island at each stop line, in the middle of the road below the horizon, so a driver waiting at the line sees the red clear of the sat-nav and the cards on phones and desktops (the kerbside head was off the side of a portrait phone and half under the sat-nav on a desktop). The stop line itself glows red, with a faint red strip up to it, while its light is red. The ambulance card now appears on the first frame instead of after a second, and Go does nothing until you answer it, so you can no longer drive over the line before the card and get a fine with no story. Move out of the way still takes you over the red line and gets you fined; Stay put and the light turning green work as before.',
         prompt: 'Fix a bug in A Fine Day: the opening red light on Kerching Road can\'t be seen, especially on iPhone, and pressing Go straight away skips the ambulance set piece and gives an unexplained red-light fine. [...] Fix it so that a player can always see the light is red before they can cross it, at every supported screen size and orientation. Make the ambulance choice appear before the car can move (or block Go until the choice is made, without breaking the existing "Move out of the way" choice). Check that the earlier fixes (light visible from the driver\'s seat, light held red until the ambulance choice, ambulance dialog below the rear-view mirror) still hold. (abridged)' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Penalty notices no longer cover the windscreen. They now sit in a dock at the bottom of the screen, above the turn card. The newest shows its amount, offence and quip for a few seconds, then folds to a one-line chip; tap, click, Enter or N opens the full notice (amount, offence, quip, small print, top 10 tag or "Did you know?"), which does not time out while it is open. Clear (or C) still takes one off and it stays on your tally. Up to three chips on desktop and iPad, two on phones. While an event card asks for a decision the notices wait out of sight, so cards, set-piece notes and notices never overlap.',
+        prompt: 'Fix a bug in A Fine Day: penalty notices cover the windscreen while driving, so the player can\'t see the road or the next sign. [...] Fix it so the notices stay readable but no longer block the view of the road ahead while driving, for example by moving them out of the centre of the windscreen, collapsing them to a compact one-line chip after a short moment (expandable on tap/click and with the keyboard), and/or keeping only the newest one expanded. Keep the content of each notice available somewhere, and keep the existing "Clear" behaviour (button and C key). Also check that the "On the way" set-piece notes and the event cards don\'t collide with the notices.' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -3278,6 +3328,7 @@
       card.classList.toggle('blue', !!def.kind);
       card.hidden = false;
       $('tickets').classList.add('busy');
+      for (const c of ticketCards) if (c.open) toggleTicket(c, false);   // an open notice folds away: the card needs the room
       trimTickets();
       showBanner((def.kind ? '🚨 ' : '') + def.title, def.kind ? 'Blue lights in your mirror. Decide on the card.' : 'Decide on the card.', 2.2);
       if (!def.kind) sfx.event();
@@ -6571,51 +6622,56 @@
       bannerTimer = secs;
     }
 
-    // Penalty cards: shown for a few seconds, then added to the day's tally.
+    // Penalty notices: the newest peeks for a few seconds (amount, offence and quip), then folds to a one-line chip in
+    // the dock at the bottom of the windscreen, clear of the road and the signs. A tap, click, Enter/Space or N opens
+    // the whole notice (while it is open it does not time out). Clear (or C) takes one off; it stays on the tally.
     let ticketCards = [];
+    const TICKET_PEEK = 4, TICKET_LIFE = 14;
+    // Phones (either way up) get fewer chips: there is less windscreen to spare.
+    const smallScreen = window.matchMedia ? window.matchMedia('(max-width: 720px), (max-height: 500px)') : { matches: false };
     function showTicket(o, detail, where, fine) {
       const wrap = $('ticketList');
       const el = document.createElement('div');
-      el.className = 'ticket' + (o.fpn ? ' fpn' : '');
+      el.className = 'ticket peek' + (o.fpn ? ' fpn' : '');
       const facts = FACTS.filter(f => f.tag === o.fact);
       const fact = facts.length ? pick(facts) : pick(FACTS.filter(f => f.tag === 'any'));
       const def = fine.ev ? EVENTS.find(x => x.id === fine.ev) : null;
+      const offence = o.name + (detail ? ` (${detail.trim()} mph)` : '');
+      // The chip: amount and offence on one line (a button that opens the notice), and the Clear button beside it.
+      const top = document.createElement('div'); top.className = 't-top';
+      const sum = document.createElement('button'); sum.type = 'button'; sum.className = 't-sum';
+      sum.setAttribute('aria-expanded', 'false');
+      sum.setAttribute('aria-label', `${o.fpn ? 'Fixed' : 'Penalty charge'} notice, ${money(o.fee)}: ${offence}. Show or hide the full notice`);
+      const sAmt = document.createElement('span'); sAmt.className = 't-s-amt'; sAmt.textContent = money(o.fee);
+      const sName = document.createElement('span'); sName.className = 't-s-name'; sName.textContent = offence;
+      const chev = document.createElement('span'); chev.className = 't-chev'; chev.setAttribute('aria-hidden', 'true'); chev.textContent = '▲';
+      sum.append(sAmt, sName, chev);
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 't-clear';
+      clr.setAttribute('aria-label', 'Clear this penalty notice from the screen');
+      clr.innerHTML = 'Clear ✕ <kbd>C</kbd>';
+      top.append(sum, clr);
+      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
+      // The full notice.
+      const more = document.createElement('div'); more.className = 't-detail';
       const head = document.createElement('div'); head.className = 't-head';
       head.innerHTML = `<span>${o.fpn ? 'FIXED PENALTY NOTICE' : 'PENALTY CHARGE NOTICE'}</span><span>No. KR${ticketNo}</span>`;
       const amt = document.createElement('div'); amt.className = 't-amt';
       amt.textContent = o.fpn ? `${money(o.fee)} + ${o.pts} points` : `${money(o.fee)} · code ${o.code}`;
       const name = document.createElement('div'); name.className = 't-name';
-      name.textContent = o.name + (detail ? ` (${detail.trim()} mph)` : '') + ' — ' + where + ', ' + fmt(clock);
-      const row = document.createElement('div'); row.className = 't-row';
-      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 't-clear';
-      clr.setAttribute('aria-label', 'Clear this penalty notice from the screen');
-      clr.innerHTML = 'Clear ✕ <kbd>C</kbd>';
-      row.append(amt, clr);
-      const parts = [head, row, name];
-      if (def) {
-        const why = document.createElement('div'); why.className = 't-why';
-        why.textContent = `Event #${def.id}: ${def.why}.` + (fine.emerg ? ' Dashcam has the ' + { ambulance: 'ambulance', fire: 'fire engine', police: 'police car' }[def.kind] + ' on record.' : '');
-        parts.push(why);
-      } else if (fine.gps) {
-        const why = document.createElement('div'); why.className = 't-why';
-        why.textContent = `Sat-nav: "${fine.gps}." Its map is older than the ${fine.type === 'turnBan' ? 'turn ban' : 'restriction'}.`;
-        parts.push(why);
-      } else if (fine.satLimit) {
-        const why = document.createElement('div'); why.className = 't-why';
-        why.textContent = `The sat-nav said ${fine.satLimit}. This road went ${player.edge.limit} mph after its map was made; the signs say so.`;
-        parts.push(why);
-      } else if (fine.braked) {
-        const why = document.createElement('div'); why.className = 't-why';
-        why.textContent = `The oncoming ${fine.braked === 'van' ? 'van' : fine.braked === 'bus' ? 'bus' : 'car'} had to brake for you. The big black arrow on the sign was theirs.`;
-        parts.push(why);
-      }
-      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
+      name.textContent = offence + ' — ' + where + ', ' + fmt(clock);
+      const parts = [head, amt, name];
+      const whyText = def
+        ? `Event #${def.id}: ${def.why}.` + (fine.emerg ? ' Dashcam has the ' + { ambulance: 'ambulance', fire: 'fire engine', police: 'police car' }[def.kind] + ' on record.' : '')
+        : fine.gps ? `Sat-nav: "${fine.gps}." Its map is older than the ${fine.type === 'turnBan' ? 'turn ban' : 'restriction'}.`
+        : fine.satLimit ? `The sat-nav said ${fine.satLimit}. This road went ${player.edge.limit} mph after its map was made; the signs say so.`
+        : fine.braked ? `The oncoming ${fine.braked === 'van' ? 'van' : fine.braked === 'bus' ? 'bus' : 'car'} had to brake for you. The big black arrow on the sign was theirs.` : '';
+      if (whyText) { const why = document.createElement('div'); why.className = 't-why'; why.textContent = whyText; parts.push(why); }
       const small = document.createElement('div'); small.className = 't-small';
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : (o.small || PCN_SMALL);
-      const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
-      const card = { el, fine, life: fine.hot || fine.ex ? 8 : 6, out: false };
+      parts.push(small);
+      const card = { el, sum, fine, life: fine.hot || fine.ex ? TICKET_LIFE + 2 : TICKET_LIFE, peek: TICKET_PEEK, open: false, out: false };
       clr.addEventListener('click', e => { e.stopPropagation(); clearTicket(card); });
-      parts.push(quip, small);
+      sum.addEventListener('click', e => { e.stopPropagation(); toggleTicket(card); });
       // A London top 10 hotspot says which real camera it is modelled on, in place of the general fact.
       const hot = fine.hot ? TOP10[fine.hot - 1] : null;
       if (hot) {
@@ -6634,16 +6690,34 @@
         const txt = document.createElement('span'); txt.textContent = `Modelled on ${x.site}: ${x.stat}, ${millions(x.value)} at the full rate.`;
         hb.append(tag, txt);
         parts.push(hb);
-      } else parts.push(f);
-      el.append(...parts);
-      wrap.prepend(el);
+      } else {
+        const f = document.createElement('div'); f.className = 't-fact'; f.textContent = 'Did you know? ' + fact.text;
+        parts.push(f);
+      }
+      more.append(...parts);
+      el.append(top, quip, more);
+      wrap.prepend(el);   // newest on top, so the chips below it stay where they are
       ticketCards.push(card);
       trimTickets();
     }
 
-    // The Clear button (or C): take a penalty notice off the screen now. It stays on your tally.
+    // Open or fold one notice (only one is open at a time).
+    function toggleTicket(card, open = !card.open) {
+      if (!card || card.out) return false;
+      if (open) for (const c of ticketCards) if (c !== card && c.open) toggleTicket(c, false);
+      card.open = open;
+      if (open) card.peek = 0;
+      card.el.classList.toggle('open', open);
+      card.el.classList.toggle('peek', !open && card.peek > 0);
+      card.sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) card.el.scrollIntoView && card.el.scrollIntoView({ block: 'nearest' });
+      return true;
+    }
+
+    // The Clear button (or C): take a penalty notice off the screen now. It stays on your tally. C clears the open
+    // notice if there is one, otherwise the oldest.
     function clearTicket(card) {
-      if (!card) card = ticketCards.find(c => !c.out);
+      if (!card) card = ticketCards.find(c => c.open && !c.out) || ticketCards.find(c => !c.out);
       if (!card) return false;
       const hadFocus = card.el.contains(document.activeElement);
       card.out = true; card.life = -1;
@@ -6655,20 +6729,23 @@
     }
 
     function trimTickets() {
-      const max = ev && ev.phase === 'choose' ? 1 : 2;
+      const max = smallScreen.matches ? 2 : 3;
       while (ticketCards.filter(c => !c.out).length > max) {
-        const old = ticketCards.find(c => !c.out);
+        const old = ticketCards.find(c => !c.out && !c.open) || ticketCards.find(c => !c.out);
         old.life = 0; old.out = true;
         old.el.remove();
       }
     }
 
     function updateTickets(dt) {
-      // Penalty cards wait while an event card needs a decision (on short screens they are hidden meanwhile).
+      // Notices wait (out of sight) while an event card needs a decision.
       if (ev && ev.phase === 'choose') return;
       for (const c of ticketCards) {
+        if (c.out) { c.life -= dt; continue; }   // fading out: keep counting down so it is removed from the page
+        if (c.open || c.el.contains(document.activeElement)) continue;   // a notice being read does not time out
+        if (c.peek > 0) { c.peek -= dt; if (c.peek <= 0) c.el.classList.remove('peek'); }
         c.life -= dt;
-        if (c.life <= 0 && !c.out) {
+        if (c.life <= 0) {
           c.out = true;
           c.el.classList.add('out');
         }
@@ -7026,7 +7103,8 @@
       else if (k === 'ArrowRight' || k === 'd' || k === 'D') { indicate('R'); e.preventDefault(); }
       else if (k === ' ' || k === 'Shift') { switchLane(); e.preventDefault(); }
       else if (k === 'u' || k === 'U') doUTurn();
-      else if ((k === 'c' || k === 'C') && !e.repeat) clearTicket();
+      else if (k === 'c' || k === 'C') clearTicket();
+      else if (k === 'n' || k === 'N') { const c = ticketCards.find(c => c.open && !c.out) || ticketCards.slice().reverse().find(c => !c.out); if (c) toggleTicket(c); }
     });
     window.addEventListener('keyup', e => {
       const k = e.key;
