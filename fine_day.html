@@ -793,6 +793,27 @@
       .tickets { left: calc(max(10px, env(safe-area-inset-left)) + min(310px, 42vw) + 8px); right: calc(max(10px, env(safe-area-inset-right)) + 158px); width: auto; min-width: 0; transform: none; }
     }
 
+    /* The wait in the roadworks queue: a sat-nav quip or a radio line, low on the screen (above the turn card, clear of
+       the road, the stop line, the signs and the lights). Decoration only. */
+    .qchat {
+      position: absolute; z-index: 5; left: 50%; transform: translateX(-50%);
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 84px);
+      width: min(440px, calc(100% - 24px)); box-sizing: border-box;
+      display: flex; align-items: center; gap: 8px; padding: 5px 10px;
+      border-radius: 999px; background: rgba(18, 24, 38, .72); color: #e8eaf2;
+      font-size: 12.5px; line-height: 1.25; pointer-events: none;
+      opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s;
+    }
+    .qchat.on { opacity: 1; visibility: visible; transition: opacity .35s; }
+    .qchat b { flex: none; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .qchat.radio b { background: rgba(255, 210, 63, .85); color: #2a2410; }
+    .qchat span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (max-width: 600px) { .qchat { left: max(10px, env(safe-area-inset-left)); right: 84px; width: auto; transform: none; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 130px); } }
+    @media (max-height: 500px) { .qchat { left: 0; right: 0; margin: 0 auto; transform: none; width: min(420px, calc(100% - 300px)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .qchat, .qchat.on { transition: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .ticket, .pill.bump, .evcard { animation: none; }
       .ticket { transition: none; }
@@ -852,6 +873,7 @@
       <div class="ticket-list" id="ticketList"></div>
     </div>
     <div class="banner" id="banner" hidden></div>
+    <div class="qchat" id="queueChat" aria-hidden="true"><b id="qcTag">Sat-nav</b><span id="qcText"></span></div>
 
     <div class="guide" id="guide">
       <div class="turn info" id="turnCard" hidden>
@@ -3458,7 +3480,7 @@
         if (s.run) runRelease(s);
       }
       for (const p of evProps) if (p.run) p.dead = true;
-      for (const v of vehicles) v.pace = null;
+      for (const v of vehicles) { v.pace = null; if (v.qLife) v.blinkL = v.blinkR = v.qLife = false; }
       WORKS.hold = null;
       evNextAt = clock + EV_GAP[0];
       gps.timer = 0;
@@ -3507,8 +3529,43 @@
     }
     function runRelease(b) { if (b.state === 'on') { b.state = 'leaving'; b.t = 1.3; } }
 
+    // The wait in the roadworks queue: while you sit stopped behind the van for the oncoming car and the lights (the
+    // 'wait' and 'swap' stages), a sat-nav quip or a radio line shows low on the screen, a few seconds each, and the van
+    // in front is alive (hazards, exhaust, a sticker on its back doors). It only reads the stage and never changes
+    // it, so the timing is the set piece's own, and it is gone before the lights go green (the trap is the light).
+    const QUEUE_LINES = [
+      ['Sat-nav', ['Recalculating\u2026 still the fastest route.', 'You have arrived. Nearly. Please remain on the fastest route.', 'Traffic ahead. Estimated delay: this.', 'In 0 m, continue to wait.']],
+      ['Radio', ['Traffic news: the borough\u2019s cameras had a record morning. The borough is \u201Cdelighted\u201D.', 'Traffic news: council says fines are \u201Cnot a revenue stream\u201D. The stream is flowing nicely.', 'Traffic news: roadworks on Clampton Grove. The cameras there, we are told, are working perfectly.']]
+    ];
+    const QUEUE_LINE_FROM = .8, QUEUE_LINE_EVERY = 3.4, QUEUE_LINE_SHOW = 3, QUEUE_LINE_MAX = 4;
+    function queueChatTick(dt) {
+      const K = run && run.active ? run.wk : null, el = $('queueChat'), P = player;
+      const idle = !!K && (K.stage === 'wait' || K.stage === 'swap') && P.edge === WORKS.e && P.d === WORKS.d && P.v < 1.5;
+      if (K && K.van) K.van.qLife = idle && K.stage !== 'over' && vehicles.includes(K.van) && K.van.v < .5;
+      if (K && K.van) K.van.blinkL = K.van.blinkR = K.van.qLife;
+      let show = false;
+      if (idle) {
+        const c = K.chat || (K.chat = { t: 0, k: -1, used: [[], []] });
+        c.t += dt;
+        const ph = c.t - QUEUE_LINE_FROM, k = Math.floor(ph / QUEUE_LINE_EVERY);
+        if (ph >= 0 && k < QUEUE_LINE_MAX) {
+          if (k !== c.k) {
+            c.k = k;
+            const g = k % 2, pool = QUEUE_LINES[g][1], left = pool.filter((_, i) => !c.used[g].includes(i)), i = pool.indexOf(left[Math.floor(rand() * left.length)] || pool[0]);
+            c.used[g].push(i);
+            $('qcTag').textContent = QUEUE_LINES[g][0];
+            $('qcText').textContent = pool[i];
+            el.classList.toggle('radio', g === 1);
+          }
+          show = ph - k * QUEUE_LINE_EVERY < QUEUE_LINE_SHOW;
+        }
+      }
+      el.classList.toggle('on', show);
+    }
+
     function updateRun(dt) {
       updateNote(dt);
+      queueChatTick(dt);
       if (!run.active) return;
       run.t += dt; run.st += dt;
       holdRunLight(dt);
@@ -5295,6 +5352,26 @@
             }
           }
         }
+        if (v.qLife && kind === 'van') drawQueueLife(v, x, y, a, dist);
+      }
+      g.globalAlpha = 1;
+    }
+
+    // The van in the roadworks queue while it waits: a sticker on its back doors and a little exhaust (its hazards
+    // are the ordinary indicator lamps). Small, and off the road. The exhaust stops under prefers-reduced-motion.
+    function drawQueueLife(v, x, y, a, dist) {
+      if (dist > 180) return;
+      const g = C.g, L = v.len, W = v.wid, c = Math.cos(a), s = Math.sin(a);
+      if ((C.x - x) * c + (C.y - y) * s > 0) return;
+      drawPlate3D('HOW\u2019S MY DRIVING?\nRING 0800 NOT-MOVING', x - c * (L / 2 + .1), y - s * (L / 2 + .1), c, s, dist, 9.6, false, .17);
+      if (reduceMotion.matches) return;
+      const now = performance.now() / 1000;
+      for (let i = 0; i < 4; i++) {
+        const age = (now * .45 + i / 4) % 1, p = proj(x + c * (-L / 2 - 1 - age * 6) - s * W * .3, y + s * (-L / 2 - 1 - age * 6) + c * W * .3, 1.6 + age * 4);
+        if (!p) continue;
+        g.globalAlpha = .22 * (1 - age);
+        g.fillStyle = '#9a9ea6';
+        g.beginPath(); g.arc(p[0], p[1], (1 + age * 2.4) / p[2] * C.F, 0, Math.PI * 2); g.fill();
       }
       g.globalAlpha = 1;
     }
