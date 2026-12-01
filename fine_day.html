@@ -1058,6 +1058,8 @@
         prompt: 'the driving game so that at the start the light is red and the user is given the option to move out of the way for an ambulance or not and it stays red so that if they move out of the way for the ambulance they cross the red light And then get the fine. And then Make sure the red light stays red until they\'ve made the choice of if they want to move over or not for the ambulance and then don\'t give a limit on The ambulance. So they choose to move up a baby or not. And if they don\'t I look saying are you sure life\'s good. Should move it out of the way, stay but And then After ten seconds make the traffic light go green.' },
       { date: '2026-12-01', model: 'Gemini 4 Neon', change: 'Event dialog cards now sit below the rear-view mirror so the ambulance behind you at the start is clearly visible in the mirror. The car also starts right at the traffic light white stop line so pulling over the line immediately triggers a red-light fine.',
         prompt: 'for the driving game; when the "ambulence behind you" is showing at the start; position the dialog box lower on the screen so the ambulence behind can be seend in the rear view mirror. also have the car right at the start of the traffic light white line; so if the car moves over the white line; it gets a fine.' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'A new fifth set piece on the way (now seven): roadworks on Clampton Grove with temporary traffic lights. The eastbound side is dug up behind red and white barriers, so the two directions take turns past it on one lane. You queue behind a car and a van while a car comes the other way, then the light goes green and the traffic crawls through the works; the light changes as the van ahead passes it, amber and then red just before you reach the line, and the camera on the temporary lights fines you (£100 and 3 points). The lights keep their own cycle for the rest of the day, other traffic waits for them, and they are in the Rulebook.',
+        prompt: 'for london driving game: Add a scenario where the car goes through a temporaroy road works trafic light; but in going through it there is a traffic and the light turns red just before pasisng then is caught on camera and fined.' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1160,6 +1162,11 @@
       redLight: { code: 'FPN', name: 'Failing to comply with a red traffic signal', fee: 100, pts: 3, fpn: true, sign: 'redLight', fact: 'speed', quips: [
         'Amber means stop if it is safe. Red means £100 and three points.',
         'It was "basically amber". The camera disagrees.'] },
+      worksRed: { code: 'FPN', name: 'Failing to comply with a red light at temporary roadworks signals', fee: 100, pts: 3, fpn: true, sign: 'worksLight', fact: 'speed', quips: [
+        'It was green when the van in front went. Temporary lights only promise green to the vehicle in front.',
+        'Nobody was digging. Somebody was filming.',
+        'The roadworks finish next spring. The camera started this morning.',
+        'You were following the traffic. The traffic got through; you got a letter.'] },
       asl: { code: 'FPN', name: 'Failing to stop at the advanced stop line (cycle box) on red', fee: 100, pts: 3, fpn: true, sign: 'asl', fact: 'speed', quips: [
         'The green box is for bicycles. You are, again, not a bicycle.',
         'Two white lines. You were meant to stop at the first one.'] },
@@ -1223,7 +1230,7 @@
         src: 'council data, reported by Regit, February 2026', off: ['pedZone'], edges: ['v4_4'], game: 'Tribunal Walk pedestrian zone' },
       { n: 8, site: 'Tottenham Court Road', area: 'Camden', what: 'bus and cycle only section, busiest camera',
         stat: '35,387 PCNs in the 18 months to March 2024, about 23,600 a year', perYear: 23591, rate: 130,
-        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], game: 'Clampton Grove, buses and cycles only' },
+        src: 'Camden Council FOI CAM7772, June 2024', off: ['busOnly'], edges: ['h4_2'], badgeAt: .84, game: 'Clampton Grove, buses and cycles only' },
       { n: 9, site: 'Lewisham\'s bus lane camera', area: 'Lewisham', what: 'bus lane; the council then had just this one camera',
         stat: '9,261 PCNs in 2017', perYear: 9261, rate: 130,
         src: 'RAC FOI, April 2018', off: ['busLane'], edges: ['h0_4', 'h1_4', 'h2_4', 'h3_4', 'h4_4', 'h5_4', 'h6_4'], badge: 'h3_4', game: 'Revenue Road bus lane, at any time' },
@@ -1282,6 +1289,10 @@
       camera: '<rect x="4" y="11" width="56" height="42" rx="4" fill="#fff" stroke="#111" stroke-width="3"/><rect x="15" y="26" width="26" height="16" rx="2" fill="#111"/><circle cx="28" cy="34" r="5.5" fill="#fff"/><circle cx="28" cy="34" r="3" fill="#111"/><path d="M41 30l9-4v16l-9-4z" fill="#111"/><rect x="20" y="21" width="9" height="5" fill="#111"/>',
       busLane: '<rect x="3" y="8" width="58" height="48" rx="5" fill="#1d5fb4" stroke="#fff" stroke-width="2"/>' + busIcon(32, 25, .95) + '<text x="32" y="50" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">BUS LANE</text>',
       redLight: '<rect x="20" y="4" width="24" height="56" rx="6" fill="#222"/><circle cx="32" cy="16" r="7" fill="#ff3b30"/><circle cx="32" cy="32" r="7" fill="#4a3d14"/><circle cx="32" cy="48" r="7" fill="#123d1f"/>',
+      // Road works ahead: a red warning triangle with a figure digging beside a heap of earth.
+      roadworks: '<path d="M32 6L59 54H5z" fill="#fff" stroke="#d42027" stroke-width="6" stroke-linejoin="round"/><path d="M12 49q7-12 14 0z" fill="#111"/><circle cx="34" cy="24" r="3.3" fill="#111"/><g stroke="#111" stroke-linecap="round" fill="none"><path d="M33 28l-4 11" stroke-width="4.2"/><path d="M29 39l-4 9M29 39l5 9" stroke-width="3.2"/><path d="M32 31l8 4" stroke-width="2.8"/><path d="M39 32l6 14" stroke-width="2.2"/></g><path d="M43 45l5-1.4 1.2 4.4-5 1.4z" fill="#111"/>',
+      // A portable signal on its tripod, at red, with a cone at its foot.
+      worksLight: '<rect x="22" y="3" width="20" height="38" rx="4" fill="#222" stroke="#f5c518" stroke-width="2"/><circle cx="32" cy="12" r="5" fill="#ff3b30"/><circle cx="32" cy="22" r="5" fill="#4a3d14"/><circle cx="32" cy="32" r="5" fill="#123d1f"/><rect x="30.5" y="41" width="3" height="11" fill="#666"/><path d="M32 51l-10 10M32 51l10 10" stroke="#666" stroke-width="3"/><path d="M8 61l4-15h4l4 15z" fill="#ff7a1a"/><rect x="10.5" y="52" width="7" height="2.6" fill="#fff"/>',
       asl: '<rect x="4" y="4" width="56" height="56" rx="4" fill="#3a3c43"/><rect x="8" y="17" width="48" height="30" fill="#2f8a4e"/><path d="M8 15h48M8 49h48" stroke="#fff" stroke-width="3"/>' + bike(32, 31, .9),
       noStopping: '<circle cx="32" cy="32" r="27.5" fill="#1d5fb4" stroke="#d42027" stroke-width="7"/><path d="M15 15l34 34M49 15L15 49" stroke="#d42027" stroke-width="7"/>',
       schoolKeep: '<rect x="3" y="12" width="58" height="40" rx="3" fill="#3a3c43"/><text x="32" y="25" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#f5c518" text-anchor="middle">SCHOOL</text><text x="32" y="34" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#f5c518" text-anchor="middle">KEEP CLEAR</text><path d="M6 46l5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7" stroke="#f5c518" stroke-width="2.4" fill="none"/>',
@@ -1451,7 +1462,15 @@
     E('h3_4').stops.push({ d: -1, s: 200 });
     E('v5_2').stops.push({ d: 1, s: 190 });
     E('v2_2').stops.push({ d: -1, s: 190 });
-    E('h4_2').stops.push({ d: 1, s: 150 });
+    // (Clampton Grove's stop is on the westbound side, clear of the roadworks.)
+    E('h4_2').stops.push({ d: -1, s: 230 });
+
+    // Roadworks on Clampton Grove, with temporary traffic lights. The eastbound side is dug up from a to b
+    // (measured from the road's west end): traffic heading that way (WORKS.d) swings out round it into the other
+    // lane, so the two directions take turns under a pair of portable lights (shuttle working). Each way has its
+    // stop line (at stop[0] eastbound and stop[1] westbound), a "wait here" plate, signal heads and a camera.
+    const WORKS = { e: E('h4_2'), d: 1, a: 135, b: 185, stop: [103, 217], go: -1, ph: 'green', t: 0, hold: null };
+    WORKS.e.works = WORKS;
 
     const MOBILE_SPOTS = ['h1_3', 'v3_1', 'h5_2', 'v1_4', 'h2_5', 'v7_0', 'h4_0', 'v6_4'];
 
@@ -1485,7 +1504,9 @@
       access: ['bus', 'taxi', 'cyclist', 'car', 'player', 'van', 'lorry'], noEntry: []
     };
 
-    function laneOff(e, lane, s, kind) {
+    // A vehicle's offset to the left of the centre line, `s` along road e. Pass its direction `d` so that, on the
+    // road with the roadworks, traffic heading past the dig swings out round it.
+    function laneOff(e, lane, s, kind, d) {
       let o = e.main ? (lane === 0 ? 24 : 8) : 8.5;
       if (kind === 'cyclist') o = e.main ? 28 : 12;
       if (e.pinch) {
@@ -1493,7 +1514,18 @@
         const f = clamp((m - PW + 4) / 26, 0, 1);
         o *= f * f * (3 - 2 * f);
       }
+      if (e.works && d) o -= worksSwing(e, d, s);
       return o;
+    }
+    // How far right of its lane traffic heading d is, s along e, getting round the dig: over the centre line into
+    // the other lane past it, easing out from the stop line to the start of the dig and back in after it, ready at
+    // the other direction's line.
+    function worksSwing(e, d, s) {
+      const W = e.works;
+      if (d !== W.d) return 0;
+      const sa = d > 0 ? s : e.L - s;
+      const f = clamp(Math.min((sa - W.stop[0] - 1) / 30, (W.stop[1] - 1 - sa) / 30), 0, 1);
+      return 13.5 * f * f * (3 - 2 * f);
     }
     const laneFor = (kind, e) => e.main ? ((kind === 'bus' || kind === 'cyclist') ? 0 : 1) : 0;
 
@@ -1596,6 +1628,7 @@
       fines = []; totalFine = 0; points = 0; errandIx = 0; errandHold = 0; errandLog = []; errandStart = DAY_START; carParkOutcome = null; appTrapStep = 0;
       flash = 0; shake = 0; lastFineAt = {}; ticketNo = 1000 + Math.floor(rand() * 8000);
       run = newRun();
+      resetWorks();
       input.gas = input.brake = false;
       pendingEnd = null;
       resetEvents();
@@ -1793,6 +1826,31 @@
       issue('oncoming', null, { braked: v.kind });
     }
 
+    // Roadworks lights. Each direction has its own stop line; past it is the one-lane stretch round the dig, which
+    // ends at the other direction's line. The lights give one direction green, then amber, then red both ways
+    // ('clear') until the stretch is empty, then green the other way. The drive to the coffee shop takes them over
+    // for its set piece (WORKS.hold).
+    const WORKS_GREEN = 9, WORKS_AMBER = 2.5, WORKS_CLEAR = 3;
+    const worksLine = d => d > 0 ? WORKS.stop[0] : WORKS.e.L - WORKS.stop[1];   // along traffic heading d
+    const worksEnd = d => WORKS.e.L - worksLine(-d);
+    const worksLight = d => WORKS.go !== d || WORKS.ph === 'clear' ? 'red' : WORKS.ph;
+    function worksTo(ph) { WORKS.ph = ph; WORKS.t = 0; }
+    function resetWorks() { WORKS.go = -WORKS.d; WORKS.hold = null; worksTo('green'); }
+    // Something heading d in the one-lane stretch (stopped vans that are not really traffic aside).
+    function worksUser(d) {
+      const e = WORKS.e, a = worksLine(d), b = worksEnd(d);
+      for (const o of e.occ[d]) if (!o.stall && o.s + o.len / 2 > a && o.s - o.len / 2 < b) return o;
+      return null;
+    }
+    function updateWorks(dt) {
+      const W = WORKS;
+      W.t += dt;
+      if (W.hold) return;
+      if (W.ph === 'green' && W.t >= WORKS_GREEN) worksTo('amber');
+      else if (W.ph === 'amber' && W.t >= WORKS_AMBER) worksTo('clear');
+      else if (W.ph === 'clear' && W.t >= WORKS_CLEAR && !worksUser(W.go)) { W.go = -W.go; worksTo('green'); }
+    }
+
     function updateAI(v, dt) {
       const e = v.edge, L = e.L, end = endOf(e, v.d);
       if (v.flashT > 0 && (v.flashT -= dt) <= 0) v.flashLights = false;
@@ -1828,6 +1886,15 @@
         }
       }
       if (braked) pinchBraked(v);
+      // Roadworks lights: wait at the line on red (or amber, if there is room to stop), and on green too while
+      // anything is still coming the other way through the one-lane stretch.
+      if (e.works) {
+        const dist = worksLine(v.d) - front;
+        if (dist > -.5 && dist < 160) {
+          const st = worksLight(v.d);
+          if (st === 'red' || (st === 'amber' && dist > (v.v * v.v) / (2 * AI_BRAKE) + 2) || worksUser(-v.d)) room = Math.min(room, Math.max(0, dist));
+        }
+      }
       // (A school-run set piece can set the pace, so that oncoming traffic meets you at the right moment.)
       let cruise = v.pace != null ? v.pace : v.kind === 'cyclist' ? 46 : (e.limit / K) * v.cruise;
       // Slow for a turn in good time, to a speed that suits how tight it is.
@@ -2022,6 +2089,8 @@
       if (!P.next) { const line = L - end.nh - 2 - front; if (line < room) { room = line; vLead = 0; } }
       // Something already coming through a pinch point: the car waits at the line, as it would behind a car.
       if (e.pinch && front <= L / 2 - PINCH_HALF + .5 && pinchInside(P, L / 2 - PINCH_HALF)) { const line = L / 2 - PINCH_HALF - 1 - front; if (line < room) { room = line; vLead = 0; } }
+      // ...and the same at the roadworks lights (whatever colour they are: the red is yours to stop for).
+      if (e.works && front <= worksLine(P.d) + .5 && worksUser(-P.d)) { const line = worksLine(P.d) - 1 - front; if (line < room) { room = line; vLead = 0; } }
       if (!P.auto) {
         // Corners: the car slows itself to a sensible speed for the turn, braking gently on the way in.
         let cap = Infinity;
@@ -2118,7 +2187,7 @@
 
     function playerOff(e, s) {
       if (e.main) return 24 - 16 * player.laneF;
-      return laneOff(e, 0, s, 'player') + player.tuckF * 4;
+      return laneOff(e, 0, s, 'player', e === player.edge ? player.d : 0) + player.tuckF * 4;
     }
     // Where the player's car comes out on the road it is turning into (its left-hand lane).
     const playerOffOut = (ne, s) => ne.main ? 8 : laneOff(ne, 0, s, 'player') + player.tuckF * 4;
@@ -2227,6 +2296,13 @@
       if (end.lights) {
         const stop = L - end.nh - 3;
         if (a + half < stop && b + half >= stop && lightState(end, e.horiz) === 'red') issue('redLight');
+      }
+      // Temporary lights at the roadworks: a camera watches each stop line. (The set piece's light changes first,
+      // from this same step of the car's movement.)
+      if (e.works) {
+        const line = worksLine(d);
+        worksReach(d, a + half, b + half);
+        if (a + half < line && b + half >= line && worksLight(d) === 'red') issue('worksRed');
       }
       // Speed cameras: they flash at 10% over the limit (above 22 in a 20), as shown on the speedometer.
       const thr = camThr(e), shown = Math.round(mph);
@@ -2397,6 +2473,7 @@
       if (P.v > 4 || e.oneWay) return false;
       if (P.s < st.nh + 6 || P.s > e.L - en.nh - 6) return false;
       if (e.pinch && Math.abs(P.s - e.L / 2) < PW + 30) return false;
+      if (e.works && P.s > worksLine(P.d) - 16 && P.s < worksEnd(P.d) + 16) return false;
       return true;
     }
 
@@ -3218,24 +3295,27 @@
 
     // ---------- The drive to the coffee shop car park: set pieces along the sat-nav route ----------
     // Starts at the red light where Kerching Road meets Bailiff Broadway. The sat-nav's route (RUN_PATH) is lined
-    // with six set pieces on the way to the coffee shop's car park on Surplus Street:
+    // with seven set pieces on the way to the coffee shop's car park on Surplus Street:
     //   1. an ambulance behind you at the red light, which stays red until you decide (no time limit): move out of
     //      the way (over the red light, and fined) or stay put ("Are you sure?"; then green ten seconds later) (event #1);
     //   2. as the light goes green, a van stops dead just past the yellow box (go anyway and you wait on the box);
     //   3. Tribunal Walk narrows to one lane just after you turn in: let the oncoming car and van through, or
     //      make the car brake for you and pay for it;
     //   4. the sat-nav turns you into Clampton Grove: a normal looking road with only blue buses-and-cycles-only signs;
-    //   5. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22;
-    //   6. the right turn into Surplus Street crosses a yellow box: as you turn, a car pulling out of a space stops
+    //   5. roadworks on Clampton Grove with temporary lights: you queue behind a car and a van, the light goes green,
+    //      the traffic crawls through, and the light changes as you reach it: red just before you pass. Camera;
+    //   6. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22;
+    //   7. the right turn into Surplus Street crosses a yellow box: as you turn, a car pulling out of a space stops
     //      just inside Surplus Street, and you are left waiting on the box.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
     // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
-    const RUN_N = 6, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_CAMERA = 4, RUN_TURNBOX = 5;   // set pieces; RUN_PATH index of the pinch point, buses-only, camera and turn-in roads
+    const RUN_N = 7, RUN_PINCH = 2, RUN_BUSONLY = 3, RUN_WORKS = 3, RUN_CAMERA = 4, RUN_TURNBOX = 5;   // set pieces; RUN_PATH index of the pinch point, buses-only, roadworks, camera and turn-in roads
     let run = null, noteTimer = 0, noteLen = 1;
     // hold: the opening light held red: 'choose' while the ambulance card is up, 'cross' until you are over the line,
     // 'stay' for the ten seconds after you stay put.
-    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, hold: null, holdT: 0 });
+    // wk: the roadworks set piece, which is set up a step early (out of sight) and so outlives run.data.
+    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, hold: null, holdT: 0, wk: null });
 
     // Sets a junction's light to colour `col` with `left` seconds of it to go (for traffic on a horiz road or not).
     function setLightLeft(n, horiz, col, left) {
@@ -3282,6 +3362,7 @@
       }
       for (const p of evProps) if (p.run) p.dead = true;
       for (const v of vehicles) v.pace = null;
+      WORKS.hold = null;
       evNextAt = clock + EV_GAP[0];
       gps.timer = 0;
     }
@@ -3322,12 +3403,15 @@
       run.t += dt; run.st += dt;
       holdRunLight(dt);
       const pi = runIndex();
+      if (run.step <= 4) worksPrep(pi);
+      worksTick(dt);
       if (run.step === 0) runAmbulance();
       else if (run.step === 1) runBox(dt, pi);
       else if (run.step === 2) runOncoming(dt, pi);
       else if (run.step === 3) runBusOnly(pi);
-      else if (run.step === 4) runCamStep(pi);
-      else if (run.step === 5) runTurnBox(dt, pi);
+      else if (run.step === 4) runWorks(dt, pi);
+      else if (run.step === 5) runCamStep(pi);
+      else if (run.step === 6) runTurnBox(dt, pi);
     }
 
     // The opening light stays red for as long as the ambulance card is up, and, if you move out of the way, until
@@ -3471,13 +3555,126 @@
       runNext();
     }
 
-    // 5. A 20 mph camera on Bailiff Broadway, which the sat-nav still thinks is 30: it flashes above 22. Off the
+    // 5. Roadworks on Clampton Grove, with temporary lights. Set up out of sight while you are on Tribunal Walk: a
+    //    car and a van wait at the red while the light is held green the other way, and as you turn in a car comes
+    //    the other way through the works. Once you have turned in and stopped in the queue your side gets green and
+    //    the traffic crawls through. The light changes as the vehicle in front of you passes it: amber, then red
+    //    just before you reach the line, and the camera beside the lights has you. (Hang well back and the amber
+    //    runs its course: red before you get there, and you wait for the next green.)
+    const WORKS_CRAWL = 40;   // how fast the queue gets through the works (about 11 mph)
+    function worksPrep(pi) {
+      const W = WORKS, e = W.e, P = player;
+      if (!run.wk) {
+        if (pi !== RUN_PINCH) return;
+        vehicles = vehicles.filter(v => v === P || v.edge !== e);
+        const add = (kind, front) => {
+          const o = makeVeh(kind, e, W.d, 0);
+          o.s = front - o.len / 2; o.v = 0;
+          vehicles.push(o);
+          return o;
+        };
+        const line = worksLine(W.d), car = add('car', line - 1), van = add('van', car.s - car.len / 2 - 4);
+        W.hold = 'run'; W.go = -W.d; worksTo('green');
+        run.wk = { car, van, onc: null, paced: [], stage: 'wait', t: 0, trap: false, leadKind: 'van', n0: fines.filter(f => f.type === 'worksRed').length, noted: false };
+        rebuildOccupancy();
+        return;
+      }
+      // Turning in: a car coming the other way, from beyond the far end of the road.
+      const K = run.wk;
+      if (!K.onc && K.stage === 'wait' && (pi === RUN_WORKS || (P.locked && P.next && P.next.edge === e && P.next.d === W.d))) {
+        const beyond = endOf(e, W.d).edges[headingOf(e, W.d)];
+        if (!beyond) return;
+        const o = makeVeh('car', beyond, -W.d, 200);
+        o.next = { edge: e, d: -W.d, D: headingOf(e, -W.d) };
+        o.v = 55;
+        vehicles.push(o);
+        K.onc = o;
+      }
+    }
+    // The set piece's lights and traffic, every frame from when it is set up until it hands the lights back
+    // (whichever step the drive is on: a bus can join the queue and keep you in the junction behind it).
+    function worksTick(dt) {
+      const W = WORKS, e = W.e, P = player, K = run.wk;
+      if (!K || K.stage === 'over') return;
+      const line = worksLine(W.d), onIt = P.edge === e && P.d === W.d;
+      const into = onIt || (P.locked && P.next && P.next.edge === e && P.next.d === W.d);
+      // Through the works: past the end of the one-lane stretch, off the road (the oncoming car still on its way
+      // to it is not), or gone.
+      const beyond = endOf(e, W.d).edges[headingOf(e, W.d)];
+      const through = o => !vehicles.includes(o) || (o.edge === e ? o.s - o.len / 2 > worksEnd(o.d) : o !== K.onc || o.edge !== beyond);
+      // The traffic ahead of you crawls through the works, then drives on at its own pace.
+      K.paced = K.paced.filter(c => { if (!through(c)) return true; c.pace = null; return false; });
+      if (!K.noted && fines.filter(f => f.type === 'worksRed').length > K.n0) {
+        K.noted = true;
+        runNote(5, 'Temporary lights', K.trap ? `Green when the ${K.leadKind} in front pulled away. Red just as you reached the line. The camera on the lights has you.`
+          : 'The temporary lights were red, and the camera on them has you.', 4);
+      }
+      // The traffic between you and the lights (nearest to you first).
+      const ahead = () => e.occ[W.d].filter(o => o !== P && !o.stall && o.kind !== 'cyclist' && (!onIt || o.s > P.s)).sort((a, b) => a.s - b.s);
+      if (K.stage === 'wait') {
+        // Your side waits while the car comes the other way. Once you have turned in and stopped in the queue (and
+        // that car is through, or you have waited long enough) the other side's light goes amber.
+        if (into) K.t += dt;
+        if (into && ((P.v < 2 && (!K.onc || through(K.onc))) || K.t > 12)) { worksTo('amber'); K.stage = 'swap'; }
+      } else if (K.stage === 'swap') {
+        if (W.ph === 'amber' && W.t >= 2) worksTo('clear');
+        else if (W.ph === 'clear' && W.t >= 1.5 && !worksUser(-W.d)) {
+          W.go = W.d; worksTo('green');
+          K.paced = ahead().filter(o => o.s - o.len / 2 < line);
+          for (const c of K.paced) c.pace = WORKS_CRAWL;
+          K.stage = 'go';
+        }
+      } else if (K.stage === 'go') {
+        // Green until the vehicle in front of you is halfway over the line.
+        const lead = ahead()[0];
+        if (!lead || lead.s > line || W.t > 20) { K.leadKind = lead && lead.kind !== 'lorry' ? lead.kind : 'traffic'; worksTo('amber'); K.stage = 'amber'; }
+      } else if (K.stage === 'amber') {
+        // Red just before you pass (see worksReach). If you have stopped, or are well back, the amber simply
+        // runs out.
+        if (W.t >= WORKS_AMBER) { worksTo('clear'); K.stage = 'red'; }
+      } else if (K.stage === 'red') {
+        // Red both ways until everything (you included) is through, then the lights go back to their own cycle.
+        if (W.t >= WORKS_CLEAR && !worksUser(W.d)) worksDone();
+      }
+    }
+    // The trap: on amber, the light goes red the moment your front bumper comes within 1.5 of the line. It is
+    // checked from the car's movement this step (front bumper f0 to f1), just before the camera checks the same
+    // step, so a long frame cannot carry the car over the line on amber.
+    function worksReach(d, f0, f1) {
+      const K = run.active ? run.wk : null, line = worksLine(d);
+      if (!K || K.stage !== 'amber' || d !== WORKS.d || player.v <= 2 || f0 >= line || f1 < line - 1.5) return;
+      K.trap = true;
+      worksTo('clear'); K.stage = 'red';
+    }
+    // The set piece hands the lights back to their own cycle, which carries on from where they are (and only
+    // turns green the other way once the one-lane stretch is clear).
+    function worksDone() {
+      const W = WORKS, K = run.wk;
+      if (!K || K.stage === 'over') return;
+      W.hold = null;
+      for (const c of K.paced) c.pace = null;
+      K.paced = [];
+      K.stage = 'over';
+    }
+    // The step itself: over once you are through the works (or have gone another way).
+    function runWorks(dt, pi) {
+      const W = WORKS, e = W.e, P = player, K = run.wk;
+      const passed = P.edge === e && P.d === W.d && P.s - P.len / 2 > worksEnd(W.d);
+      if (pi === RUN_WORKS && !passed && run.st <= 60) return;
+      if (K) {
+        worksDone();
+        if (!K.noted && passed) runNote(5, 'Temporary lights', 'You waited for the next green. The camera on the temporary lights got nothing this time.');
+      }
+      runNext();
+    }
+
+    // 6. A 20 mph camera on Bailiff Broadway, which the sat-nav still thinks is 30: it flashes above 22. Off the
     //    route, a mobile camera van turns up on the road you are on instead.
     function runCamStep(pi) {
       const P = player, D = run.data;
       if (D.passed) {
         const p = D.passed;
-        if (!p.fined) runNote(5, 'Speed camera', `${p.mph} mph in a ${p.limit}: no flash.` + (gpsLimit(p.e) > p.limit ? ' The sat-nav still says 30.' : ''));
+        if (!p.fined) runNote(6, 'Speed camera', `${p.mph} mph in a ${p.limit}: no flash.` + (gpsLimit(p.e) > p.limit ? ' The sat-nav still says 30.' : ''));
         runNext();
         return;
       }
@@ -3492,7 +3689,7 @@
       mobileMoveAt = clock + 40;
       D.vanOn = e;
     }
-    // 6. Turning right off Bailiff Broadway into Surplus Street, across the yellow box. Once the car is committed
+    // 7. Turning right off Bailiff Broadway into Surplus Street, across the yellow box. Once the car is committed
     //    to the turn (into the box), a car pulling out of a parking space stops just inside Surplus Street. Your car
     //    brakes behind it, on the box, and the camera has you. Go another way and it is skipped.
     function runTurnBox(dt, pi) {
@@ -3502,7 +3699,7 @@
         if (!P.locked || !P.next || P.next.edge !== to.e || P.next.d !== to.d) return;
         D.J = endOf(P.edge, P.d); run.st = 0;
         D.block = runBlocker(to.e, to.d, 'car');
-        runNote(6, 'Exit blocked', `You turn right into ${to.e.name} and a car pulling out of a parking space stops dead in front of you. You are on the yellow box.`);
+        runNote(7, 'Exit blocked', `You turn right into ${to.e.name} and a car pulling out of a parking space stops dead in front of you. You are on the yellow box.`);
         return;
       }
       runHold(dt, D, 3.2);
@@ -3510,7 +3707,7 @@
 
     // checksAlong reports every camera the car passes.
     function runCamera(mph, fined, e) {
-      if (run && run.active && run.step === 4) run.data.passed = { mph, fined, limit: e.limit, e };
+      if (run && run.active && run.step === 5) run.data.passed = { mph, fined, limit: e.limit, e };
     }
 
     // ----- Drawing props -----
@@ -3612,6 +3809,7 @@
 
       updateStalls(dt);
       rebuildOccupancy();
+      updateWorks(dt);
       for (const v of vehicles) if (v !== player) updateAI(v, dt);
       rebuildOccupancy();
       updatePlayer(dt);
@@ -3641,9 +3839,11 @@
       let pose;
       if (f >= 0) pose = curveAt(f);
       else {
-        const [x, y] = edgePoint(e, v.d, v.s, isP ? playerOff(e, v.s) : laneOff(e, v.lane, v.s, v.kind));
+        const [x, y] = edgePoint(e, v.d, v.s, isP ? playerOff(e, v.s) : laneOff(e, v.lane, v.s, v.kind, v.d));
         const hv = DIRV[headingOf(e, v.d)];
-        pose = [x, y, Math.atan2(hv[1], hv[0]) + (isP ? player.latYaw : 0)];
+        // (Traffic steering round the roadworks points the way it is going.)
+        const yaw = isP ? player.latYaw : e.works ? clamp(Math.atan((worksSwing(e, v.d, v.s + 2) - worksSwing(e, v.d, v.s - 2)) / 4), -.3, .3) : 0;
+        pose = [x, y, Math.atan2(hv[1], hv[0]) + yaw];
       }
       return isP && player.uturn ? uturnPose(pose) : pose;
     }
@@ -3978,6 +4178,7 @@
             else { ctx.moveTo(m - PINCH_HALF - 2, 0); ctx.lineTo(m - PINCH_HALF - 2, -e.hw); }
             ctx.stroke(); ctx.setLineDash([]);
           }
+          if (e.works) drawWorks2D(e);
           // Bus stops.
           for (const st of e.stops) {
             const x = st.d > 0 ? st.s : L - st.s, y = st.d > 0 ? -e.hw + 1 : e.hw - 15;
@@ -4018,6 +4219,32 @@
         }
       }
     }
+
+    // The roadworks on the map, in the road's own frame (see withEdge): the dig behind red and white barriers,
+    // cones on the tapers either side, and a stop line each way.
+    const worksCones = W => [[W.a - 26, W.a - 3], [W.b + 26, W.b + 3]].flatMap(([x0, x1]) =>
+      [0, 1, 2, 3, 4].map(i => [x0 + (x1 - x0) * i / 4, -W.d * (W.e.hw - 2 - (W.e.hw - 4) * i / 4)]));
+    function drawWorks2D(e) {
+      const W = e.works, hw = e.hw, sd = -W.d, y0 = sd * 1.5, y1 = sd * (hw - .5);
+      ctx.fillStyle = '#6e5a43';
+      ctx.fillRect(W.a, Math.min(y0, y1), W.b - W.a, Math.abs(y1 - y0));
+      ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+      for (const [col, off] of [['#d42027', 0], ['#f0f0ec', 4]]) {
+        ctx.strokeStyle = col; ctx.lineDashOffset = off;
+        ctx.beginPath(); ctx.moveTo(W.a, y1); ctx.lineTo(W.a, y0); ctx.lineTo(W.b, y0); ctx.lineTo(W.b, y1); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.fillStyle = '#ff7a1a';
+      for (const [x, y] of worksCones(W)) { ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(W.stop[0] - 1.2, -hw, 2.4, hw);
+      ctx.fillRect(W.stop[1] - 1.2, 0, 2.4, hw);
+    }
+    // Where things stand at the roadworks for traffic heading d (along its way): the road works sign, and the
+    // portable signal heads (one each side of the road, a little past the stop line so they are in view as you
+    // reach it) with the camera on the pavement beside the nearside one.
+    const worksSignAt = d => Math.max(worksLine(d) - 45, startOf(WORKS.e, d).nh + 26);
+    const worksHeadAt = d => worksLine(d) + 20;
 
     function drawSign(type, x, y, size = 14) {
       const img = signPic(type);
@@ -4062,6 +4289,19 @@
             const [x, y] = edgePoint(e, d, L - en.nh - 16, e.hw + 9);
             drawSign(type, x, y, 15);
           }
+          // Roadworks: the sign before them, the temporary lights and the camera.
+          if (e.works) {
+            const [sx, sy] = edgePoint(e, d, worksSignAt(d), e.hw + 9);
+            drawSign('roadworks', sx, sy, 14);
+            const cols = { red: ['#ff3b30', '#3a2a12', '#0f2a17'], amber: ['#3a1414', '#ffb21f', '#0f2a17'], green: ['#3a1414', '#3a2a12', '#34d168'] }[worksLight(d)];
+            for (const side of [1, -1]) {
+              const [x, y] = edgePoint(e, d, worksHeadAt(d), side * (e.hw + .5));
+              ctx.fillStyle = '#16181c';
+              roundRect(ctx, x - 3, y - 7.5, 6, 15, 2); ctx.fill();
+              cols.forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y - 4.4 + i * 4.4, 1.8, 0, Math.PI * 2); ctx.fill(); });
+            }
+            drawCamera(...edgePoint(e, d, worksHeadAt(d), e.hw + 5));
+          }
           // Traffic lights.
           if (en.lights) {
             const [x, y] = edgePoint(e, d, L - en.nh - 1, e.hw + 5);
@@ -4095,7 +4335,7 @@
       if (!hotPts) hotPts = TOP10.map(h => {
         if (h.node) { const n = N(h.node[0], h.node[1]); return [n.x + n.nh + 12, n.y - n.nh - 12]; }
         const e = E(h.badge || h.edges[0]);
-        return edgePoint(e, 1, h.fixedCam ? e.cams[0] * e.L : e.L / 2, 0);
+        return edgePoint(e, 1, h.fixedCam ? e.cams[0] * e.L : (h.badgeAt || .5) * e.L, 0);
       });
       ctx.save();
       ctx.font = '900 10px ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, sans-serif';
@@ -4530,6 +4770,13 @@
         for (const side of [-1, 1]) gPolyE(e, [[m - PW - 18, side * hw], [m - PW, side * 10], [m + PW, side * 10], [m + PW + 18, side * hw]], BATCH);
       });
       pass('#5f9a4c', vis, (e, L, na, nb, hw) => { if (e.pinch) for (const side of [-1, 1]) gRect(e, L / 2 - PW + 4, side * 13, L / 2 + PW - 4, side * hw, BATCH); });
+      // The roadworks dig, and the stop line each way for its temporary lights.
+      pass('#6e5a43', vis, (e, L, na, nb, hw) => { if (e.works) { const W = e.works; gRect(e, W.a, -W.d * 1.5, W.b, -W.d * (hw - .5), BATCH); } });
+      pass('#f2f2f2', nearE, (e, L, na, nb, hw) => {
+        if (!e.works) return;
+        const W = e.works;
+        gRect(e, W.stop[0] - 1.2, -hw, W.stop[0] + 1.2, 0, BATCH); gRect(e, W.stop[1] - 1.2, 0, W.stop[1] + 1.2, hw, BATCH);
+      });
       // White paint.
       pass('#f2f2f2', vis, (e, L, na, nb) => { if (e.main && e.busLane) { gRect(e, na + 40, -16.8, L - nb - 50, -15.2, BATCH); gRect(e, na + 50, 15.2, L - nb - 40, 16.8, BATCH); } });
       pass('rgba(255,255,255,.9)', vis, (e, L, na, nb) => { if (e.main) { gRect(e, na, -1.8, L - nb, -.6, BATCH); gRect(e, na, .6, L - nb, 1.8, BATCH); } });
@@ -4852,8 +5099,8 @@
       if (fogOf(dist) > 0) { g.globalAlpha = fogOf(dist); g.fillStyle = `rgb(${C.fog})`; g.fillRect(p[0] - sw / 2, p[1] - s / 2, sw, s); g.globalAlpha = 1; }
     }
 
-    function drawLight3D(st, x, y, hx, hy, dist) {
-      const g = C.g, p = proj(x, y, 21), pb = proj(x, y, 0);
+    function drawLight3D(st, x, y, hx, hy, dist, z = 21) {
+      const g = C.g, p = proj(x, y, z), pb = proj(x, y, 0);
       if (!p || !pb) return;
       const sc = C.F / p[2];
       g.strokeStyle = '#2a2d33'; g.lineWidth = Math.max(1, 1.1 * sc);
@@ -4914,6 +5161,55 @@
       g.beginPath(); g.arc(pt[0] - t.r * .4 * sc, pt[1] - t.r * .4 * sc, t.r * .7 * sc, 0, Math.PI * 2); g.fill();
     }
 
+    function drawCone3D(x, y) {
+      const g = C.g, b = proj(x, y, 0), t = proj(x, y, 5);
+      if (!b || !t) return;
+      const sc = C.F / b[2];
+      g.fillStyle = '#ff7a1a';
+      g.beginPath(); g.moveTo(b[0] - 2 * sc, b[1]); g.lineTo(b[0] + 2 * sc, b[1]); g.lineTo(t[0], t[1]); g.closePath(); g.fill();
+      g.fillStyle = '#fff'; g.fillRect(b[0] - 1.1 * sc, b[1] - 2.6 * sc, 2.2 * sc, .9 * sc);
+    }
+
+    // The roadworks, standing up: red and white barriers round the dig, cones on the tapers, and each way the
+    // road works sign, the "wait here" plate at the stop line, the portable signal heads and the camera.
+    function addWorks3D(add, inFront) {
+      const W = WORKS, e = W.e, hw = e.hw, sd = -W.d;
+      if (near2D(e.a.x, e.a.y, e.b.x, e.b.y) > 760) return;
+      const at = (x, y, fn) => { if (!inFront(x, y)) return; const dd = Math.hypot(x - C.x, y - C.y); add(dd, () => fn(dd), x, y); };
+      const yIn = sd * 1.5, yOut = sd * (hw - .5);
+      let k = 0;
+      for (const [x0, y0, x1, y1] of [[W.a, yOut, W.a, yIn], [W.a, yIn, W.b, yIn], [W.b, yIn, W.b, yOut], [W.b, yOut, W.a, yOut]]) {
+        const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 5));
+        for (let i = 0; i < n; i++, k++) {
+          const p0 = lw(e, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n), p1 = lw(e, x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (i + 1) / n);
+          const col = k % 2 ? [240, 240, 236] : [212, 32, 39];
+          at((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, dd => {
+            const f = fogOf(dd);
+            poly([[p0[0], p0[1], 2.6], [p1[0], p1[1], 2.6], [p1[0], p1[1], 5], [p0[0], p0[1], 5]], rgb(col, 1, f));
+            poly([[p0[0], p0[1], 0], [p1[0], p1[1], 0], [p1[0], p1[1], .7], [p0[0], p0[1], .7]], rgb([40, 42, 46], 1, f));
+          });
+        }
+      }
+      for (const [cx, cy] of worksCones(W)) { const [x, y] = lw(e, cx, cy); at(x, y, () => drawCone3D(x, y)); }
+      for (const d of [1, -1]) {
+        const hv = DIRV[headingOf(e, d)], st = worksLight(d), line = worksLine(d);
+        const [sx, sy] = edgePoint(e, d, worksSignAt(d), hw + 8);
+        at(sx, sy, dd => { drawSign3D('roadworks', sx, sy, hv[0], hv[1], 15, 9, dd); drawPlate3D('Temporary\nlights', sx, sy, hv[0], hv[1], dd, 10.5); });
+        const [px, py] = edgePoint(e, d, line, hw + 1.5);
+        at(px, py, dd => {
+          const p = proj(px, py, 6.6), pb = proj(px, py, 0);
+          if (p && pb) { C.g.strokeStyle = '#6b6f78'; C.g.lineWidth = Math.max(1, .6 * C.F / p[2]); C.g.beginPath(); C.g.moveTo(pb[0], pb[1]); C.g.lineTo(p[0], p[1]); C.g.stroke(); }
+          drawPlate3D('WAIT HERE\nWHEN RED', px, py, hv[0], hv[1], dd, 6.6, false, .4);
+        });
+        for (const side of [1, -1]) {
+          const [x, y] = edgePoint(e, d, worksHeadAt(d), side * (hw + .5));
+          at(x, y, dd => drawLight3D(st, x, y, hv[0], hv[1], dd, 16));
+        }
+        const [cx, cy] = edgePoint(e, d, worksHeadAt(d), hw + 5);
+        at(cx, cy, () => drawCamera3D(cx, cy, hv[0], hv[1]));
+      }
+    }
+
     function drawProp3D(p, x, y, ang, dist) {
       const g = C.g;
       g.globalAlpha = p.alpha;
@@ -4927,13 +5223,7 @@
           g.fillStyle = '#f1d0b0'; g.beginPath(); g.arc(b[0], t[1] + 1.6 * sc, 1.7 * sc, 0, Math.PI * 2); g.fill();
         }
       } else if (p.cone) {
-        const b = proj(x, y, 0), t = proj(x, y, 5);
-        if (b && t) {
-          const sc = C.F / b[2];
-          g.fillStyle = '#ff7a1a';
-          g.beginPath(); g.moveTo(b[0] - 2 * sc, b[1]); g.lineTo(b[0] + 2 * sc, b[1]); g.lineTo(t[0], t[1]); g.closePath(); g.fill();
-          g.fillStyle = '#fff'; g.fillRect(b[0] - 1.1 * sc, b[1] - 2.6 * sc, 2.2 * sc, .9 * sc);
-        }
+        drawCone3D(x, y);
       } else if (p.divSign) {
         const b = proj(x, y, 0), t = proj(x, y, 14);
         if (b && t) {
@@ -5116,6 +5406,7 @@
             }
           }
         }
+        addWorks3D(add, inFront);
         if (jobPt) {
           const d = Math.hypot(jobPt[0] - C.x, jobPt[1] - C.y);
           if (inFront(jobPt[0], jobPt[1], 0)) add(Math.max(0, d - 1), () => drawBeacon(jobPt[0], jobPt[1], d), jobPt[0], jobPt[1]);
@@ -5142,12 +5433,12 @@
 
     // The plate under a sign (times, "Except cycles", bus lane hours), hanging from height zTop. Like the sign,
     // it narrows when seen at an angle, and from behind it is not drawn.
-    function drawPlate3D(text, x, y, hx, hy, dist, zTop = 11.7, blue = false) {
+    function drawPlate3D(text, x, y, hx, hy, dist, zTop = 11.7, blue = false, scale = 1) {
       const vx = C.x - x, vy = C.y - y, facing = -(vx * hx + vy * hy) / (Math.hypot(vx, vy) || 1);
       if (dist > 320 || facing <= 0) return;
       const p = proj(x, y, zTop);
       if (!p) return;
-      const b = plateBmp(text, blue), sc = C.F / p[2], w = b.w * sc * Math.max(.08, facing);
+      const b = plateBmp(text, blue), sc = C.F / p[2] * scale, w = b.w * sc * Math.max(.08, facing);
       C.g.drawImage(b.c, p[0] - w / 2, p[1], w, b.h * sc);
     }
 
@@ -5748,7 +6039,7 @@
     }
 
     // ----- The route on the road: blue arrows in the driver's seat and on the map -----
-    const navOff = (e, s) => e.main ? 8 : laneOff(e, 0, s, 'car');
+    const navOff = (e, s, d) => e.main ? 8 : laneOff(e, 0, s, 'car', d);
     // Points along the sat-nav route in the left-hand lane, [x, y, heading, step] (step k + .5 is the junction after road k).
     function navPath(maxLen) {
       const r = gps.route, P = player;
@@ -5764,7 +6055,7 @@
         if (k === 0) a0 = a;
         const last = k === r.steps.length - 1;
         const b = last ? st.s1 : e.L - en.nh;
-        for (let s = a; s <= b && len < maxLen; s += 5) { const [x, y] = edgePoint(e, d, s, navOff(e, s)); push(x, y, ang, k); }
+        for (let s = a; s <= b && len < maxLen; s += 5) { const [x, y] = edgePoint(e, d, s, navOff(e, s, d)); push(x, y, ang, k); }
         if (last) break;
         const nx = r.steps[k + 1], hin = headingOf(e, d), hout = headingOf(nx.e, nx.d);
         const offIn = navOff(e, e.L - en.nh), offOut = navOff(nx.e, en.nh);
@@ -6043,7 +6334,7 @@
       });
     }
 
-    const offLabel = t => t === 'busGate' ? 'bus gate or filter PCN' : t === 'redLight' ? 'red light FPN' : t === 'speed' ? 'speeding FPN' : t === 'asl' ? 'cycle box FPN' : 'PCN code ' + OFFENCES[t].code;
+    const offLabel = t => t === 'busGate' ? 'bus gate or filter PCN' : t === 'redLight' ? 'red light FPN' : t === 'worksRed' ? 'temporary lights FPN' : t === 'speed' ? 'speeding FPN' : t === 'asl' ? 'cycle box FPN' : 'PCN code ' + OFFENCES[t].code;
     function buildRulebook() {
       const rows = [
         ['box', 'Yellow box junction', 'Never stop on the yellow criss-cross. Wait before it until your exit is clear — even if the light is green and everyone behind you is honking.', 'box'],
@@ -6058,6 +6349,7 @@
         ['oncoming', 'Give way to oncoming', 'At a pinch point the red arrow is you: let oncoming traffic through. If an oncoming car has to brake because you went first, that is a penalty. A blue square means you have priority.', 'oncoming'],
         ['limit20', '20 mph (and one 30)', 'The limit is on the round sign where each road starts. Cameras flash at 10% over it, as the speedometer shows it: above 22 in a 20, above 33 in a 30. A camera sign stands before each fixed camera; the mobile camera van that moves around during the day has none.', 'speed'],
         ['redLight', 'Red lights', 'Cross the stop line on red and the camera flashes. Amber is fine.', 'redLight'],
+        ['worksLight', 'Temporary lights at roadworks', 'Portable lights let one direction at a time past the dig. They are real traffic lights, and these have a camera. Following the traffic through is no defence: the light can change as you reach it.', 'worksRed'],
         ['asl', 'Advanced stop line (cycle box)', 'On red, stop at the first white line. The green box beyond it is for cycles, even when an ambulance would like you in it.', 'asl'],
         ['noStopping', 'Red route or clearway', 'Double red lines and this sign mean no stopping at any time: not to answer the phone, not to drop off your mum.', 'stopRed'],
         ['schoolKeep', 'School keep clear', 'Yellow zig-zags outside a school: no stopping, even for a moment, even to be nice.', 'stopSchool'],
@@ -6432,6 +6724,13 @@
       // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       get runLight() { const { e, d } = RUN_PATH[0]; return lightState(endOf(e, d), e.horiz); },
+      // The roadworks on Clampton Grove and its temporary lights.
+      get works() {
+        const W = WORKS, K = run && run.wk;
+        return { edge: W.e.id, d: W.d, go: W.go, ph: W.ph, t: W.t, hold: W.hold, east: worksLight(1), west: worksLight(-1), line: { east: worksLine(1), west: worksLine(-1) },
+          users: { east: (worksUser(1) || {}).kind || null, west: (worksUser(-1) || {}).kind || null },
+          stage: K ? K.stage : null, queue: K ? [K.car, K.van].map(v => ({ kind: v.kind, edge: v.edge.id, s: v.s, v: v.v })) : null, onc: K && K.onc ? { edge: K.onc.edge.id, s: K.onc.s } : null };
+      },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
       openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
       // London's top 10 and where each sits in the borough.
