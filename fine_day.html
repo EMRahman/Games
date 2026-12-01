@@ -1174,6 +1174,8 @@
         prompt: 'Fix a bug in A Fine Day: the opening red light on Kerching Road can\'t be seen, especially on iPhone, and pressing Go straight away skips the ambulance set piece and gives an unexplained red-light fine. [...] Fix it so that a player can always see the light is red before they can cross it, at every supported screen size and orientation. Make the ambulance choice appear before the car can move (or block Go until the choice is made, without breaking the existing "Move out of the way" choice). Check that the earlier fixes (light visible from the driver\'s seat, light held red until the ambulance choice, ambulance dialog below the rear-view mirror) still hold. (abridged)' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Penalty notices no longer cover the windscreen. They now sit in a dock at the bottom of the screen, above the turn card. The newest shows its amount, offence and quip for a few seconds, then folds to a one-line chip; tap, click, Enter or N opens the full notice (amount, offence, quip, small print, top 10 tag or "Did you know?"), which does not time out while it is open. Clear (or C) still takes one off and it stays on your tally. Up to three chips on desktop and iPad, two on phones. While an event card asks for a decision the notices wait out of sight, so cards, set-piece notes and notices never overlap.',
         prompt: 'Fix a bug in A Fine Day: penalty notices cover the windscreen while driving, so the player can\'t see the road or the next sign. [...] Fix it so the notices stay readable but no longer block the view of the road ahead while driving, for example by moving them out of the centre of the windscreen, collapsing them to a compact one-line chip after a short moment (expandable on tap/click and with the keyboard), and/or keeping only the newest one expanded. Keep the content of each notice available somewhere, and keep the existing "Clear" behaviour (button and C key). Also check that the "On the way" set-piece notes and the event cards don\'t collide with the notices.' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Pressing the side the turn card asks for when it says "Car park ahead" now works at any time, including while still turning into Surplus Street. The press is remembered as the intent to park (the button lights and the card reads "Will turn left into car park" with a Cancel chip) and the car turns in when it reaches the parking window, instead of becoming an indicator for the next junction and sending the car past the car park into School Street. Pressing the same button again cancels the intent; driving past without pressing works as before.',
+        prompt: 'Fix a bug in A Fine Day: pressing the side the turn card asks for ("Car park ahead - PRESS left") sends the car past the car park and into School Street, because indicate() only parks when the car is already inside the parking window and otherwise sets an indicator for the next junction. [...] Fix it so that pressing the requested side at any time the card says "Car park ahead" (including while still turning into the road) is remembered as the intent to park and the car turns in when it reaches the parking window, without setting an indicator for the following junction. The press chip and button highlighting must match what pressing does; pressing again cancels. (abridged)' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1756,7 +1758,7 @@
 
       player = makeVeh('player', E('h0_5'), 1, 110);
       player.color = '#19c3b1';
-      player.ind = null; player.indPending = null; player.locked = false; player.laneT = 0;
+      player.ind = null; player.indPending = null; player.parkIntent = null; player.locked = false; player.laneT = 0;
       player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null; player.pinchFined = null;
       player.stopHonk = 0;
       player.auto = null; player.tuck = 0; player.tuckF = 0;
@@ -2282,6 +2284,12 @@
 
       // Errand marker (Coffee shop car park on Surplus Street).
       const job = ERRANDS[errandIx];
+      // A ◀/▶ pressed early, while the card said "Car park ahead": park as soon as the car is in the window.
+      if (P.parkIntent) {
+        if (!job || P.parking || P.parked) { P.parkIntent = null; syncIndicators(); }
+        else if (canTurnIntoCarPark(P.parkIntent)) { P.parkIntent = null; startParking(); }
+        else if (ce.id === job.edge && (P.d > 0 ? P.s > 235 : ce.L - P.s < 65)) { P.parkIntent = null; syncIndicators(); }   // driven past
+      }
       if (job && ce.id === job.edge && !P.parking && !P.parked) {
         const sa = P.d > 0 ? P.s : ce.L - P.s;
         if (Math.abs(sa - job.at * ce.L) < 35) {
@@ -2470,6 +2478,7 @@
       P.auto = null;
       P.v = 24;
       P.ind = P.d < 0 ? 'L' : 'R';
+      P.parkIntent = null;
       syncIndicators();
       sfx.tick();
       showBanner('Coffee shop car park', 'Turning into car park and finding a spot…', 2.8);
@@ -2644,7 +2653,7 @@
       startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
       P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
-      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
+      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null; P.parkIntent = null;
       endUTurn();
       gps.followed = false; gps.timer = 0;
       syncIndicators();
@@ -2672,6 +2681,17 @@
         startParking();
         return;
       }
+      // The card says "Car park ahead" on this side, but the car is not at the parking window yet (it may even
+      // still be turning into the road): remember the intent. It never becomes an indicator for the next
+      // junction, and pressing the same side again cancels it, as indicators do.
+      if (P.parkIntent === side || (guide && guide.parkSide === side)) {
+        P.parkIntent = P.parkIntent === side ? null : side;
+        syncIndicators();
+        sfx.tick();
+        hudTimer = 0;
+        if (P.parkIntent) bubbles.push({ x: P.x, y: P.y - 20, text: `Will turn ${side === 'L' ? 'left' : 'right'} into the car park`, t: 1.8, color: '#9be7a6' });
+        return;
+      }
       const slot = P.locked ? 'indPending' : 'ind';
       P[slot] = P[slot] === side ? null : side;
       // Cancelling the sat-nav's turn into a road whose sign you have read: it gives in and plans another way now.
@@ -2687,9 +2707,9 @@
     }
 
     function syncIndicators() {
-      const v = player.locked ? player.indPending : player.ind;
-      $('leftBtn').setAttribute('aria-pressed', String(v === 'L'));
-      $('rightBtn').setAttribute('aria-pressed', String(v === 'R'));
+      const v = player.locked ? player.indPending : player.ind, pk = player.parkIntent;
+      $('leftBtn').setAttribute('aria-pressed', String(v === 'L' || pk === 'L'));
+      $('rightBtn').setAttribute('aria-pressed', String(v === 'R' || pk === 'R'));
     }
 
     // ---------- Doing the right thing: random events ----------
@@ -2797,7 +2817,7 @@
     // ----- Putting the player somewhere (for forced events) -----
     function placePlayer(id, d, s, mph = 0) {
       const P = player, e = E(id);
-      Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null,
+      Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null, parkIntent: null,
         busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, pinchFined: null, auto: null, tuck: 0, tuckF: 0,
         laneV: 0, latYaw: 0, brakeT: 0, uturn: null, offEdge: null });
       P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
@@ -2834,7 +2854,7 @@
       startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
       P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
-      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null;
+      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null; P.parkIntent = null;
       endUTurn();
       syncIndicators();
     }
@@ -4155,7 +4175,7 @@
       bubbles = bubbles.filter(b => b.t > 0);
 
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) $('banner').hidden = true; }
-      if (player.ind || player.indPending) { tickTimer -= dt; if (tickTimer <= 0) { tickTimer = .45; sfx.tick(.4); } }
+      if (player.ind || player.indPending || player.parkIntent) { tickTimer -= dt; if (tickTimer <= 0) { tickTimer = .45; sfx.tick(.4); } }
 
       if (pendingEnd) {
         pendingEnd.t -= dt;
@@ -4803,10 +4823,10 @@
       const blink = Math.floor(performance.now() / 380) % 2 === 0;
       if (blink) {
         ctx.fillStyle = '#ffb21f';
-        if (v.stall || (v === player && (player.ind === 'L' || (player.locked && player.next && player.next.D === LEFT[headingOf(player.edge, player.d)])))) {
+        if (v.stall || (v === player && (player.ind === 'L' || player.parkIntent === 'L' || (player.locked && player.next && player.next.D === LEFT[headingOf(player.edge, player.d)])))) {
           ctx.fillRect(L / 2 - 2.5, -W / 2 - .6, 2.6, 2); ctx.fillRect(-L / 2, -W / 2 - .6, 2.6, 2);
         }
-        if (v.stall || v.blinkR || (v === player && (player.ind === 'R' || (player.locked && player.next && player.next.D === RIGHT[headingOf(player.edge, player.d)])))) {
+        if (v.stall || v.blinkR || (v === player && (player.ind === 'R' || player.parkIntent === 'R' || (player.locked && player.next && player.next.D === RIGHT[headingOf(player.edge, player.d)])))) {
           ctx.fillRect(L / 2 - 2.5, W / 2 - 1.4, 2.6, 2); ctx.fillRect(-L / 2, W / 2 - 1.4, 2.6, 2);
         }
       }
@@ -5929,7 +5949,7 @@
       }
       // Indicator tell-tales.
       const blink = Math.floor(performance.now() / 380) % 2 === 0;
-      const ind = player.locked && player.next ? (player.next.D === LEFT[headingOf(player.edge, player.d)] ? 'L' : player.next.D === RIGHT[headingOf(player.edge, player.d)] ? 'R' : null) : player.ind;
+      const ind = player.locked && player.next ? (player.next.D === LEFT[headingOf(player.edge, player.d)] ? 'L' : player.next.D === RIGHT[headingOf(player.edge, player.d)] ? 'R' : null) : (player.ind || player.parkIntent);
       const ty = dashTop + 14;
       for (const [side, x] of [['L', wx - 22], ['R', wx + 22]]) {
         const on = ind === side && blink;
@@ -6332,7 +6352,7 @@
       const toJ = Math.max(0, (turning ? P.edge.L - P.s : -P.s) + onE.L - J.nh);
       const span = Math.max(1, onE.L - J.nh - st.nh);
       const g = {
-        J, h, mine, wish, turning, plan: null, cls: 'info', icon: 'A', head: '', sub: '', key: null, cancel: false, hints: null,
+        J, h, mine, wish, turning, parkSide: null, plan: null, cls: 'info', icon: 'A', head: '', sub: '', key: null, cancel: false, hints: null,
         bar: turning ? 0 : clamp(1 - toJ / span, 0, 1), planTrap: null
       };
       let arrive = false, uturn = false;
@@ -6354,7 +6374,10 @@
         // The errand is on this road, before the junction: nothing else matters yet.
         const here = g.goalDist < 35;
         const side = onD < 0 ? 'L' : 'R';
-        Object.assign(g, here
+        g.parkSide = side;
+        Object.assign(g, P.parkIntent === side
+          ? { cls: 'ok', icon: side, head: 'Car park ahead', sub: `Will turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), hints: [], bar: clamp(1 - g.goalDist / span, 0, 1), key: side, cancel: true }
+          : here
           ? { cls: 'todo', icon: side, head: 'Turn into car park', sub: `Tap ${side === 'L' ? '◀' : '▶'} or stop to park`, hints: [side], bar: clamp(errandHold, 0, 1), key: side }
           : { cls: 'info', icon: side, head: 'Car park ahead', sub: `Turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1), key: side });
       } else if (uturn) {
