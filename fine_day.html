@@ -2297,9 +2297,11 @@
         const stop = L - end.nh - 3;
         if (a + half < stop && b + half >= stop && lightState(end, e.horiz) === 'red') issue('redLight');
       }
-      // Temporary lights at the roadworks: a camera watches each stop line.
+      // Temporary lights at the roadworks: a camera watches each stop line. (The set piece's light changes first,
+      // from this same step of the car's movement.)
       if (e.works) {
         const line = worksLine(d);
+        worksReach(d, a + half, b + half);
         if (a + half < line && b + half >= line && worksLight(d) === 'red') issue('worksRed');
       }
       // Speed cameras: they flash at 10% over the limit (above 22 in a 20), as shown on the speedometer.
@@ -3594,7 +3596,7 @@
     function worksTick(dt) {
       const W = WORKS, e = W.e, P = player, K = run.wk;
       if (!K || K.stage === 'over') return;
-      const line = worksLine(W.d), onIt = P.edge === e && P.d === W.d, front = P.s + P.len / 2;
+      const line = worksLine(W.d), onIt = P.edge === e && P.d === W.d;
       const into = onIt || (P.locked && P.next && P.next.edge === e && P.next.d === W.d);
       // Through the works: past the end of the one-lane stretch, off the road (the oncoming car still on its way
       // to it is not), or gone.
@@ -3627,14 +3629,22 @@
         const lead = ahead()[0];
         if (!lead || lead.s > line || W.t > 20) { K.leadKind = lead && lead.kind !== 'lorry' ? lead.kind : 'traffic'; worksTo('amber'); K.stage = 'amber'; }
       } else if (K.stage === 'amber') {
-        // Red just before you pass: the moment your front bumper is at the line. (If you have stopped, or are
-        // well back, the amber simply runs out.)
-        K.trap = onIt && P.v > 2 && front >= line - 1.5 && front < line;
-        if (K.trap || W.t >= WORKS_AMBER) { worksTo('clear'); K.stage = 'red'; }
+        // Red just before you pass (see worksReach). If you have stopped, or are well back, the amber simply
+        // runs out.
+        if (W.t >= WORKS_AMBER) { worksTo('clear'); K.stage = 'red'; }
       } else if (K.stage === 'red') {
         // Red both ways until everything (you included) is through, then the lights go back to their own cycle.
         if (W.t >= WORKS_CLEAR && !worksUser(W.d)) worksDone();
       }
+    }
+    // The trap: on amber, the light goes red the moment your front bumper comes within 1.5 of the line. It is
+    // checked from the car's movement this step (front bumper f0 to f1), just before the camera checks the same
+    // step, so a long frame cannot carry the car over the line on amber.
+    function worksReach(d, f0, f1) {
+      const K = run.active ? run.wk : null, line = worksLine(d);
+      if (!K || K.stage !== 'amber' || d !== WORKS.d || player.v <= 2 || f0 >= line || f1 < line - 1.5) return;
+      K.trap = true;
+      worksTo('clear'); K.stage = 'red';
     }
     // The set piece hands the lights back to their own cycle, which carries on from where they are (and only
     // turns green the other way once the one-lane stretch is clear).
