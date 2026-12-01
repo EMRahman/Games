@@ -745,8 +745,15 @@
     @media (hover: hover) and (pointer: fine) { .evbtn kbd { display: inline-block; } }
     .evbtn.yes kbd { color: #2d1d00; border-color: rgba(45, 29, 0, .4); }
     .tickets.busy .t-fact, .tickets.busy .t-small { display: none; }
-    /* Keep event cards below the rear-view mirror so approaching emergency vehicles are visible in it. */
-    .tickets.busy { top: var(--mirror-bottom, calc(max(8px, env(safe-area-inset-top)) + 210px)); }
+    /* Keep event cards below the rear-view mirror so approaching emergency vehicles are visible in it,
+       while keeping the card and its choice buttons reachable on short screens. */
+    .tickets.busy { top: var(--ev-top, calc(max(8px, env(safe-area-inset-top)) + 210px)); }
+    .tickets.busy .evcard {
+      max-height: calc(100vh - var(--ev-top, 210px) - max(8px, env(safe-area-inset-bottom)));
+      max-height: calc(100dvh - var(--ev-top, 210px) - max(8px, env(safe-area-inset-bottom)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     /* While an event card is up, keep the banner clear of it. */
     .tickets.busy ~ .banner { top: 72%; }
     .rank { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .04); text-align: left; }
@@ -3730,14 +3737,20 @@
       zoom = clamp(Math.min(viewW, viewH) / 560, .62, 1.35);
       const mw = mini.clientWidth || 132, mh = mini.clientHeight || 100;
       mini.width = Math.round(mw * dpr); mini.height = Math.round(mh * dpr);
-      arrowTop = $('task').getBoundingClientRect().bottom + 28;
-      const rowBottom = Math.max($('task').getBoundingClientRect().bottom, $('gpsBtn').getBoundingClientRect().bottom);
+      const taskRect = $('task').getBoundingClientRect();
+      const gpsRect = $('gpsBtn').getBoundingClientRect();
+      arrowTop = taskRect.bottom + 28;
+      const rowBottom = Math.max(taskRect.bottom, gpsRect.bottom);
       const mrw = clamp(viewW * .24, 110, 230);
-      mirrorRect = { w: mrw, h: Math.round(mrw * .27), x: (viewW - mrw) / 2, y: (viewW >= 700 ? $('task').getBoundingClientRect().bottom : rowBottom) + 10 };
+      const clearOfGps = viewW >= 700 || (viewH <= 500 && (viewW + mrw) / 2 + 8 < gpsRect.left);
+      mirrorRect = { w: mrw, h: Math.round(mrw * .27), x: (viewW - mrw) / 2, y: (clearOfGps ? taskRect.bottom : rowBottom) + 10 };
+      const mirrorBelow = Math.round(mirrorRect.y + mirrorRect.h + (viewH <= 500 ? 8 : 14));
+      const minEvSpace = viewH <= 500 ? 156 : 200;
+      const evTop = Math.max(Math.round(taskRect.bottom + 6), Math.min(mirrorBelow, Math.max(8, viewH - minEvSpace)));
       // Where the turn card goes when it cannot sit above the sign panel (phones): under the mirror, or under the errand panel.
       $('stage').style.setProperty('--turn-top', Math.round(mirrorRect.y + mirrorRect.h + 12) + 'px');
-      $('stage').style.setProperty('--mirror-bottom', Math.round(mirrorRect.y + mirrorRect.h + 14) + 'px');
-      $('stage').style.setProperty('--turn-top-l', Math.round($('task').getBoundingClientRect().bottom + 8) + 'px');
+      $('stage').style.setProperty('--ev-top', evTop + 'px');
+      $('stage').style.setProperty('--turn-top-l', Math.round(taskRect.bottom + 8) + 'px');
       measureGuide();
     }
 
