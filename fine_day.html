@@ -563,6 +563,18 @@
       font-weight: 700;
       line-height: 1.25;
     }
+    /* The same sign beside bay 4, which you can stop and read (its small print is the way out). */
+    .cp-sign { display: block; width: 100%; min-height: 44px; padding: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+    .cp-sign .ps-header, .cp-sign .ps-body, .cp-sign .ps-title b, .cp-sign .ps-title span, .cp-sign .ps-warning, .cp-sign .ps-small { display: block; }
+    .cp-sign .ps-header { display: flex; }
+    .cp-sign .ps-body { display: grid; }
+    .cp-sign .ps-row { display: flex; }
+    .cp-sign[aria-expanded="false"] .ps-header { border-bottom: 0; }
+    .cp-sign[aria-expanded="true"] { cursor: default; }
+    .cp-sign:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .ps-more { margin-left: auto; color: #ffd23f; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .ps-small { margin-top: 2px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, .2); color: rgba(255, 255, 255, .72); font-size: 10px; line-height: 1.3; }
+    .cp-sign [hidden] { display: none !important; }
 
     /* Smartphone screen simulation */
     .phone-box {
@@ -891,7 +903,7 @@
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>Coffee shop car park</h3>
-        <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, look out for the signs: private ANPR car parks enforce a strict 5-minute payment rule.</p>
+        <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, read the signs properly: private ANPR car parks enforce a strict 5-minute payment rule, and the small print is worth your time.</p>
         <h3>The sat-nav</h3>
         <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the coffee shop's car park, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the trip. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
@@ -936,9 +948,23 @@
         <span class="tag">Coffee shop car park · Bay 4</span>
         <h2 id="cpTitle">Help friend get to venue?</h2>
         <p>You've turned into the car park and parked in bay 4. Your friend asks for a hand getting to the coffee shop venue.</p>
+        <button class="parking-sign cp-sign" id="cpSignBtn" type="button" aria-expanded="false" aria-controls="cpSignBody">
+          <span class="ps-header">
+            <span class="ps-p" aria-hidden="true">P</span>
+            <span class="ps-title"><b>PARKKERCHING</b><span>Pay by app only</span></span>
+            <span class="ps-more" id="cpSignMore">Read the sign <kbd>3</kbd></span>
+          </span>
+          <span class="ps-body" id="cpSignBody" hidden>
+            <span class="ps-row"><span>Tariff:</span> <b>£4.50 / hr + 50p fee</b></span>
+            <span class="ps-row"><span>Payment:</span> <b>ParkKerching app</b></span>
+            <span class="ps-warning">⚠️ Strict 5-minute ANPR grace period. Unregistered vehicles will be issued a £100 Parking Charge Notice.</span>
+            <span class="ps-small">Coffee shop customers park free for up to 2 hours: enter your registration on the tablet at the counter. Terms apply. Tablet may be behind the cake stand.</span>
+          </span>
+        </button>
         <div class="actions">
           <button class="btn" id="cpYesBtn" type="button">Yes — help friend <kbd>1</kbd></button>
           <button class="btn secondary" id="cpNoBtn" type="button">Don't help <kbd>2</kbd></button>
+          <button class="btn secondary" id="cpFreeBtn" type="button" hidden>Help friend in, then register at the counter <kbd>3</kbd></button>
         </div>
       </div>
     </div>
@@ -1060,6 +1086,8 @@
         prompt: 'for the driving game; when the "ambulence behind you" is showing at the start; position the dialog box lower on the screen so the ambulence behind can be seend in the rear view mirror. also have the car right at the start of the traffic light white line; so if the car moves over the white line; it gets a fine.' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'A new fifth set piece on the way (now seven): roadworks on Clampton Grove with temporary traffic lights. The eastbound side is dug up behind red and white barriers, so the two directions take turns past it on one lane. You queue behind a car and a van while a car comes the other way, then the light goes green and the traffic crawls through the works; the light changes as the van ahead passes it, amber and then red just before you reach the line, and the camera on the temporary lights fines you (£100 and 3 points). The lights keep their own cycle for the rest of the day, other traffic waits for them, and they are in the Rulebook.',
         prompt: 'for london driving game: Add a scenario where the car goes through a temporaroy road works trafic light; but in going through it there is a traffic and the light turns red just before pasisng then is caught on camera and fined.' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The Pro rating can be reached. In the car park, the sign beside bay 4 can be read (tap it, or press 3): its small print says coffee shop customers park free for 2 hours if they register at the counter, which adds a third, fine-free choice. Helping your friend or trying the app are still fined. At the yellow box into Surplus Street the car pulling out of a parking space now starts pulling out as you come up to the box, so you can wait behind the line until it has gone (stopped short of a yellow box with a turn set, the driver looks into the road being turned into); the note then gives you credit. That set piece also waits until you come down Bailiff Broadway, whichever way you got there.',
+        prompt: 'Fix a design bug in A Fine Day: the "Pro" driver rating (no fines, no points) can\'t be reached, although the rulebook and end screen promise it. [...] Decision: keep both traps and their humour, and keep them as the default outcome, but give an observant player a way to escape each one, so a flawless drive earns Pro [...] (abridged)' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1183,7 +1211,7 @@
         'You helped your friend to the coffee shop. It took 6 minutes. The ANPR camera counted every second.',
         'Over 5 minutes trying to pay. You held your phone in the air for signal; the ANPR camera had 5G.',
         'The sign said "Pay by App". Your phone said "No Service". The camera said "£100".',
-        'Kindness or no signal — either way, London car parks never let anyone leave without a fine.',
+        'Kindness or no signal — either way, London car parks rarely let anyone leave without a fine.',
         'The coffee cost £4.20. The car park cost £100.'] }
     };
 
@@ -2385,8 +2413,37 @@
       state = 'carpark';
       sfx.done();
       $('carParkOverlay').hidden = false;
+      $('cpSignBody').hidden = true;
+      $('cpSignMore').hidden = false;
+      $('cpSignBtn').setAttribute('aria-expanded', 'false');
+      $('cpFreeBtn').hidden = true;
       $('cpYesBtn').focus({ preventScroll: true });
-      announce('You have parked in bay 4. Help friend get to venue? Press 1 for yes, or 2 for don\'t help.');
+      announce('You have parked in bay 4. Help friend get to venue? Press 1 for yes, or 2 for don\'t help. There is a parking sign by the bay: press 3 to read it.');
+    }
+
+    // The sign beside bay 4. Most drivers never read past "Pay by app only"; its small print offers a way out.
+    function readCarParkSign() {
+      if (state !== 'carpark' || !$('cpFreeBtn').hidden) return;
+      $('cpSignBody').hidden = false;
+      $('cpSignMore').hidden = true;
+      $('cpSignBtn').setAttribute('aria-expanded', 'true');
+      $('cpFreeBtn').hidden = false;
+      $('cpFreeBtn').focus({ preventScroll: true });
+      announce('The sign says: pay by app only. Strict 5-minute grace period, then a 100 pound Parking Charge Notice. Small print: coffee shop customers park free for up to 2 hours: enter your registration on the tablet at the counter. Press 3 to help your friend in, then register at the counter.');
+    }
+
+    // The clean ending, for drivers who read the small print.
+    function useCustomerParking() {
+      if (state !== 'carpark' || $('cpFreeBtn').hidden) return;
+      $('carParkOverlay').hidden = true;
+      state = 'play';
+      errandIx = ERRANDS.length;
+      errandLog.push({ title: ERRANDS[0].title, at: clock });
+      carParkOutcome = 'customer';
+      clock += 6;
+      showBanner('Registered at the counter', 'You helped your friend in, ordered two coffees and typed your registration into the tablet behind the cake stand. Customers park free for 2 hours. The ANPR camera has nothing on you.', 3.6);
+      pendingEnd = { reason: 'done', t: 2.2 };
+      updateHud(true);
     }
 
     function chooseCarPark(helpFriend) {
@@ -3305,8 +3362,11 @@
     //   5. roadworks on Clampton Grove with temporary lights: you queue behind a car and a van, the light goes green,
     //      the traffic crawls through, and the light changes as you reach it: red just before you pass. Camera;
     //   6. a camera on Bailiff Broadway, a 20 the sat-nav still thinks is 30. It flashes above 22;
-    //   7. the right turn into Surplus Street crosses a yellow box: as you turn, a car pulling out of a space stops
-    //      just inside Surplus Street, and you are left waiting on the box.
+    //   7. the right turn into Surplus Street crosses a yellow box: as you come up to it, a car pulling out of a space
+    //      stops just inside Surplus Street. Follow the sat-nav in and you are left waiting on the box; wait behind
+    //      the line and it drives off first.
+    // Every set piece can be got through without a fine, and so can the car park (read the sign by bay 4), so a
+    // flawless trip earns Pro.
     // The sat-nav keeps to this route while you do. Leave it and the sat-nav plans as usual: set pieces tied to a
     // place you can no longer reach are skipped, and the camera turns up as a mobile van on the road you are on.
     const RUN_PATH = [['h5_1', -1], ['h4_1', -1], ['v4_1', 1], ['h4_2', 1], ['v5_2', 1], ['h4_3', -1]].map(([id, d]) => ({ e: E(id), d }));
@@ -3689,20 +3749,42 @@
       mobileMoveAt = clock + 40;
       D.vanOn = e;
     }
-    // 7. Turning right off Bailiff Broadway into Surplus Street, across the yellow box. Once the car is committed
-    //    to the turn (into the box), a car pulling out of a parking space stops just inside Surplus Street. Your car
-    //    brakes behind it, on the box, and the camera has you. Go another way and it is skipped.
+    // 7. Turning right off Bailiff Broadway into Surplus Street, across the yellow box. As you come up to the box
+    //    (TURNBOX_SEE before the line), a car starts pulling out of a parking space just inside Surplus Street and
+    //    stops there, in the lane you would turn into. Follow the sat-nav straight in and your car brakes behind it,
+    //    on the box, and the camera has you. Spot it and wait behind the line, and it drives off before you go. It
+    //    waits for you to come down Bailiff Broadway (from whichever way); turn off before the box and it is over.
+    const TURNBOX_SEE = 150;
     function runTurnBox(dt, pi) {
-      const P = player, D = run.data, to = RUN_PATH[RUN_TURNBOX];
+      const P = player, D = run.data, to = RUN_PATH[RUN_TURNBOX], from = RUN_PATH[RUN_TURNBOX - 1];
+      const turning = P.locked && P.next && P.next.edge === to.e && P.next.d === to.d;
+      const boxFines = () => fines.filter(f => f.type === 'box').length;
       if (!D.block) {
-        if (pi !== RUN_TURNBOX - 1) { runNext(); return; }   // past it already, or gone another way
-        if (!P.locked || !P.next || P.next.edge !== to.e || P.next.d !== to.d) return;
-        D.J = endOf(P.edge, P.d); run.st = 0;
+        if (pi !== RUN_TURNBOX - 1) return;   // not on Bailiff Broadway (yet)
+        const c = here();
+        if (P.locked ? !turning : c.front < c.stop - TURNBOX_SEE) return;
+        D.J = c.en; D.n0 = boxFines(); D.waited = 0; run.st = 0;
         D.block = runBlocker(to.e, to.d, 'car');
-        runNote(7, 'Exit blocked', `You turn right into ${to.e.name} and a car pulling out of a parking space stops dead in front of you. You are on the yellow box.`);
+        D.block.pull = 0;
         return;
       }
-      runHold(dt, D, 3.2);
+      const b = D.block, inBox = boxNodeOf() === D.J, onFrom = P.edge === from.e && P.d === from.d, c = here();
+      if (b.pull < 1) b.pull = Math.min(1, b.pull + dt / 1.6);
+      // Stopped short of the box, close to the line (and not stuck behind other traffic further back).
+      if (onFrom && !inBox && P.v < 1 && c.front > c.stop - 45) D.waited += dt;
+      if (!D.noted && boxFines() > D.n0) {
+        D.noted = true;
+        runNote(7, 'Exit blocked', `A car pulling out of a parking space stopped dead just inside ${to.e.name}, and you followed the sat-nav in behind it. You are on the yellow box.`, 4);
+      }
+      // Turned off before the box (or round it): it drives off and the set piece is over.
+      if (!inBox && !onFrom && P.edge !== to.e) { runRelease(b); runNext(); return; }
+      if (onFrom && P.locked && !turning && !inBox) { runRelease(b); runNext(); return; }
+      if (b.state === 'on' && (b.pull >= 1 && D.waited > 2 || (D.stuck || 0) > 1.3 || run.st > 20)) runRelease(b);
+      if (inBox && P.v < 1) D.stuck = (D.stuck || 0) + dt;
+      if ((b.state === 'off' || !stalls.includes(b)) && !inBox) {
+        if (!D.noted) runNote(7, 'Exit blocked', `You waited behind the line while a car pulled out of a parking space in ${to.e.name}. The box stayed clear, and the camera got nothing this time.`, 4);
+        runNext();
+      }
     }
 
     // checksAlong reports every camera the car passes.
@@ -3859,6 +3941,10 @@
       } else if (!P.uturn) {
         const a = playerAhead(clamp(8 + P.v * .4, 8, 32));
         target = Math.atan2(a[1] - P.y, a[0] - P.x) + P.latYaw * .5;
+        // Waiting just short of a yellow box to turn: the driver looks into the road they are turning into, to
+        // see whether the exit is clear.
+        const en = endOf(P.edge, P.d), h = headingOf(P.edge, P.d);
+        if (en.box && P.v < 3 && !P.locked && P.next && P.next.D !== h && P.s + P.len / 2 > P.edge.L - en.nh - 40) target += P.next.D === RIGHT[h] ? .6 : -.6;
       }
       if (camSnap) { camYaw = target; camSnap = false; return; }
       let dA = target - camYaw;
@@ -4481,9 +4567,16 @@
 
     function stallPose(s) {
       if (s.isBay) return [s.x, s.y, s.ang];
-      const off = s.edge.main ? (s.lane === 0 ? 24 : 8) : 8.5;
+      let off = s.edge.main ? (s.lane === 0 ? 24 : 8) : 8.5;
+      const hd = headingOf(s.edge, s.d), hv = DIRV[hd];
+      // A car pulling out of a parking space (pull 0 to 1): it eases out from the kerb, nose first, into the lane.
+      if (s.pull != null && s.pull < 1) {
+        const u = s.pull, k = u * u * (3 - 2 * u), t = Math.tan(.55 * Math.sin(Math.PI * Math.min(1, u * 1.15))), l = DIRV[LEFT[hd]];
+        off += (1 - k) * (s.edge.main ? 16 : 7);
+        const [x, y] = edgePoint(s.edge, s.d, s.s - (1 - k) * 8, off);
+        return [x, y, Math.atan2(hv[1] - l[1] * t, hv[0] - l[0] * t)];
+      }
       const [x, y] = edgePoint(s.edge, s.d, s.s, off);
-      const hv = DIRV[headingOf(s.edge, s.d)];
       return [x, y, Math.atan2(hv[1], hv[0])];
     }
 
@@ -6355,7 +6448,7 @@
         ['schoolKeep', 'School keep clear', 'Yellow zig-zags outside a school: no stopping, even for a moment, even to be nice.', 'stopSchool'],
         ['busStop', 'Bus stop clearway', 'The yellow box at a bus stop is for buses. Tucking in to let traffic pass counts as stopping.', 'stopBus'],
         ['loading', 'Loading bay', 'Loading only. Taking a phone call is not loading. Cameras cannot enforce this one, but a civil enforcement officer will be along.', 'loading'],
-        ['carPark', 'Car park (ANPR 5-min rule)', 'Private car parks allow only 5 minutes to pay by app before an ANPR camera issues a £100 fine. Between mobile blackspots and helping friends, London drivers rarely leave without one.', 'carPark'],
+        ['carPark', 'Car park (ANPR 5-min rule)', 'Private car parks allow only 5 minutes to pay by app before an ANPR camera issues a £100 fine. Between mobile blackspots and helping friends, London drivers rarely leave without one. Read the whole sign: any way out is in the small print.', 'carPark'],
         ['access', 'Except for access', 'Looks scary, cannot be enforced by camera. You are probably fine. Probably.', null]
       ];
       $('ruleList').innerHTML = rows.map(([sign, title, text, off]) => {
@@ -6419,10 +6512,12 @@
         $('overReason').textContent = 'Twelve points. Enjoy the bus — just stay out of its lane.';
       } else {
         tag.textContent = 'Arrived · Coffee shop car park';
-        titleEl.textContent = 'Fined at the car park';
-        $('overReason').textContent = carParkOutcome === 'helped'
-          ? 'You helped your friend get to the coffee shop venue. It took over 5 minutes, so the car park ANPR camera fined you £100 for having no valid ticket.'
-          : 'You refused to help your friend so you could pay by app, but you had no mobile signal. The 5-minute grace period expired and the ANPR camera fined you £100 anyway.';
+        titleEl.textContent = carParkOutcome === 'customer' ? 'Coffee time' : 'Fined at the car park';
+        $('overReason').textContent = carParkOutcome === 'customer'
+          ? 'You read the small print on the car park sign: customers park free for 2 hours. You helped your friend in and registered your car on the tablet at the counter, and the ANPR camera got nothing.'
+          : carParkOutcome === 'helped'
+          ? 'You helped your friend get to the coffee shop venue. It took over 5 minutes, so the car park ANPR camera fined you £100 for having no valid ticket. (The small print on the sign by bay 4 was there all along.)'
+          : 'You refused to help your friend so you could pay by app, but you had no mobile signal. The 5-minute grace period expired and the ANPR camera fined you £100 anyway. (The small print on the sign by bay 4 was there all along.)';
       }
       $('repFines').textContent = money(totalFine);
       $('repCount').textContent = String(fines.length);
@@ -6622,6 +6717,8 @@
     $('restartBtn').addEventListener('click', startDay);
     $('cpYesBtn').addEventListener('click', () => chooseCarPark(true));
     $('cpNoBtn').addEventListener('click', () => chooseCarPark(false));
+    $('cpSignBtn').addEventListener('click', readCarParkSign);
+    $('cpFreeBtn').addEventListener('click', useCustomerParking);
     $('appRetryBtn').addEventListener('click', retryAppSignal);
     $('appContinueBtn').addEventListener('click', finishAppTrap);
     $('resumeBtn').addEventListener('click', resume);
@@ -6642,6 +6739,7 @@
       if (!$('rulesOverlay').hidden) { if (k === 'Escape') { closeRules(); e.preventDefault(); } return; }
       if (!$('carParkOverlay').hidden) {
         if (!e.repeat && (k === '1' || k === '2')) { chooseCarPark(k === '1'); e.preventDefault(); }
+        else if (!e.repeat && k === '3') { if ($('cpFreeBtn').hidden) readCarParkSign(); else useCustomerParking(); e.preventDefault(); }
         return;
       }
       if (!$('carParkAppOverlay').hidden) {
@@ -6732,7 +6830,7 @@
           stage: K ? K.stage : null, queue: K ? [K.car, K.van].map(v => ({ kind: v.kind, edge: v.edge.id, s: v.s, v: v.v })) : null, onc: K && K.onc ? { edge: K.onc.edge.id, s: K.onc.s } : null };
       },
       endRun, get errandIx() { return errandIx; }, get errandLog() { return errandLog; },
-      openCarParkPrompt, chooseCarPark, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
+      openCarParkPrompt, chooseCarPark, readCarParkSign, useCustomerParking, retryAppSignal, finishAppTrap, startParking, get parked() { return player.parked; }, get carParkOutcome() { return carParkOutcome; }, get appTrapStep() { return appTrapStep; },
       // London's top 10 and where each sits in the borough.
       top10: TOP10.map(h => ({ n: h.n, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges ? h.edges.slice() : null, node: h.node || null })),
       moreCams: MORE_CAMS.map(h => ({ tag: h.tag, site: h.site, area: h.area, value: h.value, off: h.off.slice(), edges: h.edges.slice() }))
