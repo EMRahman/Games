@@ -1121,7 +1121,9 @@
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The sat-nav\'s traps can be spotted in time. At the first yellow box, the van now turns in from the side road and stops in your exit, hazards on, a couple of seconds before your light goes green, so you can wait behind the line. The narrowing on Tribunal Walk sits further down the road, so the give-way sign and the car and van coming up it are in view as you turn in, in time to stop at the line at the sat-nav\'s speed (and a nose a little over the line no longer counts as being in the narrow bit). Past the narrowing, an advance sign says Clampton Grove, next left, is buses and cycles only: cancel the turn and the sat-nav gives in and reroutes. Every trap you dodge gets a green "Spotted it" note, and the end screen lists the traps you spotted and dodged. The car and van in the roadworks queue go straight on at the far end, so the 20 mph camera on Bailiff Broadway catches a driver who goes at the sat-nav\'s 30 again.',
         prompt: 'Gameplay improvement for A Fine Day: make the sat-nav traps avoidable for a sharp-eyed driver, and reward the player for spotting them. [...] several traps give too little warning to react to, so it plays like a slideshow of fines rather than a test of reading the road. The joke (the out-of-date sat-nav, the stale "30", the blue-signs-only road, the temporary lights) is good and must stay. The traps should still catch a player who blindly follows the sat-nav. [...] Clampton Grove: make the blue signs readable from the driver\'s seat early enough to cancel the turn (and let the sat-nav reroute) [...] The yellow box after the opening light: leave a visible gap between the van stopping and the box filling [...] Tribunal Walk pinch point: make sure the give-way sign and the oncoming vehicles are visible in time to brake at the sat-nav\'s speed. Whenever the player dodges a trap, show a short, rewarding "spotted it" set-piece note [...] and list the traps they dodged on the end screen. (abridged)' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Name boards on building facades (COFFEE SHOP, OFFICE and the rest) were drawn mirrored. The board now reads left to right as seen from the street.',
-        prompt: 'Fix a bug in A Fine Day: name boards on building facades are drawn mirrored. The "COFFEE SHOP" board above the car park on Surplus Street reads backwards from the driver\'s seat. [...] Fix the board mapping so the text reads correctly from the street for every labelled facade. (abridged)' }
+        prompt: 'Fix a bug in A Fine Day: name boards on building facades are drawn mirrored. The "COFFEE SHOP" board above the car park on Surplus Street reads backwards from the driver\'s seat. [...] Fix the board mapping so the text reads correctly from the street for every labelled facade. (abridged)' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The opening red light can always be seen, and the ambulance choice comes first. A low signal head now stands on the island at each stop line, in the middle of the road below the horizon, so a driver waiting at the line sees the red clear of the sat-nav and the cards on phones and desktops (the kerbside head was off the side of a portrait phone and half under the sat-nav on a desktop). The stop line itself glows red, with a faint red strip up to it, while its light is red. The ambulance card now appears on the first frame instead of after a second, and Go does nothing until you answer it, so you can no longer drive over the line before the card and get a fine with no story. Move out of the way still takes you over the red line and gets you fined; Stay put and the light turning green work as before.',
+        prompt: 'Fix a bug in A Fine Day: the opening red light on Kerching Road can\'t be seen, especially on iPhone, and pressing Go straight away skips the ambulance set piece and gives an unexplained red-light fine. [...] Fix it so that a player can always see the light is red before they can cross it, at every supported screen size and orientation. Make the ambulance choice appear before the car can move (or block Go until the choice is made, without breaking the existing "Move out of the way" choice). Check that the earlier fixes (light visible from the driver\'s seat, light held red until the ambulance choice, ambulance dialog below the rear-view mirror) still hold. (abridged)' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -2141,7 +2143,7 @@
         if (arrived) { P.v = 0; A.held += dt; }
         if ((arrived && A.held >= (A.hold || 0)) || (A.time && A.t >= A.time)) { P.auto = null; if (A.then) A.then(); }
       } else {
-        if (input.gas && !input.brake) P.v += (P.v < 110 ? ACC : ACC * .55) * dt;
+        if (input.gas && !input.brake && !runHoldsCar()) P.v += (P.v < 110 ? ACC : ACC * .55) * dt;
         else if (input.brake) {
           // The brakes bite over a fifth of a second rather than all at once.
           P.brakeT = Math.min(1, P.brakeT + dt * 5);
@@ -3490,6 +3492,18 @@
     // Where the car is on the route: an index into RUN_PATH, or -1 off it.
     const runIndex = () => RUN_PATH.findIndex(p => p.e === player.edge && p.d === player.d);
     function runNext() { run.step++; run.st = 0; run.data = {}; }
+    // The car stays put while the opening light is red and the ambulance question is still to be answered: from
+    // the first frame (the card is up straight away) until the player picks "Move out of the way" or "Stay put".
+    // Go does nothing then, so nobody drives over a line they have not yet seen is red; the card says so when it is tapped.
+    let holdHint = 0;
+    function runHoldsCar() {
+      if (!run || !run.active || run.hold !== 'choose') return false;
+      if (performance.now() - holdHint > 3000) {
+        holdHint = performance.now();
+        bubbles.push({ x: player.x, y: player.y - 26, text: 'Red light: answer the ambulance card first', t: 2, color: '#ff8a80' });
+      }
+      return true;
+    }
 
     // A card saying what has just happened (no buttons: there is nothing to choose). A green "spotted it" card, for
     // a trap you saw coming and dodged, stays up for at least two seconds: anything after it waits its turn.
@@ -3612,7 +3626,6 @@
     function runAmbulance() {
       const D = run.data;
       if (!D.ev) {
-        if (run.t < 1) return;
         const def = EVENTS.find(x => x.key === 'redAmbulance'), c = def.ctx();
         if (!c || ev) { run.hold = null; runNext(); return; }
         startEvent(def, c, `On the way · 1 of ${RUN_N}`, { untimed: true, askSure: true });
@@ -5138,14 +5151,23 @@
       batchBegin();
       for (const n of boxes) { const sq = boxSq(n); for (let i = 0; i < 4; i++) gLine(sq[i], sq[(i + 1) % 4], 2.2, BATCH); }
       batchFill('#f5c518');
+      // A stop line is white, but glows red (with a red strip painted up to it) while its light is red, so the
+      // driver can read the light off the road itself, wherever the signal heads end up on a small screen.
       batchBegin();
+      const redLines = [];
       for (const n of lit) {
         for (const [D, e] of Object.entries(n.edges)) {
           const d = dOf(BACK[D]), stop = e.L - n.nh - 1;
+          if (lightState(n, e.horiz) === 'red') { redLines.push([e, d, stop]); continue; }
           gLine(edgePoint(e, d, stop, 0), edgePoint(e, d, stop, e.hw), 2.4, BATCH);
         }
       }
       batchFill('#fff');
+      for (const [e, d, stop] of redLines) {
+        const at = (s, o) => { const q = edgePoint(e, d, s, o); return [q[0], q[1], 0]; };
+        poly([at(stop - 6, 0), at(stop, 0), at(stop, e.hw), at(stop - 6, e.hw)], 'rgba(255,59,48,.15)');
+        gLine(edgePoint(e, d, stop, 0), edgePoint(e, d, stop, e.hw), 4, '#ff3b30');
+      }
     }
     const BACK = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
@@ -5402,27 +5424,29 @@
       if (fogOf(dist) > 0) { g.globalAlpha = fogOf(dist); g.fillStyle = `rgb(${C.fog})`; g.fillRect(p[0] - sw / 2, p[1] - s / 2, sw, s); g.globalAlpha = 1; }
     }
 
-    function drawLight3D(st, x, y, hx, hy, dist, z = 21) {
+    // k scales the head; capH (CSS px) caps how tall it may look, so one seen close up stays a signal, not a wall.
+    function drawLight3D(st, x, y, hx, hy, dist, z = 21, k = 1, capH = 0) {
       const g = C.g, p = proj(x, y, z), pb = proj(x, y, 0);
       if (!p || !pb) return;
       const sc = C.F / p[2];
+      if (capH) k = Math.min(k, capH / (13 * sc));
       g.strokeStyle = '#2a2d33'; g.lineWidth = Math.max(1, 1.1 * sc);
       g.beginPath(); g.moveTo(pb[0], pb[1]); g.lineTo(p[0], p[1]); g.stroke();
       // How squarely the signal faces the camera (1 = head on). Signal heads have hoods, so a light for the
       // cross street, seen side on from across the junction, shows a dark housing rather than its colour.
       const facing = -((C.x - x) * hx + (C.y - y) * hy) / Math.max(1e-6, Math.hypot(C.x - x, C.y - y));
-      const w = 5 * sc, h = 13 * sc;
+      const w = 5 * sc * k, h = 13 * sc * k;
       g.fillStyle = '#16181c';
       roundRect(g, p[0] - w / 2, p[1] - h / 2, w, h, Math.min(2 * sc, w / 3)); g.fill();
       if (facing < .55) return;
       const cols = { red: ['#ff3b30', '#3a2a12', '#0f2a17'], amber: ['#3a1414', '#ffb21f', '#0f2a17'], green: ['#3a1414', '#3a2a12', '#34d168'] }[st];
       cols.forEach((c, i) => {
         g.fillStyle = c;
-        g.beginPath(); g.arc(p[0], p[1] - h / 2 + h * (i + .5) / 3, 1.6 * sc, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(p[0], p[1] - h / 2 + h * (i + .5) / 3, 1.6 * sc * k, 0, Math.PI * 2); g.fill();
       });
       const lit = { red: 0, amber: 1, green: 2 }[st];
       if (sc > .4) {
-        const cy2 = p[1] - h / 2 + h * (lit + .5) / 3, rr = 4.5 * sc;
+        const cy2 = p[1] - h / 2 + h * (lit + .5) / 3, rr = 4.5 * sc * k;
         const gr = g.createRadialGradient(p[0], cy2, 0, p[0], cy2, rr);
         gr.addColorStop(0, cols[lit] + '88'); gr.addColorStop(1, cols[lit] + '00');
         g.fillStyle = gr; g.beginPath(); g.arc(p[0], cy2, rr, 0, Math.PI * 2); g.fill();
@@ -5704,13 +5728,17 @@
               const [x, y] = edgePoint(e, d, L - en.nh - 1, e.hw + 5);
               // A head that faces away is drawn a little further back, and never in the in-the-clear pass, so where
               // two share a pole the one facing the camera (and its colour) is drawn over the other's dark back.
-              const lightAt = (lx, ly) => {
+              const lightAt = (lx, ly, z, k, cap) => {
                 if (!inFront(lx, ly)) return;
                 const dd = Math.hypot(lx - C.x, ly - C.y), back = (C.x - lx) * hv[0] + (C.y - ly) * hv[1] > 0;
-                const draw = () => drawLight3D(stt, lx, ly, hv[0], hv[1], dd);
+                const draw = () => drawLight3D(stt, lx, ly, hv[0], hv[1], dd, z, k, cap);
                 if (back) add(dd + 2, draw); else add(dd, draw, lx, ly);
               };
               lightAt(x, y);
+              // A low primary head on the island at the stop line, in the middle of the road and below the horizon:
+              // the kerbside head is off the side of a phone's view (and under the sat-nav on a desktop one), and the
+              // far ones are small, so this is the one a driver waiting at the line can always see.
+              { const [ix, iy] = edgePoint(e, d, L - en.nh - 1, 1.5); lightAt(ix, iy, 8, 1, clamp(Math.min(viewW, viewH) * .15, 62, 96)); }
               // Secondary signal across the junction, on the far right.
               lightAt(en.x + hv[0] * (en.nh + 6) - DIRV[LEFT[h]][0] * (en.nh + 4), en.y + hv[1] * (en.nh + 6) - DIRV[LEFT[h]][1] * (en.nh + 4));
             }
