@@ -745,8 +745,10 @@
     @media (hover: hover) and (pointer: fine) { .evbtn kbd { display: inline-block; } }
     .evbtn.yes kbd { color: #2d1d00; border-color: rgba(45, 29, 0, .4); }
     .tickets.busy .t-fact, .tickets.busy .t-small { display: none; }
+    /* Keep event cards below the rear-view mirror so approaching emergency vehicles are visible in it. */
+    .tickets.busy { top: var(--mirror-bottom, calc(max(8px, env(safe-area-inset-top)) + 210px)); }
     /* While an event card is up, keep the banner clear of it. */
-    .tickets.busy ~ .banner { top: 66%; }
+    .tickets.busy ~ .banner { top: 72%; }
     .rank { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .04); text-align: left; }
     .rank-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
     .rank-scale span { min-height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(255, 255, 255, .07); color: var(--muted); font-size: 11px; font-weight: 800; text-align: center; line-height: 1.1; padding: 2px; }
@@ -1047,6 +1049,8 @@
         prompt: 'ensure red light at start of driving game' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The opening red light now waits for you: it stays red while the ambulance card is up, and the card has no time limit. Move out of the way and the light stays red until you are over the line, so the camera fines you. Choose Stay put and the card asks "Are you sure? Lives could be at stake. Should you move out of the way?"; stay put again and the light goes green ten seconds later.',
         prompt: 'the driving game so that at the start the light is red and the user is given the option to move out of the way for an ambulance or not and it stays red so that if they move out of the way for the ambulance they cross the red light And then get the fine. And then Make sure the red light stays red until they\'ve made the choice of if they want to move over or not for the ambulance and then don\'t give a limit on The ambulance. So they choose to move up a baby or not. And if they don\'t I look saying are you sure life\'s good. Should move it out of the way, stay but And then After ten seconds make the traffic light go green.' },
+      { date: '2026-12-01', model: 'Gemini 4 Neon', change: 'Event dialog cards now sit below the rear-view mirror so the ambulance behind you at the start is clearly visible in the mirror. The car also starts right at the traffic light white stop line so pulling over the line immediately triggers a red-light fine.',
+        prompt: 'for the driving game; when the "ambulence behind you" is showing at the start; position the dialog box lower on the screen so the ambulence behind can be seend in the rear view mirror. also have the car right at the start of the traffic light white line; so if the car moves over the white line; it gets a fine.' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -3233,9 +3237,9 @@
     }
 
     // First in the queue at the red light, with a bus beside you in the bus lane, cars waiting across the
-    // junction and the side road moving. The car waits a few lengths back from the line so the red signal on
-    // the near-side corner is in plain view from the driver's seat (not beside the car or under the sat-nav).
-    const START_GAP = 40;   // how far back from the stop line the car starts
+    // junction and the side road moving. The car waits right at the stop line so moving over the white line
+    // immediately triggers a red-light fine.
+    const START_GAP = 2;    // how far back from the stop line the car starts
     function stageStart() {
       const { e, d } = RUN_PATH[0], J = endOf(e, d), stop = e.L - J.nh - 3;
       placePlayer(e.id, d, stop - player.len / 2 - START_GAP, 0);
@@ -3247,7 +3251,7 @@
         vehicles.push(o);
         return o;
       };
-      add('bus', e.id, d, stop - 20 - START_GAP, 0).label = '7';   // alongside, in the bus lane
+      add('bus', e.id, d, stop - 23 - START_GAP, 0).label = '7';   // alongside, in the bus lane
       const oppStop = E('h4_1').L - J.nh - 3;
       add('car', 'h4_1', 1, oppStop - 12, 0); add('taxi', 'h4_1', 1, oppStop - 44, 0);
       add('car', 'v5_0', 1, 130, 55); add('van', 'v5_1', -1, 200, 50); add('car', 'v5_1', -1, 262, 55);
@@ -3732,6 +3736,7 @@
       mirrorRect = { w: mrw, h: Math.round(mrw * .27), x: (viewW - mrw) / 2, y: (viewW >= 700 ? $('task').getBoundingClientRect().bottom : rowBottom) + 10 };
       // Where the turn card goes when it cannot sit above the sign panel (phones): under the mirror, or under the errand panel.
       $('stage').style.setProperty('--turn-top', Math.round(mirrorRect.y + mirrorRect.h + 12) + 'px');
+      $('stage').style.setProperty('--mirror-bottom', Math.round(mirrorRect.y + mirrorRect.h + 14) + 'px');
       $('stage').style.setProperty('--turn-top-l', Math.round($('task').getBoundingClientRect().bottom + 8) + 'px');
       measureGuide();
     }
