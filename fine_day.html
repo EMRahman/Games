@@ -217,7 +217,7 @@
       transition: opacity .4s, transform .4s;
     }
     .ticket.fpn { border-left-color: #1f4fa8; background: #eef4ff; }
-    .ticket.out { opacity: 0; }
+    .ticket.out, .ticket.out * { opacity: 0; pointer-events: none; }
     .ticket .t-top { display: flex; align-items: stretch; gap: 4px; padding: 3px 4px 3px 0; }
     .ticket .t-sum {
       flex: 1 1 auto;
@@ -6738,10 +6738,11 @@
     }
 
     function updateTickets(dt) {
-      // Notices wait while an event card needs a decision (on short screens they are tucked away meanwhile).
+      // Notices wait (out of sight) while an event card needs a decision.
       if (ev && ev.phase === 'choose') return;
       for (const c of ticketCards) {
-        if (c.out || c.open || c.el.contains(document.activeElement)) continue;   // a notice being read does not time out
+        if (c.out) { c.life -= dt; continue; }   // fading out: keep counting down so it is removed from the page
+        if (c.open || c.el.contains(document.activeElement)) continue;   // a notice being read does not time out
         if (c.peek > 0) { c.peek -= dt; if (c.peek <= 0) c.el.classList.remove('peek'); }
         c.life -= dt;
         if (c.life <= 0) {
