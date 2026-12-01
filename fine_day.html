@@ -1120,6 +1120,8 @@
         prompt: 'Fix a design bug in A Fine Day: the "Pro" driver rating (no fines, no points) can\'t be reached, although the rulebook and end screen promise it. [...] Decision: keep both traps and their humour, and keep them as the default outcome, but give an observant player a way to escape each one, so a flawless drive earns Pro [...] (abridged)' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The sat-nav\'s traps can be spotted in time. At the first yellow box, the van now turns in from the side road and stops in your exit, hazards on, a couple of seconds before your light goes green, so you can wait behind the line. The narrowing on Tribunal Walk sits further down the road, so the give-way sign and the car and van coming up it are in view as you turn in, in time to stop at the line at the sat-nav\'s speed (and a nose a little over the line no longer counts as being in the narrow bit). Past the narrowing, an advance sign says Clampton Grove, next left, is buses and cycles only: cancel the turn and the sat-nav gives in and reroutes. Every trap you dodge gets a green "Spotted it" note, and the end screen lists the traps you spotted and dodged. The car and van in the roadworks queue go straight on at the far end, so the 20 mph camera on Bailiff Broadway catches a driver who goes at the sat-nav\'s 30 again.',
         prompt: 'Gameplay improvement for A Fine Day: make the sat-nav traps avoidable for a sharp-eyed driver, and reward the player for spotting them. [...] several traps give too little warning to react to, so it plays like a slideshow of fines rather than a test of reading the road. The joke (the out-of-date sat-nav, the stale "30", the blue-signs-only road, the temporary lights) is good and must stay. The traps should still catch a player who blindly follows the sat-nav. [...] Clampton Grove: make the blue signs readable from the driver\'s seat early enough to cancel the turn (and let the sat-nav reroute) [...] The yellow box after the opening light: leave a visible gap between the van stopping and the box filling [...] Tribunal Walk pinch point: make sure the give-way sign and the oncoming vehicles are visible in time to brake at the sat-nav\'s speed. Whenever the player dodges a trap, show a short, rewarding "spotted it" set-piece note [...] and list the traps they dodged on the end screen. (abridged)' },
+      { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Name boards on building facades (COFFEE SHOP, OFFICE and the rest) were drawn mirrored. The board now reads left to right as seen from the street.',
+        prompt: 'Fix a bug in A Fine Day: name boards on building facades are drawn mirrored. The "COFFEE SHOP" board above the car park on Surplus Street reads backwards from the driver\'s seat. [...] Fix the board mapping so the text reads correctly from the street for every labelled facade. (abridged)' }
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -5215,7 +5217,9 @@
       if (fc.label && dist < 420) {
         // A name board on the facade, mapped with a local affine transform.
         const zc = Math.min(fc.h - 6, 20);
-        const p0 = proj(...P(.5, zc)), pr = proj(...P(.5 + 1 / len, zc)), pd = proj(...P(.5, zc - 1));
+        // Seen from the street the walk direction runs right to left (the outward normal is on its right), so the
+        // board's reading direction is against it: t falls as the text goes left to right.
+        const p0 = proj(...P(.5, zc)), pr = proj(...P(.5 - 1 / len, zc)), pd = proj(...P(.5, zc - 1));
         if (p0 && pr && pd) {
           g.save();
           setAff(pr[0] - p0[0], pr[1] - p0[1], pd[0] - p0[0], pd[1] - p0[1], p0[0], p0[1]);
