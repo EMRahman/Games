@@ -25,6 +25,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Waddle Way** — endless blocky lane hopping with a hawk in pursuit
 - **Emberwing** — first-person 3D dragon flight in three chapters
 - **A Fine Day** — ironic London driving with an out-of-date sat-nav
+- **Sortie** — first-person 3D WWII cockpit flight over London and the Pacific
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
