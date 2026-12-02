@@ -830,17 +830,24 @@
     const SWIPE_MIN = 22;
     const gestures = new Map();
     const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-    function tapAt(x, y) {
-      if (state !== 'play' || paused || !maze) return;
+    // What a tap means is judged against where the snail was when the finger went down: a moving snail
+    // can crawl most of a cell during a slow tap, and a tap on it must still stop it, not turn it round.
+    function tapAction(e) {
+      if (state !== 'play' || paused || !maze) return null;
+      const r = canvas.getBoundingClientRect();
       const p = snailPos();
-      const dx = x - (view.ox + p.x * view.cs), dy = y - (view.oy + p.y * view.cs);
-      if (Math.hypot(dx, dy) < Math.max(24, view.cs * .7)) stopSnail();
-      else swipe(dirOf(dx, dy));
+      const dx = e.clientX - r.left - (view.ox + p.x * view.cs), dy = e.clientY - r.top - (view.oy + p.y * view.cs);
+      return Math.hypot(dx, dy) < Math.max(24, view.cs * .7) ? 'stop' : dirOf(dx, dy);
+    }
+    function doTap(action) {
+      if (action === null || state !== 'play' || paused) return;
+      if (action === 'stop') stopSnail();
+      else swipe(action);
     }
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.pointerType === 'touch') noteTouch();
-      gestures.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: false });
+      gestures.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: false, tap: tapAction(e) });
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       e.preventDefault();
     });
@@ -856,10 +863,7 @@
       const g = gestures.get(e.pointerId);
       if (!g) return;
       gestures.delete(e.pointerId);
-      if (!g.moved) {
-        const r = canvas.getBoundingClientRect();
-        tapAt(e.clientX - r.left, e.clientY - r.top);
-      }
+      if (!g.moved) doTap(g.tap);
     });
     const endGesture = e => { gestures.delete(e.pointerId); };
     canvas.addEventListener('pointercancel', endGesture);
@@ -1221,7 +1225,7 @@
     // Read-only peek for automated playtests.
     window.__snailTrail = {
       get state() { return state; },
-      get snail() { return { cx: snail.cx, cy: snail.cy, dir: snail.dir, swipe: snail.swipe }; },
+      get snail() { const p = snailPos(); return { cx: snail.cx, cy: snail.cy, dir: snail.dir, swipe: snail.swipe, x: p.x, y: p.y }; },
       get maze() { return maze && { cols: maze.cols, rows: maze.rows, ox: view.ox, oy: view.oy, cs: view.cs, walls: Array.from(maze.walls) }; }
     };
     if (best > 0) {
