@@ -521,6 +521,20 @@
     @media (hover: hover) and (pointer: fine) { .kb-only { display: block; } }
     .panel h3[tabindex]:focus { outline: none; }
 
+    /* The Rulebook. The start screen's three links open just their own section in a small dialog; the header and the
+       Got it bar stay put, so closing never needs a scroll. The Rulebook button opens the lot. */
+    .rb-head { position: sticky; top: -22px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -22px -22px 6px; padding: 14px 14px 10px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .rb-head h2 { margin: 0; }
+    .rb-x { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+    .rb-x:hover { background: rgba(255, 255, 255, .16); }
+    .rb-x:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .rb-foot { position: sticky; bottom: -20px; z-index: 2; margin: 12px -22px -20px; padding: 10px 22px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+    .panel.wide.topic { width: min(420px, 100%); max-height: min(100%, 560px); }
+    .panel.topic section:not(.show) { display: none; }
+    .panel.topic .rb-head h2 { font-size: clamp(20px, 5.5vw, 24px); }
+    .panel.topic h3:first-child { margin-top: 8px; }
+    .panel.topic section[data-topic="drive"] > h3:first-child, .panel.topic section[data-topic="signs"] > h3:first-child { display: none; }
+
     .rule-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .rule-list li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
     .rule-list svg { width: 40px; height: 40px; display: block; }
@@ -763,6 +777,8 @@
       .turn-btn { min-width: 48px; min-height: 44px; }
       .tickets { top: calc(max(8px, env(safe-area-inset-top)) + 90px); }
       .panel { padding: 14px 18px; }
+      .rb-head { top: -14px; margin: -14px -18px 4px; padding: 8px 10px 6px 18px; }
+      .rb-foot { bottom: -14px; margin: 8px -18px -14px; padding: 8px 18px; }
       .panel h1, .panel h2 { font-size: 30px; }
       .panel p { margin: 4px 0; font-size: 14px; }
     }
@@ -978,13 +994,21 @@
 
     <div class="overlay" id="rulesOverlay" hidden>
       <div class="panel wide" role="dialog" aria-labelledby="rulesTitle">
-        <h2 id="rulesTitle">The Rulebook</h2>
+        <header class="rb-head">
+          <h2 id="rulesTitle">The Rulebook</h2>
+          <button class="rb-x" id="rulesX" type="button" aria-label="Close">✕</button>
+        </header>
+        <section data-topic="signs">
         <p>Every sign below is camera-enforced. Some bus lanes, bus gates and school streets only bite at certain times of day — read the little white plates.</p>
         <h3 id="rulesSigns" tabindex="-1">The signs: ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
+        </section>
+        <section data-topic="drive">
         <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
         <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Hold <b>◀</b> or <b>▶</b> to steer (or drag left or right across the road, further to steer harder): the wheel turns and the car moves across the road for as long as you hold it, and stays where you leave it. It cannot move sideways standing still. Main roads have two lanes, and the nearside one is often a bus lane: steer over its solid white line in its hours, even by accident, and the camera fines you; the dashed bits at each end are for turning. Coming up to a junction, steer towards a side road to turn into it: the indicator comes on and the car slows and takes the corner. Steer the other way to straighten up and go straight on; keep holding it to turn that way instead. If you do not steer, you go straight on, or stop at the line where the road ends. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which way to steer: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. Steer towards the car park when you reach it, or stop on the glowing marker, to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
         <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> steer (hold) · <kbd>U</kbd> U-turn · <kbd>C</kbd> clear a penalty notice · <kbd>N</kbd> open or fold the newest notice · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        </section>
+        <section data-topic="other">
         <h3>Coffee shop car park</h3>
         <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, park up and enjoy your coffee.</p>
         <h3>The sat-nav</h3>
@@ -995,6 +1019,8 @@
         <ul class="facts" id="eventList"></ul>
         <h3>Your driver rating</h3>
         <p class="keys">Every penalty is added to your tally at the full rate. At the end of the trip your fines and points decide what kind of London driver you are, from <b>Novice</b> (the council has budgeted for you) through <b>Learner</b>, <b>Regular</b> and <b>Seasoned</b> to <b>Pro</b>: no fines, no points, and not a penny for the council. The report also lists which of London's top 10 you paid into.</p>
+        </section>
+        <section data-topic="top10">
         <h3 id="rulesTop10" tabindex="-1">London's top 10, mapped onto the borough</h3>
         <p>London's ten most lucrative camera sites that can catch a car, ranked by notional value: the penalties issued in a year (or the period shown) times the full penalty at the time. Each one has a counterpart here, the same kind of trap, marked with its number in the map view (<kbd>V</kbd>). Councils collect less than the notional value, because most drivers pay the 14-day half rate and some never pay at all.</p>
         <ol class="top10" id="top10List"></ol>
@@ -1003,10 +1029,13 @@
         <p>Two more real camera sites with a counterpart in the borough, badged in the map view (<kbd>V</kbd>): a one-way bridge in Clapham and a bus gate by the Thames Path at East India.</p>
         <ol class="top10 ex" id="moreCamsList"></ol>
         <p class="fine-print" id="moreCamsNote"></p>
+        </section>
+        <section data-topic="league">
         <h3>Council league table</h3>
         <ul class="facts" id="factList"></ul>
         <p class="fine-print">Figures as reported by London Councils, the RAC and national press from freedom-of-information data; full-rate totals assume every penalty was paid in full. London bus lane and moving traffic penalties are £160 from 7 April 2025 (£80 if paid within 14 days, £240 after a charge certificate). Speeding and red-light offences are police fixed penalties: £100 and 3 points. Stopping in an advanced stop line (cycle box) on red is too. Stopping contraventions (code 25 loading bay, 46 red route or clearway, 47 bus stop, 48 school keep clear) are higher-level penalty charges: £160 on TfL red routes since 2022, and in inner-London (Band A) boroughs since 7 April 2025, with the same 14-day discount. Entering a pedestrian zone (code 53) is a moving traffic penalty too. Private ANPR car park charges are typically £100 (£60 within 14 days), with strict 5-minute grace periods to buy a ticket. The borough, streets and map in this game are made up.</p>
-        <div class="actions">
+        </section>
+        <div class="actions rb-foot">
           <button class="btn" id="rulesClose" type="button">Got it</button>
         </div>
       </div>
@@ -1189,6 +1218,8 @@
         prompt: 'Driving game: Don\'t warn at the start there\'s a van in front; make the player make the mistake if they can\'t see the distance' },
       { date: '2026-12-02', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'The car park question no longer leans either way: "Yes — help friend" and "No — don\'t help" (and the counter option, once the sign is read) are the same size and colour, and the question has the focus, so neither answer is picked by default. The Rulebook no longer spells out the car park\'s 5-minute catch, so the fine comes as a surprise.',
         prompt: 'driving game: update the coffee parking to have the options presented evenly. don\'t give away the issue. should catch the user by suprise.' },
+      { date: '2026-12-02', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The start screen\'s three links (Top 10 fines, Road signs, How to drive) now open a small dialog with just that section, instead of the whole Rulebook scrolled to a heading. The dialog has a close button pinned at the top, a Got it bar pinned at the bottom, and closes on Escape or a tap outside, so you never scroll to leave. The Rulebook buttons still open the full Rulebook.',
+        prompt: 'for the driving game; at the start for the 3 links have smaller dialoge boxes; and have a way to exit them without needing to scroll all the way to the bottom' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -7146,18 +7177,20 @@
       canvas.focus({ preventScroll: true });
     }
 
-    // The Rulebook, opened at the top or at one of its sections (the start screen links to some).
+    // The Rulebook: all of it (the Rulebook buttons), or just one topic in a small dialog (the start screen's links).
+    // The close button sits in a sticky header and footer, so leaving never needs a scroll.
+    const RULE_TOPICS = { rulesTop10: ['top10', 'Top 10 fines'], rulesSigns: ['signs', 'Road signs'], rulesDrive: ['drive', 'How to drive'] };
     let rulesReturn = null;
-    function openRules(section) {
+    function openRules(topic) {
       rulesReturn = state;
       if (state === 'play') state = 'pause';
+      const panel = $('rulesOverlay').querySelector('.panel'), t = RULE_TOPICS[topic];
+      panel.classList.toggle('topic', !!t);
+      for (const sec of panel.querySelectorAll('section')) sec.classList.toggle('show', !!t && sec.dataset.topic === t[0]);
+      $('rulesTitle').textContent = t ? t[1] : 'The Rulebook';
       $('rulesOverlay').hidden = false;
-      const panel = $('rulesOverlay').querySelector('.panel'), el = typeof section === 'string' ? $(section) : null;
       panel.scrollTop = 0;
-      if (el) {
-        panel.scrollTop = el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
-        el.focus({ preventScroll: true });
-      } else $('rulesClose').focus({ preventScroll: true });
+      $('rulesClose').focus({ preventScroll: true });
     }
     function closeRules() {
       $('rulesOverlay').hidden = true;
@@ -7285,6 +7318,8 @@
     $('rulesBtn3').addEventListener('click', () => openRules());
     for (const b of document.querySelectorAll('[data-rules]')) b.addEventListener('click', () => openRules(b.dataset.rules));
     $('rulesClose').addEventListener('click', closeRules);
+    $('rulesX').addEventListener('click', closeRules);
+    $('rulesOverlay').addEventListener('click', e => { if (e.target === $('rulesOverlay')) closeRules(); });
     $('soundBtn').addEventListener('click', () => {
       muted = !muted;
       store.set('fineday-muted', muted ? '1' : '0');
