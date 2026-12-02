@@ -423,7 +423,7 @@
 
     .pad small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
     .pad.small { width: auto; min-width: 58px; height: 44px; padding: 0 10px; font-size: 13px; border-radius: 12px; }
-    .pad[aria-pressed="true"] { background: #f29d1f; border-color: #ffd27a; color: #241400; }
+    .pad.set { background: #f29d1f; border-color: #ffd27a; color: #241400; }
     .pad.held { filter: brightness(1.35); transform: translateY(1px); }
     .pad:disabled { opacity: .35; cursor: default; }
     .pad.gas { height: 84px; background: rgba(40, 120, 70, .82); }
@@ -936,12 +936,11 @@
 
     <div class="controls left">
       <div class="row">
-        <button class="pad small" id="laneBtn" type="button" aria-label="Switch lane">⇄ Lane</button>
         <button class="pad small" id="uturnBtn" type="button" aria-label="U-turn">↺ U-turn</button>
       </div>
       <div class="row">
-        <button class="pad" id="leftBtn" type="button" aria-pressed="false" aria-label="Indicate left: turn left at the next junction">◀</button>
-        <button class="pad" id="rightBtn" type="button" aria-pressed="false" aria-label="Indicate right: turn right at the next junction">▶</button>
+        <button class="pad" id="leftBtn" type="button" aria-label="Steer left (hold). Steer into a junction to turn left there">◀</button>
+        <button class="pad" id="rightBtn" type="button" aria-label="Steer right (hold). Steer into a junction to turn right there">▶</button>
       </div>
     </div>
 
@@ -961,8 +960,8 @@
         <h1 id="startTitle">A <span>Fine</span> Day</h1>
         <p>You're driving to a car park near a coffee shop to meet a friend. Follow the sat-nav — and try not to pay the council a penny.</p>
         <p>Watch the signs: <b>nothing warns you</b> about fines, and the sat-nav's map is out of date.</p>
-        <p class="keys">Hold <b>Go</b> to drive · tap <b>◀</b> or <b>▶</b> before a junction to turn</p>
-        <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>1</kbd> <kbd>2</kbd> choose</p>
+        <p class="keys">Hold <b>Go</b> to drive · hold <b>◀</b> or <b>▶</b> to steer, and steer into a junction to turn there. Stray into a bus lane and you pay.</p>
+        <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>1</kbd> <kbd>2</kbd> choose</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start driving</button>
@@ -978,12 +977,12 @@
         <h3 id="rulesSigns" tabindex="-1">The signs: ways to fund the council</h3>
         <ul class="rule-list" id="ruleList"></ul>
         <h3 id="rulesDrive" tabindex="-1">How to drive</h3>
-        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Tap <b>◀</b> or <b>▶</b> (or swipe left or right across the road) before a junction to turn there; otherwise you go straight on. Tap the same button again to cancel. The car steers itself through the turn, so all you choose is which way to go. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which button does it: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. If you indicate after you have reached the junction, it counts for the junction after. Main roads have two lanes: <b>⇄ Lane</b> moves you in or out of the nearside (bus) lane. Stop on the glowing marker to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
-        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> indicate · <kbd>Space</kbd> lane · <kbd>U</kbd> U-turn · <kbd>C</kbd> clear a penalty notice · <kbd>N</kbd> open or fold the newest notice · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p class="keys">Hold <b>Go</b> to speed up and <b>Brake</b> to slow down. Hold <b>◀</b> or <b>▶</b> to steer (or drag left or right across the road, further to steer harder): the wheel turns and the car moves across the road for as long as you hold it, and stays where you leave it. It cannot move sideways standing still. Main roads have two lanes, and the nearside one is often a bus lane: steer over its solid white line in its hours, even by accident, and the camera fines you; the dashed bits at each end are for turning. Coming up to a junction, steer towards a side road to turn into it: the indicator comes on and the car slows and takes the corner. Steer the other way to straighten up and go straight on; keep holding it to turn that way instead. If you do not steer, you go straight on, or stop at the line where the road ends. The <b>turn card</b> repeats what the sat-nav wants at the next junction and which way to steer: blue means do something, green means you are set, and amber means you are going your own way. It never warns you about a fine, because it only knows what the sat-nav knows. Blue arrows on the road and a floating arrow over the junction show the sat-nav's route, wherever it leads. Steer towards the car park when you reach it, or stop on the glowing marker, to pull into the coffee shop's car park. There is no speed limiter: keep an eye on your speed and on the signs. Your car slows for corners and brakes for the vehicle in front by itself, and waits at a pinch point while something is coming through it — it does not stop you doing anything the council would charge for.</p>
+        <p class="keys">Keyboard: <kbd>↑</kbd>/<kbd>W</kbd> go · <kbd>↓</kbd>/<kbd>S</kbd> brake · <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> steer (hold) · <kbd>U</kbd> U-turn · <kbd>C</kbd> clear a penalty notice · <kbd>N</kbd> open or fold the newest notice · <kbd>1</kbd> yes / do it · <kbd>2</kbd> no / refuse · <kbd>V</kbd> driver's seat or map view · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <h3>Coffee shop car park</h3>
         <p>There is no timer or countdown — just follow the sat-nav to the car park near the coffee shop on Surplus Street. The sat-nav's route goes straight through London's favourite traps along the way; leave the route and it recalculates as usual. Once you turn into the car park and find a parking spot, read the signs properly: private ANPR car parks enforce a strict 5-minute payment rule, and the small print is worth your time.</p>
         <h3>The sat-nav</h3>
-        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the coffee shop's car park, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you indicate. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the trip. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
+        <p>You drive from the driver's seat (a right-hand-drive car, so you sit on the right). The sat-nav on the dashboard plans a route to the coffee shop's car park, tells you which way to turn and recalculates if you go your own way. Tap it, or press <kbd>V</kbd>, to switch to the overhead map view and back. Its map data is old: it has never heard of some of the traffic filters, bus gates, school streets and banned turns, and it thinks those roads are lovely quiet short cuts. It will send you straight into them, and nothing on the dashboard will say otherwise. The signs are on the corner of the road you turn into, so from the driver's seat you often only see them at the last moment: look before you steer in. Spot the trap and go another way, and the sat-nav grudgingly updates its map for the rest of the trip. The speed limit in the corner of its screen is just as old: on some main roads that are now 20&nbsp;mph it still says 30. Believe the round signs where each road starts and the 20s painted on the road. "The sat-nav told me to" is not a defence.</p>
         <h3>Doing the right thing</h3>
         <p>Highway Code rule 219 says to let emergency vehicles pass "while complying with all traffic signs". The cameras take the second half very seriously. Tap <b>Do it</b> (<kbd>1</kbd>) or <b>Refuse</b> (<kbd>2</kbd>); doing the decent thing often costs a penalty.</p>
         <ul class="rule-list" id="vehList"></ul>
@@ -1178,6 +1177,8 @@
         prompt: 'Fix a bug in A Fine Day: penalty notices cover the windscreen while driving, so the player can\'t see the road or the next sign. [...] Fix it so the notices stay readable but no longer block the view of the road ahead while driving, for example by moving them out of the centre of the windscreen, collapsing them to a compact one-line chip after a short moment (expandable on tap/click and with the keyboard), and/or keeping only the newest one expanded. Keep the content of each notice available somewhere, and keep the existing "Clear" behaviour (button and C key). Also check that the "On the way" set-piece notes and the event cards don\'t collide with the notices.' },
       { date: '2026-12-01', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'Pressing the side the turn card asks for when it says "Car park ahead" now works at any time, including while still turning into Surplus Street. The press is remembered as the intent to park (the button lights and the card reads "Will turn left into car park" with a Cancel chip) and the car turns in when it reaches the parking window, instead of becoming an indicator for the next junction and sending the car past the car park into School Street. Pressing the same button again cancels the intent; driving past without pressing works as before.',
         prompt: 'Fix a bug in A Fine Day: pressing the side the turn card asks for ("Car park ahead - PRESS left") sends the car past the car park and into School Street, because indicate() only parks when the car is already inside the parking window and otherwise sets an indicator for the next junction. [...] Fix it so that pressing the requested side at any time the card says "Car park ahead" (including while still turning into the road) is remembered as the intent to park and the car turns in when it reaches the parking window, without setting an indicator for the following junction. The press chip and button highlighting must match what pressing does; pressing again cancels. (abridged)' },
+      { date: '2026-12-02', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'Real steering. ◀ and ▶ (and the arrow keys, A and D, the turn card\'s button, or a drag across the road) now steer for as long as they are held: the steering wheel on the dashboard turns, and the car moves across the road at a rate set by the wheel and its speed, and stays where you leave it. There is no more tapping before a junction: steer towards a side road as you come up to it and the car indicates, slows and turns in; steer the other way to straighten up. The ⇄ Lane button is gone, because lane changes are steering too, and the bus lane cameras see where the car really is: drift over a bus lane\'s solid line in its hours and you are fined. The car will not steer into a vehicle alongside.',
+        prompt: 'Driving game: the steering is not obvious to move. Make it a true steering; not that you have to press before the corner; make the car move. which means if they accidentally end up on the bus lane then they get a ticket' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1201,7 +1202,10 @@
     const TIME_RATE = 1.5;             // game minutes per real second
     const ACC = 60, COAST = 16, BRAKE = 160, VMAX = 166;
     const TURN_A = 90, TURN_DEC = 70, FOLLOW_DEC = 70;   // grip in a corner, braking into a corner and for the car ahead
-    const LANE_W = 5.5;                // lane-change spring (rad/s)
+    const LANE_W = 5.5;                // spring for a lane change an event makes for you (rad/s)
+    const STEER_RATE = 5;              // how fast the steering wheel turns (full lock in a fifth of a second)
+    const LAT_RATE = 18;               // how fast full lock moves the car across the road at speed (units/s)
+    const BUS_LINE = 16;               // the bus lane's solid white line, left of a main road's centre line
     const AI_ACC = 55, AI_BRAKE = 120;
     const PW = 24;                     // half-length of a pinch point's one-lane bit
     const PINCH_HALF = PW + 18;        // ...and with the build-outs either side: traffic waits at the line short of them
@@ -1633,13 +1637,17 @@
     function laneOff(e, lane, s, kind, d) {
       let o = e.main ? (lane === 0 ? 24 : 8) : 8.5;
       if (kind === 'cyclist') o = e.main ? 28 : 12;
-      if (e.pinch) {
-        const m = Math.abs(s - pinchMid(e, d || 1));
-        const f = clamp((m - PW + 4) / 26, 0, 1);
-        o *= f * f * (3 - 2 * f);
-      }
+      if (e.pinch) o *= pinchF(e, s, d);
       if (e.works && d) o -= worksSwing(e, d, s);
       return o;
+    }
+    // At a pinch point, how much of its usual offset a vehicle keeps (0 in the one-lane bit, where everything
+    // drives down the middle, easing back to 1 either side of it).
+    function pinchF(e, s, d) {
+      if (!e.pinch) return 1;
+      const m = Math.abs(s - pinchMid(e, d || 1));
+      const f = clamp((m - PW + 4) / 26, 0, 1);
+      return f * f * (3 - 2 * f);
     }
     // How far right of its lane traffic heading d is, s along e, getting round the dig: over the centre line into
     // the other lane past it, easing out from the stop line to the start of the dig and back in after it, ready at
@@ -1709,7 +1717,31 @@
     let flash = 0, shake = 0, lastFineAt = {}, ticketNo = 0, bannerTimer = 0, honkCooldown = 0, tickTimer = 0;
     // A day-ending event waits a moment in game time, so it pauses with the game and is cleared by a restart.
     let pendingEnd = null;
-    const input = { gas: false, brake: false };
+    // Steering is held, from any of several places at once: the arrow keys (or A and D), the ◀ ▶ pads and the turn
+    // card's button (each a source in held.L or held.R), a drag across the road (-1 to 1), or a short pulse (a
+    // keyboard or assistive click on a pad).
+    const input = { gas: false, brake: false, held: { L: new Set(), R: new Set() }, drag: 0, pulse: 0, pulseDir: 0 };
+    function steerHold(side, src, on) {
+      if (on && state !== 'play') return;
+      if (on) input.held[side].add(src); else input.held[side].delete(src);
+    }
+    function steerPulse(side) {
+      if (state !== 'play') return;
+      input.pulse = .3; input.pulseDir = side === 'L' ? -1 : 1;
+      audio();
+    }
+    function releaseSteering() {
+      input.held.L.clear(); input.held.R.clear(); input.drag = 0; input.pulse = 0;
+      for (const id of ['leftBtn', 'rightBtn']) { const el = document.getElementById(id); if (el) el.classList.remove('held'); }
+    }
+    // Which way the steering is held: -1 full left to 1 full right.
+    function steerDir() {
+      let s = input.drag;
+      if (input.held.L.size) s -= 1;
+      if (input.held.R.size) s += 1;
+      if (input.pulse > 0) s += input.pulseDir;
+      return clamp(s, -1, 1);
+    }
 
     const PALETTE = ['#d9d4c7', '#6c8fb7', '#b8423f', '#3f6e4f', '#e4b33c', '#8a8f99', '#2f3d5a', '#c97a3a', '#efefef', '#7a5aa5'];
 
@@ -1740,7 +1772,7 @@
 
     function spaceFree(e, d, lane, s, len) {
       for (const o of vehicles) {
-        if (o.edge === e && o.d === d && o.lane === lane && Math.abs(o.s - s) < (o.len + len) / 2 + 14) return false;
+        if (o.edge === e && o.d === d && (lanesOf(o) & (1 << lane)) && Math.abs(o.s - s) < (o.len + len) / 2 + 14) return false;
       }
       return true;
     }
@@ -1754,17 +1786,20 @@
       run = newRun();
       resetWorks();
       input.gas = input.brake = false;
+      releaseSteering();
       pendingEnd = null;
       resetEvents();
       gpsReset();
 
       player = makeVeh('player', E('h0_5'), 1, 110);
       player.color = '#19c3b1';
-      player.ind = null; player.indPending = null; player.parkIntent = null; player.locked = false; player.laneT = 0;
+      player.ind = null; player.parkIntent = null; player.locked = false;
       player.busTime = 0; player.busFined = false; player.boxTime = 0; player.boxFinedNode = null; player.pinchFined = null;
       player.stopHonk = 0;
       player.auto = null; player.tuck = 0; player.tuckF = 0;
-      player.laneV = 0; player.latYaw = 0; player.brakeT = 0; player.uturn = null; player.offEdge = null; player.offPrev = 0; player.offD = 0;
+      player.steer = 0; player.steerSide = null; player.steerHold = 0;
+      resetLat(player);
+      player.latYaw = 0; player.brakeT = 0; player.uturn = null; player.offEdge = null; player.offPrev = 0; player.offD = 0;
       player.parking = null; player.parked = false;
       camSnap = true;
       vehicles.push(player);
@@ -1845,21 +1880,29 @@
       for (const s of stalls) if (s.state !== 'off' && s.edge) s.edge.occ[s.d].push(s);
     }
 
-    const laneOn = (v, e) => v.kind === 'player' ? (e.main ? 1 : 0) : laneFor(v.kind, e);
+    // The lanes a vehicle takes up, as bits (1: lane 0, the nearside or bus lane; 2: lane 1). Traffic keeps to
+    // one lane; the player's car can straddle the line between them, and then it is in the way in both.
+    const lanesOf = v => v === player ? player.lanes : 1 << v.lane;
+    // ...and on road e, the one it turns into (or carries straight on along).
+    function lanesOn(v, e) {
+      if (v !== player) return 1 << laneFor(v.kind, e);
+      if (!e.main) return 1;
+      return player.next && player.next.edge === e && player.next.D === headingOf(player.edge, player.d) ? player.lanes : 2;
+    }
 
     function gapAhead(v) {
       if (v.kind === 'cyclist') return [Infinity, null];
-      const e = v.edge, ln = v.lane;
+      const e = v.edge, ln = lanesOf(v);
       let best = Infinity, who = null;
       for (const o of e.occ[v.d]) {
-        if (o === v || o.lane !== ln || o.kind === 'cyclist' || o.s <= v.s) continue;
+        if (o === v || !(lanesOf(o) & ln) || o.kind === 'cyclist' || o.s <= v.s) continue;
         const g = o.s - v.s - (o.len + v.len) / 2;
         if (g < best) { best = g; who = o; }
       }
       if (v.next) {
-        const ne = v.next.edge, nl = laneOn(v, ne);
+        const ne = v.next.edge, nl = lanesOn(v, ne);
         for (const o of ne.occ[v.next.d]) {
-          if (o === v || o.lane !== nl || o.kind === 'cyclist') continue;
+          if (o === v || !(lanesOf(o) & nl) || o.kind === 'cyclist') continue;
           const g = (e.L - v.s) + o.s - (o.len + v.len) / 2;
           if (g < best) { best = g; who = o; }
         }
@@ -1869,9 +1912,9 @@
 
     function exitClear(v) {
       if (!v.next) return true;
-      const ne = v.next.edge, nl = laneOn(v, ne), st = startOf(ne, v.next.d);
+      const ne = v.next.edge, nl = lanesOn(v, ne), st = startOf(ne, v.next.d);
       for (const o of ne.occ[v.next.d]) {
-        if (o === v || o.lane !== nl || o.kind === 'cyclist') continue;
+        if (o === v || !(lanesOf(o) & nl) || o.kind === 'cyclist') continue;
         if (o.s - o.len / 2 < st.nh + v.len + 5) return false;
       }
       return true;
@@ -2206,12 +2249,9 @@
         P.v = clamp(P.v, 0, VMAX);
         P.braking = input.brake && P.v > 0;
       }
-      // Kerb tucks ease in and out, and lane changes follow a critically damped spring: the car eases out of
-      // one lane and into the other instead of sliding across at a constant rate.
+      // Kerb tucks ease in and out.
       P.tuckF += (P.tuck - P.tuckF) * (1 - Math.exp(-dt * 5));
-      P.laneV += (LANE_W * LANE_W * (P.laneT - P.laneF) - 2 * LANE_W * P.laneV) * dt;
-      P.laneF += P.laneV * dt;
-      if (Math.abs(P.laneT - P.laneF) < .002 && Math.abs(P.laneV) < .02) { P.laneF = P.laneT; P.laneV = 0; }
+      steerPlayer(dt);
 
       if (!P.locked) P.next = playerNext();
       const front = P.s + P.len / 2;
@@ -2228,7 +2268,7 @@
         let cap = Infinity;
         if (P.next && P.next.D !== h) { const vt = turnSpeed(curveIn(P)); cap = Math.sqrt(vt * vt + 2 * TURN_DEC * Math.max(0, L - end.nh - P.s)); }
         if (P.prev && P.s < start.nh && P.prev.h !== h) cap = Math.min(cap, turnSpeed(curveOut(P)));
-        // The car in front (or the line at a T-junction you have not indicated at): ease off in good time...
+        // The car in front (or the line at a T-junction you have not steered at): ease off in good time...
         cap = Math.min(cap, Math.sqrt(vLead * vLead + 2 * FOLLOW_DEC * Math.max(0, room - P.v * .18)));
         if (P.v > cap) P.v = Math.max(cap, P.v - BRAKE * dt);
       }
@@ -2254,20 +2294,23 @@
       checksAlong(e, P.d, s0, Math.min(s1, L));
       if (s1 >= L && P.next) {
         P.prev = { node: end, h, off: playerOff(e, L - end.nh) };
+        // Straight on, the car keeps its line across the junction; out of a turn, it comes out in its lane.
+        const straight = P.next.D === h;
         P.edge = P.next.edge; P.d = P.next.d; P.s = s1 - L;
         P.next = null; P.locked = false;
-        P.laneT = P.edge.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
+        if (!straight) resetLat(P); else syncLane();
         P.busTime = 0; P.busFined = false; P.pinchFined = null;
-        P.ind = P.indPending; P.indPending = null;
+        P.ind = null;
         syncIndicators();
         checksAlong(P.edge, P.d, 0, P.s);
       } else {
         P.s = Math.min(s1, L - .01);
       }
 
-      // Bus lane cameras.
+      // Bus lane cameras: they see where the car really is. Steer (or drift) over the solid line into a bus lane
+      // in its hours, between the dashed bits at each end, and the camera has you after half a second.
       const ce = P.edge;
-      if (ce.main && ce.busLane && activeAt(ce.busLane.times, clock) && P.laneF < .5) {
+      if (ce.main && ce.busLane && activeAt(ce.busLane.times, clock) && P.lane === 0 && !P.uturn) {
         const bs = startOf(ce, P.d).nh + 40, be = ce.L - endOf(ce, P.d).nh - 50;
         if (P.s > bs && P.s < be) {
           P.busTime += dt;
@@ -2323,12 +2366,135 @@
       return null;
     }
 
+    // The player's car is `lat` to the left of its usual line: the offside (right-hand) lane of a main road, or
+    // the left-hand side of a minor one.
     function playerOff(e, s) {
-      if (e.main) return 24 - 16 * player.laneF;
-      return laneOff(e, 0, s, 'player', e === player.edge ? player.d : 0) + player.tuckF * 4;
+      if (e.main) return 8 + player.lat;
+      const d = e === player.edge ? player.d : 0;
+      return laneOff(e, 0, s, 'player', d) + player.tuckF * 4 + player.lat * pinchF(e, s, d);
     }
-    // Where the player's car comes out on the road it is turning into (its left-hand lane).
-    const playerOffOut = (ne, s) => ne.main ? 8 : laneOff(ne, 0, s, 'player') + player.tuckF * 4;
+    // Where the player's car comes out on the road it is turning into (its left-hand lane), or carries straight on
+    // along (keeping its line).
+    const playerOffOut = (ne, s, straight) => (ne.main ? 8 : laneOff(ne, 0, s, 'player') + player.tuckF * 4) + (straight ? player.lat : 0);
+
+    // ---------- Steering ----------
+    // How far the player can steer from the usual line: on a main road from just off the centre line to just
+    // short of the kerb, across the bus lane's line on the way; on a minor road a little either way.
+    const latRange = e => e.main ? [-3, 18] : [-4, 3];
+    function resetLat(P) { P.lat = 0; P.latV = 0; P.latT = null; P.indBlock = null; syncLane(); }
+    // The lane the car is in (where its middle is) and the lanes it takes up (see lanesOf).
+    function syncLane() {
+      const P = player;
+      if (!P.edge.main) { P.lane = 0; P.lanes = 1; return; }
+      const off = 8 + P.lat, hw = P.wid / 2;
+      P.lane = off > BUS_LINE ? 0 : 1;
+      P.lanes = (off + hw > BUS_LINE + .5 ? 1 : 0) | (off - hw < BUS_LINE - .5 ? 2 : 0);
+    }
+    // How far the front of the player's car is from the mouth of the junction ahead.
+    const toMouth = P => P.edge.L - endOf(P.edge, P.d).nh - (P.s + P.len / 2);
+    // How close to a junction steering towards a side road takes you into it: further at speed, so that the car
+    // has room to slow for the corner.
+    const steerZone = v => clamp(30 + v * .5, 45, 100);
+
+    // Something alongside in the way of moving across to `lat`: the car will not steer into it.
+    function sideBlocked(lat) {
+      const P = player, e = P.edge, was = P.lat;
+      const now = playerOff(e, P.s);
+      P.lat = lat;
+      const to = playerOff(e, P.s);
+      P.lat = was;
+      for (const o of e.occ[P.d]) {
+        if (o === P || Math.abs(o.s - P.s) > (o.len + P.len) / 2 + 1) continue;
+        const oo = o.stall ? (e.main ? (o.lane === 0 ? 24 : 8) : 8.5) : laneOff(e, o.lane, o.s, o.kind, P.d);
+        const need = (o.wid + P.wid) / 2 + .5;
+        if (Math.abs(oo - to) < need && Math.abs(oo - to) < Math.abs(oo - now)) return o;
+      }
+      return null;
+    }
+
+    // The wheel turns towards the way you hold it and straightens up when you let go. On the straight the car
+    // moves across the road as fast as the wheel and its speed allow (not at all standing still), and stays where
+    // you leave it: drift over the bus lane's line and you are in the bus lane. Coming up to a junction, steering
+    // towards a road on that side takes you into it (steerAtJunction); through the turn the curve steers. A lane
+    // change an event makes for you eases over on a spring, until you steer.
+    function steerPlayer(dt) {
+      const P = player, e = P.edge, h = headingOf(e, P.d), st = startOf(e, P.d);
+      const sIn = P.parking || P.parked ? 0 : steerDir();
+      if (input.pulse > 0) input.pulse -= dt;
+      P.steer += clamp(sIn - P.steer, -STEER_RATE * dt, STEER_RATE * dt);
+      steerAtJunction(P, sIn, dt);
+      const turning = (P.locked && P.next && P.next.D !== h) || (P.prev && P.s < st.nh && P.prev.h !== h);
+      if (turning || P.uturn || P.parking || P.parked) { P.latV = 0; syncLane(); return; }
+      if (P.latT != null && !sIn) {
+        P.latV += (LANE_W * LANE_W * (P.latT - P.lat) - 2 * LANE_W * P.latV) * dt;
+      } else {
+        if (sIn) P.latT = null;
+        // Committed to the turn just ahead: the car holds its line into it.
+        const hold = P.ind && !P.locked && toMouth(P) < steerZone(P.v);
+        const want = hold ? 0 : -P.steer * LAT_RATE * clamp(P.v / 45, 0, 1);
+        P.latV += (want - P.latV) * (1 - Math.exp(-dt * 8));
+        if (Math.abs(P.latV) < .01 && !want) P.latV = 0;
+      }
+      if (P.latV) {
+        const [lo, hi] = latRange(e), raw = P.lat + P.latV * dt, nl = clamp(raw, lo, hi);
+        const who = sideBlocked(nl);
+        if (who) {
+          P.latV = 0; P.latT = null;
+          if (sIn && P.v > 4 && !(P.sideBump > 0)) { P.sideBump = 1.6; bubbles.push({ x: P.x, y: P.y - 20, text: `${({ bus: 'Bus', cyclist: 'Cyclist', van: 'Van', lorry: 'Lorry', taxi: 'Taxi' })[who.kind] || 'Car'} alongside`, t: 1.2, color: '#fff' }); }
+        } else {
+          if (nl !== raw) P.latV = 0;   // at the kerb or the centre line
+          P.lat = nl;
+        }
+      }
+      if (P.sideBump > 0) P.sideBump -= dt;
+      if (P.latT != null && Math.abs(P.latT - P.lat) < .03 && Math.abs(P.latV) < .1) { P.lat = P.latT; P.latV = 0; P.latT = null; }
+      syncLane();
+    }
+
+    // Steering at a junction. Within steerZone of its mouth, steering towards a road on that side picks it: the
+    // indicator comes on and the car slows for the corner and turns in. Steering the other way straightens up
+    // first (straight on, or stopping at the line at a T-junction); keep holding it to turn that way instead.
+    // Steering where there is no road just moves the car across. Out at the coffee shop, steering towards the car
+    // park turns into it.
+    function steerAtJunction(P, sIn, dt) {
+      const side = sIn < -.3 ? 'L' : sIn > .3 ? 'R' : null;
+      const pressed = !!side && side !== P.steerSide;
+      P.steerHold = side && side === P.steerSide ? P.steerHold + dt : 0;
+      P.steerSide = side;
+      if (!side) { P.indBlock = null; return; }
+      if (P.uturn || P.parking || P.parked) return;
+      if (canTurnIntoCarPark(side)) { startParking(); return; }
+      const near = !P.locked && toMouth(P) < steerZone(P.v);
+      // The card says "Car park ahead": steering that way is remembered until the car reaches it; the other way
+      // cancels it.
+      if (pressed && !near && guide && guide.parkSide && (side === guide.parkSide ? !P.parkIntent : P.parkIntent)) {
+        P.parkIntent = side === guide.parkSide ? side : null;
+        if (P.parkIntent) bubbles.push({ x: P.x, y: P.y - 20, text: `Will turn ${side === 'L' ? 'left' : 'right'} into the car park`, t: 1.8, color: '#9be7a6' });
+        syncIndicators(); sfx.tick(); hudTimer = 0;
+        return;
+      }
+      if (!near || P.ind === side) return;
+      if (P.ind && pressed) { cancelTurn(); P.indBlock = side; }
+      if (P.indBlock === side && P.steerHold < .45) return;
+      const end = endOf(P.edge, P.d), h = headingOf(P.edge, P.d);
+      if (!end.edges[side === 'L' ? LEFT[h] : RIGHT[h]]) return;
+      P.ind = side; P.indBlock = null;
+      syncIndicators(); sfx.tick(); hudTimer = 0;
+    }
+    // Straighten up out of the turn ahead (the turn card's Undo, or steering the other way).
+    function cancelTurn() {
+      const P = player, was = P.ind;
+      if (!was || P.locked) return;
+      P.ind = null;
+      // Not taking the sat-nav's turn into a road whose sign you have read: it gives in and plans another way now.
+      if (guide && !guide.turning && guide.plan === was && guide.planTrap) {
+        gpsLearn(guide.J, guide.h, guide.plan, guide.planTrap);
+        gps.timer = 0; gpsPlan();
+      }
+      syncIndicators(); sfx.tick(); hudTimer = 0;
+    }
+    // Over the bus lane's line (whether or not its hours have started).
+    const inBusLane = () => player.edge.main && player.lane === 0;
 
     // The curve a vehicle will take through the junction at the end of its road (needs v.next), and the one it
     // is coming out of at the start of its road (needs v.prev). Each sets the curve up for curveAt() and returns
@@ -2336,7 +2502,7 @@
     function curveIn(v) {
       const e = v.edge, end = endOf(e, v.d), ne = v.next.edge, isP = v === player;
       const offIn = isP ? playerOff(e, e.L - end.nh) : laneOff(e, v.lane, e.L - end.nh, v.kind);
-      const offOut = isP ? playerOffOut(ne, end.nh) : laneOff(ne, laneFor(v.kind, ne), end.nh, v.kind);
+      const offOut = isP ? playerOffOut(ne, end.nh, v.next.D === headingOf(e, v.d)) : laneOff(ne, laneFor(v.kind, ne), end.nh, v.kind);
       return Math.max(1, curveSet(end, headingOf(e, v.d), offIn, v.next.D, offOut));
     }
     function curveOut(v) {
@@ -2386,11 +2552,11 @@
       if (!P.next) return edgePoint(e, d, s, playerOff(e, L - end.nh));
       const ne = P.next.edge;
       if (s < L + end.nh) {
-        curveSet(end, h, playerOff(e, L - end.nh), P.next.D, playerOffOut(ne, end.nh));
+        curveSet(end, h, playerOff(e, L - end.nh), P.next.D, playerOffOut(ne, end.nh, P.next.D === h));
         return curveAt((s - (L - end.nh)) / (2 * end.nh));
       }
       const s2 = Math.min(s - L, ne.L);
-      return edgePoint(ne, P.next.d, s2, playerOffOut(ne, s2));
+      return edgePoint(ne, P.next.d, s2, playerOffOut(ne, s2, P.next.D === h));
     }
 
     // U-turns are animated: the car swings round to the right in a half circle instead of flipping on the spot.
@@ -2652,64 +2818,19 @@
       const P = player, e = P.edge;
       startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
-      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
-      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null; P.parkIntent = null;
+      resetLat(P);
+      P.busTime = 0; P.busFined = false; P.ind = null; P.parkIntent = null;
       endUTurn();
       gps.followed = false; gps.timer = 0;
       syncIndicators();
       hudTimer = 0;
     }
 
-    function switchLane() {
-      if (state !== 'play') return;
-      const P = player, e = P.edge;
-      if (!e.main) { bubbles.push({ x: P.x, y: P.y - 20, text: 'Only one lane here', t: 1.2, color: '#fff' }); return; }
-      const st = startOf(e, P.d), en = endOf(e, P.d);
-      if (P.s < st.nh + 4 || P.s > e.L - en.nh - 4) return;
-      const target = P.laneT === 1 ? 0 : 1;
-      for (const o of e.occ[P.d]) {
-        if (o === P || o.lane !== target || o.kind === 'cyclist') continue;
-        if (Math.abs(o.s - P.s) < (o.len + P.len) / 2 + 6) { bubbles.push({ x: P.x, y: P.y - 20, text: 'Lane blocked', t: 1.2, color: '#fff' }); return; }
-      }
-      P.laneT = target; P.lane = target;
-    }
-
-    function indicate(side, fromCard) {
-      if (state !== 'play') return;
-      const P = player;
-      if (canTurnIntoCarPark(side)) {
-        startParking();
-        return;
-      }
-      // The card says "Car park ahead" on this side, but the car is not at the parking window yet (it may even
-      // still be turning into the road): remember the intent. It never becomes an indicator for the next
-      // junction, and pressing the same side again cancels it, as indicators do.
-      if (P.parkIntent === side || (guide && guide.parkSide === side)) {
-        P.parkIntent = P.parkIntent === side ? null : side;
-        syncIndicators();
-        sfx.tick();
-        hudTimer = 0;
-        if (P.parkIntent) bubbles.push({ x: P.x, y: P.y - 20, text: `Will turn ${side === 'L' ? 'left' : 'right'} into the car park`, t: 1.8, color: '#9be7a6' });
-        return;
-      }
-      const slot = P.locked ? 'indPending' : 'ind';
-      P[slot] = P[slot] === side ? null : side;
-      // Cancelling the sat-nav's turn into a road whose sign you have read: it gives in and plans another way now.
-      if (!P.locked && !P[slot] && guide && !guide.turning && guide.plan === side && guide.planTrap) {
-        gpsLearn(guide.J, guide.h, guide.plan, guide.planTrap);
-        gps.timer = 0; gpsPlan();
-      }
-      // Already in the junction: say so, rather than quietly turning at the next one.
-      if (P.locked && P[slot] && !fromCard) bubbles.push({ x: P.x, y: P.y - 20, text: `Too late for this junction: ${side === 'L' ? '◀' : '▶'} is set for the next one`, t: 2.2, color: '#ffd23f' });
-      syncIndicators();
-      sfx.tick();
-      hudTimer = 0;   // update the turn card straight away
-    }
-
+    // The ◀ ▶ pads light up for the turn the car is set to take (or the car park it will turn into).
     function syncIndicators() {
-      const v = player.locked ? player.indPending : player.ind, pk = player.parkIntent;
-      $('leftBtn').setAttribute('aria-pressed', String(v === 'L' || pk === 'L'));
-      $('rightBtn').setAttribute('aria-pressed', String(v === 'R' || pk === 'R'));
+      const v = player.locked ? null : player.ind, pk = player.parkIntent;
+      $('leftBtn').classList.toggle('set', v === 'L' || pk === 'L');
+      $('rightBtn').classList.toggle('set', v === 'R' || pk === 'R');
     }
 
     // ---------- Doing the right thing: random events ----------
@@ -2758,7 +2879,7 @@
       return { P, e, d, en, st, h, front: P.s + P.len / 2, stop: e.L - en.nh - 3, mph: P.v * K };
     }
     function firstInLine(c) {
-      for (const o of c.e.occ[c.d]) if (o !== c.P && o.lane === c.P.lane && o.kind !== 'cyclist' && o.s > c.P.s) return false;
+      for (const o of c.e.occ[c.d]) if (o !== c.P && (lanesOf(o) & c.P.lanes) && o.kind !== 'cyclist' && o.s > c.P.s) return false;
       return true;
     }
     function ctxRed(asl) {
@@ -2779,7 +2900,7 @@
     }
     function ctxBus(needLeft) {
       const c = here(), e = c.e;
-      if (!e.main || !e.busLane || !activeAt(e.busLane.times, clock) || c.P.laneT !== 1 || c.P.locked) return null;
+      if (!e.main || !e.busLane || !activeAt(e.busLane.times, clock) || c.P.lanes !== 2 || c.P.latT != null || c.P.locked) return null;
       const bs = c.st.nh + 40, be = e.L - c.en.nh - 50;
       if (c.P.s < bs - 30 || c.P.s > be - 100) return null;
       if (needLeft && (!c.en.edges[LEFT[c.h]] || c.en.bans.has(c.h + '>' + LEFT[c.h]))) return null;
@@ -2818,10 +2939,10 @@
     // ----- Putting the player somewhere (for forced events) -----
     function placePlayer(id, d, s, mph = 0) {
       const P = player, e = E(id);
-      Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, indPending: null, parkIntent: null,
+      Object.assign(P, { edge: e, d, s, v: mph / K, prev: null, next: null, locked: false, ind: null, parkIntent: null,
         busTime: 0, busFined: false, boxTime: 0, boxFinedNode: null, pinchFined: null, auto: null, tuck: 0, tuckF: 0,
-        laneV: 0, latYaw: 0, brakeT: 0, uturn: null, offEdge: null });
-      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT;
+        latYaw: 0, brakeT: 0, uturn: null, offEdge: null, steer: 0, steerSide: null, steerHold: 0 });
+      resetLat(P);
       const [x, y] = edgePoint(e, d, s, playerOff(e, s));
       const en = endOf(e, d);
       vehicles = vehicles.filter(v => v === P || (Math.hypot(v.x - x, v.y - y) > 240 && Math.hypot(v.x - en.x, v.y - en.y) > 150));
@@ -2854,8 +2975,8 @@
       const P = player, e = P.edge;
       startUTurn();
       P.d = -P.d; P.s = e.L - P.s; P.prev = null; P.next = null; P.locked = false;
-      P.laneT = e.main ? 1 : 0; P.laneF = P.laneT; P.lane = P.laneT; P.laneV = 0;
-      P.busTime = 0; P.busFined = false; P.ind = null; P.indPending = null; P.parkIntent = null;
+      resetLat(P);
+      P.busTime = 0; P.busFined = false; P.ind = null; P.parkIntent = null;
       endUTurn();
       syncIndicators();
     }
@@ -2863,7 +2984,7 @@
       const P = player, e = P.edge;
       if (!e.main) return;
       for (const o of e.occ[P.d]) if (o !== P && o.lane === 1 && o.kind !== 'cyclist' && Math.abs(o.s - P.s) < (o.len + P.len) / 2 + 6) return;
-      P.laneT = 1; P.lane = 1;
+      P.latT = 0;
     }
 
     // ----- Props: sirens, people, signs and temporary road markings -----
@@ -2886,7 +3007,7 @@
         if (!p.siren || p.mode !== 'approach' && p.mode !== 'wait') continue;
         if (p.off == null) p.off = playerOff(P.edge, P.s);
         p.mode = 'pass';
-        p.offT = side != null ? side : (P.laneT === 0 && main ? 8 : P.tuck ? -2 : main ? -8 : -9);
+        p.offT = side != null ? side : (P.lane === 0 && main ? 8 : P.tuck ? -2 : main ? -8 : -9);
       }
     }
     function propPose(p) {
@@ -2980,7 +3101,7 @@
     }
     function kerbYes(ev2) {
       const P = player;
-      if (P.edge.main) { P.laneT = 0; P.lane = 0; } else P.tuck = 1;
+      if (P.edge.main) P.latT = BUS_LINE; else P.tuck = 1;
       autopilot({ stopAt: ev2.data.spotS, v: 30, hold: ev2.data.hold || 3.4 });
     }
     function kerbTick(ev2, dt) {
@@ -3036,8 +3157,8 @@
         quips: ['The fire was put out in record time. So was your PCN.', 'The camera checked the hours on the blue plate, not the fire.', 'Ninety seconds in a bus lane for a fire engine. Ninety seconds is plenty.'],
         noQuips: ['The fire engine crawls behind you to the junction. Somewhere, a chip pan smoulders.', 'The crew have memorised your number plate. Not for a Christmas card.'],
         ctx: () => ctxBus(false), force: () => placePlayer('h3_4', 1, 105, 15),
-        watch: () => player.laneT === 0,
-        yesFn: () => { player.laneT = 0; player.lane = 0; autopilot({ stopAt: player.s + 45, v: 32, hold: 2.4 }); },
+        watch: inBusLane,
+        yesFn: () => { player.latT = BUS_LINE; autopilot({ stopAt: player.s + 45, v: 32, hold: 2.4 }); },
         tick: (ev2, dt) => {
           if (player.auto) return false;
           if (!ev2.data.passed) { ev2.data.passed = true; sirenPass(8); }
@@ -3182,8 +3303,8 @@
         noQuips: ['You crawl behind at 8 mph. A white van behind you shares its opinion.', 'The cyclist turns right after a long, long minute.'],
         ctx: () => ctxBus(false), force: () => placePlayer('h3_4', 1, 100, 12),
         stage: ev2 => { ev2.data.bike = prop({ kind: 'cyclist', edge: ev2.c.e, d: ev2.c.d, s: player.s + 60, off: 6, vs: 24, color: '#57c8ff' }); },
-        watch: () => player.laneT === 0,
-        yesFn: () => { player.laneT = 0; player.lane = 0; autopilot({ v: 50, time: 3.2, then: laneBackOut }); },
+        watch: inBusLane,
+        yesFn: () => { player.latT = BUS_LINE; autopilot({ v: 50, time: 3.2, then: laneBackOut }); },
         tick: () => !player.auto,
         noFn: ev2 => { const b = ev2.data.bike; autopilot({ v: 24, time: 3 }); if (b) b.fade = 4; honk(); return loseTime(2); },
         tickNo: () => !player.auto },
@@ -3269,8 +3390,8 @@
         quips: ['The line was solid. So were your intentions.', 'Forty metres early. The bus lane counts every one.', 'You indicated, checked your mirror and crossed a solid white line. Two out of three.'],
         noQuips: ['A bus fills the dashed section. You miss the turn and go round the block.', 'You wait for the dashes. So does everyone behind you.'],
         ctx: () => ctxBus(true), force: () => placePlayer('h3_4', 1, 100, 14),
-        watch: () => player.laneT === 0,
-        yesFn: () => { player.laneT = 0; player.lane = 0; player.ind = 'L'; syncIndicators(); },
+        watch: inBusLane,
+        yesFn: () => { player.latT = BUS_LINE; player.ind = 'L'; syncIndicators(); },
         tick: ev2 => ev2.t > 2.6 || player.busFined,
         noFn: () => loseTime(3) },
       { id: 16, key: 'phoneCall', group: 'careful', weight: 1,
@@ -4175,7 +4296,7 @@
       bubbles = bubbles.filter(b => b.t > 0);
 
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) $('banner').hidden = true; }
-      if (player.ind || player.indPending || player.parkIntent) { tickTimer -= dt; if (tickTimer <= 0) { tickTimer = .45; sfx.tick(.4); } }
+      if (player.ind || player.parkIntent) { tickTimer -= dt; if (tickTimer <= 0) { tickTimer = .45; sfx.tick(.4); } }
 
       if (pendingEnd) {
         pendingEnd.t -= dt;
@@ -5893,7 +6014,7 @@
       drawScene3D();
       drawNavSign3D();
       drawBubbles3D();
-      drawDash(w, h);
+      drawDash(w, h, dt);
       drawMirror(dt);
       if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, w, h); }
     }
@@ -5919,7 +6040,8 @@
     }
 
     // The bonnet, the dashboard and the top of the steering wheel (on the right: a UK car).
-    function drawDash(w, h) {
+    let wheelRot = 0;
+    function drawDash(w, h, dt) {
       const g = ctx;
       const top = h - Math.min(110, h * .14);
       const bc = hex3(player.color);
@@ -5936,10 +6058,17 @@
       grad.addColorStop(0, '#20232a'); grad.addColorStop(1, '#0d0f13');
       g.fillStyle = grad;
       g.beginPath(); g.moveTo(-10, h + 10); g.lineTo(-10, dashTop + 8); g.quadraticCurveTo(w / 2, dashTop - 10, w + 10, dashTop + 8); g.lineTo(w + 10, h + 10); g.closePath(); g.fill();
-      // Steering wheel rim.
-      const wx = w * .66, wr = Math.min(w * .2, h * .32);
+      // Steering wheel rim, turned the way you are steering (or the curve is, through a junction), with a pale
+      // band at the top so you can see how far.
+      const wx = w * .66, wr = Math.min(w * .2, h * .32), wy = dashTop + wr * .78;
+      const t = turnOf(player), hh = headingOf(player.edge, player.d);
+      const curve = t < 0 ? 0 : t < .5 ? (player.next && player.next.D !== hh ? (player.next.D === LEFT[hh] ? -1 : 1) : 0)
+        : (player.prev && player.prev.h !== hh ? (hh === LEFT[player.prev.h] ? -1 : 1) : 0);
+      wheelRot += ((curve ? curve * Math.sin(Math.PI * clamp(t, 0, 1)) * 1.6 : 0) + player.steer * .9 - wheelRot) * (1 - Math.exp(-dt * 12));
       g.strokeStyle = '#121418'; g.lineWidth = Math.max(10, wr * .14);
-      g.beginPath(); g.arc(wx, dashTop + wr * .78, wr, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+      g.beginPath(); g.arc(wx, wy, wr, Math.PI * 1.08 + wheelRot, Math.PI * 1.92 + wheelRot); g.stroke();
+      g.strokeStyle = '#596170';
+      g.beginPath(); g.arc(wx, wy, wr, Math.PI * 1.5 + wheelRot - .06, Math.PI * 1.5 + wheelRot + .06); g.stroke();
       // Stopping on the errand marker.
       if (errandHold > 0) {
         const cx = w / 2, cy = C.cy + Math.min(90, h * .12);
@@ -6309,7 +6438,7 @@
 
     // ---------- Turn guidance ----------
     // Works out the next junction you can still choose at (the one after this if you are already turning),
-    // what the sat-nav wants there and where your indicator will take you. The turn card, the pulsing buttons
+    // what the sat-nav wants there and where your steering has set you to go. The turn card, the pulsing buttons
     // and the route arrows all read it. None of them warns you about a fine: they only know what the sat-nav
     // knows, and its map is out of date. Spotting the signs is your job. (planTrap, a trap you have seen on the
     // sat-nav's way, is kept only so the sat-nav can learn when you drive past it.)
@@ -6318,10 +6447,11 @@
     const relOf = (h, D) => D === h ? 'A' : D === LEFT[h] ? 'L' : D === RIGHT[h] ? 'R' : null;
     const dirOf = (h, rel) => rel === 'L' ? LEFT[h] : rel === 'R' ? RIGHT[h] : h;
     const capOf = k => k === 'L' ? '◀' : k === 'R' ? '▶' : '↺';
+    const OTHER = { L: 'R', R: 'L' };
     const keyOf = k => k === 'L' ? '←' : k === 'R' ? '→' : 'U';
     let guide = null, turnBarVal = -1;
 
-    // Where the car goes at junction J (approached heading h) with indicator `wish`, as playerNext() decides.
+    // Where the car goes at junction J (approached heading h) set to turn `wish`, as playerNext() decides.
     function moveAt(J, h, wish) {
       if (wish && J.edges[dirOf(h, wish)]) return wish;
       return J.edges[h] ? 'A' : null;
@@ -6347,9 +6477,11 @@
       // Just reached a junction: plan from the road being turned into before describing the next one.
       if (r && r.steps && !r.uturn && r.steps[0].e !== onE) { gpsPlan(); r = gps.route; }
       const J = endOf(onE, onD), h = headingOf(onE, onD), st = startOf(onE, onD);
-      const wish = turning ? P.indPending : P.ind;
+      const wish = turning ? null : P.ind;
       const mine = moveAt(J, h, wish);
       const toJ = Math.max(0, (turning ? P.edge.L - P.s : -P.s) + onE.L - J.nh);
+      // Close enough that steering now picks the way at this junction.
+      const near = !turning && toMouth(P) < steerZone(P.v);
       const span = Math.max(1, onE.L - J.nh - st.nh);
       const g = {
         J, h, mine, wish, turning, parkSide: null, plan: null, cls: 'info', icon: 'A', head: '', sub: '', key: null, cancel: false, hints: null,
@@ -6376,9 +6508,9 @@
         const side = onD < 0 ? 'L' : 'R';
         g.parkSide = side;
         Object.assign(g, P.parkIntent === side
-          ? { cls: 'ok', icon: side, head: 'Car park ahead', sub: `Will turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), hints: [], bar: clamp(1 - g.goalDist / span, 0, 1), key: side, cancel: true }
+          ? { cls: 'ok', icon: side, head: 'Car park ahead', sub: `Will turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), hints: [], bar: clamp(1 - g.goalDist / span, 0, 1), key: OTHER[side], cancel: true }
           : here
-          ? { cls: 'todo', icon: side, head: 'Turn into car park', sub: `Tap ${side === 'L' ? '◀' : '▶'} or stop to park`, hints: [side], bar: clamp(errandHold, 0, 1), key: side }
+          ? { cls: 'todo', icon: side, head: 'Turn into car park', sub: `Steer ${capOf(side)} or stop to park`, hints: [side], bar: clamp(errandHold, 0, 1), key: side }
           : { cls: 'info', icon: side, head: 'Car park ahead', sub: `Turn ${side === 'L' ? 'left' : 'right'} into car park · ` + inDist(g.goalDist), bar: clamp(1 - g.goalDist / span, 0, 1), key: side });
       } else if (uturn) {
         const can = uTurnOk();
@@ -6391,12 +6523,13 @@
         if (mine === g.plan) {
           Object.assign(g, { cls: 'ok', icon: g.plan, head: `Turning ${SIDE_WORD[g.plan]}`, sub: `onto ${road} · ${inDist(dJ)}` });
         } else {
-          const wrong = mine === 'L' || mine === 'R' ? `You're indicating ${SIDE_WORD[mine]}` : wish && wish !== mine ? `No road to the ${SIDE_WORD[wish]}` : `onto ${road}`;
-          Object.assign(g, { cls: 'todo', icon: g.plan, head: `Turn ${SIDE_WORD[g.plan]}`, sub: `${wrong} · ${inDist(dJ)}`, key: g.plan });
+          const wrong = mine === 'L' || mine === 'R' ? `You're turning ${SIDE_WORD[mine]}` : wish && wish !== mine ? `No road to the ${SIDE_WORD[wish]}` : null;
+          Object.assign(g, { cls: 'todo', icon: g.plan, head: `Turn ${SIDE_WORD[g.plan]}`, key: g.plan,
+            sub: wrong ? `${wrong} · ${inDist(dJ)}` : near ? `Steer ${capOf(g.plan)} now onto ${road}` : `onto ${road} · ${inDist(dJ)}` });
         }
       } else if (g.plan === 'A') {
         if (mine === 'L' || mine === 'R') {
-          Object.assign(g, { cls: 'warn', icon: mine, head: 'Sat-nav says straight on', sub: `You're set to turn ${SIDE_WORD[mine]}`, key: mine, cancel: true });
+          Object.assign(g, { cls: 'warn', icon: mine, head: 'Sat-nav says straight on', sub: `You're turning ${SIDE_WORD[mine]}`, key: OTHER[mine], cancel: true });
         } else {
           const ins = r.instr;
           const then = ins && (ins.type === 'L' || ins.type === 'R') ? `then ${SIDE_WORD[ins.type]} onto ${ins.road} in ${gpsDist(ins.dist)}`
@@ -6404,8 +6537,8 @@
           Object.assign(g, { cls: 'info', icon: 'A', head: 'Straight on', sub: then });
         }
       } else if (!mine && sides.length) {
-        // A T-junction and no indicator: the car will stop at the line.
-        Object.assign(g, { cls: 'todo', icon: sides.length === 2 ? 'T' : sides[0], head: 'Road ends', sub: sides.length === 2 ? 'Choose left or right' : `Turn ${SIDE_WORD[sides[0]]}`, key: sides.length === 1 ? sides[0] : null, hints: sides });
+        // A T-junction and not set to turn: the car will stop at the line.
+        Object.assign(g, { cls: 'todo', icon: sides.length === 2 ? 'T' : sides[0], head: 'Road ends', sub: sides.length === 2 ? 'Steer left or right' : `Steer ${capOf(sides[0])} to turn ${SIDE_WORD[sides[0]]}`, key: sides.length === 1 ? sides[0] : null, hints: sides });
       } else return null;
       if (!g.hints) g.hints = g.key ? [g.key] : [];
       return g;
@@ -6441,19 +6574,24 @@
       if (btn.hidden !== !g.key) btn.hidden = !g.key;
       if (g.key) {
         setText('turnCap', capOf(g.key));
-        setText('turnTap', g.cancel ? 'Cancel' : 'Tap');
-        setHtml('turnKey', (g.cancel ? 'Cancel ' : 'Press ') + `<kbd>${keyOf(g.key)}</kbd>`);
-        const lbl = g.key === 'U' ? 'U-turn' : (g.cancel ? 'Cancel the ' : 'Indicate ') + SIDE_WORD[g.key] + (g.cancel ? ' indicator' : '');
+        setText('turnTap', g.key === 'U' ? 'Tap' : g.cancel ? 'Undo' : 'Hold');
+        setHtml('turnKey', (g.key === 'U' ? 'Press ' : g.cancel ? 'Undo ' : 'Hold ') + `<kbd>${keyOf(g.key)}</kbd>`);
+        const lbl = g.key === 'U' ? 'U-turn' : g.cancel ? (g.parkSide ? 'Cancel turning into the car park' : 'Go straight on instead') : 'Steer ' + SIDE_WORD[g.key];
         if (btn.getAttribute('aria-label') !== lbl) btn.setAttribute('aria-label', lbl);
       }
       const bar = Math.round(g.bar * 500) / 500;
       if (bar !== turnBarVal) { turnBarVal = bar; $('turnBar').style.transform = `scaleX(${bar})`; }
     }
 
-    // The card's own button does what the card says.
+    // The card's own button does what the card says: a U-turn, undoing a turn (or the car park), or (for a
+    // keyboard or assistive click) a short steer. Held with a finger or the mouse, it steers (see the input code).
     function guideAction() {
       if (state !== 'play' || !guide || !guide.key) return;
-      if (guide.key === 'U') doUTurn(); else indicate(guide.key, true);
+      if (guide.key === 'U') doUTurn();
+      else if (guide.cancel) {
+        if (player.parkIntent) { player.parkIntent = null; syncIndicators(); sfx.tick(); }
+        else cancelTurn();
+      } else steerPulse(guide.key);
       updateGuide();
     }
 
@@ -6530,7 +6668,7 @@
       });
     }
 
-    // A sat-nav arrow floating over the junction where the route turns: blue, or green once you are indicating
+    // A sat-nav arrow floating over the junction where the route turns: blue, or green once you are set to turn
     // that way. Drawn over everything, like a head-up display. It never knows the turn is a trap.
     function drawNavSign3D() {
       const r = gps.route, gd = guide;
@@ -6609,7 +6747,6 @@
       // The errand panel says where you are going for the first few seconds, then folds to its title and arrow.
       $('task').classList.toggle('brief', state === 'play' && clock - DAY_START > TASK_BRIEF_AFTER);
       $('uturnBtn').disabled = !uTurnOk();
-      $('laneBtn').disabled = !P.edge.main;
       if (view === 'seat' && state === 'play') updateSeen();
       updateGuide();
     }
@@ -7021,6 +7158,7 @@
       if (state !== 'play') return;
       state = 'pause';
       input.gas = input.brake = false;
+      releaseSteering();
       $('pauseOverlay').hidden = false;
       $('resumeBtn').focus({ preventScroll: true });
     }
@@ -7048,22 +7186,64 @@
       el.addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
       el.addEventListener('click', e => { if (e.detail === 0) fn(); });
     };
-    tapButton('leftBtn', () => indicate('L'));
-    tapButton('rightBtn', () => indicate('R'));
-    tapButton('laneBtn', switchLane);
+    // ◀ and ▶ steer for as long as they are held (each finger is its own source, so sliding between them works).
+    // A keyboard or assistive click gives a short steer instead.
+    function steerButton(id, side) {
+      const el = $(id), src = new Set();
+      const down = e => {
+        e.preventDefault();
+        if (state !== 'play') return;
+        src.add(e.pointerId); steerHold(side, 'pad' + e.pointerId, true); el.classList.add('held');
+        try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+        audio();
+      };
+      const up = e => { src.delete(e.pointerId); steerHold(side, 'pad' + e.pointerId, false); if (!src.size) el.classList.remove('held'); };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', e => { if (e.detail === 0) steerPulse(side); });
+    }
+    steerButton('leftBtn', 'L');
+    steerButton('rightBtn', 'R');
     tapButton('uturnBtn', doUTurn);
-    tapButton('turnBtn', guideAction);
-    // Swipe left or right across the road to indicate (touch and pen).
-    let swipe = null;
-    canvas.addEventListener('pointerdown', e => { swipe = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
-    canvas.addEventListener('pointerup', e => {
-      const sw = swipe;
-      swipe = null;
-      if (!sw || e.pointerId !== sw.id || performance.now() - sw.t > 700) return;
-      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.6) indicate(dx < 0 ? 'L' : 'R');
+    // The turn card's button: held, it steers the way the card shows; a U-turn or an Undo is a tap.
+    {
+      const el = $('turnBtn');
+      let held = null;
+      const up = () => { if (held) { steerHold(held.side, 'card', false); held = null; } };
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (state !== 'play' || !guide || !guide.key) return;
+        if (guide.key === 'U' || guide.cancel) { guideAction(); return; }
+        held = { side: guide.key };
+        steerHold(held.side, 'card', true);
+        try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+        audio();
+      });
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', e => { if (e.detail === 0) guideAction(); });
+    }
+    // Or drag left or right across the road, like turning a wheel: the further you drag, the harder it steers.
+    let drag = null;
+    canvas.addEventListener('pointerdown', e => {
+      if (state !== 'play' || drag) return;
+      drag = { x: e.clientX, id: e.pointerId };
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
     });
-    canvas.addEventListener('pointercancel', () => { swipe = null; });
+    canvas.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      input.drag = state === 'play' ? clamp(Math.sign(dx) * Math.max(0, Math.abs(dx) - 10) / 60, -1, 1) : 0;
+    });
+    const dragEnd = e => { if (drag && e.pointerId === drag.id) { drag = null; input.drag = 0; } };
+    canvas.addEventListener('pointerup', dragEnd);
+    canvas.addEventListener('pointercancel', dragEnd);
+    canvas.addEventListener('lostpointercapture', dragEnd);
     tapButton('evYes', () => { if (state === 'play') chooseEvent('yes'); });
     tapButton('evNo', () => { if (state === 'play') chooseEvent('no'); });
 
@@ -7124,10 +7304,9 @@
       if (!e.repeat && (k === '1' || k === '2') && ev && ev.phase === 'choose') { chooseEvent(k === '1' ? 'yes' : 'no'); e.preventDefault(); return; }
       if (k === 'ArrowUp' || k === 'w' || k === 'W') { input.gas = true; e.preventDefault(); }
       else if (k === 'ArrowDown' || k === 's' || k === 'S') { input.brake = true; e.preventDefault(); }
+      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { steerHold('L', 'key', true); e.preventDefault(); }
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { steerHold('R', 'key', true); e.preventDefault(); }
       else if (e.repeat) return;
-      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { indicate('L'); e.preventDefault(); }
-      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { indicate('R'); e.preventDefault(); }
-      else if (k === ' ' || k === 'Shift') { switchLane(); e.preventDefault(); }
       else if (k === 'u' || k === 'U') doUTurn();
       else if (k === 'c' || k === 'C') clearTicket();
       else if (k === 'n' || k === 'N') { const c = ticketCards.find(c => c.open && !c.out) || ticketCards.slice().reverse().find(c => !c.out); if (c) toggleTicket(c); }
@@ -7136,8 +7315,10 @@
       const k = e.key;
       if (k === 'ArrowUp' || k === 'w' || k === 'W') input.gas = false;
       if (k === 'ArrowDown' || k === 's' || k === 'S') input.brake = false;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') steerHold('L', 'key', false);
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') steerHold('R', 'key', false);
     });
-    window.addEventListener('blur', () => { input.gas = input.brake = false; });
+    window.addEventListener('blur', () => { input.gas = input.brake = false; releaseSteering(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     window.addEventListener('resize', resize);
 
@@ -7188,7 +7369,9 @@
       sees: (x, y, hx, hy, maxD) => canSee(x, y, hx, hy, maxD), edgePoint: (id, d, s, off) => edgePoint(E(id), d, s, off),
       // Turn guidance.
       get guide() { return guide ? { J: guide.J.id, plan: guide.plan, mine: guide.mine, cls: guide.cls, head: guide.head, sub: guide.sub, key: guide.key, hints: guide.hints.slice(), planTrap: guide.planTrap, goalDist: guide.goalDist, bar: guide.bar } : null; },
-      indicate, guideAction, placePlayer,
+      // Steering: hold a side for `secs` seconds (or until steer(null)).
+      steer: (side, secs) => { releaseSteering(); if (side) { steerHold(side, 'test', true); if (secs) setTimeout(() => steerHold(side, 'test', false), secs * 1000); } },
+      cancelTurn, guideAction, placePlayer,
       // Coffee shop car park arrival.
       get run() { return run ? { active: run.active, step: run.step, t: run.t, st: run.st, pathIndex: runIndex(), pacing: !!run.data.pacing, braked: !!run.data.braked, cars: run.data.cars || null } : null; },
       get runLight() { const { e, d } = RUN_PATH[0]; return lightState(endOf(e, d), e.horiz); },
