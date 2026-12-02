@@ -642,12 +642,10 @@
     .cp-sign[aria-expanded="false"] .ps-header { border-bottom: 0; }
     .cp-sign[aria-expanded="true"] { cursor: default; }
     .cp-sign:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-    .ps-more { margin-left: auto; color: #ffd23f; font-size: 12px; font-weight: 800; white-space: nowrap; }
     .ps-small { margin-top: 2px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, .2); color: rgba(255, 255, 255, .72); font-size: 10px; line-height: 1.3; }
     .cp-sign [hidden] { display: none !important; }
     /* The car park's choices all look the same: none is the obvious answer. */
-    .cp-choices { display: grid; grid-template-columns: 1fr 1fr; }
-    .cp-choices.three { grid-template-columns: 1fr; }
+    .cp-choices { display: grid; grid-template-columns: 1fr; }
     .cp-choices .btn { padding: 8px 14px; border-color: var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); line-height: 1.25; text-align: center; }
     .cp-choices .btn:hover { background: rgba(255, 255, 255, .12); }
     #cpTitle:focus { outline: none; }
@@ -980,10 +978,9 @@
       <div class="panel" role="dialog" aria-labelledby="startTitle">
         <span class="tag">London Borough of Kerching</span>
         <h1 id="startTitle">A <span>Fine</span> Day</h1>
-        <p>You're driving to a car park near a coffee shop to meet a friend. Follow the sat-nav — and try not to pay the council a penny.</p>
-        <p>Watch the signs: <b>nothing warns you</b> about fines, and the sat-nav's map is out of date.</p>
-        <p class="keys">Hold <b>Go</b> to drive · hold <b>◀</b> or <b>▶</b> to steer, and steer into a junction to turn there. Stray into a bus lane and you pay.</p>
-        <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>1</kbd> <kbd>2</kbd> choose</p>
+        <p>Driving to meet a friend for coffee. Follow the sat-nav, though its map is out of date.</p>
+        <p class="keys">Hold <b>Go</b> to drive. To turn, hold <b>◀</b> or <b>▶</b> as you reach the junction.</p>
+        <p class="keys kb-only">Keyboard: <kbd>↑</kbd> go · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> steer</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start driving</button>
@@ -1064,7 +1061,6 @@
           <span class="ps-header">
             <span class="ps-p" aria-hidden="true">P</span>
             <span class="ps-title"><b>PARKKERCHING</b><span>Pay by app only</span></span>
-            <span class="ps-more" id="cpSignMore">Read the sign <kbd>3</kbd></span>
           </span>
           <span class="ps-body" id="cpSignBody" hidden>
             <span class="ps-row"><span>Tariff:</span> <b>£4.50 / hr + 50p fee</b></span>
@@ -1076,6 +1072,7 @@
         <div class="actions cp-choices">
           <button class="btn" id="cpYesBtn" type="button">Yes — help friend <kbd>1</kbd></button>
           <button class="btn" id="cpNoBtn" type="button">No — don't help <kbd>2</kbd></button>
+          <button class="btn" id="cpReadBtn" type="button">Read the sign <kbd>3</kbd></button>
           <button class="btn" id="cpFreeBtn" type="button" hidden>Help friend in, then register at the counter <kbd>3</kbd></button>
         </div>
       </div>
@@ -1220,6 +1217,8 @@
         prompt: 'driving game: update the coffee parking to have the options presented evenly. don\'t give away the issue. should catch the user by suprise.' },
       { date: '2026-12-02', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'The start screen\'s three links (Top 10 fines, Road signs, How to drive) now open a small dialog with just that section, instead of the whole Rulebook scrolled to a heading. The dialog has a close button pinned at the top, a Got it bar pinned at the bottom, and closes on Escape or a tap outside, so you never scroll to leave. The Rulebook buttons still open the full Rulebook.',
         prompt: 'for the driving game; at the start for the 3 links have smaller dialoge boxes; and have a way to exit them without needing to scroll all the way to the bottom' },
+      { date: '2026-12-02', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'A simpler start screen: just the goal (driving to meet a friend for coffee, with a sat-nav whose map is out of date) and how to drive and turn. It no longer says that nothing warns you about fines or that bus lanes cost you. In the car park, "Read the sign" is now choice 3, a plain button like "Yes — help friend" and "No — don\'t help", instead of a yellow label on the sign; once the sign is read, choice 3 becomes the counter option.',
+        prompt: 'driving game: simpliofy the instructions at the start; don\'t mention there is no warnings; ; just how to turn.; what the objective is: Driving to meet a friend for coffee". Sat-nav map is out of date is fair. also for the "help friend" dialog; make reading the sign option 3 and grey like options 1 and 2' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -2732,23 +2731,22 @@
       sfx.done();
       $('carParkOverlay').hidden = false;
       $('cpSignBody').hidden = true;
-      $('cpSignMore').hidden = false;
       $('cpSignBtn').setAttribute('aria-expanded', 'false');
+      $('cpReadBtn').hidden = false;
       $('cpFreeBtn').hidden = true;
-      $('cpFreeBtn').parentNode.classList.remove('three');
       // Focus the question, not an answer, so neither choice is the default.
       $('cpTitle').focus({ preventScroll: true });
-      announce('You have parked in bay 4. Help friend get to venue? Press 1 for yes, or 2 for no. There is a parking sign by the bay: press 3 to read it.');
+      announce('You have parked in bay 4. Help friend get to venue? Press 1 for yes, 2 for no, or 3 to read the parking sign by the bay.');
     }
 
     // The sign beside bay 4. Most drivers never read past "Pay by app only"; its small print offers a way out.
     function readCarParkSign() {
       if (state !== 'carpark' || !$('cpFreeBtn').hidden) return;
       $('cpSignBody').hidden = false;
-      $('cpSignMore').hidden = true;
       $('cpSignBtn').setAttribute('aria-expanded', 'true');
+      // Choice 3 becomes the way out the small print offers.
+      $('cpReadBtn').hidden = true;
       $('cpFreeBtn').hidden = false;
-      $('cpFreeBtn').parentNode.classList.add('three');
       $('cpFreeBtn').focus({ preventScroll: true });
       announce('The sign says: pay by app only. Strict 5-minute grace period, then a 100 pound Parking Charge Notice. Small print: coffee shop customers park free for up to 2 hours: enter your registration on the tablet at the counter. Press 3 to help your friend in, then register at the counter.');
     }
@@ -7309,6 +7307,7 @@
     $('cpYesBtn').addEventListener('click', () => chooseCarPark(true));
     $('cpNoBtn').addEventListener('click', () => chooseCarPark(false));
     $('cpSignBtn').addEventListener('click', readCarParkSign);
+    $('cpReadBtn').addEventListener('click', readCarParkSign);
     $('cpFreeBtn').addEventListener('click', useCustomerParking);
     $('appRetryBtn').addEventListener('click', retryAppSignal);
     $('appContinueBtn').addEventListener('click', finishAppTrap);
