@@ -1,0 +1,4114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101518">
+  <meta name="description" content="Sortie: first-person 3D WWII cockpit flight simulation with iPhone motion accelerometer controls. Dogfight Messerschmitts over London in a Spitfire or nose-dive onto Japanese battleships in the Pacific.">
+  <title>Sortie — Side Quest</title>
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6efe0;
+      --muted: #c8c1b0;
+      --accent: #f2b84b;
+      --accent-deep: #c96d24;
+      --sky: #5fb4e8;
+      --danger: #eb4d3d;
+      --ok: #7ce897;
+      --panel: rgba(16, 22, 26, .93);
+      --line: rgba(242, 184, 75, .36);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #101518;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body { height: 100vh; height: 100dvh; }
+
+    button, a { font: inherit; color: inherit; }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      z-index: 6;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .hud-left, .hud-right { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .hud-left { align-items: flex-start; }
+    .hud-right { align-items: flex-end; }
+    .btn-row { display: flex; gap: 8px; pointer-events: auto; }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(14, 20, 24, .72);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: rgba(242, 184, 75, .85); }
+    .icon-btn:focus-visible, .btn:focus-visible, .toggle:focus-visible, .sc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .icon-btn svg { width: 19px; height: 19px; flex: none; }
+
+    .bars {
+      display: grid;
+      gap: 5px;
+      width: clamp(134px, 24vw, 214px);
+      padding: 8px 10px;
+      border: 1px solid rgba(242, 184, 75, .2);
+      border-radius: 11px;
+      background: rgba(14, 20, 24, .58);
+    }
+
+    .bar { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+    .fill { height: 100%; width: 100%; transform-origin: left center; border-radius: 4px; }
+    #hpFill { background: linear-gradient(90deg, #d93829, #7ce897); }
+    #heatFill { background: linear-gradient(90deg, #f2c94c, #eb573d); }
+    #specFill { background: linear-gradient(90deg, #4fa8e8, #ffe082); }
+    .bar.hot { color: #ff6e52; }
+    .bar.ready { color: #ffe082; }
+
+    .hud-mid {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      min-width: 0;
+      pointer-events: none;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, .75);
+    }
+
+    .mission { font: 850 11.5px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+    .progress { width: clamp(110px, 26vw, 250px); height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .17); overflow: hidden; }
+    #progFill { background: var(--accent); }
+
+    .phase-badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid rgba(242, 184, 75, .45);
+      background: rgba(14, 20, 24, .68);
+      font: 800 10px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .phase-badge[hidden] { display: none; }
+    .phase-badge.dive { border-color: rgba(255, 198, 70, .85); background: rgba(120, 52, 14, .75); color: #ffe590; }
+    .phase-badge.warn { border-color: rgba(255, 90, 70, .95); background: rgba(165, 24, 18, .85); color: #fff; }
+
+    .bossbar[hidden] { display: none; }
+    .bossbar { display: grid; justify-items: center; gap: 3px; margin-top: 2px; }
+    .bossname { font-size: 12px; font-weight: 800; color: #ffd98a; letter-spacing: .06em; text-transform: uppercase; }
+    .bossbar .track { width: clamp(150px, 38vw, 350px); height: 9px; border: 1px solid rgba(255, 217, 138, .42); }
+    #bossFill { background: linear-gradient(90deg, #b82924, #f2b84b); }
+    #bossSub { font-size: 10.5px; color: #cde8ff; font-weight: 700; }
+
+    .stats-box {
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: rgba(14, 20, 24, .58);
+      border: 1px solid rgba(242, 184, 75, .2);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 3px #000;
+    }
+    .score-val { color: var(--accent); font: 900 17px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sub-val { color: var(--muted); font: 700 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .telem { color: var(--ok); font: 700 10.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+
+    /* Reticles & target markers */
+    .reticle { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; border-radius: 50%; will-change: transform; }
+    #retNear {
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border: 1.5px solid rgba(255, 210, 120, .55);
+    }
+    #retFar {
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
+      border: 2px solid rgba(255, 198, 88, .88);
+      box-shadow: 0 0 10px rgba(255, 160, 40, .35);
+      transition: border-color .1s, box-shadow .1s;
+    }
+    #retFar::before, #retFar::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      color: rgba(255, 198, 88, .88);
+      pointer-events: none;
+    }
+    #retFar::before { width: 48px; height: 2px; margin: -1px 0 0 -24px; background: linear-gradient(90deg, currentColor 0 11px, transparent 11px 37px, currentColor 37px 48px); }
+    #retFar::after { width: 2px; height: 48px; margin: -24px 0 0 -1px; background: linear-gradient(180deg, currentColor 0 11px, transparent 11px 37px, currentColor 37px 48px); }
+    #retFar.firing { border-color: #ffe28a; box-shadow: 0 0 16px rgba(255, 180, 60, .9); }
+    #retFar.lock { border-color: #ff563f; box-shadow: 0 0 16px rgba(255, 70, 45, .95); }
+    #retFar.lock::before, #retFar.lock::after { color: #ff563f; }
+    #retFar.hot { border-style: dashed; border-color: rgba(255, 110, 75, .55); }
+
+    #bombSight {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border: 2.5px solid rgba(130, 232, 255, .88);
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(0, 0, 0, .55);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform;
+    }
+    #bombSight::before, #bombSight::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: currentColor;
+      color: rgba(130, 232, 255, .9);
+    }
+    #bombSight::before { width: 66px; height: 2px; margin: -1px 0 0 -33px; background: linear-gradient(90deg, currentColor 0 14px, transparent 14px 52px, currentColor 52px 66px); }
+    #bombSight::after { width: 2px; height: 66px; margin: -33px 0 0 -1px; background: linear-gradient(180deg, currentColor 0 14px, transparent 14px 52px, currentColor 52px 66px); }
+    #bombSight .pip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 50%;
+      background: #ffe082;
+    }
+    #bombSight .btag {
+      position: absolute;
+      left: 50%;
+      top: 62px;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(12, 18, 22, .8);
+      font: 800 10px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .08em;
+      white-space: nowrap;
+      color: #bfefff;
+    }
+    #bombSight.on-ship { border-color: #ffd54f; box-shadow: 0 0 18px rgba(255, 208, 64, .75); }
+    #bombSight.on-ship::before, #bombSight.on-ship::after { color: #ffd54f; }
+    #bombSight.on-ship .btag { color: #ffe082; border: 1px solid rgba(255, 208, 64, .5); }
+    #bombSight.crit { border-color: #ff553b; box-shadow: 0 0 24px rgba(255, 70, 45, .95); }
+    #bombSight.crit::before, #bombSight.crit::after { color: #ff553b; }
+    #bombSight.crit .btag { background: rgba(170, 26, 18, .92); color: #fff; }
+
+    #tgtMarker {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      border: 2px solid rgba(255, 190, 75, .92);
+      transform: translate(-100px, -100px) rotate(45deg);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform;
+    }
+    #tgtMarker span {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      margin-top: 8px;
+      transform: translateX(-50%) rotate(-45deg);
+      font: 800 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .06em;
+      color: #ffd98a;
+      text-shadow: 0 1px 4px #000;
+      white-space: nowrap;
+    }
+
+    #pullUpWarn {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 30%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border: 2px solid #ff563f;
+      border-radius: 10px;
+      background: rgba(145, 18, 12, .88);
+      color: #fff;
+      font: 900 clamp(18px, 5vw, 28px)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 30px rgba(255, 60, 40, .65);
+    }
+    #pullUpWarn.show { opacity: 1; animation: warnPulse .32s ease-in-out infinite alternate; }
+    @keyframes warnPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.06); } }
+
+    #vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 140px 50px rgba(215, 28, 18, .85); opacity: 0; transition: opacity .3s; }
+    #fade { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: #101518; opacity: 0; transition: opacity .75s; }
+
+    #card {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+      padding: 0 20px;
+      pointer-events: none;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .75s;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .82);
+    }
+    #card .k { font: 800 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
+    #card .t { font: 900 clamp(30px, 8.5vw, 58px)/1.02 Impact, "Arial Narrow Bold", ui-sans-serif, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+    #card .s { font-size: 15px; color: var(--muted); }
+
+    #toast {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px));
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(560px, calc(100vw - 28px));
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(14, 20, 24, .86);
+      font-size: 14px;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .28s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+    #toast b { color: var(--accent); }
+    .touch #toast { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 114px); font-size: 13.5px; }
+
+    /* Desktop bottom control legend */
+    #ctrlBar {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 14px;
+      border: 1px solid rgba(242, 184, 75, .24);
+      border-radius: 99px;
+      background: rgba(14, 20, 24, .72);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .35s;
+    }
+    #ctrlBar.show { opacity: .9; }
+    #ctrlBar.dim { opacity: .48; }
+    #ctrlBar .tag { display: inline-flex; align-items: center; gap: 6px; }
+    #ctrlBar .pill { padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    #ctrlBar .pill-move { background: rgba(95, 180, 232, .22); color: #bfe6ff; }
+    #ctrlBar .pill-shoot { background: rgba(242, 184, 75, .25); color: #ffe082; }
+    #ctrlBar .sep { width: 1px; height: 14px; background: rgba(255, 255, 255, .18); }
+    .touch #ctrlBar { display: none; }
+
+    /* Touch & iPhone Accelerometer UI */
+    .touch-ui { display: none; }
+    .touch.playing .touch-ui { display: block; }
+    .zone { position: absolute; bottom: 0; z-index: 3; height: 74%; touch-action: none; }
+    #stickZone { left: 0; width: 50%; }
+    #fireZone { right: 0; width: 50%; }
+    .tilt-on #stickZone { display: none; }
+    .tilt-on #fireZone { left: 0; right: 0; width: 100%; }
+
+    #stick {
+      position: absolute;
+      z-index: 4;
+      left: 0;
+      top: 0;
+      width: 124px;
+      height: 124px;
+      margin: -62px 0 0 -62px;
+      border: 2px solid rgba(150, 215, 255, .55);
+      border-radius: 50%;
+      background: rgba(95, 180, 232, .11);
+      pointer-events: none;
+      opacity: 0;
+    }
+    #stick.on { opacity: 1; }
+    #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(150, 215, 255, .56); }
+
+    .move-hud {
+      position: absolute;
+      z-index: 5;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .stick-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(140, 208, 255, .42);
+      border-radius: 99px;
+      background: rgba(14, 22, 30, .68);
+      color: #dff2ff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      pointer-events: none;
+    }
+    .stick-hint svg { width: 16px; height: 16px; flex: none; color: #8cd0ff; }
+    .tilt-on .stick-hint { display: none; }
+
+    /* Live Artificial Horizon gauge driven by iPhone accelerometer */
+    .tilt-hud {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px 6px 7px;
+      border: 1px solid rgba(140, 208, 255, .4);
+      border-radius: 99px;
+      background: rgba(12, 20, 26, .74);
+      pointer-events: auto;
+    }
+    .tilt-on .tilt-hud { display: inline-flex; }
+    .horizon-gauge {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border: 2px solid rgba(242, 184, 75, .75);
+      border-radius: 50%;
+      overflow: hidden;
+      background: #3d2a1d;
+      flex: none;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, .6);
+    }
+    #horizonSky {
+      position: absolute;
+      left: -35px;
+      top: -35px;
+      width: 120px;
+      height: 60px;
+      background: linear-gradient(180deg, #1f5f99, #5fb4e8);
+      border-bottom: 2px solid #fff3cf;
+      transform-origin: 60px 60px;
+      will-change: transform;
+    }
+    .horizon-wing {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26px;
+      height: 2px;
+      margin: -1px 0 0 -13px;
+      background: #ffd54f;
+      box-shadow: 0 0 3px #000;
+    }
+    .horizon-wing::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      border-radius: 50%;
+      background: #ffd54f;
+    }
+    .tilt-meta { display: grid; gap: 2px; text-align: left; line-height: 1.15; }
+    .tilt-meta b { font: 850 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #bfe6ff; }
+    .tilt-meta span { font-size: 10.5px; color: rgba(246, 239, 224, .78); }
+    #tLevel {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 11px;
+      border: 1px solid rgba(140, 208, 255, .48);
+      border-radius: 99px;
+      background: rgba(24, 42, 56, .78);
+      color: #dff2ff;
+      font: 800 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      touch-action: none;
+      cursor: pointer;
+    }
+    #tLevel:active { background: rgba(95, 180, 232, .38); }
+
+    .tbtns {
+      position: absolute;
+      z-index: 5;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 6px));
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 10px;
+      align-items: end;
+      justify-items: center;
+    }
+    .tbtn {
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      border: 2px solid rgba(242, 184, 75, .52);
+      border-radius: 50%;
+      background: rgba(16, 22, 26, .66);
+      color: var(--ink);
+      font: 800 10.5px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .04em;
+      touch-action: none;
+      cursor: pointer;
+    }
+    #tFire {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      border-color: rgba(255, 215, 115, .92);
+      background: radial-gradient(circle at 35% 30%, rgba(242, 178, 65, .86), rgba(188, 62, 24, .82));
+      box-shadow: 0 0 20px rgba(215, 115, 36, .48);
+    }
+    #tFire svg { width: 22px; height: 22px; flex: none; }
+    #tFire small { font-size: 9px; letter-spacing: .08em; opacity: .9; text-transform: uppercase; }
+    #tFire.on { background: radial-gradient(circle at 35% 30%, rgba(255, 220, 105, .96), rgba(226, 72, 28, .92)); transform: scale(.95); }
+    #tFire.hot { background: rgba(70, 28, 22, .78); border-color: rgba(255, 110, 75, .6); box-shadow: none; }
+    #tFire.bomb-mode { border-color: #ffde7a; background: radial-gradient(circle at 35% 30%, rgba(255, 120, 48, .92), rgba(168, 26, 20, .9)); box-shadow: 0 0 26px rgba(255, 88, 42, .75); }
+    #tSpec { opacity: .6; }
+    #tSpec.ready { opacity: 1; background: rgba(79, 168, 232, .68); border-color: #bfe6ff; box-shadow: 0 0 16px rgba(95, 180, 232, .75); }
+    #tRoll.dive-ready { background: rgba(242, 184, 75, .75); color: #161006; border-color: #ffe8a3; box-shadow: 0 0 18px rgba(242, 184, 75, .8); }
+    .tbtn.on { background: rgba(242, 184, 75, .75); color: #161006; }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: radial-gradient(ellipse at center, rgba(12, 16, 20, .3), rgba(6, 9, 12, .68));
+    }
+    .overlay[hidden] { display: none; }
+    .panel {
+      width: min(500px, 100%);
+      max-height: 100%;
+      overflow: auto;
+      padding: 20px 20px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+      text-align: center;
+    }
+    .panel h1, .panel h2 {
+      margin: 0 0 4px;
+      font: 900 clamp(34px, 8.5vw, 48px)/1 Impact, "Arial Narrow Bold", ui-sans-serif, sans-serif;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .panel h1 span, .panel h2 span { color: var(--accent); }
+    .panel h2 { font-size: clamp(26px, 6.5vw, 36px); }
+    .tagline { margin: 0 0 10px !important; color: var(--accent) !important; font: 800 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace !important; letter-spacing: .16em; text-transform: uppercase; }
+    .panel p { margin: 7px 0; color: var(--muted); font-size: 14px; line-height: 1.42; }
+
+    /* Scenario Picker */
+    .sc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 10px;
+      text-align: left;
+    }
+    .sc-card {
+      position: relative;
+      display: grid;
+      gap: 4px;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1.5px solid rgba(255, 255, 255, .14);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .04);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .16s, background .16s, transform .16s;
+    }
+    .sc-card:hover { border-color: rgba(242, 184, 75, .55); }
+    .sc-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: linear-gradient(155deg, rgba(242, 184, 75, .19), rgba(201, 109, 36, .09));
+      box-shadow: 0 0 0 1px rgba(242, 184, 75, .35), 0 8px 22px rgba(0, 0, 0, .3);
+    }
+    .sc-card.pacific[aria-pressed="true"] {
+      border-color: var(--sky);
+      background: linear-gradient(155deg, rgba(95, 180, 232, .22), rgba(25, 78, 128, .12));
+      box-shadow: 0 0 0 1px rgba(95, 180, 232, .35), 0 8px 22px rgba(0, 0, 0, .3);
+    }
+    .sc-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 800 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .sc-card.pacific .sc-kicker { color: #8ad2ff; }
+    .sc-title { font-size: 15px; font-weight: 850; color: var(--ink); line-height: 1.18; }
+    .sc-sub { font-size: 12px; color: var(--muted); line-height: 1.32; }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 8px;
+      text-align: left;
+    }
+    .ctrl-card {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .035);
+    }
+    .ctrl-card.move { border-color: rgba(95, 180, 232, .38); background: rgba(70, 145, 210, .09); }
+    .ctrl-card.shoot { border-color: rgba(242, 184, 75, .42); background: rgba(215, 120, 40, .11); }
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font: 850 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .ctrl-card.move .ctrl-head { color: #bfe6ff; }
+    .ctrl-card.shoot .ctrl-head { color: #ffe082; }
+    .ctrl-head svg { width: 14px; height: 14px; flex: none; }
+    .ctrl-card p { margin: 0 !important; font-size: 12px !important; line-height: 1.35 !important; color: var(--ink) !important; }
+    .ctrl-sub { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+    .keys { font-size: 12.5px !important; }
+
+    kbd {
+      display: inline-block;
+      min-width: 1.55em;
+      padding: 1px 5px;
+      border: 1px solid rgba(255, 255, 255, .26);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      color: var(--ink);
+      font: 600 11.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .toggles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .toggle[hidden] { display: none; }
+    .toggle .dot { width: 32px; height: 19px; border-radius: 10px; background: rgba(255, 255, 255, .2); position: relative; }
+    .toggle .dot::after { content: ""; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .toggle[aria-pressed="true"] .dot { background: var(--accent-deep); }
+    .toggle[aria-pressed="true"] .dot::after { left: 15px; }
+    .tilt-note { font-size: 12px !important; color: #bfe6ff !important; margin: 6px 0 0 !important; }
+    .tilt-note[hidden] { display: none; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 13px 0 6px; }
+    .stat { padding: 9px 4px; border: 1px solid rgba(255, 255, 255, .09); border-radius: 11px; background: rgba(255, 255, 255, .035); }
+    .stat b { display: block; font: 800 20px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+    .stat small { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .badge { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 99px; background: rgba(242, 184, 75, .18); color: var(--accent); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .badge[hidden] { display: none; }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+    .btn {
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+      color: #1c1005;
+      font-weight: 850;
+      font-size: 15.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+    .nogl { padding: 24px; }
+
+    @media (max-height: 540px) {
+      .panel { padding: 12px 16px; }
+      .panel h1 { font-size: 30px; }
+      .sc-grid { margin: 8px 0 6px; gap: 7px; }
+      .sc-card { padding: 8px 10px; }
+      .ctrl-grid { margin: 6px 0; }
+      .actions { margin-top: 10px; }
+      .bars { padding: 6px 8px; gap: 4px; }
+      .touch #toast { top: calc(max(10px, env(safe-area-inset-top)) + 96px); }
+      .tbtn { width: 52px; height: 52px; font-size: 9.5px; }
+      #tFire { width: 78px; height: 78px; }
+      .horizon-gauge { width: 42px; height: 42px; }
+    }
+    @media (max-width: 520px) {
+      .icon-btn .label { display: none; }
+      .mission { font-size: 10px; letter-spacing: .08em; }
+      .score-val { font-size: 15px; }
+      .telem { font-size: 9.5px; }
+      .tilt-hud { flex-direction: column; gap: 5px; padding: 7px; border-radius: 18px; }
+      .tilt-meta { text-align: center; }
+      .tilt-meta span { display: none; }
+      .stick-hint { padding: 7px 10px; font-size: 11px; }
+    }
+    @media (max-width: 400px) {
+      .sc-grid, .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #card, #toast, #vignette, #fade, #ctrlBar, #retFar { transition: none; }
+      #pullUpWarn.show { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-no-zoom>
+    <canvas id="game" tabindex="-1" aria-label="Sortie WWII 3D cockpit view. Steer with iPhone tilt accelerometers, touch stick, WASD, arrows, or mouse. Fire machine guns or release dive bombs with Space, click, or the Fire/Bomb button."></canvas>
+
+    <div class="reticle" id="retNear" aria-hidden="true"></div>
+    <div class="reticle" id="retFar" aria-hidden="true"></div>
+    <div id="bombSight" aria-hidden="true"><div class="pip"></div><span class="btag" id="bombSightTag">AIM DECK</span></div>
+    <div id="tgtMarker" aria-hidden="true"><span id="tgtLabel">TARGET</span></div>
+    <div id="pullUpWarn" aria-hidden="true">▲ PULL UP ▲</div>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <div class="btn-row">
+          <a class="icon-btn" href="index.html" aria-label="Back to the game library">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span class="label">Library</span>
+          </a>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+        </div>
+        <div class="bars" aria-hidden="true">
+          <div class="bar"><span>Hull</span><div class="track"><div class="fill" id="hpFill"></div></div></div>
+          <div class="bar" id="heatBar"><span id="heatLabel">Guns</span><div class="track"><div class="fill" id="heatFill"></div></div></div>
+          <div class="bar" id="specBar"><span id="specLabel">Ace</span><div class="track"><div class="fill" id="specFill"></div></div></div>
+        </div>
+      </div>
+
+      <div class="hud-mid" aria-hidden="true">
+        <div class="mission" id="missionText">London · 1940</div>
+        <div class="progress"><div class="fill" id="progFill"></div></div>
+        <div class="phase-badge" id="phaseBadge" hidden>INTERCEPT</div>
+        <div class="bossbar" id="bossBar" hidden>
+          <div class="bossname" id="bossName">Target</div>
+          <div class="track"><div class="fill" id="bossFill"></div></div>
+          <div id="bossSub"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="btn-row">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="soundWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="soundOff" d="M17 9l5 6M22 9l-5 6" hidden/></svg>
+          </button>
+        </div>
+        <div class="stats-box" aria-hidden="true">
+          <div class="score-val" id="scoreText">0</div>
+          <div class="sub-val" id="killsText">0 KILLS</div>
+          <div class="telem" id="altSpdText">3,200 FT · 310 MPH</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="card" aria-hidden="true"><div class="k" id="cardK"></div><div class="t" id="cardT"></div><div class="s" id="cardS"></div></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="ctrlBar" aria-hidden="true">
+      <span class="tag"><span class="pill pill-move">Fly</span> <kbd>WASD</kbd> / Arrows / Mouse</span>
+      <span class="sep"></span>
+      <span class="tag" id="ctrlActionTag"><span class="pill pill-shoot">Guns</span> <kbd>Space</kbd> / Click</span>
+      <span class="sep"></span>
+      <span class="tag" id="ctrlAuxTag"><kbd>Shift</kbd> WEP · <kbd>Q</kbd><kbd>E</kbd> Roll</span>
+    </div>
+
+    <div class="touch-ui" id="touchUi">
+      <div class="zone" id="stickZone"></div>
+      <div class="zone" id="fireZone"></div>
+      <div id="stick"><div id="knob"></div></div>
+
+      <div class="move-hud" id="moveHud">
+        <div class="stick-hint" id="stickHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+          <span>STEER · Drag left</span>
+        </div>
+        <div class="tilt-hud" id="tiltHud">
+          <div class="horizon-gauge" aria-hidden="true">
+            <div id="horizonSky"></div>
+            <div class="horizon-wing"></div>
+          </div>
+          <div class="tilt-meta" aria-hidden="true">
+            <b id="tiltSensorBadge">ACCEL · TILT</b>
+            <span>Bank &amp; pitch phone</span>
+          </div>
+          <button id="tLevel" type="button" aria-label="Recenter tilt level">Level</button>
+        </div>
+      </div>
+
+      <div class="tbtns">
+        <button class="tbtn" id="tSpec" type="button" aria-label="Special maneuver or strafe">ACE</button>
+        <button class="tbtn" id="tBoost" type="button" aria-label="Boost or dive brakes">WEP</button>
+        <button class="tbtn" id="tRoll" type="button" aria-label="Barrel roll or enter dive">ROLL</button>
+        <button class="tbtn" id="tFire" type="button" aria-label="Fire machine guns or drop bomb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          <span id="tFireLabel">FIRE</span>
+          <small id="tFireSub">Guns</small>
+        </button>
+      </div>
+    </div>
+
+    <div id="fade" aria-hidden="true"></div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="startOverlay">
+      <div class="panel" role="dialog" aria-labelledby="startTitle">
+        <h1 id="startTitle">Sor<span>tie</span></h1>
+        <p class="tagline">WWII Cockpit Flight · Two Fronts</p>
+
+        <div class="sc-grid" role="group" aria-label="Choose WWII Scenario">
+          <button class="sc-card london" id="scLondon" type="button" aria-pressed="true">
+            <div class="sc-kicker"><span>Scenario I</span><span>1940</span></div>
+            <div class="sc-title">London Scramble</div>
+            <div class="sc-sub">Spitfire Mk I vs Messerschmitt Bf 109 over the Thames, Tower Bridge &amp; Big Ben.</div>
+          </button>
+          <button class="sc-card pacific" id="scPacific" type="button" aria-pressed="false">
+            <div class="sc-kicker"><span>Scenario II</span><span>1942</span></div>
+            <div class="sc-title">Pacific Dive</div>
+            <div class="sc-sub">US SBD Dauntless nose-dive runs through flak onto Imperial Japanese battleships.</div>
+          </button>
+        </div>
+
+        <div class="ctrl-grid" aria-label="Controls">
+          <div class="ctrl-card move">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+              Pilot Plane
+            </div>
+            <p id="startMoveCopy"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse<span class="ctrl-sub">iPhone / iPad: <b>tilt accelerometers</b></span></p>
+          </div>
+          <div class="ctrl-card shoot">
+            <div class="ctrl-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+              Guns &amp; Bombs
+            </div>
+            <p id="startShootCopy"><kbd>Space</kbd> or left-click<span class="ctrl-sub">iPhone / iPad: <b>FIRE / BOMB</b> or hold screen</span></p>
+          </div>
+        </div>
+
+        <p class="keys" id="startKeysCopy"><kbd>Shift</kbd> WEP / Dive Brakes · <kbd>Q</kbd>/<kbd>E</kbd> Roll / Dive · <kbd>F</kbd> Ace / Strafe · <kbd>P</kbd> Pause</p>
+
+        <div class="toggles">
+          <button class="toggle" id="startTiltBtn" type="button" aria-pressed="true" hidden><span class="dot" aria-hidden="true"></span>iPhone tilt accelerometers</button>
+          <button class="toggle" id="startInvertBtn" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Invert pitch</button>
+        </div>
+        <p class="tilt-note" id="startTiltNote" hidden></p>
+        <p id="startBest" hidden></p>
+
+        <div class="actions">
+          <button class="btn" id="playBtn" type="button">Launch London Scramble</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="pauseTitle">
+        <h2 id="pauseTitle">Mission Paused</h2>
+        <p id="pauseSub">Holding airspeed over the channel.</p>
+        <div class="ctrl-grid" aria-label="Controls reminder">
+          <div class="ctrl-card move">
+            <div class="ctrl-head">Pilot Plane</div>
+            <p id="pauseMoveCopy"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse</p>
+          </div>
+          <div class="ctrl-card shoot">
+            <div class="ctrl-head">Guns &amp; Bombs</div>
+            <p id="pauseShootCopy"><kbd>Space</kbd> or left-click</p>
+          </div>
+        </div>
+        <div class="toggles">
+          <button class="toggle" id="tiltBtn" type="button" aria-pressed="true" hidden><span class="dot" aria-hidden="true"></span>Tilt accelerometers</button>
+          <button class="toggle" id="invertBtn" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Invert pitch</button>
+        </div>
+        <p class="tilt-note" id="pauseTiltNote" hidden></p>
+        <div class="actions">
+          <button class="btn" id="resumeBtn" type="button">Resume</button>
+          <button class="btn secondary" id="recenterBtn" type="button" hidden>Recenter tilt</button>
+          <button class="btn secondary" id="restartMissionBtn" type="button">Restart sortie</button>
+          <button class="btn secondary" id="switchBtn" type="button">Change scenario</button>
+          <a class="btn secondary" href="index.html">Library</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="overOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="overTitle">
+        <h2 id="overTitle">Aircraft <span>Down</span></h2>
+        <p id="overText">Engine trailing black smoke — bail out and scramble again!</p>
+        <div class="stats">
+          <div class="stat"><b id="overScore">0</b><small>Score</small></div>
+          <div class="stat"><b id="overKills">0</b><small id="overKillsLbl">Downed</small></div>
+          <div class="stat"><b id="overDetail">0%</b><small>Progress</small></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="retryBtn" type="button">Fly again</button>
+          <button class="btn secondary" id="overSwitchBtn" type="button">Other scenario</button>
+          <a class="btn secondary" href="index.html">Library</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div class="overlay" id="winOverlay" hidden>
+      <div class="panel" role="dialog" aria-labelledby="winTitle">
+        <h2 id="winTitle">Sortie <span>Complete!</span></h2>
+        <p id="winText">The skies are clear.</p>
+        <div class="stats">
+          <div class="stat"><b id="winScore">0</b><small>Score</small></div>
+          <div class="stat"><b id="winKills">0</b><small id="winKillsLbl">Downed</small></div>
+          <div class="stat"><b id="winBest">0</b><small>Best</small></div>
+        </div>
+        <div id="newBest" class="badge" hidden>New Record</div>
+        <div class="actions">
+          <button class="btn" id="nextMissionBtn" type="button">Play Pacific Dive</button>
+          <button class="btn secondary" id="againBtn" type="button">Fly again</button>
+          <a class="btn secondary" href="index.html">Library</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- WebGL Fallback -->
+    <div class="overlay" id="noglOverlay" hidden>
+      <div class="panel nogl" role="dialog" aria-labelledby="noglTitle">
+        <h2 id="noglTitle">3D is unavailable</h2>
+        <p>Sortie needs WebGL, which this browser has turned off or does not support. Try another browser or enable hardware acceleration.</p>
+        <div class="actions"><a class="btn" href="index.html">Back to the library</a></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const META = {
+      game: 'Sortie',
+      prompt: 'Create a new first-person 3D WWII flight simulation game similar to Emberwing with two scenarios: (a) a dogfight game: Spitfire vs Messerschmitt in London, and (b) a nose-dive game on battleships between the US and Japan, utilizing mobile device motion accelerometers. (paraphrased to replace a device brand name with a generic description)',
+      date: '2026-12-02',
+      model: 'Gemini 4 Neon'
+    };
+    console.log('Game: ' + META.game);
+    console.log('Prompt: ' + META.prompt);
+    console.log('Date: ' + META.date);
+    console.log('Model: ' + META.model);
+
+    const $ = id => document.getElementById(id);
+    const stage = $('stage');
+    const canvas = $('game');
+    const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* optional */ } }
+    };
+
+    // ---------- WebGL ----------
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'default' }) ||
+           canvas.getContext('experimental-webgl');
+    } catch (e) { gl = null; }
+    if (!gl) {
+      $('startOverlay').hidden = true;
+      $('noglOverlay').hidden = false;
+      return;
+    }
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
+
+    // ---------- Math ----------
+    const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const TAU = Math.PI * 2;
+
+    function hash2(x, z) {
+      let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263)) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    }
+    function vnoise(x, z) {
+      const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+      return lerp(lerp(hash2(ix, iz), hash2(ix + 1, iz), ux), lerp(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), ux), uz);
+    }
+    const fbm = (x, z) => vnoise(x, z) * .55 + vnoise(x * 2.07 + 17.3, z * 2.07 - 9.1) * .3 + vnoise(x * 4.13 - 5.7, z * 4.13 + 3.3) * .15;
+    function hex(h, k = 1) { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255 * k, ((n >> 8) & 255) / 255 * k, (n & 255) / 255 * k]; }
+    const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+    const M4 = () => new Float32Array(16);
+    function trs(o, x, y, z, ry, rx, rz, sx, sy, sz) {
+      if (sx === undefined) sx = 1;
+      if (sy === undefined) { sy = sx; sz = sx; }
+      const cy = Math.cos(ry), sny = Math.sin(ry), cx = Math.cos(rx), snx = Math.sin(rx), cz = Math.cos(rz), snz = Math.sin(rz);
+      o[0] = (cy * cz + sny * snx * snz) * sx; o[1] = cx * snz * sx; o[2] = (-sny * cz + cy * snx * snz) * sx; o[3] = 0;
+      o[4] = (-cy * snz + sny * snx * cz) * sy; o[5] = cx * cz * sy; o[6] = (sny * snz + cy * snx * cz) * sy; o[7] = 0;
+      o[8] = sny * cx * sz; o[9] = -snx * sz; o[10] = cy * cx * sz; o[11] = 0;
+      o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+      return o;
+    }
+    const mulTmp = M4();
+    function mul(o, a, b) {
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        mulTmp[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+      }
+      o.set(mulTmp);
+      return o;
+    }
+    function invRigid(o, m) {
+      const r00 = m[0], r10 = m[1], r20 = m[2], r01 = m[4], r11 = m[5], r21 = m[6], r02 = m[8], r12 = m[9], r22 = m[10];
+      const tx = m[12], ty = m[13], tz = m[14];
+      o[0] = r00; o[1] = r01; o[2] = r02; o[3] = 0;
+      o[4] = r10; o[5] = r11; o[6] = r12; o[7] = 0;
+      o[8] = r20; o[9] = r21; o[10] = r22; o[11] = 0;
+      o[12] = -(r00 * tx + r10 * ty + r20 * tz);
+      o[13] = -(r01 * tx + r11 * ty + r21 * tz);
+      o[14] = -(r02 * tx + r12 * ty + r22 * tz);
+      o[15] = 1;
+      return o;
+    }
+    function perspective(o, fovy, aspect, n, f) {
+      const t = 1 / Math.tan(fovy / 2);
+      o.fill(0);
+      o[0] = t / aspect; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f);
+      return o;
+    }
+    const xv = [0, 0, 0];
+    function xform(m, x, y, z) {
+      xv[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
+      xv[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+      xv[2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+      return xv;
+    }
+
+    // ---------- Shaders ----------
+    const VS = `
+      attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol;
+      uniform mat4 uVP; uniform mat4 uM; uniform vec3 uCam; uniform float uFog;
+      varying vec3 vCol; varying vec3 vNor; varying float vFog;
+      void main() {
+        vec4 w = uM * vec4(aPos, 1.0);
+        vNor = (uM * vec4(aNor, 0.0)).xyz;
+        vCol = aCol;
+        vec3 d = w.xyz - uCam;
+        vFog = clamp(1.0 - exp(-dot(d, d) * uFog), 0.0, 1.0);
+        gl_Position = uVP * w;
+      }`;
+    const FS = `
+      precision mediump float;
+      varying vec3 vCol; varying vec3 vNor; varying float vFog;
+      uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uSky; uniform vec3 uGround; uniform vec3 uFogCol;
+      uniform float uEmit; uniform float uFlash; uniform float uAlpha;
+      void main() {
+        vec3 n = normalize(vNor);
+        if (!gl_FrontFacing) n = -n;
+        float d = max(dot(n, uSun), 0.0);
+        vec3 c = vCol * (mix(uGround, uSky, n.y * 0.5 + 0.5) + uSunCol * d);
+        c = mix(c, vCol, uEmit);
+        c = mix(c, vec3(1.0, 0.92, 0.78), uFlash);
+        gl_FragColor = vec4(mix(c, uFogCol, vFog), uAlpha);
+      }`;
+    const PVS = `
+      attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;
+      uniform mat4 uVP; uniform float uScale; uniform float uMaxPt; uniform vec3 uCam; uniform float uFog;
+      varying vec4 vCol;
+      void main() {
+        vec4 p = uVP * vec4(aPos, 1.0);
+        gl_Position = p;
+        vec3 d = aPos - uCam;
+        gl_PointSize = clamp(aSize * uScale / max(p.w, 0.2), 1.0, uMaxPt);
+        vCol = vec4(aCol.rgb, aCol.a * exp(-dot(d, d) * uFog));
+      }`;
+    const PFS_ADD = `
+      precision mediump float;
+      varying vec4 vCol;
+      void main() {
+        float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
+        float a = clamp(1.0 - r, 0.0, 1.0);
+        gl_FragColor = vec4(vCol.rgb * vCol.a * a * a, 1.0);
+      }`;
+    const PFS_SMK = `
+      precision mediump float;
+      varying vec4 vCol;
+      void main() {
+        float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
+        if (r > 1.0) discard;
+        float a = smoothstep(1.0, 0.15, r) * vCol.a;
+        gl_FragColor = vec4(vCol.rgb, a);
+      }`;
+
+    function program(vs, fs) {
+      const sh = (type, src) => {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}, a = {};
+      const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < nu; i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+      const na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES);
+      for (let i = 0; i < na; i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+      return { p, u, a };
+    }
+    const PM = program(VS, FS);
+    const PP = program(PVS, PFS_ADD);
+    const PS = program(PVS, PFS_SMK);
+    const maxPoint = Math.min(256, (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]);
+
+    // ---------- Mesh builder ----------
+    const B = { v: [], m: null, stack: [], mx: false, mz: false, seed: 1 };
+    function brand() { B.seed = (B.seed * 16807) % 2147483647; return B.seed / 2147483647; }
+    function bt(p) {
+      const m = B.m, x = p[0], y = p[1], z = p[2];
+      let X = m[0] * x + m[4] * y + m[8] * z + m[12];
+      const Y = m[1] * x + m[5] * y + m[9] * z + m[13];
+      let Z = m[2] * x + m[6] * y + m[10] * z + m[14];
+      if (B.mx) X = -X;
+      if (B.mz) Z = -Z;
+      return [X, Y, Z];
+    }
+    function pushTri(a, b, c, ca, cb, cc) {
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      B.v.push(a[0], a[1], a[2], nx, ny, nz, ca[0], ca[1], ca[2],
+               b[0], b[1], b[2], nx, ny, nz, cb[0], cb[1], cb[2],
+               c[0], c[1], c[2], nx, ny, nz, cc[0], cc[1], cc[2]);
+    }
+    function tri(a, b, c, col) {
+      const j = 0.94 + brand() * 0.12, k = [col[0] * j, col[1] * j, col[2] * j];
+      pushTri(bt(a), bt(b), bt(c), k, k, k);
+    }
+    function quad(a, b, c, d, col) { tri(a, b, c, col); tri(a, c, d, col); }
+    function within(x, y, z, ry, rx, rz, s, fn) {
+      B.stack.push(B.m);
+      B.m = mul(M4(), B.m, trs(M4(), x, y, z, ry, rx, rz, s));
+      fn();
+      B.m = B.stack.pop();
+    }
+    function seg(a, b, r0, r1, n, col, cap = true) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      const L = Math.hypot(dx, dy, dz) || 1, ax = dx / L, ay = dy / L, az = dz / L;
+      let px, py, pz;
+      if (Math.abs(ay) < 0.9) { px = -az; py = 0; pz = ax; } else { px = 0; py = az; pz = -ay; }
+      const pl = Math.hypot(px, py, pz); px /= pl; py /= pl; pz /= pl;
+      const qx = ay * pz - az * py, qy = az * px - ax * pz, qz = ax * py - ay * px;
+      const A = [], Bp = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / n * TAU + (n === 4 ? Math.PI / 4 : 0), c = Math.cos(t), s = Math.sin(t);
+        const ox = px * c + qx * s, oy = py * c + qy * s, oz = pz * c + qz * s;
+        A.push([a[0] + ox * r0, a[1] + oy * r0, a[2] + oz * r0]);
+        Bp.push([b[0] + ox * r1, b[1] + oy * r1, b[2] + oz * r1]);
+      }
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        if (r1 < 1e-4) tri(A[i], A[j], b, col);
+        else if (r0 < 1e-4) tri(a, Bp[j], Bp[i], col);
+        else quad(A[i], A[j], Bp[j], Bp[i], col);
+      }
+      if (cap) {
+        if (r0 > 1e-4) for (let i = 1; i < n - 1; i++) tri(A[0], A[i + 1], A[i], col);
+        if (r1 > 1e-4) for (let i = 1; i < n - 1; i++) tri(Bp[0], Bp[i], Bp[i + 1], col);
+      }
+    }
+    function box(cx, cy, cz, sx, sy, sz, col) {
+      const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z0 = cz - sz / 2, z1 = cz + sz / 2;
+      const p = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+      quad(p[0], p[1], p[2], p[3], col); quad(p[5], p[4], p[7], p[6], col);
+      quad(p[4], p[0], p[3], p[7], col); quad(p[1], p[5], p[6], p[2], col);
+      quad(p[3], p[2], p[6], p[7], col); quad(p[4], p[5], p[1], p[0], col);
+    }
+    const ICO = (() => {
+      const t = (1 + Math.sqrt(5)) / 2;
+      const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
+        .map(p => { const l = Math.hypot(p[0], p[1], p[2]); return [p[0] / l, p[1] / l, p[2] / l]; });
+      const f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+      return { v, f };
+    })();
+    function blob(cx, cy, cz, rx, ry, rz, col, detail = 0) {
+      const P = (p) => [cx + p[0] * rx, cy + p[1] * ry, cz + p[2] * rz];
+      const nm = (a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; const l = Math.hypot(m[0], m[1], m[2]); return [m[0] / l, m[1] / l, m[2] / l]; };
+      for (const f of ICO.f) {
+        const a = ICO.v[f[0]], b = ICO.v[f[1]], c = ICO.v[f[2]];
+        if (!detail) { tri(P(a), P(b), P(c), col); continue; }
+        const ab = nm(a, b), bc = nm(b, c), ca = nm(c, a);
+        tri(P(a), P(ab), P(ca), col); tri(P(b), P(bc), P(ab), col); tri(P(c), P(ca), P(bc), col); tri(P(ab), P(bc), P(ca), col);
+      }
+    }
+    function disc(cx, cy, cz, r, n, col, axis = 'y') {
+      for (let i = 0; i < n; i++) {
+        const a0 = i / n * TAU, a1 = (i + 1) / n * TAU;
+        if (axis === 'y') tri([cx, cy, cz], [cx + Math.cos(a0) * r, cy, cz + Math.sin(a0) * r], [cx + Math.cos(a1) * r, cy, cz + Math.sin(a1) * r], col);
+        else tri([cx, cy, cz], [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cz], [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, cz], col);
+      }
+    }
+    function torus(R, r, nR, nr, col) {
+      const pt = (u, v) => [(R + r * Math.cos(v)) * Math.cos(u), (R + r * Math.cos(v)) * Math.sin(u), r * Math.sin(v)];
+      for (let i = 0; i < nR; i++) for (let j = 0; j < nr; j++) {
+        const u0 = i / nR * TAU, u1 = (i + 1) / nR * TAU, v0 = j / nr * TAU, v1 = (j + 1) / nr * TAU;
+        quad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), col);
+      }
+    }
+    function finish() {
+      const data = new Float32Array(B.v);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      let rad = 0;
+      for (let i = 0; i < data.length; i += 9) rad = Math.max(rad, Math.hypot(data[i], data[i + 1], data[i + 2]));
+      B.v = [];
+      return { buf, n: data.length / 9, rad };
+    }
+    function mesh(fn, opts = {}) {
+      B.v = []; B.m = trs(M4(), 0, 0, 0, 0, 0, 0, 1); B.stack = []; B.mx = !!opts.mx; B.mz = !!opts.mz; B.seed = opts.seed || 7;
+      fn();
+      return finish();
+    }
+
+    // ---------- Palette ----------
+    const C = {
+      rafGreen: hex('#435437'), rafBrown: hex('#6f5339'), rafDark: hex('#232b24'), rafBlue: hex('#204885'), rafRed: hex('#b82824'),
+      white: hex('#f2efe6'), cream: hex('#eadbb9'), yellow: hex('#eab838'), steel: hex('#8c969e'), steelD: hex('#434b52'), steelL: hex('#b8c2c9'),
+      dash: hex('#1e2226'), dialGlow: [0.65, 1.45, 0.85], sightAmber: [2.1, 1.35, 0.35],
+      usnBlue: hex('#455e75'), usnLight: hex('#93a5b3'), usnDark: hex('#2c3c4c'),
+      lwGrey: hex('#5e696d'), lwGreen: hex('#465242'), lwBelly: hex('#8eaec2'), lwYellow: hex('#e8ba32'), lwAceRed: hex('#c23128'),
+      ijnGrey: hex('#5f6972'), ijnDark: hex('#3b4248'), ijnHullRed: hex('#7a312c'), ijnDeck: hex('#b89a67'), ijnRed: hex('#c72a28'),
+      zeroPearl: hex('#c9cec6'), zeroCowl: hex('#24292e'),
+      brick: hex('#8a4e3d'), brickD: hex('#643b30'), stone: hex('#c2b69c'), stoneD: hex('#8b8272'), slate: hex('#424a52'),
+      bridgeBlue: hex('#4e7ea3'), balloon: hex('#9ea6ae'), balloonFin: hex('#757e86'),
+      tracerP: [2.2, 1.65, 0.55], tracerE: [2.2, 0.48, 0.32], bombMetal: hex('#364137'), bombBand: hex('#e5ba35'),
+      wake: [0.92, 0.97, 1.0], cloudW: [0.98, 0.99, 1.0], cloudDusk: hex('#c9a892')
+    };
+
+    // ---------- Procedural WWII Meshes ----------
+    const MS = {};
+    function buildMeshes() {
+      // 1. SUPERMARINE SPITFIRE MK I COCKPIT (camera at origin, forward is -z; low glare shield & wide canopy view)
+      MS.spitfire = mesh(() => {
+        // Sleek tapered Merlin engine nose cowling (positioned low for crisp panoramic sightline)
+        seg([0, -1.18, -1.0], [0, -1.02, -3.2], .58, .48, 8, C.rafGreen);
+        seg([0, -1.02, -3.2], [0, -.94, -4.85], .48, .30, 8, C.rafBrown);
+        seg([0, -.94, -4.85], [0, -.92, -5.55], .30, .05, 8, C.white); // spinner cone
+        // Disruptive RAF camo patches & Merlin exhaust stacks
+        box(-.32, -.90, -2.55, .38, .10, 1.45, C.rafBrown);
+        box(.30, -.92, -3.65, .34, .10, 1.25, C.rafGreen);
+        for (const sx of [-1, 1]) {
+          for (let i = 0; i < 3; i++) seg([sx * .44, -1.02, -2.55 - i * .46], [sx * .55, -1.04, -2.4 - i * .46], .045, .036, 4, C.steelD);
+        }
+        // Glare shield & instrument panel
+        box(0, -1.08, -1.16, 1.24, .34, .34, C.dash);
+        box(0, -.88, -1.32, 1.12, .12, .48, C.rafDark);
+        // Three luminous cockpit gauges
+        disc(-.30, -.96, -.98, .085, 10, C.dialGlow, 'z');
+        disc(0, -.94, -.98, .095, 10, C.dialGlow, 'z');
+        disc(.30, -.96, -.98, .085, 10, C.dialGlow, 'z');
+        // GM2 Reflector gunsight mount (low unobtrusive amber frame)
+        box(0, -.78, -1.34, .10, .14, .14, C.steelD);
+        box(0, -.65, -1.36, .24, .02, .02, C.steel);
+        box(-.12, -.71, -1.36, .02, .13, .02, C.steel);
+        box(.12, -.71, -1.36, .02, .13, .02, C.steel);
+        // Wide, sleek Spitfire windscreen frame struts (frames edges without cluttering sight)
+        for (const sx of [-1, 1]) {
+          seg([sx * .92, -.78, -1.08], [sx * .74, .56, -.96], .024, .022, 5, C.rafDark);
+          seg([sx * .74, .56, -.96], [sx * .82, .64, .22], .024, .024, 5, C.rafDark);
+        }
+        seg([-.74, .56, -.96], [.74, .56, -.96], .022, .022, 5, C.rafDark);
+        // Elliptical Spitfire wings clearly visible at sides with RAF roundels
+        for (const sx of [-1, 1]) {
+          quad([sx * .62, -1.28, -1.1], [sx * 4.6, -1.06, -1.55], [sx * 4.7, -1.06, -2.6], [sx * .62, -1.28, -2.9], sx > 0 ? C.rafGreen : C.rafBrown);
+          tri([sx * 4.6, -1.06, -1.55], [sx * 5.75, -.98, -2.05], [sx * 4.7, -1.06, -2.6], C.rafGreen);
+          quad([sx * 1.5, -1.20, -1.35], [sx * 3.1, -1.12, -1.5], [sx * 3.1, -1.12, -2.68], [sx * 1.5, -1.20, -2.78], sx > 0 ? C.rafBrown : C.rafGreen);
+          disc(sx * 3.05, -1.08, -2.06, .48, 12, C.rafBlue, 'y');
+          disc(sx * 3.05, -1.07, -2.06, .31, 12, C.white, 'y');
+          disc(sx * 3.05, -1.06, -2.06, .15, 10, C.rafRed, 'y');
+          for (let g = 0; g < 3; g++) box(sx * (1.7 + g * .55), -1.18, -2.74 + g * .08, .06, .06, .22, C.steelD);
+        }
+      });
+
+      // 2. USN SBD DAUNTLESS DIVE BOMBER COCKPIT (low cowling for clear vertical sight down onto battleships!)
+      MS.dauntless = mesh(() => {
+        seg([0, -1.22, -.9], [0, -1.06, -3.55], .66, .62, 10, C.usnBlue);
+        seg([0, -1.06, -3.55], [0, -1.05, -4.15], .62, .56, 10, C.usnDark);
+        seg([0, -1.06, -3.5], [0, -1.06, -3.72], .64, .63, 10, C.yellow, false);
+        seg([0, -1.05, -4.15], [0, -1.05, -4.65], .22, .05, 8, C.steelL);
+        for (const sx of [-1, 1]) {
+          seg([sx * .22, -.76, -1.6], [sx * .22, -.76, -3.85], .042, .036, 5, C.steelD);
+        }
+        // Telescopic dive-bomb sight tube + golden ring
+        seg([0, -.70, -.95], [0, -.70, -2.05], .035, .035, 6, C.steelD);
+        within(0, -.68, -2.05, 0, 0, 0, 1, () => torus(.13, .014, 12, 4, C.yellow));
+        box(0, -1.10, -1.16, 1.32, .34, .36, C.dash);
+        box(0, -.90, -1.32, 1.18, .12, .46, C.usnDark);
+        disc(-.32, -.98, -.98, .085, 10, C.dialGlow, 'z');
+        disc(0, -.96, -.98, .095, 10, [1.5, 1.2, .45], 'z');
+        disc(.32, -.98, -.98, .085, 10, C.dialGlow, 'z');
+        // Wide open greenhouse canopy frame
+        for (const sx of [-1, 1]) {
+          seg([sx * .95, -.80, -1.06], [sx * .78, .58, -.96], .025, .022, 5, C.usnDark);
+          seg([sx * .78, .58, -.96], [sx * .86, .66, .22], .025, .025, 5, C.usnDark);
+        }
+        seg([-.78, .58, -.96], [.78, .58, -.96], .022, .022, 5, C.usnDark);
+        // Broad naval wings with US white star roundels
+        for (const sx of [-1, 1]) {
+          quad([sx * .68, -1.30, -.95], [sx * 4.9, -1.08, -1.35], [sx * 4.85, -1.08, -2.65], [sx * .68, -1.30, -2.95], C.usnBlue);
+          tri([sx * 4.9, -1.08, -1.35], [sx * 5.75, -1.0, -1.98], [sx * 4.85, -1.08, -2.65], C.usnBlue);
+          disc(sx * 3.25, -1.09, -2.0, .50, 12, C.rafBlue, 'y');
+          disc(sx * 3.25, -1.08, -2.0, .29, 5, C.white, 'y');
+        }
+      });
+
+      // Animated perforated wing dive brakes for Dauntless
+      const mkBrake = (sx) => mesh(() => {
+        box(sx * 2.1, 0, 0, 2.3, .06, .62, C.rafRed);
+        for (let i = 0; i < 5; i++) box(sx * (1.2 + i * .45), .035, 0, .18, .02, .22, C.usnDark);
+      });
+      MS.brakeR = mkBrake(1);
+      MS.brakeL = mkBrake(-1);
+
+      // Spinning propeller blur disc (drawn translucent)
+      MS.propDisc = mesh(() => {
+        disc(0, 0, 0, 1.38, 20, C.steelL, 'z');
+        for (let i = 0; i < 3; i++) {
+          const a = i * TAU / 3;
+          within(0, 0, .02, 0, 0, a, 1, () => {
+            box(0, .65, 0, .14, 1.25, .02, C.dash);
+            box(0, 1.22, .01, .14, .18, .02, C.yellow);
+          });
+        }
+      });
+
+      // 3. MESSERSCHMITT Bf 109E (faces +z toward player, or oriented via matrix)
+      const mk109 = (ace) => mesh(() => {
+        const noseCol = ace ? C.lwAceRed : C.lwYellow;
+        const bodyCol = ace ? C.steelD : C.lwGrey;
+        // Sleek angular fuselage
+        seg([0, 0, -4.6], [0, .1, 0], .26, .62, 6, bodyCol);
+        seg([0, .1, 0], [0, .06, 2.5], .62, .56, 6, C.lwGreen);
+        seg([0, .06, 2.5], [0, .04, 3.65], .56, .28, 6, noseCol); // iconic yellow (or ace red) nose
+        seg([0, .04, 3.65], [0, .04, 4.15], .28, .02, 6, ace ? C.white : C.dash);
+        // Pale blue belly stripe
+        box(0, -.36, .6, .64, .18, 4.2, C.lwBelly);
+        // Angular greenhouse canopy
+        box(0, .55, -.25, .52, .42, 1.45, C.steelD);
+        // Squared-off Bf 109 wings
+        for (const sx of [-1, 1]) {
+          quad([sx * .5, -.12, .9], [sx * 5.2, .12, .5], [sx * 5.2, .12, -.75], [sx * .5, -.12, -1.05], bodyCol);
+          quad([sx * .5, -.12, -1.05], [sx * 5.2, .12, -.75], [sx * 5.2, .12, .5], [sx * .5, -.12, .9], C.lwBelly);
+          // Geometric white-edged cross emblem (Balkenkreuz)
+          box(sx * 2.8, .06, -.12, .85, .06, .22, C.white);
+          box(sx * 2.8, .06, -.12, .22, .06, .85, C.white);
+          box(sx * 2.8, .09, -.12, .68, .05, .12, C.dash);
+          box(sx * 2.8, .09, -.12, .12, .05, .68, C.dash);
+          if (ace) box(sx * 4.75, .14, -.12, .65, .07, 1.15, C.lwYellow);
+        }
+        // Tailplane & angular yellow/red rudder
+        box(0, .28, -4.15, 3.2, .12, .75, bodyCol);
+        quad([0, .15, -3.65], [0, 1.55, -4.15], [0, 1.45, -4.75], [0, -.05, -4.55], noseCol);
+      });
+      MS.bf109 = mk109(false);
+      MS.bf109Ace = mk109(true);
+
+      // 4. HEINKEL He 111 TWIN-ENGINE BOMBER (faces +z)
+      MS.he111 = mesh(() => {
+        seg([0, 0, -7.2], [0, .2, 1.2], .48, 1.15, 8, C.lwGreen);
+        seg([0, .2, 1.2], [0, .1, 4.8], 1.15, .52, 8, C.lwGrey);
+        blob(0, .12, 4.9, .54, .54, .95, C.steelL, 0); // glazed bomber nose
+        box(0, -.55, .4, 1.3, .22, 6.2, C.lwBelly);
+        for (const sx of [-1, 1]) {
+          // Broad swept wings
+          quad([sx * .9, -.1, 1.8], [sx * 9.8, .4, .6], [sx * 9.5, .4, -1.6], [sx * .9, -.1, -2.4], C.lwGreen);
+          // Engine nacelles
+          seg([sx * 3.1, -.15, -.8], [sx * 3.1, -.15, 2.9], .58, .52, 7, C.lwGrey);
+          seg([sx * 3.1, -.15, 2.9], [sx * 3.1, -.15, 3.4], .34, .04, 6, C.lwYellow);
+          // Wing cross
+          box(sx * 6.2, .28, -.4, 1.2, .08, .3, C.white);
+          box(sx * 6.2, .28, -.4, .3, .08, 1.2, C.white);
+          box(sx * 6.2, .32, -.4, .95, .06, .16, C.dash);
+          box(sx * 6.2, .32, -.4, .16, .06, .95, C.dash);
+        }
+        box(0, .4, -6.5, 5.4, .16, 1.3, C.lwGreen);
+        quad([0, .2, -5.6], [0, 2.6, -6.6], [0, 2.4, -7.4], [0, .0, -7.1], C.lwGrey);
+      });
+
+      // 5. MITSUBISHI A6M ZERO FIGHTER (faces +z)
+      MS.zero = mesh(() => {
+        seg([0, 0, -4.4], [0, .12, .2], .28, .64, 7, C.zeroPearl);
+        seg([0, .12, .2], [0, .1, 2.6], .64, .62, 7, C.zeroPearl);
+        seg([0, .1, 2.6], [0, .1, 3.55], .64, .56, 8, C.zeroCowl);
+        seg([0, .1, 3.55], [0, .1, 4.05], .26, .03, 6, C.steelL);
+        box(0, .58, -.2, .52, .44, 1.5, C.steelD);
+        for (const sx of [-1, 1]) {
+          quad([sx * .55, -.1, 1.0], [sx * 5.5, .18, .45], [sx * 5.2, .18, -.75], [sx * .55, -.1, -1.0], C.zeroPearl);
+          disc(sx * 3.1, .11, -.15, .58, 12, C.ijnRed, 'y');
+        }
+        box(0, .26, -4.0, 3.3, .12, .75, C.zeroPearl);
+        quad([0, .12, -3.5], [0, 1.5, -4.05], [0, 1.4, -4.6], [0, -.04, -4.4], C.zeroPearl);
+      });
+
+      // 6. LONDON 1940 LANDMARKS & PROPS
+      MS.bigben = mesh(() => {
+        // Palace of Westminster hall + Elizabeth Tower (Big Ben)
+        box(0, 4.5, 0, 16, 9, 8, C.stone);
+        box(0, 9.2, 0, 16.4, .6, 8.4, C.slate);
+        // Clock tower rising on one end
+        box(7.5, 13, 0, 5.2, 26, 5.2, C.stone);
+        // Four glowing clock faces
+        box(7.5, 22.8, 2.66, 3.2, 3.2, .15, [1.5, 1.35, .85]);
+        box(7.5, 22.8, -2.66, 3.2, 3.2, .15, [1.5, 1.35, .85]);
+        box(10.16, 22.8, 0, .15, 3.2, 3.2, [1.5, 1.35, .85]);
+        box(4.84, 22.8, 0, .15, 3.2, 3.2, [1.5, 1.35, .85]);
+        // Spire
+        seg([7.5, 26, 0], [7.5, 35.5, 0], 3.3, 0, 4, C.slate);
+        seg([7.5, 35.5, 0], [7.5, 39, 0], .18, .05, 4, C.yellow);
+      });
+
+      MS.stpauls = mesh(() => {
+        box(0, 5, 0, 18, 10, 13, C.stone);
+        seg([0, 10, 0], [0, 17, 0], 6.4, 6.2, 12, C.cream); // colonnade drum
+        blob(0, 17, 0, 6.3, 6.8, 6.3, C.steelL, 1); // iconic dome
+        seg([0, 23.4, 0], [0, 27.6, 0], 1.2, .6, 8, C.cream); // lantern
+        box(0, 28.8, 0, .35, 2.2, .35, C.yellow);
+        box(0, 29.2, 0, 1.5, .35, .35, C.yellow);
+        // Twin West Baroque towers
+        for (const sx of [-1, 1]) {
+          box(sx * 7.2, 12, 5.5, 3.2, 16, 3.2, C.stone);
+          seg([sx * 7.2, 20, 5.5], [sx * 7.2, 24.5, 5.5], 1.5, 0, 6, C.slate);
+        }
+      });
+
+      MS.towerbridge = mesh(() => {
+        // Spans across the River Thames (x from -34 to +34)
+        box(0, 5.2, 0, 68, 1.4, 5.6, C.stoneD); // roadway deck
+        // High upper walkways (you can fly over or daringly under!)
+        box(0, 19.5, 1.6, 26, 1.2, 1.2, C.bridgeBlue);
+        box(0, 19.5, -1.6, 26, 1.2, 1.2, C.bridgeBlue);
+        for (const sx of [-1, 1]) {
+          // Piers in the Thames
+          box(sx * 13.5, 2.5, 0, 6.5, 6, 8.5, C.stoneD);
+          // Twin Gothic Towers
+          box(sx * 13.5, 14, 0, 5.4, 18, 5.8, C.stone);
+          seg([sx * 13.5, 23, 0], [sx * 13.5, 29, 0], 3.4, 0, 4, C.slate);
+          for (const dx of [-2.4, 2.4]) for (const dz of [-2.6, 2.6]) {
+            seg([sx * 13.5 + dx, 22, dz], [sx * 13.5 + dx, 26.2, dz], .55, 0, 4, C.slate);
+          }
+          // Blue suspension chains sloping to banks
+          seg([sx * 13.5, 20, 2.2], [sx * 33, 6.2, 2.2], .32, .25, 4, C.bridgeBlue);
+          seg([sx * 13.5, 20, -2.2], [sx * 33, 6.2, -2.2], .32, .25, 4, C.bridgeBlue);
+        }
+      });
+
+      MS.londonBlock = mesh(() => {
+        box(0, 3.8, 0, 9.5, 7.6, 7.5, C.brick);
+        box(0, 8.1, 0, 9.8, 1.1, 7.8, C.slate);
+        box(-2.4, 9.2, 1.2, 1.1, 1.8, 1.1, C.brickD);
+        box(2.5, 9.1, -1.4, 1.0, 1.6, 1.0, C.brickD);
+      });
+      MS.warehouse = mesh(() => {
+        box(0, 3.2, 0, 13, 6.4, 8.5, C.brickD);
+        quad([-6.7, 6.3, 4.4], [6.7, 6.3, 4.4], [6.7, 9.2, 0], [-6.7, 9.2, 0], C.slate);
+        quad([6.7, 6.3, -4.4], [-6.7, 6.3, -4.4], [-6.7, 9.2, 0], [6.7, 9.2, 0], C.slate);
+        seg([5.2, 6, -2.5], [5.2, 15.5, -2.5], .85, .55, 6, C.brick);
+      });
+      MS.balloon = mesh(() => {
+        blob(0, 0, 0, 2.3, 2.1, 4.8, C.balloon, 1);
+        quad([0, .4, -3.0], [0, 3.3, -5.0], [0, .6, -5.1], [0, -.2, -3.5], C.balloonFin);
+        quad([0, -.4, -3.0], [0, -3.1, -5.0], [0, -.6, -5.1], [0, .2, -3.5], C.balloonFin);
+        quad([1.2, 0, -3.0], [3.5, 0, -5.0], [1.4, 0, -5.0], [.8, 0, -3.4], C.balloonFin);
+        quad([-1.2, 0, -3.0], [-3.5, 0, -5.0], [-1.4, 0, -5.0], [-.8, 0, -3.4], C.balloonFin);
+        // Steel tether dropping straight down
+        seg([0, -2, 0], [0, -32, 0], .08, .08, 3, C.dash, false);
+      });
+      MS.searchlight = mesh(() => {
+        seg([0, 0, 0], [0, 260, 0], .55, 14, 8, [1.0, .94, .74], false);
+      });
+
+      // 7. PACIFIC WARSHIPS (Imperial Japanese Fleet — aligned along Z, bow at -Z, y=0 waterline)
+      // Helper for warship hull
+      function shipHull(halfW, halfL, deckY) {
+        const bowZ = -halfL, sternZ = halfL, midF = -halfL * .48, midA = halfL * .58;
+        // Main hull sides & deck
+        quad([-halfW, 0, midF], [0, 0, bowZ], [0, deckY * 1.15, bowZ * 1.03], [-halfW, deckY, midF], C.ijnGrey);
+        quad([0, 0, bowZ], [halfW, 0, midF], [halfW, deckY, midF], [0, deckY * 1.15, bowZ * 1.03], C.ijnGrey);
+        quad([-halfW, 0, midA], [-halfW, 0, midF], [-halfW, deckY, midF], [-halfW, deckY, midA], C.ijnGrey);
+        quad([halfW, 0, midF], [halfW, 0, midA], [halfW, deckY, midA], [halfW, deckY, midF], C.ijnGrey);
+        quad([halfW, 0, midA], [0, 0, sternZ], [0, deckY * .9, sternZ], [halfW, deckY, midA], C.ijnGrey);
+        quad([0, 0, sternZ], [-halfW, 0, midA], [-halfW, deckY, midA], [0, deckY * .9, sternZ], C.ijnGrey);
+        // Red waterline boot-topping
+        box(0, .55, 0, halfW * 2.02, 1.1, halfL * 1.25, C.ijnHullRed);
+        // Wooden teak deck
+        tri([0, deckY * 1.14, bowZ * 1.02], [halfW, deckY, midF], [-halfW, deckY, midF], C.ijnDeck);
+        quad([-halfW, deckY, midF], [halfW, deckY, midF], [halfW, deckY, midA], [-halfW, deckY, midA], C.ijnDeck);
+        tri([0, deckY * .9, sternZ], [-halfW, deckY, midA], [halfW, deckY, midA], C.ijnDeck);
+        // White bow & stern foam wakes
+        tri([0, .18, bowZ * 1.06], [halfW * 1.75, .18, sternZ * 1.45], [halfW * 1.05, .18, sternZ * 1.45], C.wake);
+        tri([0, .18, bowZ * 1.06], [-halfW * 1.05, .18, sternZ * 1.45], [-halfW * 1.75, .18, sternZ * 1.45], C.wake);
+        quad([-halfW * .7, .16, sternZ], [halfW * .7, .16, sternZ], [halfW * 1.1, .16, sternZ + 28], [-halfW * 1.1, .16, sternZ + 28], C.wake);
+      }
+      function turret(x, y, z, s, barrels) {
+        box(x, y + .9 * s, z, 2.4 * s, 1.5 * s, 2.8 * s, C.ijnDark);
+        const dir = z > 0 ? 1 : -1;
+        for (let i = 0; i < barrels; i++) {
+          const ox = (i - (barrels - 1) / 2) * .62 * s;
+          seg([x + ox, y + 1.0 * s, z + dir * 1.1 * s], [x + ox, y + 1.45 * s, z + dir * 4.4 * s], .16 * s, .12 * s, 4, C.steel);
+        }
+      }
+
+      MS.destroyer = mesh(() => {
+        shipHull(4.2, 24, 3.2);
+        box(0, 6.2, -5.5, 4.6, 6.2, 6.8, C.ijnGrey);
+        box(0, 10.2, -5.5, 3.0, 2.2, 3.6, C.ijnDark);
+        seg([0, 3.2, 1.5], [0, 9.5, 2.5], 1.2, 1.0, 6, C.ijnDark);
+        seg([0, 3.2, 7.2], [0, 8.6, 8.0], 1.1, .9, 6, C.ijnDark);
+        turret(0, 3.2, -14.5, .85, 2);
+        turret(0, 3.2, 15.0, .85, 2);
+      });
+
+      MS.cruiser = mesh(() => {
+        shipHull(6.2, 36, 4.4);
+        // Massive Takao-style forward bridge
+        box(0, 8.8, -7, 7.2, 9.0, 10.5, C.ijnGrey);
+        box(0, 14.5, -7.5, 4.8, 3.2, 5.4, C.ijnDark);
+        seg([0, 16, -7.5], [0, 21, -7.5], .55, .2, 5, C.steelD);
+        // Twin raked funnels
+        seg([0, 4.4, 2.5], [0, 12.2, 4.5], 1.8, 1.4, 7, C.ijnDark);
+        seg([0, 4.4, 9.2], [0, 11.2, 10.8], 1.6, 1.3, 7, C.ijnDark);
+        turret(0, 4.4, -23.5, 1.15, 2);
+        turret(0, 6.2, -16.5, 1.15, 2);
+        turret(0, 4.4, 22.0, 1.15, 2);
+        turret(0, 6.0, 15.5, 1.15, 2);
+      });
+
+      MS.carrier = mesh(() => {
+        shipHull(9.5, 48, 4.5);
+        // Hangar deck & massive wooden flight deck
+        box(0, 7.6, 0, 14.5, 6.2, 72, C.ijnDark);
+        box(0, 11.0, 0, 19.6, .8, 88, C.ijnDeck);
+        // Flight deck center & edge stripes
+        box(0, 11.46, 0, .6, .08, 80, C.white);
+        box(-8.8, 11.46, 0, .35, .08, 82, C.white);
+        box(8.8, 11.46, 0, .35, .08, 82, C.white);
+        // Iconic red circular Hinomaru deck target near the bow!
+        disc(0, 11.52, -25, 6.2, 16, C.ijnRed, 'y');
+        // Starboard island superstructure & mast
+        box(8.2, 15.5, -8, 3.6, 8.8, 14, C.ijnGrey);
+        seg([8.2, 19.9, -9], [8.2, 26, -9], .5, .18, 5, C.steelD);
+        // Downward-angled funnel on starboard hull
+        seg([7.5, 8.2, 6], [12.5, 6.5, 6], 1.6, 1.3, 6, C.ijnDark);
+        // Tiny parked Zero fighters on stern deck
+        for (let i = 0; i < 3; i++) {
+          box(-3.5 + i * 3.5, 11.8, 22 + (i % 2) * 6, 3.2, .45, .8, C.zeroPearl);
+          box(-3.5 + i * 3.5, 11.8, 22 + (i % 2) * 6, .75, .55, 2.8, C.zeroPearl);
+        }
+      });
+
+      MS.battleship = mesh(() => {
+        shipHull(10.6, 56, 5.4);
+        // Armored citadel & towering tiered Pagoda mast!
+        box(0, 9.2, -4, 12.2, 7.8, 26, C.ijnGrey);
+        box(0, 15.2, -9, 8.4, 5.4, 11.5, C.ijnGrey);
+        box(0, 19.8, -9.5, 6.4, 4.2, 8.2, C.ijnDark);
+        box(0, 23.6, -9.5, 4.4, 3.6, 5.5, C.ijnGrey);
+        box(0, 26.8, -9.5, 8.2, 1.4, 2.2, C.steelD); // rangefinder arms
+        seg([0, 27.5, -9.5], [0, 33.5, -9.5], .55, .15, 5, C.steelD);
+        // Huge single raked Yamato-style funnel
+        seg([0, 12, 4.5], [0, 22.5, 9.2], 3.2, 2.5, 8, C.ijnDark);
+        // Aft mast
+        seg([0, 12, 16], [0, 23, 17], 1.1, .35, 5, C.ijnGrey);
+        // Colossal 18-inch triple turrets fore & aft!
+        turret(0, 5.4, -36, 1.75, 3);
+        turret(0, 8.2, -23.5, 1.75, 3);
+        turret(0, 5.4, 32, 1.75, 3);
+        // Secondary wing turrets
+        for (const sx of [-1, 1]) {
+          turret(sx * 7.2, 6.5, -4, 1.0, 2);
+          turret(sx * 7.2, 6.5, 8, 1.0, 2);
+        }
+      });
+
+      // Pacific atoll island (background depth cue)
+      MS.island = mesh(() => {
+        seg([0, -.5, 0], [0, 1.6, 0], 18, 13, 10, C.cream);
+        seg([0, 1.5, 0], [0, 11, 0], 11, 2.5, 8, C.rafGreen);
+        blob(4, 5, -3, 6, 4.5, 5.5, C.rafGreen, 0);
+      });
+
+      // Clouds, tracers, 1,000 lb bomb, dive gate ring
+      MS.cloud = mesh(() => {
+        blob(0, 0, 0, 5.5, 2.4, 4.2, C.cloudW, 1);
+        blob(4.4, -.5, .6, 3.8, 1.9, 3.2, C.cloudW, 0);
+        blob(-4.5, -.4, -.5, 4.0, 2.0, 3.1, C.cloudW, 0);
+        blob(1.1, 1.5, -.8, 3.2, 1.8, 2.6, C.cloudW, 0);
+      });
+      MS.duskCloud = mesh(() => {
+        blob(0, 0, 0, 5.8, 2.2, 4.2, C.cloudDusk, 1);
+        blob(4.5, -.5, .5, 3.8, 1.8, 3.2, hex('#967a70'), 0);
+        blob(-4.4, -.4, -.5, 3.9, 1.9, 3.1, hex('#ad8d7d'), 0);
+      });
+      MS.tracerP = mesh(() => blob(0, 0, 0, .16, .16, 1.45, C.tracerP, 0));
+      MS.tracerE = mesh(() => blob(0, 0, 0, .24, .24, 1.25, C.tracerE, 0));
+      MS.bomb = mesh(() => {
+        blob(0, 0, 0, .48, .48, 1.55, C.bombMetal, 1);
+        seg([0, 0, -1.1], [0, 0, -1.45], .42, .42, 8, C.bombBand);
+        box(0, 0, 1.55, 1.1, .08, .7, C.steel);
+        box(0, 0, 1.55, .08, 1.1, .7, C.steel);
+      });
+      MS.diveRing = mesh(() => {
+        torus(8.5, .42, 20, 5, [1.5, 1.15, .35]);
+      });
+    }
+
+    // ---------- Scenarios ----------
+    const SCENARIOS = [
+      {
+        id: 'london',
+        title: 'London Scramble',
+        short: 'London · 1940',
+        sub: 'Spitfire Mk I vs Messerschmitt Bf 109',
+        bound: 26,
+        ceil: 32,
+        speed: 34,
+        zen: hex('#1e2f4d'),
+        hor: hex('#c97642'),
+        sunCol: [1.15, .82, .52],
+        sky: hex('#8a889e', .65),
+        ground: hex('#734d34', .52),
+        sunDir: [-.48, .24, -.84],
+        sunDisk: [2.0, 1.35, .65],
+        fog: 2.6e-5
+      },
+      {
+        id: 'pacific',
+        title: 'Pacific Dive',
+        short: 'Pacific · 1942',
+        sub: 'SBD Dauntless vs Imperial Fleet',
+        bound: 34,
+        ceil: 158,
+        speed: 38,
+        zen: hex('#1e5fa8'),
+        hor: hex('#a9d8f4'),
+        sunCol: [1.05, 1.0, .9],
+        sky: hex('#8ec8ee', .68),
+        ground: hex('#185585', .55),
+        sunDir: [.45, .62, -.64],
+        sunDisk: [1.75, 1.65, 1.35],
+        fog: 0.75e-5
+      }
+    ];
+    let scenarioIdx = 0; // 0 = London, 1 = Pacific
+    const SC = () => SCENARIOS[scenarioIdx];
+
+    const PACIFIC_SHIPS = [
+      { name: 'IJN Destroyer', sub: 'Escort Screen · Sink with 1000 lb Bomb', meshKey: 'destroyer', halfW: 6.2, halfL: 25, deckY: 3.5, hp: 100, aaRate: 1.05, score: 1200,
+        zones: [{ label: 'BRIDGE', z: -6, r: 9, mult: 1.45 }, { label: 'TURRETS', z: -15, r: 8, mult: 1.25 }] },
+      { name: 'IJN Heavy Cruiser', sub: 'Armored Flank · Watch Heavy Flak', meshKey: 'cruiser', halfW: 8.2, halfL: 37, deckY: 4.8, hp: 165, aaRate: .78, score: 2200,
+        zones: [{ label: 'BRIDGE', z: -7, r: 10, mult: 1.5 }, { label: 'MAGAZINE', z: -20, r: 9, mult: 1.4 }] },
+      { name: 'IJN Fleet Carrier', sub: 'Strike the Red Bow Deck Circle!', meshKey: 'carrier', halfW: 11.5, halfL: 48, deckY: 11.2, hp: 220, aaRate: .65, score: 3500,
+        zones: [{ label: 'BOW DECK', z: -25, r: 11, mult: 1.65 }, { label: 'HANGAR', z: 0, r: 11, mult: 1.35 }] },
+      { name: 'IJN Super-Battleship', sub: 'Flagship · Smash Pagoda & Turrets', meshKey: 'battleship', halfW: 12.6, halfL: 56, deckY: 6.0, hp: 310, aaRate: .52, score: 6000,
+        zones: [{ label: 'PAGODA BRIDGE', z: -9, r: 11, mult: 1.55 }, { label: 'MAIN TURRETS', z: -28, r: 11, mult: 1.5 }, { label: 'AFT MAGAZINE', z: 26, r: 10, mult: 1.35 }] }
+    ];
+
+    // ---------- Terrain / Ocean ----------
+    const thamesX = z => Math.sin(z * .0045) * 28 + Math.sin(z * .011 + 1.2) * 10;
+
+    function heightAt(sc, x, z) {
+      if (sc === 1) {
+        // Gentle sunlit Pacific ocean swell
+        return Math.sin(x * .06 + z * .04 + T * .9) * .35 + Math.cos(x * .03 - z * .05 + T * .6) * .25;
+      }
+      const rx = thamesX(z), d = Math.abs(x - rx);
+      if (d < 15) return 0;
+      const bank = smooth(15, 19, d);
+      const city = 2.0 + fbm(x * .022, z * .022) * 3.8 + smooth(55, 220, Math.abs(x)) * (10 + 18 * fbm(x * .014 + 7, z * .014));
+      return lerp(0, city, bank);
+    }
+    const groundAt = (x, z) => heightAt(scenarioIdx, x, z);
+
+    const TC = {
+      thames: hex('#234157'), embankment: hex('#7c7669'),
+      park: hex('#3b5936'), roof1: hex('#5a3d35'), roof2: hex('#484649'), roof3: hex('#6d5646'),
+      dock: hex('#3a3e44'), fireGlow: hex('#612f1d'),
+      seaDeep: hex('#0b3b66'), seaMid: hex('#0f4e84'), seaBright: hex('#1966a3'), foam: hex('#82c4e8')
+    };
+    function terrainColor(sc, h, ny, x, z) {
+      if (sc === 1) {
+        const w = Math.sin(x * .09 + z * .07) * .5 + .5;
+        if (h > .42 && hash2(Math.floor(x * .2), Math.floor(z * .2)) > .82) return TC.foam;
+        return w > .62 ? TC.seaBright : w > .28 ? TC.seaMid : TC.seaDeep;
+      }
+      if (h <= .04) return TC.thames;
+      if (h < 2.05) return TC.embankment;
+      const cell = hash2(Math.floor((x + 900) / 18), Math.floor((z + 900) / 18));
+      if (cell < .14) return TC.park;
+      if (cell < .24) return TC.dock;
+      if (cell > .96 && Math.abs(x) < 120) return TC.fireGlow; // Blitz dock fires
+      if (cell < .52) return TC.roof1;
+      if (cell < .76) return TC.roof2;
+      return TC.roof3;
+    }
+
+    const CH_COLS = 38, CH_ROWS = 8, CH_STEP = 8, CH_DEPTH = CH_ROWS * CH_STEP, N_CH = 10;
+    const XS = [];
+    for (let i = 0; i <= CH_COLS; i++) {
+      const t = i / (CH_COLS / 2) - 1, a = Math.abs(t);
+      XS.push(Math.sign(t) * (a * 85 + a * a * a * a * 440));
+    }
+    const chunks = [];
+    const HB = new Float32Array((CH_COLS + 1) * (CH_ROWS + 1));
+    function makeChunks() {
+      for (let c = 0; c < N_CH; c++) {
+        const data = new Float32Array(CH_COLS * CH_ROWS * 6 * 9), buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+        chunks.push({ z0: 0, data, buf, n: CH_COLS * CH_ROWS * 6 });
+      }
+    }
+    function genChunk(ch) {
+      const sc = scenarioIdx, d = ch.data, W = CH_COLS + 1;
+      for (let r = 0; r <= CH_ROWS; r++) {
+        const z = ch.z0 - r * CH_STEP;
+        for (let i = 0; i <= CH_COLS; i++) HB[r * W + i] = heightAt(sc, XS[i], z);
+      }
+      let k = 0;
+      const put = (x, y, z, n, c, j) => { d[k++] = x; d[k++] = y; d[k++] = z; d[k++] = n[0]; d[k++] = n[1]; d[k++] = n[2]; d[k++] = c[0] * j; d[k++] = c[1] * j; d[k++] = c[2] * j; };
+      const nrm = [0, 1, 0];
+      const triT = (ax, ay, az, bx, by, bz, cx, cy, cz, seed) => {
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+        const flip = ny < 0;
+        if (flip) { nx = -nx; ny = -ny; nz = -nz; }
+        nrm[0] = nx; nrm[1] = ny; nrm[2] = nz;
+        const col = terrainColor(sc, (ay + by + cy) / 3, ny, (ax + bx + cx) / 3, (az + bz + cz) / 3);
+        const j = sc === 1 ? (0.96 + seed * 0.08) : (0.92 + seed * 0.16);
+        put(ax, ay, az, nrm, col, j);
+        if (flip) { put(cx, cy, cz, nrm, col, j); put(bx, by, bz, nrm, col, j); }
+        else { put(bx, by, bz, nrm, col, j); put(cx, cy, cz, nrm, col, j); }
+      };
+      const zi = Math.round(ch.z0 / CH_STEP);
+      for (let r = 0; r < CH_ROWS; r++) {
+        const za = ch.z0 - r * CH_STEP, zb = za - CH_STEP;
+        for (let i = 0; i < CH_COLS; i++) {
+          const xa = XS[i], xb = XS[i + 1];
+          const h00 = HB[r * W + i], h10 = HB[r * W + i + 1], h01 = HB[(r + 1) * W + i], h11 = HB[(r + 1) * W + i + 1];
+          const s1 = hash2(i * 2, zi - r), s2 = hash2(i * 2 + 1, zi - r);
+          if ((i + r) & 1) {
+            triT(xa, h00, za, xa, h01, zb, xb, h11, zb, s1);
+            triT(xa, h00, za, xb, h11, zb, xb, h10, za, s2);
+          } else {
+            triT(xa, h00, za, xa, h01, zb, xb, h10, za, s1);
+            triT(xb, h10, za, xa, h01, zb, xb, h11, zb, s2);
+          }
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, ch.buf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, d);
+    }
+    function resetChunks() {
+      chunks.forEach((ch, c) => { ch.z0 = P.z + 90 - c * CH_DEPTH; genChunk(ch); });
+    }
+
+    // ---------- Sky ----------
+    let skyMesh = null;
+    function buildSky(S0) {
+      if (skyMesh) gl.deleteBuffer(skyMesh.buf);
+      B.v = []; B.m = trs(M4(), 0, 0, 0, 0, 0, 0, 1); B.mx = B.mz = false;
+      const rad = 620, els = [-.7, -.08, .03, .14, .32, .6, .95, 1.3, Math.PI / 2], SL = 18;
+      const col = el => el <= 0 ? S0.hor : mix3(S0.hor, S0.zen, Math.pow(Math.sin(el), .52));
+      const pt = (az, el) => [Math.cos(el) * Math.sin(az) * rad, Math.sin(el) * rad, -Math.cos(el) * Math.cos(az) * rad];
+      for (let e = 0; e < els.length - 1; e++) for (let s = 0; s < SL; s++) {
+        const a0 = s / SL * TAU, a1 = (s + 1) / SL * TAU, e0 = els[e], e1 = els[e + 1];
+        const c0 = col(e0), c1 = col(e1);
+        pushTri(pt(a0, e0), pt(a1, e0), pt(a1, e1), c0, c0, c1);
+        pushTri(pt(a0, e0), pt(a1, e1), pt(a0, e1), c0, c1, c1);
+      }
+      const sd = S0.sunDir, dl = Math.hypot(sd[0], sd[1], sd[2]), Dd = [sd[0] / dl, sd[1] / dl, sd[2] / dl];
+      let ux = -Dd[2], uy = 0, uz = Dd[0]; const ul = Math.hypot(ux, uy, uz); ux /= ul; uz /= ul;
+      const vx = Dd[1] * uz - Dd[2] * uy, vy = Dd[2] * ux - Dd[0] * uz, vz = Dd[0] * uy - Dd[1] * ux;
+      const cpos = [Dd[0] * 560, Dd[1] * 560, Dd[2] * 560];
+      const ring = (r, a) => [cpos[0] + (ux * Math.cos(a) + vx * Math.sin(a)) * r, cpos[1] + (uy * Math.cos(a) + vy * Math.sin(a)) * r, cpos[2] + (uz * Math.cos(a) + vz * Math.sin(a)) * r];
+      const halo = mix3(S0.sunDisk, col(Math.asin(Dd[1])), .55), edge = col(Math.asin(Dd[1]));
+      for (let i = 0; i < 20; i++) {
+        const a0 = i / 20 * TAU, a1 = (i + 1) / 20 * TAU;
+        pushTri(ring(26, a0), ring(26, a1), ring(76, a1), halo, halo, edge);
+        pushTri(ring(26, a0), ring(76, a1), ring(76, a0), halo, edge, edge);
+        pushTri(cpos, ring(26, a0), ring(26, a1), S0.sunDisk, S0.sunDisk, S0.sunDisk);
+      }
+      skyMesh = finish();
+    }
+
+    // ---------- Dual Particle System (Additive Fire/Tracers + Alpha Flak Smoke/Spray) ----------
+    function makeParticlePool(max) {
+      const buf = gl.createBuffer();
+      const out = new Float32Array(max * 8);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW);
+      return {
+        max, count: 0, buf, out,
+        pos: new Float32Array(max * 3), vel: new Float32Array(max * 3), col: new Float32Array(max * 3),
+        life: new Float32Array(max * 2), size: new Float32Array(max * 2), grav: new Float32Array(max), alpha: new Float32Array(max)
+      };
+    }
+    const pFire = makeParticlePool(1200);
+    const pSmoke = makeParticlePool(900);
+
+    function emitP(pool, x, y, z, vx, vy, vz, life, s0, s1, c, grav = 0, alpha = 1) {
+      if (pool.count >= pool.max) return;
+      const i = pool.count++;
+      pool.pos[i * 3] = x; pool.pos[i * 3 + 1] = y; pool.pos[i * 3 + 2] = z;
+      pool.vel[i * 3] = vx; pool.vel[i * 3 + 1] = vy; pool.vel[i * 3 + 2] = vz;
+      pool.col[i * 3] = c[0]; pool.col[i * 3 + 1] = c[1]; pool.col[i * 3 + 2] = c[2];
+      pool.life[i * 2] = life; pool.life[i * 2 + 1] = life;
+      pool.size[i * 2] = s0; pool.size[i * 2 + 1] = s1;
+      pool.grav[i] = grav; pool.alpha[i] = alpha;
+    }
+    function updatePool(pool, dt) {
+      for (let i = 0; i < pool.count; i++) {
+        pool.life[i * 2] -= dt;
+        if (pool.life[i * 2] <= 0) {
+          pool.count--;
+          const last = pool.count;
+          if (i !== last) {
+            for (let k = 0; k < 3; k++) {
+              pool.pos[i * 3 + k] = pool.pos[last * 3 + k];
+              pool.vel[i * 3 + k] = pool.vel[last * 3 + k];
+              pool.col[i * 3 + k] = pool.col[last * 3 + k];
+            }
+            pool.life[i * 2] = pool.life[last * 2]; pool.life[i * 2 + 1] = pool.life[last * 2 + 1];
+            pool.size[i * 2] = pool.size[last * 2]; pool.size[i * 2 + 1] = pool.size[last * 2 + 1];
+            pool.grav[i] = pool.grav[last]; pool.alpha[i] = pool.alpha[last];
+          }
+          i--;
+          continue;
+        }
+        pool.vel[i * 3 + 1] -= pool.grav[i] * dt;
+        pool.pos[i * 3] += pool.vel[i * 3] * dt;
+        pool.pos[i * 3 + 1] += pool.vel[i * 3 + 1] * dt;
+        pool.pos[i * 3 + 2] += pool.vel[i * 3 + 2] * dt;
+      }
+    }
+    const FIRE_COLS = [[1, .86, .42], [1, .56, .16], [.96, .3, .09], [1, .72, .26]];
+    const fireCol = () => FIRE_COLS[(Math.random() * 4) | 0];
+    const SMOKE_COLS = [[.14, .14, .15], [.22, .21, .21], [.3, .28, .27]];
+    const smokeCol = () => SMOKE_COLS[(Math.random() * 3) | 0];
+
+    function burstFire(x, y, z, n, speed, size, life = .75, grav = 4) {
+      for (let i = 0; i < n; i++) {
+        const a = rnd(0, TAU), b = rnd(-1, 1), s = speed * rnd(.25, 1), q = Math.sqrt(1 - b * b);
+        emitP(pFire, x, y, z, Math.cos(a) * q * s, b * s, Math.sin(a) * q * s, life * rnd(.6, 1.25), size * rnd(.7, 1.3), size * .2, fireCol(), grav, 1);
+      }
+    }
+    function burstSmoke(x, y, z, n, speed, size, life = 1.6, col = null, grav = -2, alpha = .72) {
+      for (let i = 0; i < n; i++) {
+        const a = rnd(0, TAU), b = rnd(-1, 1), s = speed * rnd(.2, 1), q = Math.sqrt(1 - b * b);
+        emitP(pSmoke, x, y, z, Math.cos(a) * q * s, b * s + 1.5, Math.sin(a) * q * s, life * rnd(.6, 1.3), size * .75, size * 1.9, col || smokeCol(), grav, alpha);
+      }
+    }
+    function flakBurst(x, y, z, big = false) {
+      burstFire(x, y, z, big ? 12 : 7, big ? 10 : 6, big ? 2.6 : 1.7, .32, 0);
+      burstSmoke(x, y, z, big ? 16 : 9, big ? 7 : 4.5, big ? 3.8 : 2.6, big ? 2.4 : 1.8, [.11, .11, .12], -.4, .82);
+    }
+    function waterPlume(x, z) {
+      for (let i = 0; i < 42; i++) {
+        const a = rnd(0, TAU), r = rnd(0, 7);
+        emitP(pSmoke, x + Math.cos(a) * r, .5, z + Math.sin(a) * r, Math.cos(a) * rnd(2, 9), rnd(14, 34), Math.sin(a) * rnd(2, 9), rnd(1.1, 2.0), rnd(2.2, 4.2), rnd(5.5, 9), [.88, .95, 1.0], 22, .78);
+      }
+    }
+
+    // ---------- Procedural WWII Web Audio (Optional) ----------
+    let ac = null, master = null, noiseBuf = null, engGain = null, engOsc = null, windGain = null;
+    let muted = store.get('sortie.muted', '0') === '1';
+    function initAudio() {
+      if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => {}); return; }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ac = new AC();
+        master = ac.createGain(); master.gain.value = muted ? 0 : .52; master.connect(ac.destination);
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+        // Propeller engine drone + wind rush
+        engOsc = ac.createOscillator(); engOsc.type = 'sawtooth'; engOsc.frequency.value = 68;
+        const engLp = ac.createBiquadFilter(); engLp.type = 'lowpass'; engLp.frequency.value = 210;
+        engGain = ac.createGain(); engGain.gain.value = 0;
+        engOsc.connect(engLp); engLp.connect(engGain); engGain.connect(master); engOsc.start();
+
+        const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+        windGain = ac.createGain(); windGain.gain.value = 0;
+        src.connect(lp); lp.connect(windGain); windGain.connect(master); src.start();
+      } catch (e) { ac = null; }
+    }
+    function tone(type, f0, f1, dur, vol, delay = 0) {
+      const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+    }
+    function noise(dur, vol, ftype, f0, f1, delay = 0) {
+      const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = noiseBuf; f.type = ftype; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+    }
+    function sfx(name) {
+      if (!ac || muted || ac.state !== 'running') return;
+      try {
+        switch (name) {
+          case 'mg303': noise(.06, .13, 'bandpass', 1800, 750); tone('square', 210, 95, .045, .045); break;
+          case 'mg50': noise(.08, .17, 'bandpass', 1100, 420); tone('sawtooth', 140, 62, .065, .07); break;
+          case 'hit': tone('triangle', 640, 320, .06, .06); break;
+          case 'flak': noise(.32, .22, 'lowpass', 720, 110); tone('sine', 115, 42, .24, .14); break;
+          case 'boom': noise(.85, .48, 'lowpass', 950, 90); tone('sine', 95, 28, .7, .32); break;
+          case 'splash': noise(.75, .36, 'bandpass', 1500, 320); tone('sine', 120, 45, .35, .14); break;
+          case 'bombDrop': tone('sine', 1120, 260, 1.25, .11); break;
+          case 'brake': noise(.22, .16, 'bandpass', 900, 320); tone('square', 180, 90, .14, .05); break;
+          case 'roll': noise(.28, .18, 'bandpass', 600, 1200); break;
+          case 'hurt': tone('sawtooth', 260, 75, .3, .18); noise(.25, .24, 'lowpass', 950, 220); break;
+          case 'alarm': tone('square', 880, 880, .1, .09); tone('square', 660, 660, .1, .09, .12); break;
+          case 'radio': noise(.05, .08, 'bandpass', 2400, 1800); break;
+          case 'ace': [440, 660, 880].forEach((f, i) => tone('triangle', f, f * 1.1, .16, .1, i * .06)); break;
+          case 'win': [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, .36, .12, i * .14)); break;
+        }
+      } catch (e) { /* optional */ }
+    }
+    function setMuted(m) {
+      muted = m;
+      store.set('sortie.muted', m ? '1' : '0');
+      if (master) master.gain.value = m ? 0 : .52;
+      $('soundBtn').setAttribute('aria-pressed', String(!m));
+      $('soundBtn').setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
+      $('soundWaves').toggleAttribute('hidden', m);
+      $('soundOff').toggleAttribute('hidden', !m);
+    }
+    const vibrate = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* optional */ } };
+
+    // ---------- Game State ----------
+    let state = 'menu'; // menu | play | paused | dying | over | won
+    const P = { x: 0, y: 16, z: 0 };
+    const V = { x: 0, y: 0, z: -34 };
+    let S = 34, dist = 0, T = 0;
+    let yaw = 0, pitch = 0, roll = 0, camYaw = 0, camPitch = 0, camRoll = 0;
+    let health = 100, heat = 0, overheated = false, specMeter = 0, boostMeter = 100, boosting = false;
+    let fireCd = 0, invuln = 0, rollT = 0, rollDir = 1, rollCd = 0, aceT = 0, muzzleFlash = 0;
+    let score = 0, kills = 0, shake = 0, timeScale = 1, slowT = 0, outroT = 0;
+    let propAngle = 0;
+    let nextEvent = 0, nextScenery = 0, nextCloud = 0, nextFlak = 0, lastEvent = '';
+    const once = {};
+    let ents = [], shots = [], eShots = [], bombs = [];
+
+    // London mission state
+    const LONDON_LEN = 2500;
+    let londonBoss = null, londonDone = false, londonLandmarkIdx = 0;
+
+    // Pacific Dive mission state
+    const BOMB_G = 5.2;
+    let pacShipIdx = 0;
+    let pacShip = null;          // current target warship entity
+    let pacPhase = 'approach';   // approach | dive | pullout | winwait
+    let pacDivePitch = -1.04;    // dynamic pitch in dive (-0.68 .. -1.32 rad)
+    let pacBaseDivePitch = -1.04;
+    let pacDiveGrace = 0;        // prevents accidental drop on frame 1 of dive
+    let pacBombReady = true;
+    let pacBrakes = false;
+    let pacBrakeAnim = 0;
+    let pacPullTimer = 0;
+    let pacAlarmCd = 0;
+    let pacZeroCd = 0;
+    let pacFlakCd = 0;
+    let pacImpact = { valid: false, x: 0, y: 0, z: 0, onShip: false, crit: null };
+
+    function addEnt(o) { o.age = 0; o.flash = 0; o.dead = false; o.ry = o.ry || 0; o.rx = o.rx || 0; o.rz = o.rz || 0; o.s = o.s || 1; ents.push(o); return o; }
+
+    // ---------- HUD Helpers ----------
+    const hud = {
+      hp: $('hpFill'), heat: $('heatFill'), spec: $('specFill'), prog: $('progFill'), boss: $('bossFill'),
+      heatBar: $('heatBar'), heatLbl: $('heatLabel'), specBar: $('specBar'), specLbl: $('specLabel'),
+      mission: $('missionText'), phase: $('phaseBadge'), bossBar: $('bossBar'), bossName: $('bossName'), bossSub: $('bossSub'),
+      score: $('scoreText'), kills: $('killsText'), telem: $('altSpdText'),
+      tSpec: $('tSpec'), tBoost: $('tBoost'), tRoll: $('tRoll'), tFire: $('tFire'), tFireLbl: $('tFireLabel'), tFireSub: $('tFireSub'),
+      horizonSky: $('horizonSky'), tiltBadge: $('tiltSensorBadge'),
+      ctrlBar: $('ctrlBar'), ctrlAct: $('ctrlActionTag'), ctrlAux: $('ctrlAuxTag'),
+      retN: $('retNear'), retF: $('retFar'), bombSight: $('bombSight'), bombTag: $('bombSightTag'),
+      tgt: $('tgtMarker'), tgtLbl: $('tgtLabel'), pullUp: $('pullUpWarn'), vig: $('vignette')
+    };
+    const setFill = (el, v) => { v = Math.round(clamp(v, 0, 1) * 200) / 200; if (el._v !== v) { el._v = v; el.style.transform = 'scaleX(' + v + ')'; } };
+    const setText = (el, t) => { if (el._t !== t) { el._t = t; el.textContent = t; } };
+    const setHtml = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+    const setCls = (el, c, on) => { if (el['_' + c] !== on) { el['_' + c] = on; el.classList.toggle(c, on); } };
+
+    let toastQ = [], toastT = 0;
+    function toast(html, urgent) {
+      if (urgent) { toastQ = [html]; toastT = 0; } else if (toastQ.length < 3) toastQ.push(html);
+      sfx('radio');
+    }
+    function updateToast(dt) {
+      const el = $('toast');
+      if (toastT > 0) { toastT -= dt; if (toastT <= 0) el.classList.remove('show'); return; }
+      if (toastQ.length && toastT > -.3) { toastT -= dt; return; }
+      if (toastQ.length) { el.innerHTML = toastQ.shift(); el.classList.add('show'); toastT = 3.2; }
+    }
+    let cardT = 0;
+    function showCard(k, t, s) {
+      $('cardK').textContent = k; $('cardT').textContent = t; $('cardS').textContent = s;
+      $('card').style.opacity = 1; cardT = 3.0;
+    }
+    let vigT = 0;
+
+    // ---------- Spawning (London & Pacific) ----------
+    function spawnLondonScenery(z) {
+      const rx = thamesX(z);
+      for (let n = 0; n < 3; n++) {
+        const side = Math.random() < .5 ? -1 : 1;
+        const x = rx + side * rnd(24, 150);
+        const kind = Math.random() < .68 ? 'londonBlock' : 'warehouse';
+        const g = groundAt(x, z);
+        if (g > 1.5) addEnt({ t: 'prop', kind, mesh: MS[kind], x, y: g - .2, z: z - rnd(0, 8), s: rnd(.9, 1.5), ry: (Math.random() < .5 ? 0 : Math.PI * .5) + rnd(-.15, .15) });
+      }
+      if (Math.random() < .26) {
+        const side = Math.random() < .5 ? -1 : 1;
+        const x = rx + side * rnd(20, 75);
+        addEnt({ t: 'searchlight', mesh: MS.searchlight, x, y: groundAt(x, z), z, ry: rnd(0, TAU), rx: rnd(-.35, .35), rz: rnd(-.35, .35), ph: rnd(0, TAU) });
+      }
+    }
+
+    function spawnLondonLandmark(which, z) {
+      const rx = thamesX(z);
+      if (which === 'towerbridge') {
+        const e = addEnt({ t: 'landmark', kind: 'towerbridge', mesh: MS.towerbridge, x: rx, y: 0, z, s: 1 });
+        e.shapes = [
+          { c: 1, x: rx - 13.5, z, r: 3.1, y0: 0, y1: 28 },
+          { c: 1, x: rx + 13.5, z, r: 3.1, y0: 0, y1: 28 }
+        ];
+        if (state === 'play') toast('<b>Tower Bridge</b> dead ahead — keep your wings level over the Thames!');
+      } else if (which === 'stpauls') {
+        const x = rx - 28;
+        addEnt({ t: 'landmark', kind: 'stpauls', mesh: MS.stpauls, x, y: groundAt(x, z) - .5, z, s: 1.25 });
+        if (state === 'play') toast('Passing <b>St. Paul\'s Cathedral</b> — intercept the Luftwaffe raid!');
+      } else if (which === 'bigben') {
+        const x = rx + 25;
+        addEnt({ t: 'landmark', kind: 'bigben', mesh: MS.bigben, x, y: groundAt(x, z) - .5, z, s: 1.15 });
+        if (state === 'play') toast('<b>Big Ben &amp; Westminster</b> below — hold the line over London!');
+      }
+    }
+
+    function spawnCloud(z) {
+      const sc = scenarioIdx;
+      const side = Math.random() < .5 ? -1 : 1;
+      const y = sc === 0 ? rnd(40, 68) : rnd(76, 138);
+      addEnt({
+        t: 'cloud',
+        mesh: sc === 0 ? MS.duskCloud : MS.cloud,
+        x: side * rnd(sc === 0 ? 18 : 26, 185),
+        y, z, s: rnd(1.5, 3.2), ry: rnd(0, TAU)
+      });
+    }
+
+    function spawnLondonEvent(kind, p) {
+      const b = SC().bound, Z = P.z - 250;
+      switch (kind) {
+        case 'bf_pair': {
+          const n = p > .5 ? 3 : 2;
+          const cx = rnd(-b * .45, b * .45), cy = rnd(12, 24);
+          for (let i = 0; i < n; i++) {
+            const o = i - (n - 1) / 2;
+            addEnt({
+              t: 'bf109', mesh: MS.bf109, x: clamp(cx + o * 7, -b, b), y: cy + (i % 2) * 3, z: 0,
+              rel: -235 - i * 24, hold: -rnd(55, 76), hp: 3, r: 2.8, score: 250, target: true,
+              cd: rnd(1.0, 2.0), life: rnd(11, 15), ph: rnd(0, TAU), amp: rnd(12, 20)
+            });
+          }
+          break;
+        }
+        case 'bf_slash': {
+          const n = 3 + (p > .45 ? 1 : 0);
+          const cx = rnd(-b * .4, b * .4), cy = rnd(11, 25);
+          for (let i = 0; i < n; i++) {
+            const o = i - (n - 1) / 2;
+            addEnt({
+              t: 'bf_slash', mesh: MS.bf109, bx: clamp(cx + o * 5.2, -b, b), by: cy + (i % 2) * 3.5,
+              x: 0, y: 0, z: P.z - 220 - Math.abs(o) * 14, hp: 2, r: 2.6, score: 200, target: true,
+              ph: rnd(0, TAU), cd: rnd(.7, 1.5)
+            });
+          }
+          break;
+        }
+        case 'bombers': {
+          const n = p > .5 ? 2 : 1;
+          for (let i = 0; i < n; i++) {
+            const bx = clamp((i === 0 ? -7 : 7) + rnd(-6, 6), -b + 6, b - 6);
+            addEnt({
+              t: 'he111', mesh: MS.he111, x: bx, y: rnd(16, 25), z: 0,
+              rel: -260 - i * 35, hold: -rnd(72, 92), hp: 9, r: 4.8, score: 650, target: true,
+              cd: rnd(1.4, 2.4), life: 16, ph: rnd(0, TAU)
+            });
+          }
+          if (!once.bomberTip) { once.bomberTip = 1; toast('<b>Heinkel He 111 bombers</b> inbound! Shoot them down before they clear the docks!'); }
+          break;
+        }
+        case 'balloons': {
+          const n = 3;
+          for (let i = 0; i < n; i++) {
+            const bx = rnd(-b + 4, b - 4), by = rnd(14, 25), bz = Z - i * 34;
+            const e = addEnt({ t: 'balloon', mesh: MS.balloon, x: bx, y: by, z: bz, ry: rnd(-.4, .4) });
+            e.shapes = [
+              { c: 1, x: bx, z: bz, r: 2.7, y0: by - 2.3, y1: by + 2.3 },
+              { c: 1, x: bx, z: bz, r: .65, y0: 0, y1: by - 2.0 }
+            ];
+          }
+          if (!once.balloonTip) { once.balloonTip = 1; toast('Watch for London <b>barrage balloons</b> and their steel cables!'); }
+          break;
+        }
+      }
+    }
+
+    function spawnLondonAce() {
+      londonBoss = addEnt({
+        t: 'ace109', mesh: MS.bf109Ace, x: 0, y: 19, z: P.z - 250, rel: -250, hold: -64,
+        hp: 42, maxHp: 42, r: 3.3, score: 4000, target: true, keep: true,
+        cd: 1.6, diveCd: 6.5, diving: 0, dive: 0, wingmenSpawned: 0, ph: 0
+      });
+      hud.bossName.textContent = 'Hauptmann Falke · Ace Bf 109';
+      hud.bossSub.textContent = 'Yellow-Red Staffel Leader over Westminster';
+      hud.bossBar.hidden = false;
+      spawnLondonLandmark('bigben', P.z - 190);
+      toast('<b>BANDIT ACE!</b> Red-nose Bf 109 over Westminster — bring him down!', true);
+      sfx('ace');
+    }
+
+    // Pacific Spawning
+    function spawnPacificShip(idx) {
+      const cfg = PACIFIC_SHIPS[idx];
+      // Clear any previous sunken ships & Zeros cleanly
+      ents.forEach(e => { if (e.t === 'ship' || e.t === 'escortShip' || e.t === 'diveRing') e.dead = true; });
+      const sz = P.z - 360;
+      const sx = rnd(-12, 12);
+      pacShip = addEnt({
+        t: 'ship', cfg, mesh: MS[cfg.meshKey],
+        x: sx, y: 0, z: sz, vz: -1.8,
+        hp: cfg.hp, maxHp: cfg.hp, sinking: 0, list: 0,
+        fires: [], keep: true
+      });
+      // Flanking distant escort ships for grand Pacific fleet scale!
+      const escortOffsets = [[-68, -30], [72, 24], [-96, 58]];
+      for (const [ox, oz] of escortOffsets) {
+        addEnt({ t: 'escortShip', mesh: MS.destroyer, x: sx + ox, y: 0, z: sz + oz, vz: -1.8, s: .82, keep: true });
+      }
+      // Visual dive-entry beacon high above the fleet approach path (aligned for 58°–62° plunge)
+      addEnt({ t: 'diveRing', mesh: MS.diveRing, x: sx, y: 112, z: sz + 64, keep: true });
+
+      hud.bossName.textContent = cfg.name + ' (' + (idx + 1) + '/' + PACIFIC_SHIPS.length + ')';
+      hud.bossSub.textContent = cfg.sub;
+      hud.bossBar.hidden = false;
+      pacPhase = 'approach';
+      pacBombReady = true;
+      pacBrakes = false;
+      pacZeroCd = 1.6;
+      pacFlakCd = .9;
+      showCard('Target ' + (idx + 1) + ' of ' + PACIFIC_SHIPS.length, cfg.name, cfg.sub);
+      toast('<b>' + cfg.name + '</b> spotted ahead! Clear Zeros and enter the <b>nose dive</b>.', true);
+    }
+
+    function spawnZeroWave() {
+      if (state !== 'play' || pacPhase === 'dive') return;
+      const n = pacShipIdx >= 2 ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        addEnt({
+          t: 'zero', mesh: MS.zero,
+          x: P.x + rnd(-20, 20), y: clamp(P.y + rnd(-8, 10), 75, 145), z: 0,
+          rel: -200 - i * 28, hold: -rnd(48, 66),
+          hp: 2, r: 2.7, score: 220, target: true,
+          cd: rnd(.9, 1.8), life: rnd(8, 11), ph: rnd(0, TAU)
+        });
+      }
+    }
+
+    function spawnPacificIsland(z) {
+      const side = Math.random() < .5 ? -1 : 1;
+      addEnt({ t: 'island', mesh: MS.island, x: side * rnd(130, 310), y: -.2, z, s: rnd(1.5, 3.2), ry: rnd(0, TAU) });
+    }
+
+    // ---------- Weapons & Actions ----------
+    const fwd = [0, 0, -1];
+    function calcFwd() {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+      fwd[0] = -sy * cx; fwd[1] = sx; fwd[2] = -cy * cx;
+    }
+    const D = M4(), tmpM = M4(), tmpM2 = M4();
+
+    function fireMachineGuns() {
+      muzzleFlash = 1;
+      const sp = 165;
+      const aimX = P.x + fwd[0] * 95, aimY = P.y + fwd[1] * 95 - .5, aimZ = P.z + fwd[2] * 95;
+      const offsets = scenarioIdx === 0 ? [[-2.4, -1.0, -2.5], [2.4, -1.0, -2.5]] : [[-.28, -.52, -3.7], [.28, -.52, -3.7]];
+      const dmg = (aceT > 0 ? 1.8 : 1);
+      for (const off of offsets) {
+        const m = xform(D, off[0], off[1], off[2]);
+        let dx = aimX - m[0], dy = aimY - m[1], dz = aimZ - m[2];
+        const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+        shots.push({
+          x: m[0], y: m[1], z: m[2],
+          vx: dx * sp + V.x * .35, vy: dy * sp + V.y * .35, vz: dz * sp + V.z,
+          life: 1.1, sp, dmg
+        });
+        emitP(pFire, m[0], m[1], m[2], dx * 12, dy * 12, dz * 12 + V.z, .08, 1.3, .2, [1, .9, .5], 0, 1);
+      }
+      sfx(scenarioIdx === 0 ? 'mg303' : 'mg50');
+    }
+
+    function dropDiveBomb() {
+      if (state !== 'play' || scenarioIdx !== 1 || pacPhase !== 'dive' || !pacBombReady || pacDiveGrace > 0) return;
+      if (P.y > 106) {
+        toast('Hold on! Dive below <b>10,500 ft</b> to arm the 1,000 lb bomb!', true);
+        return;
+      }
+      pacBombReady = false;
+      const bx = P.x, by = P.y - 1.5, bz = P.z - 1.5;
+      let bvx = V.x, bvy = V.y, bvz = V.z;
+      // Gentle precision-assist trim when locked on ship inside optimal altitude!
+      const optimal = P.y <= 78 && P.y >= 20;
+      if (pacShip && pacImpact.onShip && optimal) {
+        const targetY = pacShip.cfg.deckY;
+        const h = Math.max(2, by - targetY);
+        const t = (bvy + Math.sqrt(bvy * bvy + 2 * BOMB_G * h)) / BOMB_G;
+        const tx = pacShip.x + (pacImpact.crit ? 0 : clamp(pacImpact.x - pacShip.x, -pacShip.cfg.halfW * .65, pacShip.cfg.halfW * .65));
+        const tz = pacShip.z + pacShip.vz * t + (pacImpact.crit ? pacImpact.crit.z : clamp(pacImpact.z - pacShip.z, -pacShip.cfg.halfL * .7, pacShip.cfg.halfL * .7));
+        bvx = lerp(bvx, (tx - bx) / t, .55);
+        bvz = lerp(bvz, (tz - bz) / t, .55);
+      }
+      bombs.push({ x: bx, y: by, z: bz, vx: bvx, vy: bvy, vz: bvz, life: 6, optimal });
+      sfx('bombDrop');
+      vibrate(35);
+      toast(optimal ? '<b>1,000 lb BOMB AWAY!</b> Optimal drop — PULL UP!' : '<b>BOMB AWAY!</b> Pull out of the dive!', true);
+      startPacificPullout();
+    }
+
+    function enterPacificDive() {
+      if (state !== 'play' || scenarioIdx !== 1 || pacPhase !== 'approach' || !pacShip) return;
+      pacPhase = 'dive';
+      pacBombReady = true;
+      pacDiveGrace = .5;
+      // Steep 56°–66° Dauntless plunge pointed directly at the warship's center!
+      const dy = Math.max(30, P.y - pacShip.cfg.deckY);
+      const dz = Math.max(30, P.z - (pacShip.z - 4));
+      pacBaseDivePitch = clamp(-Math.atan2(dy, dz) + .04, -1.16, -.96);
+      pacDivePitch = pacBaseDivePitch;
+      pacBrakes = false;
+      sfx('brake');
+      vibrate(25);
+      ents.forEach(e => { if (e.t === 'diveRing') e.dead = true; });
+      toast('<b>NOSING OVER!</b> Tilt to lock the crosshair on deck &amp; <b>DROP BOMB</b>!', true);
+    }
+
+    function startPacificPullout() {
+      if (pacPhase !== 'dive') return;
+      pacPhase = 'pullout';
+      pacBrakes = false;
+      hud.tBoost.classList.remove('on');
+      pacPullTimer = 0;
+    }
+
+    function fireEnemyTracer(x, y, z, ox = 0, oy = 0, speed = 52) {
+      const tx = P.x + V.x * .3 + ox, ty = P.y - .4 + V.y * .2 + oy, tz = P.z + V.z * .2;
+      let dx = tx - x, dy = ty - y, dz = tz - z;
+      const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+      eShots.push({ x, y, z, vx: dx * speed, vy: dy * speed, vz: dz * speed + (scenarioIdx === 0 ? -S * .55 : V.z * .35), life: 4.5 });
+    }
+
+    function doRollOrDive(dir) {
+      if (state !== 'play') return;
+      if (scenarioIdx === 1 && pacPhase === 'approach' && pacShip && (P.z - pacShip.z) < 115) {
+        enterPacificDive();
+        return;
+      }
+      if (rollCd > 0) return;
+      rollDir = dir || (V.x >= 0 ? 1 : -1);
+      rollT = .52; rollCd = .95;
+      sfx('roll');
+    }
+
+    function doSpecial() {
+      if (state !== 'play') return;
+      if (scenarioIdx === 1 && pacPhase === 'dive') {
+        // Strafe deck AA guns during dive!
+        if (!overheated && fireCd <= 0) { fireMachineGuns(); fireCd = .12; heat = Math.min(100, heat + 7); }
+        return;
+      }
+      if (specMeter < 100 || aceT > 0) return;
+      specMeter = 0; aceT = 5.5; heat = 0; overheated = false;
+      shake = Math.max(shake, .35);
+      sfx('ace'); vibrate(55);
+      toast(scenarioIdx === 0 ? '<b>ACE OVERDRIVE!</b> Supercharged cannon bursts — zero overheat!' : '<b>SQUADRON COVER!</b> Rapid .50-cal fire &amp; repair!', true);
+      if (scenarioIdx === 1) health = Math.min(100, health + 18);
+    }
+
+    function hurt(n) {
+      if (invuln > 0 || state !== 'play') return;
+      health -= n; invuln = .85;
+      shake = Math.max(shake, .75); vigT = .48;
+      sfx('hurt'); vibrate(45);
+      if (health <= 0) { health = 0; die(); }
+    }
+
+    function die() {
+      state = 'dying'; outroT = 2.3;
+      burstFire(P.x, P.y - .8, P.z - 4, 42, 16, 2.2, 1.0, 4);
+      burstSmoke(P.x, P.y - .8, P.z - 4, 24, 10, 3.0, 1.8);
+      sfx('boom');
+      toast(scenarioIdx === 0 ? '<b>Spitfire hit hard!</b> Trailing black smoke over London…' : '<b>Dauntless hit!</b> Spiraling toward the Pacific…', true);
+    }
+
+    function onHitEnemy(e, dmg) {
+      if (e.dead || e.dying) return;
+      e.hp -= dmg; e.flash = 1;
+      sfx('hit');
+      if (e.hp <= 0) killEnemy(e);
+    }
+
+    function killEnemy(e) {
+      e.dead = true;
+      kills++;
+      score += e.score || 200;
+      specMeter = Math.min(100, specMeter + (e.t === 'he111' ? 28 : 16));
+      burstFire(e.x, e.y, e.z, e.t === 'he111' || e.t === 'ace109' ? 65 : 28, 16, 2.2, .95, 5);
+      burstSmoke(e.x, e.y, e.z, 18, 9, 3.2, 2.0);
+      sfx('boom');
+      if (e.t === 'ace109') {
+        e.dead = false; e.dying = 2.4;
+        slowT = RM ? 0 : 1.0;
+        eShots.length = 0;
+        toast('<b>ACE DOWN!</b> Hauptmann Falke spirals into the Thames!', true);
+      }
+    }
+
+    function hitPacificShip(ship, x, z, optimal) {
+      if (!ship || ship.sinking > 0) return;
+      let mult = optimal ? 1.25 : .9;
+      let hitName = 'DECK HIT';
+      for (const zn of ship.cfg.zones) {
+        if (Math.hypot(x - ship.x, z - (ship.z + zn.z)) < zn.r) {
+          mult = Math.max(mult, zn.mult * (optimal ? 1.15 : 1));
+          hitName = 'CRITICAL · ' + zn.label;
+          break;
+        }
+      }
+      const dmg = Math.round(92 * mult);
+      ship.hp = Math.max(0, ship.hp - dmg);
+      ship.flash = 1;
+      ship.fires.push({ ox: clamp(x - ship.x, -ship.cfg.halfW * .7, ship.cfg.halfW * .7), oz: clamp(z - ship.z, -ship.cfg.halfL * .75, ship.cfg.halfL * .75), oy: ship.cfg.deckY });
+      score += Math.round(500 * mult);
+      specMeter = Math.min(100, specMeter + 35);
+      shake = Math.max(shake, .85);
+      burstFire(x, ship.cfg.deckY + 2, z, 95, 26, 3.8, 1.35, 12);
+      burstSmoke(x, ship.cfg.deckY + 4, z, 42, 16, 5.2, 3.2, [.12, .12, .13], -4, .85);
+      sfx('boom'); vibrate(70);
+
+      if (ship.hp <= 0) {
+        ship.sinking = 4.2;
+        kills++;
+        score += ship.cfg.score;
+        slowT = RM ? 0 : .85;
+        toast('<b>' + hitName + '!</b> ' + ship.cfg.name + ' magazine detonated — <b>SHE\'S GOING DOWN!</b>', true);
+      } else {
+        const pct = Math.round((ship.hp / ship.cfg.hp) * 100);
+        toast('<b>' + hitName + '!</b> ' + ship.cfg.name + ' ablaze (' + pct + '% hull left) — climb for another dive!', true);
+      }
+    }
+
+    // ---------- Input & iPhone Motion Accelerometers ----------
+    const keys = {};
+    let mouseAim = null, mouseFire = false, touchFire = false, keyFire = false, keyBoost = false, touchBoost = false, touchStrafe = false;
+    let isFiringNow = false, seenMove = false, seenFire = false;
+    const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const hasMotionEvt = typeof window.DeviceMotionEvent !== 'undefined';
+    const hasOrientEvt = typeof window.DeviceOrientationEvent !== 'undefined';
+    const hasAnyMotion = hasMotionEvt || hasOrientEvt;
+    const needsMotionPerm = (hasMotionEvt && typeof DeviceMotionEvent.requestPermission === 'function') ||
+                            (hasOrientEvt && typeof DeviceOrientationEvent.requestPermission === 'function');
+
+    let tiltPref = store.get('sortie.tilt', '1') !== '0';
+    let invertY = store.get('sortie.invert', '0') === '1';
+
+    const tilt = {
+      active: false,
+      source: '',      // 'accel' | 'orient'
+      listening: false,
+      denied: false,
+      gravSign: isIOS ? -1 : 1,
+      cal: null,
+      x: 0,
+      y: 0,
+      rollDeg: 0,
+      pitchDeg: 0,
+      flickCd: 0
+    };
+
+    function tiltSteeringOn() {
+      return tiltPref && tilt.active && stage.classList.contains('touch');
+    }
+
+    function screenAngle() {
+      const a = (screen.orientation && typeof screen.orientation.angle === 'number')
+        ? screen.orientation.angle
+        : (typeof window.orientation === 'number' ? window.orientation : 0);
+      return ((a % 360) + 360) % 360;
+    }
+    function wrapDeg(d) {
+      while (d > 180) d -= 360;
+      while (d < -180) d += 360;
+      return d;
+    }
+
+    function recenterTilt(announce) {
+      tilt.cal = null;
+      tilt.x = 0;
+      tilt.y = 0;
+      tilt.rollDeg = 0;
+      tilt.pitchDeg = 0;
+      if (announce && tiltSteeringOn()) toast('Accelerometer horizon <b>leveled</b> to your hand position.', true);
+    }
+
+    // Primary: iPhone hardware Accelerometer (DeviceMotionEvent.accelerationIncludingGravity + rotationRate)
+    function onDeviceMotion(e) {
+      const ag = e.accelerationIncludingGravity;
+      if (!ag || typeof ag.x !== 'number' || typeof ag.y !== 'number' || typeof ag.z !== 'number') return;
+      if (!isFinite(ag.x) || !isFinite(ag.y) || !isFinite(ag.z)) return;
+      const mag = Math.hypot(ag.x, ag.y, ag.z);
+      if (mag < 2.5) return; // ignore zero / freefall glitches
+
+      if (!tilt.active || tilt.source !== 'accel') {
+        tilt.active = true;
+        tilt.source = 'accel';
+        syncControlUi();
+      }
+      if (!tiltPref || !stage.classList.contains('touch')) {
+        tilt.x = tilt.y = 0;
+        return;
+      }
+
+      // Normalize world-up vector in device coordinates (auto-compensates iOS vs W3C sign)
+      let ux = (ag.x * tilt.gravSign) / mag;
+      let uy = (ag.y * tilt.gravSign) / mag;
+      let uz = (ag.z * tilt.gravSign) / mag;
+
+      // Project into current screen orientation (portrait, landscape-left, landscape-right, upside-down)
+      const ang = screenAngle();
+      let sx, sy, sz = uz;
+      if (ang === 90) { sx = -uy; sy = ux; }
+      else if (ang === 270) { sx = uy; sy = -ux; }
+      else if (ang === 180) { sx = -ux; sy = -uy; }
+      else { sx = ux; sy = uy; }
+
+      // On calibration, ensure screen faces user/upward rather than upside down (auto-fixes any browser sign quirk)
+      if (!tilt.cal) {
+        if (sy < -.35 && sz < -.35) {
+          tilt.gravSign = -tilt.gravSign;
+          sx = -sx; sy = -sy; sz = -sz;
+        }
+        const rollD = Math.asin(clamp(-sx, -1, 1)) * 180 / Math.PI;
+        const pitchD = Math.atan2(sz, sy) * 180 / Math.PI;
+        tilt.cal = { roll: rollD, pitch: pitchD };
+        tilt.x = tilt.y = 0;
+        return;
+      }
+
+      // Gimbal-lock-free bank & pitch relative to player's comfortable hand posture
+      const rollD = Math.asin(clamp(-sx, -1, 1)) * 180 / Math.PI;
+      const pitchD = Math.atan2(sz, sy) * 180 / Math.PI;
+      const dRoll = wrapDeg(rollD - tilt.cal.roll);
+      const dPitch = wrapDeg(pitchD - tilt.cal.pitch); // negative = tilted forward (dive), positive = pulled back (climb)
+
+      const dz = (v, dead, max) => Math.abs(v) <= dead ? 0 : clamp((v - Math.sign(v) * dead) / (max - dead), -1, 1);
+      const tx = dz(dRoll, 2.5, 24);
+      const ty = dz(dPitch, 2.5, 20);
+      tilt.x = lerp(tilt.x, tx, .34);
+      tilt.y = lerp(tilt.y, ty, .34);
+      tilt.rollDeg = lerp(tilt.rollDeg, clamp(dRoll, -45, 45), .35);
+      tilt.pitchDeg = lerp(tilt.pitchDeg, clamp(dPitch, -35, 35), .35);
+
+      // Snap-roll gesture from accelerometer / gyroscope rate (London dogfight barrel roll)
+      if (state === 'play' && scenarioIdx === 0 && tilt.flickCd <= 0 && rollCd <= 0) {
+        const rr = e.rotationRate;
+        const la = e.acceleration;
+        const rotSpike = rr && typeof rr.gamma === 'number' && Math.abs(rr.gamma) > 260;
+        const accSpike = la && typeof la.x === 'number' && Math.abs(la.x) > 13.5;
+        if (rotSpike || accSpike) {
+          const dir = rotSpike ? Math.sign(rr.gamma) : Math.sign(la.x);
+          doRollOrDive(dir || 1);
+          tilt.flickCd = 1.25;
+        }
+      }
+    }
+
+    // Fallback: DeviceOrientationEvent (for browsers emitting orientation without devicemotion)
+    function onDeviceOrientation(e) {
+      if (tilt.source === 'accel') return; // hardware accelerometer takes priority
+      if (typeof e.beta !== 'number' || typeof e.gamma !== 'number' || !isFinite(e.beta) || !isFinite(e.gamma)) return;
+      const a = screenAngle();
+      let lr, ud;
+      if (a === 90) { lr = e.beta; ud = -e.gamma; }
+      else if (a === 270) { lr = -e.beta; ud = e.gamma; }
+      else if (a === 180) { lr = -e.gamma; ud = -e.beta; }
+      else { lr = e.gamma; ud = e.beta; }
+
+      if (!tilt.active) {
+        tilt.active = true;
+        tilt.source = 'orient';
+        syncControlUi();
+      }
+      if (!tiltPref || !stage.classList.contains('touch')) { tilt.x = tilt.y = 0; return; }
+      if (!tilt.cal) { tilt.cal = { roll: lr, pitch: ud }; tilt.x = tilt.y = 0; return; }
+
+      const dRoll = wrapDeg(lr - tilt.cal.roll);
+      const dPitch = wrapDeg(ud - tilt.cal.pitch);
+      const dz = (v, dead, max) => Math.abs(v) <= dead ? 0 : clamp((v - Math.sign(v) * dead) / (max - dead), -1, 1);
+      tilt.x = lerp(tilt.x, dz(dRoll, 3, 24), .32);
+      tilt.y = lerp(tilt.y, dz(dPitch, 3, 20), .32);
+      tilt.rollDeg = lerp(tilt.rollDeg, clamp(dRoll, -45, 45), .32);
+      tilt.pitchDeg = lerp(tilt.pitchDeg, clamp(dPitch, -35, 35), .32);
+    }
+
+    function attachMotionListeners() {
+      if (tilt.listening) return;
+      tilt.listening = true;
+      if (hasMotionEvt) window.addEventListener('devicemotion', onDeviceMotion);
+      if (hasOrientEvt) window.addEventListener('deviceorientation', onDeviceOrientation);
+    }
+
+    function requestTiltIfWanted() {
+      if (!hasAnyMotion || !tiltPref) return;
+      if (needsMotionPerm) {
+        // Call iOS permission requests synchronously within the user tap gesture!
+        const reqs = [];
+        try {
+          if (hasMotionEvt && typeof DeviceMotionEvent.requestPermission === 'function') {
+            reqs.push(DeviceMotionEvent.requestPermission());
+          }
+          if (hasOrientEvt && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            reqs.push(DeviceOrientationEvent.requestPermission());
+          }
+        } catch (err) {
+          tilt.denied = true; tilt.active = false; syncControlUi(); return;
+        }
+        Promise.allSettled(reqs).then(results => {
+          const ok = results.some(r => r.status === 'fulfilled' && r.value === 'granted');
+          if (ok) {
+            tilt.denied = false;
+            attachMotionListeners();
+            recenterTilt(false);
+          } else {
+            tilt.denied = true;
+            tilt.active = false;
+          }
+          syncControlUi();
+        });
+      } else {
+        attachMotionListeners();
+      }
+    }
+    window.addEventListener('orientationchange', () => { recenterTilt(false); });
+    if (screen.orientation && screen.orientation.addEventListener) {
+      try { screen.orientation.addEventListener('change', () => { recenterTilt(false); }); } catch (e) { /* optional */ }
+    }
+
+    function inputVec() {
+      if (state === 'menu') {
+        const tx = Math.sin(T * .26) * 14, ty = (scenarioIdx === 0 ? 18 : 108) + Math.sin(T * .4) * 5;
+        return [clamp((tx - P.x) * .12, -1, 1), clamp((ty - P.y) * .14, -1, 1)];
+      }
+      if (state !== 'play') return [0, 0];
+      const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+      let ky = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
+      let ix = 0, iy = 0;
+      if (kx || ky) { ix = kx; iy = ky; }
+      else if (stick.id !== null) { ix = stick.x; iy = stick.y; }
+      else if (tiltSteeringOn()) { ix = tilt.x; iy = tilt.y; }
+      else if (mouseAim) { ix = mouseAim.x; iy = mouseAim.y; }
+      if (Math.abs(ix) > .14 || Math.abs(iy) > .14) seenMove = true;
+      if (invertY) iy = -iy;
+      return [ix, iy];
+    }
+
+    // ---------- Main Simulation Update ----------
+    function update(dt) {
+      T += dt;
+      propAngle += dt * (boosting ? 46 : 32);
+      if (tilt.flickCd > 0) tilt.flickCd -= dt;
+      if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt * 14);
+      if (aceT > 0) aceT -= dt;
+
+      if (scenarioIdx === 0) updateLondon(dt);
+      else updatePacific(dt);
+
+      // Recycle terrain/ocean chunks ahead of aircraft
+      let minZ = Infinity;
+      for (const ch of chunks) minZ = Math.min(minZ, ch.z0);
+      for (const ch of chunks) {
+        if (ch.z0 - CH_DEPTH > P.z + 90) {
+          ch.z0 = minZ - CH_DEPTH;
+          minZ = ch.z0;
+          genChunk(ch);
+        }
+      }
+
+      updateShots(dt);
+      updateEnemyShots(dt);
+      updateBombs(dt);
+      updatePool(pFire, dt);
+      updatePool(pSmoke, dt);
+
+      if (state === 'dying') { outroT -= dt; if (outroT <= 0) gameOver(); }
+    }
+
+    // ----- SCENARIO 1: LONDON DOGFIGHT (SPITFIRE vs Bf 109) -----
+    function updateLondon(dt) {
+      const S0 = SC(), playing = state === 'play';
+      const [ix, iy] = inputVec();
+
+      const wantBoost = playing && (keyBoost || touchBoost) && boostMeter > 4;
+      if (wantBoost) { boosting = true; boostMeter = Math.max(0, boostMeter - 36 * dt); }
+      else { boosting = false; boostMeter = Math.min(100, boostMeter + 18 * dt); }
+
+      const targetS = (state === 'menu' ? 28 : S0.speed) * (boosting ? 1.48 : 1) * (londonBoss && !londonBoss.dying ? .92 : 1);
+      S = lerp(S, targetS, 1 - Math.exp(-dt * 3));
+      const maxV = 20, resp = 1 - Math.exp(-dt * 5.8);
+      V.x += (ix * maxV - V.x) * resp;
+      V.y += (iy * maxV - V.y) * resp;
+      V.z = -S;
+      if (state === 'dying') V.y = lerp(V.y, -15, 1 - Math.exp(-dt * 2));
+      if (rollT > 0) { rollT -= dt; P.x += rollDir * 22 * dt; }
+      rollCd -= dt;
+
+      P.x += V.x * dt; P.y += V.y * dt; P.z += V.z * dt; dist += S * dt;
+      const rx = thamesX(P.z);
+      const minX = rx - S0.bound, maxX = rx + S0.bound;
+      if (P.x < minX) { P.x = minX; if (V.x < 0) V.x *= .3; }
+      if (P.x > maxX) { P.x = maxX; if (V.x > 0) V.x *= .3; }
+
+      const gMin = groundAt(P.x, P.z - 2) + 3.8;
+      if (P.y < gMin) {
+        P.y = gMin; if (V.y < 0) V.y = 0;
+        if (state === 'dying' && outroT > .2) { outroT = .2; burstFire(P.x, gMin, P.z - 3, 55, 18, 2.5, 1); }
+      }
+      if (P.y > S0.ceil) { P.y = S0.ceil; if (V.y > 0) V.y *= .3; }
+
+      const rollSpin = rollT > 0 ? -rollDir * TAU * (1 - rollT / .52) : 0;
+      yaw = lerp(yaw, -V.x / maxV * .3, 1 - Math.exp(-dt * 8));
+      pitch = lerp(pitch, V.y / maxV * .28 + (state === 'dying' ? -.48 : 0), 1 - Math.exp(-dt * 8));
+      roll = lerp(roll, -V.x / maxV * .68 + (state === 'dying' ? Math.sin(T * 3.5) * .9 : 0), 1 - Math.exp(-dt * 7));
+      const camK = RM ? .35 : .58;
+      camYaw = lerp(camYaw, yaw * .55, 1 - Math.exp(-dt * 3.8));
+      camPitch = lerp(camPitch, pitch * .55, 1 - Math.exp(-dt * 3.8));
+      camRoll = lerp(camRoll, roll * camK + (RM ? 0 : rollSpin * .8), 1 - Math.exp(-dt * (rollT > 0 ? 14 : 4.2)));
+      calcFwd();
+      trs(D, P.x, P.y, P.z, yaw, pitch, roll + rollSpin, 1);
+
+      // Timers, gun heat & firing
+      invuln -= dt; shake = Math.max(0, shake - dt * 1.6); vigT -= dt;
+      heat = Math.max(0, heat - (aceT > 0 ? 90 : 32) * dt);
+      if (overheated && heat < 32) overheated = false;
+      fireCd -= dt;
+      const firing = playing && (keyFire || mouseFire || touchFire);
+      isFiringNow = firing && !overheated;
+      if (firing) seenFire = true;
+      if (firing && !overheated && fireCd <= 0) {
+        fireMachineGuns();
+        fireCd = aceT > 0 ? .085 : .115;
+        if (aceT <= 0) {
+          heat += 6.2;
+          if (heat >= 100) { heat = 100; overheated = true; if (!once.heat) { once.heat = 1; toast('Guns overheated — ease off the trigger to <b>cool the .303s</b>!'); } }
+        }
+      }
+      if (playing && specMeter >= 100 && !once.aceReady) { once.aceReady = 1; toast('<b>ACE OVERDRIVE ready!</b> Press <b>F</b> or tap <b>ACE</b>!'); }
+
+      // Mission director & iconic London landmarks
+      if (playing) {
+        const prog = dist / LONDON_LEN;
+        if (londonLandmarkIdx === 0 && dist > 480) { londonLandmarkIdx = 1; spawnLondonLandmark('towerbridge', P.z - 280); }
+        else if (londonLandmarkIdx === 1 && dist > 1050) { londonLandmarkIdx = 2; spawnLondonLandmark('stpauls', P.z - 280); }
+        else if (londonLandmarkIdx === 2 && dist > 1650) { londonLandmarkIdx = 3; spawnLondonLandmark('towerbridge', P.z - 280); }
+
+        if (!londonBoss && !londonDone && dist < LONDON_LEN - 140 && dist >= nextEvent) {
+          const pool = prog < .22 ? ['bf_pair', 'bf_slash', 'balloons'] : ['bf_pair', 'bf_slash', 'bombers', 'balloons'];
+          let pick = pool[(Math.random() * pool.length) | 0];
+          if (pick === lastEvent) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+          lastEvent = pick;
+          spawnLondonEvent(pick, prog);
+          nextEvent = dist + lerp(98, 66, clamp(prog, 0, 1)) * rnd(.88, 1.15);
+        }
+        if (!londonBoss && !londonDone && dist >= LONDON_LEN) spawnLondonAce();
+
+        // Ambient London flak bursts in the dusk sky
+        nextFlak -= dt;
+        if (nextFlak <= 0) {
+          nextFlak = rnd(.65, 1.5);
+          flakBurst(P.x + rnd(-45, 45), rnd(12, 34), P.z - rnd(70, 180), false);
+        }
+      }
+      if (dist >= nextScenery) { spawnLondonScenery(P.z - 290); nextScenery = dist + 10; }
+      if (dist >= nextCloud) { spawnCloud(P.z - 310); nextCloud = dist + rnd(48, 85); }
+
+      // Update London entities
+      updateLondonEnts(dt);
+      if (londonDone && state === 'play') { outroT -= dt; if (outroT <= 0) win(); }
+    }
+
+    function updateLondonEnts(dt) {
+      const playing = state === 'play';
+      const rx = thamesX(P.z);
+      for (const e of ents) {
+        if (e.dead) continue;
+        e.age += dt;
+        if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 5);
+
+        switch (e.t) {
+          case 'cloud': e.x += dt * 1.4; break;
+          case 'searchlight': e.rz = Math.sin(e.age * .65 + e.ph) * .42; e.rx = Math.cos(e.age * .48 + e.ph) * .28; break;
+          case 'bf109': {
+            e.life -= dt;
+            const hold = e.life > 0 ? e.hold : -420;
+            e.rel = lerp(e.rel, hold, 1 - Math.exp(-dt * (e.life > 0 ? 1.25 : .55)));
+            e.z = P.z + e.rel;
+            const tx = rx + Math.sin(e.age * .95 + e.ph) * e.amp;
+            const ty = 17 + Math.sin(e.age * 1.35 + e.ph) * 7.5;
+            const vx = (tx - e.x) * 1.5;
+            e.x += vx * dt; e.y += (ty - e.y) * 1.4 * dt;
+            e.rz = clamp(-vx * .055, -.85, .85);
+            e.ry = clamp(vx * .018, -.35, .35);
+            if (e.rel < -390) e.dead = true;
+            if (playing && e.life > 0 && e.rel > -120) {
+              e.cd -= dt;
+              if (e.cd <= 0) { e.cd = rnd(1.4, 2.2); fireEnemyTracer(e.x, e.y, e.z + 3, rnd(-1.6, 1.6), rnd(-1, 1), 54); }
+            }
+            break;
+          }
+          case 'bf_slash': {
+            e.z += S * .22 * dt; // fast head-on pass!
+            e.x = e.bx + Math.sin(e.age * 2.2 + e.ph) * 5;
+            e.y = e.by + Math.cos(e.age * 2.0 + e.ph) * 2.5;
+            e.rz = -Math.cos(e.age * 2.2 + e.ph) * .55;
+            if (playing && e.z < P.z - 28 && e.z > P.z - 160) {
+              e.cd -= dt;
+              if (e.cd <= 0) { e.cd = 1.6; fireEnemyTracer(e.x, e.y, e.z + 3, 0, 0, 58); }
+            }
+            break;
+          }
+          case 'he111': {
+            e.life -= dt;
+            const hold = e.life > 0 ? e.hold : -430;
+            e.rel = lerp(e.rel, hold, 1 - Math.exp(-dt * .95));
+            e.z = P.z + e.rel;
+            e.x = lerp(e.x, rx + Math.sin(e.age * .35 + e.ph) * 12, dt * .8);
+            e.rz = Math.sin(e.age * .5 + e.ph) * .12;
+            if (e.hp < 5 && Math.random() < .4) emitP(pSmoke, e.x + 3, e.y, e.z - 2, rnd(-1, 1), rnd(.5, 2), S * .3, .9, 1.4, 3.2, [.18, .18, .2], -.5, .65);
+            if (e.rel < -400) e.dead = true;
+            if (playing && e.life > 0 && e.rel > -140) {
+              e.cd -= dt;
+              if (e.cd <= 0) { e.cd = 1.85; fireEnemyTracer(e.x, e.y + .8, e.z + 2, rnd(-2.5, 2.5), rnd(-1.5, 1.5), 48); }
+            }
+            break;
+          }
+          case 'ace109': {
+            if (e.dying) {
+              e.dying -= dt; e.rel = lerp(e.rel, -72, dt); e.z = P.z + e.rel; e.y -= dt * 7; e.rz += dt * 2.8;
+              if (Math.random() < .6) burstFire(e.x + rnd(-2, 2), e.y, e.z, 8, 10, 2.0, .6, 2);
+              emitP(pSmoke, e.x, e.y, e.z, 0, 2, S * .2, 1.4, 2.0, 4.5, [.12, .12, .13], -1, .8);
+              if (e.dying <= 0) {
+                e.dead = true; londonBoss = null; londonDone = true; outroT = 2.5;
+                hud.bossBar.hidden = true;
+                burstFire(e.x, e.y, e.z, 110, 24, 3.4, 1.3, 6);
+                sfx('win');
+                toast('<b>VICTORY OVER LONDON!</b> The Luftwaffe raid breaks off and turns for the Channel!', true);
+              }
+              break;
+            }
+            e.rel = lerp(e.rel, e.hold + e.dive, 1 - Math.exp(-dt * 1.6));
+            e.z = P.z + e.rel;
+            const tx = rx + Math.sin(e.age * .92) * 19;
+            const ty = 18 + Math.sin(e.age * 1.45) * 8;
+            const vx = (tx - e.x) * 2.1;
+            e.x += vx * dt; e.y += (ty - e.y) * 1.9 * dt;
+            e.rz = clamp(-vx * .06, -1.05, 1.05);
+            if (e.hp < e.maxHp * .5 && Math.random() < .35) emitP(pSmoke, e.x, e.y, e.z - 2, 0, 1, S * .3, .9, 1.2, 2.6, [.2, .2, .22], -.5, .6);
+            if (playing && e.rel > -130) {
+              e.cd -= dt;
+              if (e.cd <= 0) {
+                e.cd = e.hp < e.maxHp * .5 ? 1.1 : 1.55;
+                for (let k = -1; k <= 1; k++) fireEnemyTracer(e.x, e.y, e.z + 3, k * 3.8, 0, 58);
+              }
+              e.diveCd -= dt;
+              if (e.diveCd <= 0) { e.diveCd = 7.2; e.diving = 2.0; toast('<b>Falke swoops across!</b> Roll or dodge!', true); }
+              if (e.diving > 0) { e.diving -= dt; e.dive = 34 * Math.sin((1 - e.diving / 2.0) * Math.PI); } else e.dive = 0;
+              if (e.hp < e.maxHp * .6 && e.wingmenSpawned < 1) { e.wingmenSpawned = 1; spawnLondonEvent('bf_pair', .8); }
+            }
+            break;
+          }
+        }
+        if (e.dead) continue;
+        if (!e.keep && e.z > P.z + 38) { e.dead = true; continue; }
+
+        // Collisions with Spitfire
+        if (!playing || invuln > 0) continue;
+        const dz = e.z - (P.z - 1.5);
+        if (dz > 14 || dz < -14) continue;
+        if (e.shapes) {
+          for (const s of e.shapes) {
+            const dx = P.x - s.x, dz2 = (P.z - 1.5) - s.z;
+            if (P.y > s.y0 - 1.2 && P.y < s.y1 + 1.2 && dx * dx + dz2 * dz2 < (s.r + 1.3) * (s.r + 1.3)) {
+              hurt(18);
+              const push = Math.sign(dx || 1);
+              V.x = push * 16; P.x += push * 2.2;
+              break;
+            }
+          }
+        } else if (e.r && e.target && !e.dying) {
+          const dx = e.x - P.x, dy = e.y - P.y, rr = e.r + 1.4;
+          if (dx * dx + dy * dy + dz * dz < rr * rr) {
+            hurt(16);
+            if (e.t === 'bf_slash') killEnemy(e);
+          }
+        }
+      }
+      compactEnts();
+    }
+
+    // ----- SCENARIO 2: PACIFIC NOSE-DIVE (US DAUNTLESS vs JAPANESE BATTLESHIPS) -----
+    function updatePacific(dt) {
+      const playing = state === 'play';
+      const [ix, iy] = inputVec();
+
+      invuln -= dt; shake = Math.max(0, shake - dt * 1.6); vigT -= dt;
+      heat = Math.max(0, heat - (aceT > 0 ? 90 : 34) * dt);
+      if (overheated && heat < 32) overheated = false;
+      fireCd -= dt; rollCd -= dt; pacAlarmCd -= dt;
+      if (rollT > 0) rollT -= dt;
+
+      if (state === 'menu') {
+        S = 34; V.x = ix * 12; V.y = iy * 8; V.z = -S;
+        P.x += V.x * dt; P.y = clamp(P.y + V.y * dt, 92, 125); P.z += V.z * dt; dist += S * dt;
+        yaw = lerp(yaw, -V.x * .014, dt * 4);
+        pitch = lerp(pitch, -.26 + V.y * .012, dt * 4);
+        roll = lerp(roll, -V.x * .035, dt * 4);
+        camYaw = yaw * .5; camPitch = pitch * .75; camRoll = roll * .5;
+        calcFwd(); trs(D, P.x, P.y, P.z, yaw, pitch, roll, 1);
+        for (const e of ents) {
+          if (e.t === 'ship' || e.t === 'escortShip') {
+            e.z += (e.vz || -2) * dt;
+            if (e.z > P.z + 40) e.z = P.z - 340;
+          }
+        }
+        if (dist >= nextCloud) { spawnCloud(P.z - 360); nextCloud = dist + rnd(55, 95); }
+        updatePacificWorld(dt);
+        return;
+      }
+
+      if (state === 'dying') {
+        V.y = lerp(V.y, -26, dt * 1.8);
+        P.x += V.x * dt; P.y += V.y * dt; P.z += V.z * dt;
+        if (P.y < 2) { P.y = 2; if (outroT > .25) { outroT = .25; waterPlume(P.x, P.z - 2); sfx('splash'); } }
+        pitch = lerp(pitch, -.7, dt * 3); roll += dt * 1.8;
+        camPitch = pitch * .8; camRoll = RM ? 0 : roll * .4;
+        calcFwd(); trs(D, P.x, P.y, P.z, yaw, pitch, roll, 1);
+        updatePacificWorld(dt);
+        return;
+      }
+
+      // Advance warships smoothly along -Z
+      for (const e of ents) {
+        if (e.dead) continue;
+        if (e.t === 'ship' || e.t === 'escortShip') {
+          e.z += (e.vz || -1.8) * dt;
+        }
+      }
+
+      if (pacPhase === 'approach') {
+        // High-altitude approach above the Pacific fleet
+        const wantBoost = (keyBoost || touchBoost) && boostMeter > 4;
+        if (wantBoost) { boosting = true; boostMeter = Math.max(0, boostMeter - 35 * dt); }
+        else { boosting = false; boostMeter = Math.min(100, boostMeter + 20 * dt); }
+        pacBrakes = false;
+        S = lerp(S, SC().speed * (boosting ? 1.42 : 1), 1 - Math.exp(-dt * 3));
+
+        const maxV = 22, resp = 1 - Math.exp(-dt * 5.5);
+        V.x += (ix * maxV - V.x) * resp;
+        V.y += (iy * 16 - V.y) * resp;
+        V.z = -S;
+        if (rollT > 0) P.x += rollDir * 22 * dt;
+
+        P.x = clamp(P.x + V.x * dt, (pacShip ? pacShip.x : 0) - 42, (pacShip ? pacShip.x : 0) + 42);
+        P.y = clamp(P.y + V.y * dt, 92, 148);
+        P.z += V.z * dt; dist += S * dt;
+
+        const rollSpin = rollT > 0 ? -rollDir * TAU * (1 - rollT / .52) : 0;
+        yaw = lerp(yaw, -V.x / maxV * .28, 1 - Math.exp(-dt * 7));
+        // Slight nose-down tilt when looking over the fleet so you spot the warship below!
+        const glanceDown = (pacShip && P.z - pacShip.z < 240) ? -.18 : -.06;
+        pitch = lerp(pitch, glanceDown + V.y / 16 * .25, 1 - Math.exp(-dt * 7));
+        roll = lerp(roll, -V.x / maxV * .62, 1 - Math.exp(-dt * 7));
+        camYaw = lerp(camYaw, yaw * .55, 1 - Math.exp(-dt * 4));
+        camPitch = lerp(camPitch, pitch * .75, 1 - Math.exp(-dt * 4));
+        camRoll = lerp(camRoll, roll * (RM ? .3 : .55) + (RM ? 0 : rollSpin * .8), 1 - Math.exp(-dt * 5));
+
+        // Fire nose .50-cal MGs at A6M Zeros
+        const firing = keyFire || mouseFire || touchFire;
+        isFiringNow = firing && !overheated;
+        if (firing) seenFire = true;
+        if (firing && !overheated && fireCd <= 0) {
+          fireMachineGuns(); fireCd = .12;
+          if (aceT <= 0) { heat += 6.5; if (heat >= 100) { heat = 100; overheated = true; } }
+        }
+
+        // Check Dive Entry window above the target Japanese warship!
+        if (pacShip && pacShip.sinking <= 0) {
+          const distToShip = P.z - pacShip.z;
+          if (distToShip < 155 && !once['diveHint' + pacShipIdx]) {
+            once['diveHint' + pacShipIdx] = 1;
+            toast('<b>DIVE WINDOW!</b> Tilt nose down (or press <b>DIVE</b> / <b>Q</b>) to plunge onto ' + pacShip.cfg.name + '!', true);
+          }
+          // Player tilts nose down intentionally inside window, OR reaches optimal dive apex above ship
+          if ((distToShip < 112 && iy < -.48) || distToShip <= 64) {
+            enterPacificDive();
+          }
+        }
+        // Spawn Zero interceptors during approach
+        pacZeroCd -= dt;
+        if (pacZeroCd <= 0 && pacShip && (P.z - pacShip.z) > 130) {
+          spawnZeroWave();
+          pacZeroCd = rnd(4.5, 6.5);
+        }
+      } else if (pacPhase === 'dive') {
+        // ===== STEEP 56°–72° NOSE DIVE STRAIGHT AT THE JAPANESE BATTLESHIP! =====
+        if (pacDiveGrace > 0) pacDiveGrace -= dt;
+        const prevBrakes = pacBrakes;
+        pacBrakes = keyBoost || touchBoost;
+        if (pacBrakes && !prevBrakes) sfx('brake');
+        boosting = !pacBrakes;
+
+        // Player pitch input sweeps dive angle cleanly across the ship's bow-to-stern length
+        const targetDivePitch = clamp(pacBaseDivePitch + iy * .28, -1.32, -.76);
+        pacDivePitch = lerp(pacDivePitch, targetDivePitch, 1 - Math.exp(-dt * 5.2));
+        pitch = lerp(pitch, pacDivePitch, 1 - Math.exp(-dt * 7));
+
+        const plungeSpeed = pacBrakes ? 20 : 28.5;
+        S = lerp(S, plungeSpeed, 1 - Math.exp(-dt * 4));
+
+        // Forward plunge vector along steep nose-down pitch + lateral bank steering across ship's beam!
+        const latMax = 21;
+        V.x = lerp(V.x, ix * latMax, 1 - Math.exp(-dt * 6));
+        V.y = Math.sin(pitch) * S;           // steeply negative (-18..-30 units/s)
+        V.z = -Math.cos(pitch) * S;          // forward toward the ship!
+
+        P.x += V.x * dt; P.y += V.y * dt; P.z += V.z * dt;
+        if (pacShip) P.x = clamp(P.x, pacShip.x - 42, pacShip.x + 42);
+
+        yaw = lerp(yaw, -V.x / latMax * .22, 1 - Math.exp(-dt * 7));
+        roll = lerp(roll, -V.x / latMax * .64, 1 - Math.exp(-dt * 6.5));
+        camYaw = lerp(camYaw, yaw * .5, 1 - Math.exp(-dt * 5));
+        camPitch = lerp(camPitch, pitch * .94, 1 - Math.exp(-dt * 6));
+        camRoll = lerp(camRoll, roll * (RM ? .28 : .52), 1 - Math.exp(-dt * 5));
+
+        // Compute EXACT live bomb impact prediction on the battleship's deck plane!
+        computeBombImpact();
+
+        // Dive firing: Space / Click / FIRE drops the 1,000 lb bomb!
+        const dropPressed = keyFire || mouseFire || touchFire;
+        if (dropPressed) { seenFire = true; dropDiveBomb(); }
+        if (touchStrafe && !overheated && fireCd <= 0) {
+          fireMachineGuns(); fireCd = .12; heat = Math.min(100, heat + 6.5);
+        }
+
+        // Intense rising AA Flak & Red Tracers from the Japanese warship!
+        if (pacShip && pacShip.sinking <= 0) {
+          pacFlakCd -= dt;
+          if (pacFlakCd <= 0) {
+            pacFlakCd = pacShip.cfg.aaRate * rnd(.65, 1.15);
+            // Burst flak directly ahead in the dive corridor (dodgable!)
+            const aheadT = rnd(.75, 1.5);
+            const fx = P.x + V.x * aheadT + rnd(-11, 11);
+            const fy = clamp(P.y + V.y * aheadT + rnd(-4, 4), 10, P.y - 6);
+            const fz = P.z + V.z * aheadT + rnd(-8, 8);
+            flakBurst(fx, fy, fz, true);
+            sfx('flak');
+            // Check flak proximity damage when passing through a burst
+            addEnt({ t: 'flakCloud', x: fx, y: fy, z: fz, r: 4.2, life: 1.5 });
+            // Rising AA tracer bursts from warship deck
+            const ox = rnd(-pacShip.cfg.halfW, pacShip.cfg.halfW), oz = rnd(-pacShip.cfg.halfL * .7, pacShip.cfg.halfL * .7);
+            fireEnemyTracer(pacShip.x + ox, pacShip.cfg.deckY + 3, pacShip.z + oz, rnd(-4.5, 4.5), rnd(-3, 3), 66);
+          }
+        }
+
+        // Pull-Up warning & safe pull-out / ocean scrape check!
+        if (P.y < 36) {
+          if (pacAlarmCd <= 0) { sfx('alarm'); pacAlarmCd = .55; }
+          // Pulling back strongly pulls out cleanly early
+          if (P.y < 28 && iy > .52) {
+            toast('<b>Pulling out early!</b> Climbing back for another dive run.', true);
+            startPacificPullout();
+          }
+        }
+        if (P.y < 14) {
+          // Emergency pull-out floor — if player dove straight into deck/waves!
+          const hitDeck = pacShip && Math.abs(P.x - pacShip.x) < pacShip.cfg.halfW + 3 && Math.abs(P.z - pacShip.z) < pacShip.cfg.halfL + 4;
+          hurt(hitDeck ? 26 : 18);
+          waterPlume(P.x, P.z - 6);
+          sfx('splash');
+          toast('<b>Too low!</b> Skimmed the waves — hauling up hard!', true);
+          startPacificPullout();
+        }
+        // Overshot past the warship without dropping
+        if (pacShip && P.z < pacShip.z - pacShip.cfg.halfL - 36) {
+          toast('Overshot target — pulling up to circle for another dive!', true);
+          startPacificPullout();
+        }
+      } else if (pacPhase === 'pullout') {
+        // Dramatic low-altitude pull-out right over the exploding battleship & steep climb back to altitude!
+        pacPullTimer += dt;
+        pacBrakes = false;
+        const targetPitch = pacPullTimer < 1.1 ? lerp(pitch, .36, dt * 4.5) : .42;
+        pitch = lerp(pitch, targetPitch, 1 - Math.exp(-dt * 4.5));
+        S = lerp(S, 42, 1 - Math.exp(-dt * 3));
+        V.x = lerp(V.x, ix * 18, 1 - Math.exp(-dt * 5));
+        V.y = Math.sin(Math.max(.12, pitch)) * S;
+        V.z = -Math.cos(pitch) * S;
+
+        P.x += V.x * dt;
+        P.y = clamp(P.y + V.y * dt, 12, 134);
+        P.z += V.z * dt;
+
+        yaw = lerp(yaw, -V.x / 18 * .25, 1 - Math.exp(-dt * 6));
+        roll = lerp(roll, -V.x / 18 * .55, 1 - Math.exp(-dt * 6));
+        camYaw = lerp(camYaw, yaw * .5, 1 - Math.exp(-dt * 4));
+        camPitch = lerp(camPitch, pitch * .72, 1 - Math.exp(-dt * 4));
+        camRoll = lerp(camRoll, roll * (RM ? .28 : .5), 1 - Math.exp(-dt * 4));
+
+        // Can still shoot Zeros on climb-out!
+        const firing = keyFire || mouseFire || touchFire;
+        isFiringNow = firing && !overheated;
+        if (firing && !overheated && fireCd <= 0) {
+          fireMachineGuns(); fireCd = .12;
+          if (aceT <= 0) { heat += 6.5; if (heat >= 100) { heat = 100; overheated = true; } }
+        }
+
+        // Once climbed back above clouds (or 3.8s elapsed) and bombs resolved, reposition for next run or next ship!
+        if (P.y >= 108 || pacPullTimer > 4.4) {
+          if (pacShip && pacShip.sinking <= 0 && pacShip.hp > 0) {
+            // Bank cleanly around onto a fresh dive approach on the burning warship!
+            P.y = 114;
+            P.z = pacShip.z + 310;
+            P.x = pacShip.x + rnd(-10, 10);
+            resetChunks();
+            pacPhase = 'approach';
+            pacBombReady = true;
+            addEnt({ t: 'diveRing', mesh: MS.diveRing, x: pacShip.x, y: 112, z: pacShip.z + 64, keep: true });
+            toast('Re-arming bomb rack — <b>lining up next dive run</b> on ' + pacShip.cfg.name + '!', true);
+            spawnZeroWave();
+          } else if (!pacShip || pacShip.dead) {
+            if (pacShipIdx >= PACIFIC_SHIPS.length - 1) {
+              pacPhase = 'winwait'; outroT = 1.6;
+              sfx('win');
+              toast('<b>IMPERIAL FLEET SHATTERED!</b> Return to carrier, pilot!', true);
+            } else {
+              pacShipIdx++;
+              P.y = 116; P.x = 0;
+              resetChunks();
+              spawnPacificShip(pacShipIdx);
+            }
+          }
+        }
+      } else if (pacPhase === 'winwait') {
+        P.z -= 34 * dt;
+        pitch = lerp(pitch, .05, dt * 3); roll = lerp(roll, 0, dt * 3);
+        camPitch = pitch; camRoll = 0;
+        outroT -= dt; if (outroT <= 0) win();
+      }
+
+      pacBrakeAnim = lerp(pacBrakeAnim, pacBrakes ? 1 : 0, 1 - Math.exp(-dt * 11));
+      calcFwd();
+      trs(D, P.x, P.y, P.z, yaw, pitch, roll + (rollT > 0 ? -rollDir * TAU * (1 - rollT / .52) : 0), 1);
+
+      // Ambient clouds & distant volcanic Pacific islands
+      if (dist >= nextCloud) { spawnCloud(P.z - 360); nextCloud = dist + rnd(55, 95); }
+      if (dist >= nextScenery) { spawnPacificIsland(P.z - 420); nextScenery = dist + 240; }
+
+      updatePacificWorld(dt);
+    }
+
+    function computeBombImpact() {
+      pacImpact.valid = false; pacImpact.onShip = false; pacImpact.crit = null;
+      if (!pacShip || pacPhase !== 'dive' || !pacBombReady) return;
+      const targetY = pacShip.cfg.deckY;
+      const h = P.y - 1.5 - targetY;
+      if (h <= 1) return;
+      const discr = V.y * V.y + 2 * BOMB_G * h;
+      if (discr < 0) return;
+      const t = (V.y + Math.sqrt(discr)) / BOMB_G;
+      if (t <= 0) return;
+      const ix = P.x + V.x * t;
+      const iz = P.z - 1.5 + V.z * t;
+      const shipFutureZ = pacShip.z + pacShip.vz * t;
+      pacImpact.valid = true;
+      pacImpact.x = ix; pacImpact.y = targetY + .4; pacImpact.z = iz;
+      if (Math.abs(ix - pacShip.x) <= pacShip.cfg.halfW + 3.2 && Math.abs(iz - shipFutureZ) <= pacShip.cfg.halfL + 4.5) {
+        pacImpact.onShip = true;
+        for (const zn of pacShip.cfg.zones) {
+          if (Math.hypot(ix - pacShip.x, iz - (shipFutureZ + zn.z)) < zn.r) {
+            pacImpact.crit = zn; break;
+          }
+        }
+      }
+    }
+
+    function updatePacificWorld(dt) {
+      const playing = state === 'play';
+      for (const e of ents) {
+        if (e.dead) continue;
+        e.age += dt;
+        if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 5);
+
+        switch (e.t) {
+          case 'cloud': e.x += dt * 1.2; break;
+          case 'diveRing': e.rz += dt * .8; if (pacShip) e.z = pacShip.z + 64; break;
+          case 'ship': {
+            // Persistent fires burning on damaged deck!
+            for (const f of e.fires) {
+              if (Math.random() < .45) {
+                emitP(pFire, e.x + f.ox + rnd(-1.5, 1.5), e.y + f.oy + 1, e.z + f.oz + rnd(-1.5, 1.5), rnd(-1, 1), rnd(4, 11), rnd(-1, 1), .65, 2.2, .4, fireCol(), -2, 1);
+                emitP(pSmoke, e.x + f.ox + rnd(-2, 2), e.y + f.oy + 3, e.z + f.oz + rnd(-2, 2), rnd(-1.5, 1.5), rnd(5, 11), rnd(-1, 1), 2.4, 3.2, 7.5, [.14, .14, .15], -1, .72);
+              }
+            }
+            if (e.sinking > 0) {
+              e.sinking -= dt;
+              e.y -= dt * 2.6;
+              e.rz = lerp(e.rz, .42, dt * .8);
+              if (Math.random() < .32) {
+                burstFire(e.x + rnd(-e.cfg.halfW, e.cfg.halfW), Math.max(1, e.y + e.cfg.deckY), e.z + rnd(-e.cfg.halfL * .7, e.cfg.halfL * .7), 16, 15, 2.8, .9, 7);
+              }
+              if (e.sinking <= 0) {
+                e.dead = true;
+                if (pacShip === e) pacShip = null;
+                hud.bossBar.hidden = true;
+              }
+            }
+            break;
+          }
+          case 'zero': {
+            e.life -= dt;
+            const hold = e.life > 0 && pacPhase !== 'dive' ? e.hold : -460;
+            e.rel = lerp(e.rel, hold, 1 - Math.exp(-dt * 1.2));
+            e.z = P.z + e.rel;
+            const tx = P.x + Math.sin(e.age * 1.25 + e.ph) * 20;
+            const ty = P.y + Math.cos(e.age * 1.5 + e.ph) * 8;
+            const vx = (tx - e.x) * 1.5;
+            e.x += vx * dt; e.y += (ty - e.y) * 1.4 * dt;
+            e.rz = clamp(-vx * .05, -.85, .85);
+            if (e.rel < -400) e.dead = true;
+            if (playing && e.life > 0 && pacPhase !== 'dive' && e.rel > -115) {
+              e.cd -= dt;
+              if (e.cd <= 0) { e.cd = rnd(1.3, 2.1); fireEnemyTracer(e.x, e.y, e.z + 3, rnd(-1.5, 1.5), rnd(-1, 1), 56); }
+            }
+            break;
+          }
+          case 'flakCloud': {
+            e.life -= dt;
+            if (e.life <= 0) { e.dead = true; break; }
+            if (playing && invuln <= 0 && e.age > .15 && e.age < .9) {
+              const dx = e.x - P.x, dy = e.y - P.y, dz = e.z - P.z;
+              if (dx * dx + dy * dy + dz * dz < e.r * e.r) {
+                hurt(11); e.dead = true;
+              }
+            }
+            break;
+          }
+        }
+        if (e.dead) continue;
+        if (!e.keep && e.z > P.z + 120) e.dead = true;
+      }
+      compactEnts();
+    }
+
+    function compactEnts() {
+      let w = 0;
+      for (let i = 0; i < ents.length; i++) if (!ents[i].dead) ents[w++] = ents[i];
+      ents.length = w;
+    }
+
+    // ---------- Projectiles & Bombs ----------
+    function targetsNear(x, y, z, vx, vy, vz) {
+      let best = null, bestD = .975;
+      const vl = Math.hypot(vx, vy, vz) || 1;
+      for (const e of ents) {
+        if (e.dead || !e.target || e.dying) continue;
+        const dx = e.x - x, dy = e.y - y, dz = e.z - z, l = Math.hypot(dx, dy, dz);
+        if (l > 165 || l < 2) continue;
+        const c = (dx * vx + dy * vy + dz * vz) / (l * vl);
+        if (c > bestD) { bestD = c; best = e; }
+      }
+      return best;
+    }
+
+    function updateShots(dt) {
+      const steps = Math.max(1, Math.ceil(dt * 180 / 3));
+      const hdt = dt / steps;
+      for (let k = 0; k < steps; k++) {
+        for (const s of shots) {
+          if (s.life <= 0) continue;
+          s.life -= hdt; if (s.life <= 0) continue;
+          // Subtle target convergence assist when aiming right on an enemy fighter
+          if (k === 0) {
+            const tgt = targetsNear(s.x, s.y, s.z, s.vx, s.vy, s.vz);
+            if (tgt) {
+              const dx = tgt.x - s.x, dy = tgt.y - s.y, dz = tgt.z - s.z, l = Math.hypot(dx, dy, dz) || 1;
+              const sp = Math.hypot(s.vx, s.vy, s.vz) || s.sp;
+              s.vx = lerp(s.vx, dx / l * sp, hdt * 3.8);
+              s.vy = lerp(s.vy, dy / l * sp, hdt * 3.8);
+              s.vz = lerp(s.vz, dz / l * sp, hdt * 3.8);
+            }
+          }
+          s.x += s.vx * hdt; s.y += s.vy * hdt; s.z += s.vz * hdt;
+          for (const e of ents) {
+            if (e.dead || !e.target || e.dying || !e.r) continue;
+            const dx = e.x - s.x, dy = e.y - s.y, dz = e.z - s.z, rr = e.r + 1.1;
+            if (dx * dx + dy * dy + dz * dz < rr * rr) {
+              s.life = 0; onHitEnemy(e, s.dmg || 1);
+              burstFire(s.x, s.y, s.z, 7, 8, 1.0, .28, 1);
+              break;
+            }
+          }
+          // Strafing Japanese warship deck during dive!
+          if (s.life > 0 && scenarioIdx === 1 && pacShip && pacShip.sinking <= 0) {
+            if (s.y <= pacShip.cfg.deckY + 3 && Math.abs(s.x - pacShip.x) < pacShip.cfg.halfW + 1 && Math.abs(s.z - pacShip.z) < pacShip.cfg.halfL) {
+              s.life = 0;
+              pacShip.hp = Math.max(1, pacShip.hp - 1.4);
+              pacShip.flash = .45;
+              burstFire(s.x, s.y + .4, s.z, 5, 7, 1.1, .28, 4);
+              sfx('hit');
+            }
+          }
+          if (s.life > 0 && s.y < groundAt(s.x, s.z)) {
+            s.life = 0;
+            if (scenarioIdx === 1) emitP(pSmoke, s.x, .6, s.z, 0, 5, 0, .5, 1.2, 2.5, [.9, .96, 1], 14, .65);
+          }
+        }
+      }
+      let w = 0;
+      for (let i = 0; i < shots.length; i++) if (shots[i].life > 0) shots[w++] = shots[i];
+      shots.length = w;
+    }
+
+    function updateEnemyShots(dt) {
+      for (const b of eShots) {
+        b.life -= dt; if (b.life <= 0) continue;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+        if (Math.random() < .35) emitP(pFire, b.x, b.y, b.z, 0, 0, 0, .14, .55, .1, [1, .4, .2], 0, .8);
+        if (state !== 'play') continue;
+        const dx = b.x - P.x, dy = b.y - (P.y - .4), dz = b.z - (P.z - 1.2);
+        if (dx * dx + dy * dy + dz * dz < 2.25 * 2.25) {
+          b.life = 0;
+          if (rollT > 0) {
+            score += 40;
+            if (!once.rollEvade) { once.rollEvade = 1; toast('<b>Barrel roll!</b> Enemy tracers whipped right past your wing!'); }
+          } else {
+            hurt(9);
+          }
+        }
+      }
+      let w = 0;
+      for (let i = 0; i < eShots.length; i++) if (eShots[i].life > 0) eShots[w++] = eShots[i];
+      eShots.length = w;
+    }
+
+    function updateBombs(dt) {
+      for (const b of bombs) {
+        b.life -= dt; if (b.life <= 0) continue;
+        b.vy -= BOMB_G * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+        emitP(pSmoke, b.x, b.y, b.z, 0, .5, 0, .35, .6, 1.4, [.75, .78, .8], 0, .35);
+        // Check warship deck impact
+        if (pacShip && pacShip.sinking <= 0) {
+          if (b.y <= pacShip.cfg.deckY + 1.5 && Math.abs(b.x - pacShip.x) <= pacShip.cfg.halfW + 3.5 && Math.abs(b.z - pacShip.z) <= pacShip.cfg.halfL + 4.5) {
+            b.life = 0;
+            hitPacificShip(pacShip, b.x, b.z, b.optimal);
+            continue;
+          }
+        }
+        // Check ocean splash
+        if (b.y <= .3) {
+          b.life = 0;
+          waterPlume(b.x, b.z);
+          sfx('splash');
+          // Near-miss hydro-shock damage if very close to hull!
+          if (pacShip && pacShip.sinking <= 0 && Math.abs(b.x - pacShip.x) < pacShip.cfg.halfW + 10 && Math.abs(b.z - pacShip.z) < pacShip.cfg.halfL + 11) {
+            const nearDmg = 34;
+            pacShip.hp = Math.max(0, pacShip.hp - nearDmg);
+            pacShip.flash = .7;
+            score += 220;
+            if (pacShip.hp <= 0) hitPacificShip(pacShip, pacShip.x, pacShip.z, false);
+            else toast('<b>NEAR MISS!</b> Shockwave rattled ' + pacShip.cfg.name + '\'s hull — tighten aim on next run!', true);
+          } else {
+            toast('<b>SPLASH!</b> Missed wide — align the golden crosshair on deck next dive!', true);
+          }
+        }
+      }
+      let w = 0;
+      for (let i = 0; i < bombs.length; i++) if (bombs[i].life > 0) bombs[w++] = bombs[i];
+      bombs.length = w;
+    }
+
+    // ---------- Rendering ----------
+    const VP = M4(), proj = M4(), view = M4(), camM = M4(), mm = M4(), mm2 = M4(), ID = trs(M4(), 0, 0, 0, 0, 0, 0, 1);
+    let W = 1, H = 1, aspect = 1, quality = 1, fovY = 1.1;
+    const dprCap = Math.min(window.devicePixelRatio || 1, 2);
+    let curEmit = -1, curFlash = -1, curAlpha = -1;
+
+    function resize() {
+      W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight);
+      const pr = Math.max(.5, dprCap * quality);
+      canvas.width = Math.round(W * pr); canvas.height = Math.round(H * pr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      aspect = W / H;
+    }
+
+    function drawMesh(msh, m, emitV = 0, flash = 0, alpha = 1) {
+      if (emitV !== curEmit) { curEmit = emitV; gl.uniform1f(PM.u.uEmit, emitV); }
+      if (flash !== curFlash) { curFlash = flash; gl.uniform1f(PM.u.uFlash, flash); }
+      if (alpha !== curAlpha) { curAlpha = alpha; gl.uniform1f(PM.u.uAlpha, alpha); }
+      gl.uniformMatrix4fv(PM.u.uM, false, m);
+      gl.bindBuffer(gl.ARRAY_BUFFER, msh.buf);
+      gl.vertexAttribPointer(PM.a.aPos, 3, gl.FLOAT, false, 36, 0);
+      gl.vertexAttribPointer(PM.a.aNor, 3, gl.FLOAT, false, 36, 12);
+      gl.vertexAttribPointer(PM.a.aCol, 3, gl.FLOAT, false, 36, 24);
+      gl.drawArrays(gl.TRIANGLES, 0, msh.n);
+    }
+
+    function inView(x, y, z, r) {
+      const cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+      if (cw < -r) return false;
+      const cx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12];
+      const cy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13];
+      const k = r * 2.4;
+      return cx < cw + k && cx > -cw - k && cy < cw + k && cy > -cw - k;
+    }
+
+    function drawPool(pool, prog, additive) {
+      let n = 0;
+      for (let i = 0; i < pool.count; i++) {
+        const t = pool.life[i * 2] / pool.life[i * 2 + 1], o = n * 8;
+        pool.out[o] = pool.pos[i * 3]; pool.out[o + 1] = pool.pos[i * 3 + 1]; pool.out[o + 2] = pool.pos[i * 3 + 2];
+        pool.out[o + 3] = pool.col[i * 3]; pool.out[o + 4] = pool.col[i * 3 + 1]; pool.out[o + 5] = pool.col[i * 3 + 2];
+        pool.out[o + 6] = Math.min(1, t * 1.6) * pool.alpha[i];
+        pool.out[o + 7] = lerp(pool.size[i * 2 + 1], pool.size[i * 2], t);
+        n++;
+      }
+      if (!n) return;
+      gl.useProgram(prog.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pool.buf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pool.out.subarray(0, n * 8));
+      const a = prog.a;
+      gl.enableVertexAttribArray(a.aPos); gl.enableVertexAttribArray(a.aCol); gl.enableVertexAttribArray(a.aSize);
+      gl.vertexAttribPointer(a.aPos, 3, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(a.aCol, 4, gl.FLOAT, false, 32, 12);
+      gl.vertexAttribPointer(a.aSize, 1, gl.FLOAT, false, 32, 28);
+      gl.uniformMatrix4fv(prog.u.uVP, false, VP);
+      gl.uniform1f(prog.u.uScale, canvas.height * .5 * proj[5]);
+      gl.uniform1f(prog.u.uMaxPt, maxPoint);
+      gl.uniform3f(prog.u.uCam, P.x, P.y, P.z);
+      gl.uniform1f(prog.u.uFog, SC().fog * .55);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(additive ? gl.ONE : gl.SRC_ALPHA, additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.drawArrays(gl.POINTS, 0, n);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.disableVertexAttribArray(a.aSize);
+    }
+
+    function render() {
+      const S0 = SC();
+      const sh = RM ? 0 : shake * shake;
+      const diveVib = (scenarioIdx === 1 && pacPhase === 'dive' && !RM) ? (pacBrakes ? .04 : .07) : 0;
+      const bob = RM ? 0 : Math.sin(T * 7.2) * .035;
+      trs(camM,
+        P.x + rnd(-1, 1) * (sh * .45 + diveVib),
+        P.y + bob + rnd(-1, 1) * (sh * .45 + diveVib),
+        P.z, camYaw, camPitch, camRoll, 1);
+      invRigid(view, camM);
+
+      const baseFov = aspect >= 1 ? 64 : Math.min(96, 2 * Math.atan(Math.tan(37 * Math.PI / 180) / aspect) * 180 / Math.PI);
+      const diveFov = (scenarioIdx === 1 && pacPhase === 'dive') ? (pacBrakes ? -2 : 9) : 0;
+      const targetFov = (baseFov + (boosting && scenarioIdx === 0 ? 7 : 0) + diveFov) * Math.PI / 180;
+      fovY = lerp(fovY, targetFov, .1);
+      perspective(proj, fovY, aspect, .25, 900);
+      mul(VP, proj, view);
+
+      gl.clearColor(S0.hor[0], S0.hor[1], S0.hor[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(PM.p);
+      gl.enableVertexAttribArray(PM.a.aPos); gl.enableVertexAttribArray(PM.a.aNor); gl.enableVertexAttribArray(PM.a.aCol);
+      gl.uniformMatrix4fv(PM.u.uVP, false, VP);
+      gl.uniform3f(PM.u.uCam, P.x, P.y, P.z);
+      const sd = S0.sunDir, sl = Math.hypot(sd[0], sd[1], sd[2]);
+      gl.uniform3f(PM.u.uSun, sd[0] / sl, sd[1] / sl, sd[2] / sl);
+      gl.uniform3fv(PM.u.uSunCol, S0.sunCol); gl.uniform3fv(PM.u.uSky, S0.sky); gl.uniform3fv(PM.u.uGround, S0.ground); gl.uniform3fv(PM.u.uFogCol, S0.hor);
+      curEmit = curFlash = curAlpha = -1;
+
+      // Sky dome
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+      gl.uniform1f(PM.u.uFog, 0);
+      drawMesh(skyMesh, trs(mm, P.x, P.y, P.z, 0, 0, 0, 1), 1, 0, 1);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+      gl.uniform1f(PM.u.uFog, S0.fog);
+
+      // Terrain / Pacific Ocean chunks
+      for (const ch of chunks) {
+        if (!inView(P.x, 0, ch.z0 - CH_DEPTH / 2, 340)) continue;
+        drawMesh(ch, ID, 0, 0, 1);
+      }
+
+      // World entities (opaque first, searchlights translucent after)
+      const searchlights = [];
+      for (const e of ents) {
+        if (e.dead || !e.mesh) continue;
+        if (e.t === 'searchlight') { searchlights.push(e); continue; }
+        const rad = (e.mesh.rad || 12) * e.s;
+        if (!inView(e.x, e.y, e.z, rad + 6)) continue;
+        const em = e.t === 'cloud' ? .4 : e.t === 'diveRing' ? .85 : 0;
+        drawMesh(e.mesh, trs(mm, e.x, e.y, e.z, e.ry, e.rx, e.rz, e.s), em, e.flash, 1);
+      }
+
+      // Tracers & 1,000 lb Bombs
+      for (const s of shots) {
+        const l = Math.hypot(s.vx, s.vy, s.vz) || 1;
+        drawMesh(MS.tracerP, trs(mm, s.x, s.y, s.z, Math.atan2(s.vx, s.vz), -Math.asin(clamp(s.vy / l, -1, 1)), 0, 1), 1, 0, 1);
+      }
+      for (const b of eShots) {
+        const l = Math.hypot(b.vx, b.vy, b.vz) || 1;
+        drawMesh(MS.tracerE, trs(mm, b.x, b.y, b.z, Math.atan2(b.vx, b.vz), -Math.asin(clamp(b.vy / l, -1, 1)), 0, 1), 1, 0, 1);
+      }
+      for (const b of bombs) {
+        const l = Math.hypot(b.vx, b.vy, b.vz) || 1;
+        drawMesh(MS.bomb, trs(mm, b.x, b.y, b.z, Math.atan2(-b.vx, -b.vz), Math.asin(clamp(b.vy / l, -1, 1)), T * 4, 1.35), .15, 0, 1);
+      }
+
+      // London translucent searchlight beams
+      if (searchlights.length) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
+        for (const e of searchlights) {
+          if (!inView(e.x, e.y + 40, e.z, 90)) continue;
+          drawMesh(e.mesh, trs(mm, e.x, e.y, e.z, e.ry, e.rx, e.rz, 1), 1, 0, .09);
+        }
+        gl.disable(gl.BLEND); gl.depthMask(true);
+      }
+
+      // Particles (alpha flak smoke & water plumes first, then bright additive fire!)
+      gl.disableVertexAttribArray(PM.a.aNor);
+      drawPool(pSmoke, PS, false);
+      drawPool(pFire, PP, true);
+
+      // Foreground Cockpit Pass (always crisp on top of world)
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(PM.p);
+      gl.enableVertexAttribArray(PM.a.aPos); gl.enableVertexAttribArray(PM.a.aNor); gl.enableVertexAttribArray(PM.a.aCol);
+      gl.uniform1f(PM.u.uFog, 0);
+      curEmit = curFlash = curAlpha = -1;
+      const hurtFlash = invuln > .55 ? (invuln - .55) * 1.4 : 0;
+
+      if (scenarioIdx === 0) {
+        drawMesh(MS.spitfire, D, aceT > 0 ? .12 : 0, hurtFlash, 1);
+        // Spinning translucent propeller blur disc
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        mul(mm2, D, trs(tmpM, 0, -.93, -4.95, 0, 0, propAngle, 1));
+        drawMesh(MS.propDisc, mm2, .3, 0, .28);
+        gl.disable(gl.BLEND); gl.depthMask(true);
+      } else {
+        drawMesh(MS.dauntless, D, 0, hurtFlash, 1);
+        // Animated perforated wing dive brakes opening during steep nose dive!
+        if (pacBrakeAnim > .02) {
+          const ang = pacBrakeAnim * .85;
+          mul(mm2, D, trs(tmpM, 0, -1.08, -1.65, 0, ang, 0, 1));
+          drawMesh(MS.brakeR, mm2, 0, hurtFlash, 1);
+          drawMesh(MS.brakeL, mm2, 0, hurtFlash, 1);
+        }
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        mul(mm2, D, trs(tmpM, 0, -1.05, -4.22, 0, 0, propAngle, 1.02));
+        drawMesh(MS.propDisc, mm2, .3, 0, .28);
+        gl.disable(gl.BLEND); gl.depthMask(true);
+      }
+    }
+
+    // ---------- HUD Update ----------
+    function projectScreen(x, y, z) {
+      const cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+      if (cw <= .1) return null;
+      return [
+        ((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / cw * .5 + .5) * W,
+        (.5 - (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / cw * .5) * H
+      ];
+    }
+
+    function updateHud(dt) {
+      const playing = state === 'play';
+      const inDive = scenarioIdx === 1 && pacPhase === 'dive';
+      setFill(hud.hp, health / 100);
+      setFill(hud.heat, heat / 100);
+      setFill(hud.spec, aceT > 0 ? aceT / 5.5 : specMeter / 100);
+      setCls(hud.heatBar, 'hot', overheated);
+      setCls(hud.specBar, 'ready', specMeter >= 100 && !inDive);
+      setCls(hud.tSpec, 'ready', specMeter >= 100 && !inDive);
+
+      setText(hud.mission, SC().short);
+      setText(hud.score, score.toLocaleString());
+      setText(hud.kills, kills + (scenarioIdx === 0 ? ' DOWNED' : ' SUNK / DOWN'));
+
+      // Authentic WWII altimeter & airspeed readout!
+      const altFt = Math.max(0, Math.round(P.y * 100 / 50) * 50);
+      const mph = Math.round(S * (inDive ? 11.2 : 9.4) + (boosting ? 35 : 0));
+      setText(hud.telem, altFt.toLocaleString() + ' FT · ' + mph + ' MPH');
+
+      if (scenarioIdx === 0) {
+        setFill(hud.prog, londonDone ? 1 : Math.min(1, dist / LONDON_LEN));
+        hud.phase.hidden = !playing || !londonBoss;
+        if (londonBoss) {
+          setText(hud.phase, 'ACE DOGFIGHT');
+          setCls(hud.phase, 'dive', false); setCls(hud.phase, 'warn', true);
+          setFill(hud.boss, londonBoss.dying ? 0 : londonBoss.hp / londonBoss.maxHp);
+        }
+      } else {
+        setFill(hud.prog, (pacShipIdx + (pacShip ? (1 - pacShip.hp / pacShip.maxHp) : 1)) / PACIFIC_SHIPS.length);
+        hud.phase.hidden = !playing;
+        if (pacShip) setFill(hud.boss, pacShip.sinking > 0 ? 0 : pacShip.hp / pacShip.maxHp);
+        const diveReady = pacPhase === 'approach' && pacShip && (P.z - pacShip.z) < 115;
+        if (inDive) {
+          const deg = Math.round(Math.abs(pitch * 180 / Math.PI));
+          const low = P.y < 36;
+          setText(hud.phase, low ? 'PULL UP! · ' + deg + '°' : 'NOSE DIVE · ' + deg + '°');
+          setCls(hud.phase, 'dive', !low); setCls(hud.phase, 'warn', low);
+        } else if (diveReady) {
+          setText(hud.phase, 'DIVE READY · PUSH DOWN');
+          setCls(hud.phase, 'dive', true); setCls(hud.phase, 'warn', false);
+        } else if (pacPhase === 'pullout') {
+          setText(hud.phase, 'PULLING OUT · CLIMB');
+          setCls(hud.phase, 'dive', false); setCls(hud.phase, 'warn', false);
+        } else {
+          setText(hud.phase, 'HIGH APPROACH');
+          setCls(hud.phase, 'dive', false); setCls(hud.phase, 'warn', false);
+        }
+        setCls(hud.tRoll, 'dive-ready', !!(playing && diveReady));
+      }
+
+      // Context-sensitive Touch & Desktop Labels
+      if (inDive) {
+        setText(hud.tFireLbl, pacBombReady ? 'BOMB' : 'AWAY');
+        setText(hud.tFireSub, '1000 lb');
+        setText(hud.tBoost, pacBrakes ? 'BRAKES' : 'BRAKE');
+        setText(hud.tRoll, 'PULL');
+        setText(hud.tSpec, 'STRAFE');
+        setCls(hud.tFire, 'bomb-mode', true);
+        setCls(hud.tFire, 'hot', false);
+        setHtml(hud.ctrlAct, '<span class="pill pill-shoot">Drop Bomb</span> <kbd>Space</kbd> / Click');
+        setHtml(hud.ctrlAux, '<kbd>Shift</kbd> Dive Brakes · <kbd>F</kbd> Strafe');
+      } else {
+        setText(hud.tFireLbl, overheated ? 'COOL' : 'FIRE');
+        setText(hud.tFireSub, scenarioIdx === 0 ? '.303 MG' : '.50 MG');
+        setText(hud.tBoost, 'WEP');
+        setText(hud.tRoll, scenarioIdx === 1 && pacShip && (P.z - pacShip.z) < 115 ? 'DIVE!' : 'ROLL');
+        setText(hud.tSpec, scenarioIdx === 0 ? 'ACE' : 'COVER');
+        setCls(hud.tFire, 'bomb-mode', false);
+        setCls(hud.tFire, 'hot', overheated);
+        setHtml(hud.ctrlAct, '<span class="pill pill-shoot">Guns</span> <kbd>Space</kbd> / Click');
+        setHtml(hud.ctrlAux, scenarioIdx === 0
+          ? '<kbd>Shift</kbd> WEP · <kbd>Q</kbd><kbd>E</kbd> Roll · <kbd>F</kbd> Ace'
+          : '<kbd>Q</kbd> Dive · <kbd>Shift</kbd> WEP · <kbd>F</kbd> Cover');
+      }
+
+      setCls(stage, 'playing', playing);
+      setCls(hud.ctrlBar, 'show', playing);
+      setCls(hud.ctrlBar, 'dim', seenMove && seenFire);
+
+      // Live iPhone Accelerometer Artificial Horizon widget!
+      if (tiltSteeringOn()) {
+        const bank = clamp(tilt.rollDeg, -45, 45);
+        const pitchPx = clamp((invertY ? -tilt.pitchDeg : tilt.pitchDeg) * .7, -18, 18);
+        hud.horizonSky.style.transform = 'translateY(' + pitchPx.toFixed(1) + 'px) rotate(' + (-bank).toFixed(1) + 'deg)';
+        setText(hud.tiltBadge, tilt.source === 'accel' ? 'ACCEL · TILT' : 'GYRO · TILT');
+      }
+
+      // Gun Reticles (hidden when bomb sight takes center stage during Pacific dive)
+      const showGunRet = playing && !inDive;
+      for (const [el, d] of [[hud.retN, 30], [hud.retF, 82]]) {
+        if (!showGunRet) { if (el._vis !== 0) { el._vis = 0; el.style.opacity = 0; } continue; }
+        const pt = projectScreen(P.x + fwd[0] * d, P.y + fwd[1] * d - .5, P.z + fwd[2] * d);
+        if (!pt) { el.style.opacity = 0; el._vis = 0; continue; }
+        if (el._vis !== 1) { el._vis = 1; el.style.opacity = 1; }
+        el.style.transform = 'translate(' + pt[0].toFixed(1) + 'px,' + pt[1].toFixed(1) + 'px)';
+      }
+      if (showGunRet) {
+        const lock = !!targetsNear(P.x, P.y, P.z, fwd[0], fwd[1], fwd[2]);
+        setCls(hud.retF, 'lock', lock);
+        setCls(hud.retF, 'firing', isFiringNow);
+        setCls(hud.retF, 'hot', overheated);
+      }
+
+      // Pacific Dive-Bomb Impact Crosshair (projects exact 1,000 lb bomb impact onto the battleship!)
+      if (playing && inDive && pacImpact.valid) {
+        const pt = projectScreen(pacImpact.x, pacImpact.y, pacImpact.z);
+        if (pt) {
+          hud.bombSight.style.opacity = 1;
+          hud.bombSight.style.transform = 'translate(' + clamp(pt[0], 36, W - 36).toFixed(1) + 'px,' + clamp(pt[1], 66, H - 56).toFixed(1) + 'px)';
+          setCls(hud.bombSight, 'on-ship', pacImpact.onShip);
+          setCls(hud.bombSight, 'crit', !!pacImpact.crit);
+          const opt = P.y <= 78 && P.y >= 20;
+          setText(hud.bombTag, pacImpact.crit ? (opt ? 'DROP NOW · ' + pacImpact.crit.label : pacImpact.crit.label)
+            : pacImpact.onShip ? (opt ? 'DROP NOW · ON DECK' : 'ON SHIP')
+            : 'STEER TO SHIP');
+        } else hud.bombSight.style.opacity = 0;
+      } else {
+        hud.bombSight.style.opacity = 0;
+      }
+
+      // Target Diamond Bracket (highlights active Japanese warship during approach or Ace Bf 109!)
+      let markObj = null, markTxt = '';
+      if (playing && scenarioIdx === 1 && pacShip && pacShip.sinking <= 0 && pacPhase === 'approach') {
+        markObj = { x: pacShip.x, y: pacShip.cfg.deckY + 6, z: pacShip.z };
+        markTxt = pacShip.cfg.name.toUpperCase() + ' · ' + Math.max(0, Math.round((P.z - pacShip.z) * 5)) + ' YDS';
+      } else if (playing && scenarioIdx === 0 && londonBoss && !londonBoss.dying) {
+        markObj = londonBoss;
+        markTxt = 'ACE FALKE';
+      }
+      if (markObj) {
+        const pt = projectScreen(markObj.x, markObj.y, markObj.z);
+        if (pt) {
+          hud.tgt.style.opacity = 1;
+          hud.tgt.style.transform = 'translate(' + clamp(pt[0], 34, W - 34).toFixed(1) + 'px,' + clamp(pt[1], 72, H - 72).toFixed(1) + 'px) rotate(45deg)';
+          setText(hud.tgtLbl, markTxt);
+        } else hud.tgt.style.opacity = 0;
+      } else hud.tgt.style.opacity = 0;
+
+      // Pull-Up Cockpit Warning!
+      setCls(hud.pullUp, 'show', !!(playing && inDive && P.y < 36));
+
+      hud.vig.style.opacity = vigT > 0 ? Math.min(1, vigT * 2.4) : (health < 30 && playing ? .36 : 0);
+      if (cardT > 0) { cardT -= dt; if (cardT <= 0) $('card').style.opacity = 0; }
+      updateToast(dt);
+
+      // Dynamic engine pitch & wind rush audio
+      if (engGain && engOsc && windGain) {
+        const active = playing || state === 'menu';
+        const divePitchBoost = inDive ? clamp((110 - P.y) * .8, 0, 75) : 0;
+        engOsc.frequency.value = (scenarioIdx === 0 ? 74 : 62) + (boosting ? 24 : 0) + divePitchBoost;
+        engGain.gain.value = active ? (state === 'menu' ? .022 : .048) : 0;
+        windGain.gain.value = active ? ((state === 'menu' ? .015 : .035) + (boosting ? .035 : 0) + (inDive ? .045 : 0)) : 0;
+      }
+    }
+
+    // ---------- Mission Flow ----------
+    function clearWorld() {
+      ents = []; shots = []; eShots = []; bombs = [];
+      pFire.count = 0; pSmoke.count = 0;
+      londonBoss = null; londonDone = false; londonLandmarkIdx = 0;
+      pacShip = null; pacPhase = 'approach'; pacBombReady = true; pacBrakes = false; pacBrakeAnim = 0;
+      hud.bossBar.hidden = true;
+    }
+
+    function setupScenarioWorld(idx) {
+      scenarioIdx = idx;
+      clearWorld();
+      toastQ = []; toastT = 0; $('toast').classList.remove('show');
+      const S0 = SC();
+      P.x = 0; P.y = idx === 0 ? 18 : 114; P.z = 0;
+      V.x = 0; V.y = 0; V.z = -S0.speed;
+      yaw = pitch = roll = camYaw = camPitch = camRoll = 0;
+      health = 100; heat = 0; overheated = false; invuln = 1.4;
+      rollT = 0; aceT = 0; boostMeter = 100; dist = 0;
+      S = S0.speed;
+      buildSky(S0);
+      resetChunks();
+
+      if (idx === 0) {
+        for (let z = P.z + 30; z > P.z - 300; z -= 10) spawnLondonScenery(z);
+        for (let z = P.z - 40; z > P.z - 320; z -= 70) spawnCloud(z);
+        spawnLondonLandmark('bigben', P.z - 165);
+        nextEvent = 85; nextScenery = 10; nextCloud = 55; nextFlak = 1.2;
+      } else {
+        for (let z = P.z - 40; z > P.z - 380; z -= 80) spawnCloud(z);
+        spawnPacificIsland(P.z - 250);
+        nextScenery = 180; nextCloud = 70;
+        if (state === 'menu') {
+          // Show a dramatic Japanese battleship steaming below on the menu preview!
+          addEnt({ t: 'ship', cfg: PACIFIC_SHIPS[3], mesh: MS.battleship, x: 10, y: 0, z: P.z - 220, vz: -5, hp: 310, maxHp: 310, sinking: 0, fires: [], keep: true });
+          addEnt({ t: 'escortShip', mesh: MS.destroyer, x: -45, y: 0, z: P.z - 250, vz: -5, s: .82, keep: true });
+        } else {
+          pacShipIdx = 0;
+          spawnPacificShip(0);
+        }
+      }
+    }
+
+    function selectScenario(idx) {
+      scenarioIdx = idx;
+      $('scLondon').setAttribute('aria-pressed', String(idx === 0));
+      $('scPacific').setAttribute('aria-pressed', String(idx === 1));
+      $('playBtn').textContent = idx === 0 ? 'Launch London Scramble' : 'Launch Pacific Dive';
+      updateStartKeysCopy();
+      updateBestBadge();
+      if (state === 'menu') setupScenarioWorld(idx);
+    }
+
+    function updateStartKeysCopy() {
+      const isTouch = stage.classList.contains('touch');
+      if (isTouch) {
+        $('startKeysCopy').innerHTML = scenarioIdx === 0
+          ? '<b>WEP</b> Boost · <b>ROLL</b> (or flick phone) · <b>ACE</b> Overdrive · <b>Level</b> recenter'
+          : '<b>BRAKE</b> Dive Brakes · <b>DIVE</b> Nose-over · <b>BOMB</b> 1,000 lb Drop · <b>Level</b> recenter';
+      } else {
+        $('startKeysCopy').innerHTML = scenarioIdx === 0
+          ? '<kbd>Shift</kbd> WEP Boost · <kbd>Q</kbd>/<kbd>E</kbd> Barrel Roll · <kbd>F</kbd> Ace Overdrive · <kbd>P</kbd> Pause'
+          : '<kbd>Shift</kbd> Dive Brakes · <kbd>Q</kbd> Enter Dive · <kbd>Space</kbd> Guns / Drop Bomb · <kbd>P</kbd> Pause';
+      }
+    }
+
+    function bestKey() { return 'sortie.best.' + SC().id; }
+    function updateBestBadge() {
+      const b = parseInt(store.get(bestKey(), '0'), 10) || 0;
+      $('startBest').hidden = b <= 0;
+      if (b > 0) $('startBest').textContent = SC().title + ' Best: ' + b.toLocaleString();
+    }
+
+    function startMission() {
+      initAudio();
+      requestTiltIfWanted(); // Must execute synchronously inside click handler for iOS Safari!
+      score = 0; kills = 0; specMeter = 0;
+      seenMove = seenFire = false;
+      $('stickHint').hidden = false;
+      for (const k in once) delete once[k];
+      state = 'play';
+      hideOverlays();
+      setupScenarioWorld(scenarioIdx);
+      recenterTilt(false);
+      syncControlUi();
+      if (scenarioIdx === 0) {
+        showCard('Scenario I · 1940', 'London Scramble', 'Spitfire Mk I vs Messerschmitt Bf 109');
+        toast('<b>Scramble!</b> Yellow-nose Bf 109s crossing the Thames — weapons free!', true);
+      }
+      canvas.focus({ preventScroll: true });
+    }
+
+    function hideOverlays() { ['startOverlay', 'pauseOverlay', 'overOverlay', 'winOverlay'].forEach(id => { $(id).hidden = true; }); }
+    function showStartMenu() {
+      state = 'menu';
+      clearInputs();
+      hideOverlays();
+      setupScenarioWorld(scenarioIdx);
+      updateBestBadge();
+      syncControlUi();
+      $('startOverlay').hidden = false;
+      $('playBtn').focus({ preventScroll: true });
+    }
+
+    function pause() {
+      if (state !== 'play') return;
+      state = 'paused';
+      clearInputs();
+      $('pauseSub').textContent = SC().title + ' — ' + SC().sub;
+      syncControlUi();
+      $('pauseOverlay').hidden = false;
+      $('resumeBtn').focus({ preventScroll: true });
+    }
+    function resume() {
+      if (state !== 'paused') return;
+      requestTiltIfWanted();
+      recenterTilt(false);
+      state = 'play';
+      $('pauseOverlay').hidden = true;
+      initAudio();
+      syncControlUi();
+      canvas.focus({ preventScroll: true });
+    }
+
+    function gameOver() {
+      state = 'over';
+      clearInputs();
+      $('overScore').textContent = score.toLocaleString();
+      $('overKills').textContent = kills;
+      $('overKillsLbl').textContent = scenarioIdx === 0 ? 'Bandits' : 'Sunk / Down';
+      const pct = scenarioIdx === 0 ? Math.min(99, Math.round(dist / LONDON_LEN * 100)) : Math.round((pacShipIdx / PACIFIC_SHIPS.length) * 100);
+      $('overDetail').textContent = pct + '%';
+      $('overText').textContent = scenarioIdx === 0
+        ? 'Your Spitfire took heavy fire over London — scramble a fresh crate!'
+        : 'Heavy AA flak downed your Dauntless — launch again from the carrier!';
+      $('overSwitchBtn').textContent = scenarioIdx === 0 ? 'Try Pacific Dive' : 'Try London Scramble';
+      $('overOverlay').hidden = false;
+      $('retryBtn').focus({ preventScroll: true });
+    }
+
+    function win() {
+      state = 'won';
+      clearInputs();
+      const prev = parseInt(store.get(bestKey(), '0'), 10) || 0;
+      const isBest = score > prev;
+      if (isBest) store.set(bestKey(), String(score));
+      $('winScore').textContent = score.toLocaleString();
+      $('winKills').textContent = kills;
+      $('winKillsLbl').textContent = scenarioIdx === 0 ? 'Bandits' : 'Sunk / Down';
+      $('winBest').textContent = Math.max(prev, score).toLocaleString();
+      $('newBest').hidden = !isBest;
+      $('winText').textContent = scenarioIdx === 0
+        ? 'Hauptmann Falke\'s Staffel is defeated over Big Ben and Tower Bridge. London\'s skies hold!'
+        : 'The Imperial Japanese flagship battleship sinks beneath the Pacific waves. Outstanding dive bombing!';
+      $('nextMissionBtn').textContent = scenarioIdx === 0 ? 'Play Pacific Dive →' : 'Play London Scramble →';
+      $('winOverlay').hidden = false;
+      $('nextMissionBtn').focus({ preventScroll: true });
+    }
+
+    function clearInputs() {
+      for (const k in keys) keys[k] = false;
+      keyFire = keyBoost = mouseFire = touchFire = touchBoost = touchStrafe = false;
+      stick.id = null; stick.x = stick.y = 0; $('stick').classList.remove('on');
+      ['tFire', 'tBoost', 'tSpec'].forEach(id => $(id).classList.remove('on'));
+    }
+
+    // ---------- Input Wiring ----------
+    const STEER = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+    window.addEventListener('keydown', e => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      const c = e.code;
+      if (c === 'KeyM') { initAudio(); setMuted(!muted); return; }
+      if (c === 'KeyP' || c === 'Escape') { if (state === 'play') pause(); else if (state === 'paused') resume(); e.preventDefault(); return; }
+      if (state !== 'play') return;
+      if (STEER.includes(c)) { keys[c] = true; mouseAim = null; e.preventDefault(); }
+      if (c === 'Space' || c === 'KeyJ') { keyFire = true; e.preventDefault(); }
+      if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyK') { keyBoost = true; }
+      if (c === 'KeyQ') doRollOrDive(-1);
+      if (c === 'KeyE') doRollOrDive(1);
+      if (c === 'KeyF') doSpecial();
+    });
+    window.addEventListener('keyup', e => {
+      const c = e.code;
+      if (STEER.includes(c)) keys[c] = false;
+      if (c === 'Space' || c === 'KeyJ') keyFire = false;
+      if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyK') keyBoost = false;
+    });
+    window.addEventListener('blur', clearInputs);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+    stage.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      if (stage.classList.contains('touch') && (e.movementX || e.movementY)) disableTouch();
+      if (state !== 'play') return;
+      const ax = (e.clientX - W / 2) / (W * .32), ay = -(e.clientY - H / 2) / (H * .32);
+      const dz = v => Math.abs(v) < .07 ? 0 : clamp(v, -1, 1);
+      mouseAim = { x: dz(ax), y: dz(ay) };
+    });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mouseAim = null; });
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') { enableTouch(); return; }
+      initAudio();
+      if (state !== 'play') return;
+      if (e.button === 0) { mouseFire = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } }
+      else if (e.button === 2) doRollOrDive(0);
+    });
+    canvas.addEventListener('pointerup', e => { if (e.button === 0) mouseFire = false; });
+    canvas.addEventListener('pointercancel', () => { mouseFire = false; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    function syncControlUi() {
+      const isTouch = stage.classList.contains('touch');
+      const tiltOn = tiltSteeringOn();
+      stage.classList.toggle('tilt-on', tiltOn);
+      if (tiltOn) { stick.id = null; stick.x = stick.y = 0; $('stick').classList.remove('on'); }
+      const showTiltToggle = hasAnyMotion && (isTouch || tilt.active);
+      $('startTiltBtn').hidden = !showTiltToggle;
+      $('tiltBtn').hidden = !showTiltToggle;
+      $('startTiltBtn').setAttribute('aria-pressed', String(tiltPref));
+      $('tiltBtn').setAttribute('aria-pressed', String(tiltPref));
+      $('startInvertBtn').setAttribute('aria-pressed', String(invertY));
+      $('invertBtn').setAttribute('aria-pressed', String(invertY));
+      $('recenterBtn').hidden = !tiltOn;
+
+      const note = !showTiltToggle ? ''
+        : tilt.denied ? 'Motion access denied — drag left to steer, or allow Motion & Orientation in Safari Settings.'
+        : tiltOn ? 'Accelerometer tilt steering is live (' + (tilt.source === 'accel' ? 'Hardware Accel' : 'Gyro') + '). Tap Level anytime to re-zero.'
+        : tiltPref && needsMotionPerm ? 'Tap Launch to enable iPhone motion accelerometer steering.'
+        : '';
+      $('startTiltNote').hidden = !note; $('startTiltNote').textContent = note;
+      $('pauseTiltNote').hidden = !note; $('pauseTiltNote').textContent = note;
+      updateStartKeysCopy();
+
+      if (isTouch) {
+        const useTiltCopy = tiltOn || (tiltPref && hasAnyMotion && !tilt.denied);
+        $('startMoveCopy').innerHTML = useTiltCopy
+          ? '<b>Tilt your iPhone / iPad</b> to bank, dive &amp; climb<span class="ctrl-sub">Uses motion accelerometers · Tap <b>Level</b> to recenter</span>'
+          : '<b>Drag on the left side</b> with the flight stick<span class="ctrl-sub">Toggle Tilt below to steer with accelerometers</span>';
+        $('startShootCopy').innerHTML = useTiltCopy
+          ? 'Hold <b>FIRE / BOMB</b> or press anywhere on screen<span class="ctrl-sub">Tilt forward into dive · Tap <b>BOMB</b> on target</span>'
+          : 'Hold <b>FIRE / BOMB</b> or the right side of screen<span class="ctrl-sub">Left side steers · right side shoots / bombs</span>';
+        $('pauseMoveCopy').innerHTML = tiltOn ? '<b>Tilt device</b> to bank, dive &amp; climb' : '<b>Drag left side</b> to pilot';
+        $('pauseShootCopy').innerHTML = tiltOn ? 'Tap / hold <b>FIRE / BOMB</b> or screen' : 'Tap / hold <b>FIRE / BOMB</b> or right side';
+      } else {
+        $('startMoveCopy').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse<span class="ctrl-sub">iPhone / iPad: <b>motion accelerometers</b></span>';
+        $('startShootCopy').innerHTML = '<kbd>Space</kbd> or left-click<span class="ctrl-sub">Guns in dogfight · <b>1000 lb bomb</b> in dive</span>';
+        $('pauseMoveCopy').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrows, or move mouse';
+        $('pauseShootCopy').innerHTML = '<kbd>Space</kbd> or left-click';
+      }
+    }
+
+    function toggleTilt() {
+      tiltPref = !tiltPref;
+      store.set('sortie.tilt', tiltPref ? '1' : '0');
+      if (tiltPref) {
+        tilt.denied = false;
+        requestTiltIfWanted();
+        recenterTilt(false);
+      } else {
+        tilt.x = tilt.y = 0;
+      }
+      syncControlUi();
+    }
+    function toggleInvert() {
+      invertY = !invertY;
+      store.set('sortie.invert', invertY ? '1' : '0');
+      syncControlUi();
+    }
+
+    function enableTouch() {
+      if (!stage.classList.contains('touch')) {
+        stage.classList.add('touch');
+        mouseAim = null;
+        if (hasAnyMotion && tiltPref && !needsMotionPerm) attachMotionListeners();
+        syncControlUi();
+      }
+    }
+    function disableTouch() {
+      stage.classList.remove('touch', 'tilt-on');
+      stick.id = null; stick.x = stick.y = 0; touchFire = touchBoost = touchStrafe = false;
+      $('stick').classList.remove('on');
+      ['tFire', 'tBoost', 'tSpec'].forEach(id => $(id).classList.remove('on'));
+      syncControlUi();
+    }
+    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enableTouch(); }, true);
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) enableTouch();
+
+    const stickEl = $('stick'), knob = $('knob'), zoneS = $('stickZone');
+    zoneS.addEventListener('pointerdown', e => {
+      e.preventDefault(); initAudio(); enableTouch();
+      if (tiltSteeringOn() || stick.id !== null) return;
+      stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.x = stick.y = 0;
+      try { zoneS.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+      stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px';
+      knob.style.transform = ''; stickEl.classList.add('on');
+      $('stickHint').hidden = true;
+    });
+    zoneS.addEventListener('pointermove', e => {
+      if (e.pointerId !== stick.id) return;
+      let dx = e.clientX - stick.ox, dy = e.clientY - stick.oy; const l = Math.hypot(dx, dy), R = 54;
+      if (l > R) { dx *= R / l; dy *= R / l; }
+      stick.x = dx / R; stick.y = -dy / R;
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    });
+    const endStick = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; stickEl.classList.remove('on'); };
+    zoneS.addEventListener('pointerup', endStick); zoneS.addEventListener('pointercancel', endStick);
+
+    const holdBtn = (el, set, mirror) => {
+      const on = e => { e.preventDefault(); initAudio(); set(true); el.classList.add('on'); if (mirror) mirror.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } };
+      const off = () => { set(false); el.classList.remove('on'); if (mirror) mirror.classList.remove('on'); };
+      el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
+    };
+    holdBtn($('fireZone'), v => { touchFire = v; }, $('tFire'));
+    holdBtn($('tFire'), v => { touchFire = v; });
+    holdBtn($('tBoost'), v => { touchBoost = v; });
+    holdBtn($('tSpec'), v => { touchStrafe = v; if (v) doSpecial(); });
+    $('tRoll').addEventListener('pointerdown', e => {
+      e.preventDefault(); initAudio();
+      if (scenarioIdx === 1 && pacPhase === 'dive') { startPacificPullout(); return; }
+      doRollOrDive(0);
+    });
+    $('tLevel').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); recenterTilt(true); });
+    ['tFire', 'tBoost', 'tRoll', 'tSpec', 'tLevel'].forEach(id => $(id).addEventListener('click', e => e.preventDefault()));
+
+    // UI Buttons
+    $('scLondon').addEventListener('click', () => selectScenario(0));
+    $('scPacific').addEventListener('click', () => selectScenario(1));
+    $('playBtn').addEventListener('click', startMission);
+    $('retryBtn').addEventListener('click', startMission);
+    $('againBtn').addEventListener('click', startMission);
+    $('restartMissionBtn').addEventListener('click', startMission);
+    $('switchBtn').addEventListener('click', showStartMenu);
+    $('overSwitchBtn').addEventListener('click', () => { selectScenario(1 - scenarioIdx); showStartMenu(); });
+    $('nextMissionBtn').addEventListener('click', () => { selectScenario(1 - scenarioIdx); startMission(); });
+    $('pauseBtn').addEventListener('click', () => { if (state === 'play') pause(); else if (state === 'paused') resume(); });
+    $('resumeBtn').addEventListener('click', resume);
+    $('recenterBtn').addEventListener('click', () => { recenterTilt(true); resume(); });
+    $('startTiltBtn').addEventListener('click', toggleTilt);
+    $('tiltBtn').addEventListener('click', toggleTilt);
+    $('startInvertBtn').addEventListener('click', toggleInvert);
+    $('invertBtn').addEventListener('click', toggleInvert);
+    $('soundBtn').addEventListener('click', () => { initAudio(); setMuted(!muted); });
+
+    // ---------- Main Loop ----------
+    let last = performance.now(), ema = 16, perfT = 0, goodT = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      let rdt = (now - last) / 1000; last = now;
+      if (!(rdt > 0)) rdt = 0;
+      if (rdt > .05) rdt = .05;
+      ema = lerp(ema, rdt * 1000, .05); perfT += rdt;
+      if (perfT > 2) {
+        perfT = 0;
+        if (ema > 24 && quality > .55) { quality = Math.max(.55, quality - .15); resize(); goodT = 0; }
+        else if (ema < 15) { goodT += 2; if (goodT >= 8 && quality < 1) { quality = Math.min(1, quality + .1); resize(); goodT = 0; } }
+      }
+      if (slowT > 0) { slowT -= rdt; timeScale = .38; } else timeScale = 1;
+      const dt = rdt * timeScale;
+      if (state === 'play' || state === 'menu' || state === 'dying') update(dt);
+      render();
+      updateHud(rdt);
+    }
+
+    setMuted(muted);
+    buildMeshes();
+    makeChunks();
+    window.addEventListener('resize', resize);
+    resize();
+    fovY = 64 * Math.PI / 180;
+    selectScenario(0);
+    syncControlUi();
+    requestAnimationFrame(frame);
+    $('playBtn').focus({ preventScroll: true });
+  })();
+  </script>
+  <script>
+    // Stop iPhone/iPad Safari double-tap and pinch zoom inside the active play surface ([data-no-zoom]) only.
+    (() => {
+      const onSurface = el => !!(el && el.closest && el.closest('[data-no-zoom]') &&
+        !el.closest('.overlay, dialog, [role="dialog"], input, select, textarea, [contenteditable]'));
+      let lastEnd = 0, start = null;
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        start = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY } : null;
+      }, { passive: true, capture: true });
+      document.addEventListener('touchend', e => {
+        const now = e.timeStamp, quick = now - lastEnd < 350;
+        lastEnd = now;
+        if (!quick || !e.cancelable || e.touches.length || !onSurface(e.target)) return;
+        e.preventDefault();
+        const p = e.changedTouches[0];
+        if (!p || !start || Math.hypot(p.clientX - start.x, p.clientY - start.y) > 10) return;
+        const ctl = e.target.closest('button'); if (ctl && ctl.disabled) return;
+        e.target.dispatchEvent(new MouseEvent('click', {
+          bubbles: true, cancelable: true, view: window, detail: 1,
+          clientX: p.clientX, clientY: p.clientY, screenX: p.screenX, screenY: p.screenY
+        }));
+      }, { passive: false, capture: true });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, e => {
+        if (onSurface(e.target)) e.preventDefault();
+      }));
+    })();
+  </script>
+</body>
+</html>
