@@ -2261,8 +2261,25 @@
       sfx(scenarioIdx === 0 ? 'mg303' : 'mg50');
     }
 
+    function canEnterPacificDive(maxDist = 115) {
+      return !!(scenarioIdx === 1 && pacPhase === 'approach' && pacShip && pacShip.sinking <= 0 && pacShip.hp > 0 && bombs.length === 0 && (P.z - pacShip.z) < maxDist);
+    }
+
+    function advancePacificTarget() {
+      if (pacShipIdx >= PACIFIC_SHIPS.length - 1) {
+        pacPhase = 'winwait'; outroT = 1.6;
+        sfx('win');
+        toast('<b>IMPERIAL FLEET SHATTERED!</b> Return to carrier, pilot!', true);
+      } else {
+        pacShipIdx++;
+        P.y = 116; P.x = 0;
+        resetChunks();
+        spawnPacificShip(pacShipIdx);
+      }
+    }
+
     function dropDiveBomb() {
-      if (state !== 'play' || scenarioIdx !== 1 || pacPhase !== 'dive' || !pacBombReady || pacDiveGrace > 0) return;
+      if (state !== 'play' || scenarioIdx !== 1 || pacPhase !== 'dive' || !pacBombReady || pacDiveGrace > 0 || !pacShip || pacShip.sinking > 0) return;
       if (P.y > 106) {
         toast('Hold on! Dive below <b>10,500 ft</b> to arm the 1,000 lb bomb!', true);
         return;
@@ -2281,7 +2298,7 @@
         bvx = lerp(bvx, (tx - bx) / t, .55);
         bvz = lerp(bvz, (tz - bz) / t, .55);
       }
-      bombs.push({ x: bx, y: by, z: bz, vx: bvx, vy: bvy, vz: bvz, life: 6, optimal });
+      bombs.push({ x: bx, y: by, z: bz, vx: bvx, vy: bvy, vz: bvz, life: 9, optimal });
       sfx('bombDrop');
       vibrate(35);
       toast(optimal ? '<b>1,000 lb BOMB AWAY!</b> Optimal drop — PULL UP!' : '<b>BOMB AWAY!</b> Pull out of the dive!', true);
@@ -2289,7 +2306,7 @@
     }
 
     function enterPacificDive() {
-      if (state !== 'play' || scenarioIdx !== 1 || pacPhase !== 'approach' || !pacShip) return;
+      if (state !== 'play' || !canEnterPacificDive(Infinity)) return;
       pacPhase = 'dive';
       pacBombReady = true;
       pacDiveGrace = .5;
@@ -2322,7 +2339,7 @@
 
     function doRollOrDive(dir) {
       if (state !== 'play') return;
-      if (scenarioIdx === 1 && pacPhase === 'approach' && pacShip && (P.z - pacShip.z) < 115) {
+      if (canEnterPacificDive(115)) {
         enterPacificDive();
         return;
       }
@@ -2410,6 +2427,7 @@
 
       if (ship.hp <= 0) {
         ship.sinking = 4.2;
+        ents.forEach(e => { if (e.t === 'diveRing') e.dead = true; });
         kills++;
         score += ship.cfg.score;
         slowT = RM ? 0 : .85;
@@ -2928,6 +2946,11 @@
         }
       }
 
+      // Pull out cleanly if the target warship is already sinking or gone during a dive
+      if (pacPhase === 'dive' && (!pacShip || pacShip.sinking > 0 || pacShip.hp <= 0)) {
+        startPacificPullout();
+      }
+
       if (pacPhase === 'approach') {
         // High-altitude approach above the Pacific fleet
         const wantBoost = (keyBoost || touchBoost) && boostMeter > 4;
@@ -2966,7 +2989,7 @@
         }
 
         // Check Dive Entry window above the target Japanese warship!
-        if (pacShip && pacShip.sinking <= 0) {
+        if (canEnterPacificDive(Infinity)) {
           const distToShip = P.z - pacShip.z;
           if (distToShip < 155 && !once['diveHint' + pacShipIdx]) {
             once['diveHint' + pacShipIdx] = 1;
@@ -3096,8 +3119,8 @@
           if (aceT <= 0) { heat += 6.5; if (heat >= 100) { heat = 100; overheated = true; } }
         }
 
-        // Once climbed back above clouds (or 3.8s elapsed) and bombs resolved, reposition for next run or next ship!
-        if (P.y >= 108 || pacPullTimer > 4.4) {
+        // Once climbed back above clouds (or 4.4s elapsed) and airborne bombs have resolved, reposition for next run!
+        if (bombs.length === 0 && (P.y >= 108 || pacPullTimer > 4.4)) {
           if (pacShip && pacShip.sinking <= 0 && pacShip.hp > 0) {
             // Bank cleanly around onto a fresh dive approach on the burning warship!
             P.y = 114;
@@ -3107,19 +3130,8 @@
             pacPhase = 'approach';
             pacBombReady = true;
             addEnt({ t: 'diveRing', mesh: MS.diveRing, x: pacShip.x, y: 112, z: pacShip.z + 64, keep: true });
-            toast('Re-arming bomb rack — <b>lining up next dive run</b> on ' + pacShip.cfg.name + '!', true);
+            toast('Re-arming bomb rack — <b>lining up next dive run</b> on ' + pacShip.cfg.name + '!', toastT <= 0 && !toastQ.length);
             spawnZeroWave();
-          } else if (!pacShip || pacShip.dead) {
-            if (pacShipIdx >= PACIFIC_SHIPS.length - 1) {
-              pacPhase = 'winwait'; outroT = 1.6;
-              sfx('win');
-              toast('<b>IMPERIAL FLEET SHATTERED!</b> Return to carrier, pilot!', true);
-            } else {
-              pacShipIdx++;
-              P.y = 116; P.x = 0;
-              resetChunks();
-              spawnPacificShip(pacShipIdx);
-            }
           }
         }
       } else if (pacPhase === 'winwait') {
@@ -3138,11 +3150,19 @@
       if (dist >= nextScenery) { spawnPacificIsland(P.z - 420); nextScenery = dist + 240; }
 
       updatePacificWorld(dt);
+
+      // Advance to the next target (or victory) once the sunk ship is cleared and bombs have resolved,
+      // independent of flight phase (after completing any active pullout climb).
+      if (playing && pacPhase !== 'winwait' && bombs.length === 0 && (!pacShip || pacShip.dead)) {
+        if (pacPhase !== 'pullout' || P.y >= 108 || pacPullTimer > 4.4) {
+          advancePacificTarget();
+        }
+      }
     }
 
     function computeBombImpact() {
       pacImpact.valid = false; pacImpact.onShip = false; pacImpact.crit = null;
-      if (!pacShip || pacPhase !== 'dive' || !pacBombReady) return;
+      if (!pacShip || pacShip.sinking > 0 || pacShip.hp <= 0 || pacPhase !== 'dive' || !pacBombReady) return;
       const targetY = pacShip.cfg.deckY;
       const h = P.y - 1.5 - targetY;
       if (h <= 1) return;
@@ -3351,7 +3371,7 @@
             score += 220;
             if (pacShip.hp <= 0) hitPacificShip(pacShip, pacShip.x, pacShip.z, false);
             else toast('<b>NEAR MISS!</b> Shockwave rattled ' + pacShip.cfg.name + '\'s hull — tighten aim on next run!', true);
-          } else {
+          } else if (pacShip && pacShip.sinking <= 0) {
             toast('<b>SPLASH!</b> Missed wide — align the golden crosshair on deck next dive!', true);
           }
         }
@@ -3555,6 +3575,7 @@
     function updateHud(dt) {
       const playing = state === 'play';
       const inDive = scenarioIdx === 1 && pacPhase === 'dive';
+      const diveReady = canEnterPacificDive(115);
       setFill(hud.hp, health / 100);
       setFill(hud.heat, heat / 100);
       setFill(hud.spec, aceT > 0 ? aceT / 5.5 : specMeter / 100);
@@ -3583,7 +3604,6 @@
         setFill(hud.prog, (pacShipIdx + (pacShip ? (1 - pacShip.hp / pacShip.maxHp) : 1)) / PACIFIC_SHIPS.length);
         hud.phase.hidden = !playing;
         if (pacShip) setFill(hud.boss, pacShip.sinking > 0 ? 0 : pacShip.hp / pacShip.maxHp);
-        const diveReady = pacPhase === 'approach' && pacShip && (P.z - pacShip.z) < 115;
         if (inDive) {
           const deg = Math.round(Math.abs(pitch * 180 / Math.PI));
           const low = P.y < 36;
@@ -3593,7 +3613,12 @@
           setText(hud.phase, 'DIVE READY · PUSH DOWN');
           setCls(hud.phase, 'dive', true); setCls(hud.phase, 'warn', false);
         } else if (pacPhase === 'pullout') {
-          setText(hud.phase, 'PULLING OUT · CLIMB');
+          const phaseTxt = bombs.length > 0 && P.y >= 108 ? 'BOMB IN FLIGHT'
+            : (pacShip && pacShip.sinking > 0 ? 'TARGET SINKING' : 'PULLING OUT · CLIMB');
+          setText(hud.phase, phaseTxt);
+          setCls(hud.phase, 'dive', false); setCls(hud.phase, 'warn', false);
+        } else if (pacPhase === 'winwait') {
+          setText(hud.phase, 'FLEET SHATTERED');
           setCls(hud.phase, 'dive', false); setCls(hud.phase, 'warn', false);
         } else {
           setText(hud.phase, 'HIGH APPROACH');
@@ -3617,7 +3642,7 @@
         setText(hud.tFireLbl, overheated ? 'COOL' : 'FIRE');
         setText(hud.tFireSub, scenarioIdx === 0 ? '.303 MG' : '.50 MG');
         setText(hud.tBoost, 'WEP');
-        setText(hud.tRoll, scenarioIdx === 1 && pacShip && (P.z - pacShip.z) < 115 ? 'DIVE!' : 'ROLL');
+        setText(hud.tRoll, diveReady ? 'DIVE!' : 'ROLL');
         setText(hud.tSpec, scenarioIdx === 0 ? 'ACE' : 'COVER');
         setCls(hud.tFire, 'bomb-mode', false);
         setCls(hud.tFire, 'hot', overheated);
@@ -3712,7 +3737,7 @@
       ents = []; shots = []; eShots = []; bombs = [];
       pFire.count = 0; pSmoke.count = 0;
       londonBoss = null; londonDone = false; londonLandmarkIdx = 0;
-      pacShip = null; pacPhase = 'approach'; pacBombReady = true; pacBrakes = false; pacBrakeAnim = 0;
+      pacShip = null; pacPhase = 'approach'; pacBombReady = true; pacBrakes = false; pacBrakeAnim = 0; pacPullTimer = 0;
       hud.bossBar.hidden = true;
     }
 
