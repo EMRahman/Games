@@ -149,56 +149,39 @@
       text-shadow: 0 0 3px rgba(255, 255, 255, .6);
     }
 
-    .dpad {
+    .touch-hint {
       position: absolute;
       z-index: 4;
       left: 50%;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      width: 168px;
-      height: 168px;
-      margin-left: -84px;
-      display: grid;
-      grid-template: repeat(3, 56px) / repeat(3, 56px);
-      touch-action: none;
-    }
-
-    .dpad[hidden] { display: none; }
-
-    .dpad::before {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      background: rgba(12, 26, 17, .55);
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 32px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 14px;
+      align-items: center;
+      padding: 10px 16px;
       border: 1px solid var(--line);
-    }
-
-    .pad-btn {
-      position: relative;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(107, 191, 89, .45);
-      border-radius: 14px;
-      background: rgba(36, 64, 42, .85);
-      color: #dff2c8;
-      padding: 0;
+      border-radius: 18px;
+      background: rgba(12, 26, 17, .86);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
       pointer-events: none;
+      transition: opacity .4s;
     }
 
-    .pad-btn svg { width: 26px; height: 26px; }
-    .pad-btn.on { background: #6bbf59; color: #10200f; }
-    .pad-btn[data-dir="0"] { grid-area: 1 / 2; }
-    .pad-btn[data-dir="1"] { grid-area: 2 / 3; }
-    .pad-btn[data-dir="2"] { grid-area: 3 / 2; }
-    .pad-btn[data-dir="3"] { grid-area: 2 / 1; }
+    .touch-hint[hidden] { display: none; }
+    .touch-hint.fade { opacity: 0; }
+    .touch-hint span { white-space: nowrap; }
+    .touch-hint.side { flex-direction: column; max-width: none; }
+    .touch-hint b { color: var(--shell); }
 
-    @media (orientation: landscape) and (max-height: 620px) {
-      .dpad {
-        left: auto;
-        margin-left: 0;
-        right: max(16px, env(safe-area-inset-right));
-        bottom: max(16px, env(safe-area-inset-bottom));
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .touch-hint { transition: none; }
     }
 
     .overlay {
@@ -304,7 +287,7 @@
 </head>
 <body>
   <div class="stage" id="stage" data-no-zoom>
-    <canvas id="game" aria-label="Snail Trail maze. Use the arrow keys, swipe, or the direction pad to move the snail."></canvas>
+    <canvas id="game" aria-label="Snail Trail maze. Use the arrow keys, or swipe or tap beside the snail to crawl, and tap the snail to stop."></canvas>
     <div class="safe-probe" id="safeProbe"></div>
 
     <div class="hud" id="hud">
@@ -328,18 +311,15 @@
       </div>
     </div>
 
-    <div class="dpad" id="dpad" aria-hidden="true" hidden>
-      <span class="pad-btn" data-dir="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l7 10H5z"/></svg></span>
-      <span class="pad-btn" data-dir="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 12L8 19V5z"/></svg></span>
-      <span class="pad-btn" data-dir="2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18L5 8h14z"/></svg></span>
-      <span class="pad-btn" data-dir="3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l10-7v14z"/></svg></span>
+    <div class="touch-hint" id="touchHint" aria-hidden="true" hidden>
+      <span><b>Swipe</b> to crawl that way</span><span><b>Tap</b> beside the snail to head there</span><span><b>Tap the snail</b> to stop</span>
     </div>
 
     <div class="overlay" id="startOverlay">
       <div class="panel" role="dialog" aria-labelledby="startTitle">
         <h1 id="startTitle">Snail <span>Trail</span></h1>
         <p>Guide the snail through the hedge maze to the strawberry before the clock runs dry. Lettuce leaves buy a few extra seconds. Every maze is a little bigger than the last.</p>
-        <p class="keys">Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to crawl · swipe or use the pad on touch screens · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
+        <p class="keys">Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to crawl · on touch screens, swipe or tap beside the snail to crawl and tap the snail to stop · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p>
         <p id="startBest" hidden></p>
         <div class="actions">
           <button class="btn" id="playBtn" type="button">Start crawling</button>
@@ -399,8 +379,7 @@
     const ctx = canvas.getContext('2d');
     const stage = $('stage');
     const hud = $('hud');
-    const dpad = $('dpad');
-    const padBtns = Array.from(dpad.querySelectorAll('.pad-btn'));
+    const touchHint = $('touchHint');
     const announce = $('announce');
     const startOverlay = $('startOverlay');
     const pauseOverlay = $('pauseOverlay');
@@ -420,7 +399,6 @@
       if (reduceMotionQuery.addEventListener) reduceMotionQuery.addEventListener('change', onChange);
       else if (reduceMotionQuery.addListener) reduceMotionQuery.addListener(onChange);
     }
-    const sidePadQuery = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 620px)') : null;
     const coarseQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
 
     const store = {
@@ -558,11 +536,6 @@
       const s = safeInsets();
       let left = Math.max(12, s.l + 8), right = VW - Math.max(12, s.r + 8);
       let top = hud.getBoundingClientRect().bottom + 10, bottom = VH - Math.max(12, s.b + 8);
-      if (!dpad.hidden) {
-        const r = dpad.getBoundingClientRect();
-        if (sidePadQuery && sidePadQuery.matches) right = Math.min(right, r.left - 12);
-        else bottom = Math.min(bottom, r.top - 12);
-      }
       area.x = left; area.y = top;
       area.w = Math.max(60, right - left); area.h = Math.max(60, bottom - top);
     }
@@ -581,13 +554,54 @@
       view.ox = Math.round(area.x + (area.w - view.cs * maze.cols) / 2);
       view.oy = Math.round(area.y + (area.h - view.cs * maze.rows) / 2);
       buildMazeLayer();
+      placeTouchHint();
     }
 
-    function showTouchUI() {
-      if (touchUI && !dpad.hidden) return;
+    // A short reminder of the touch gestures at the start of each game, gone after a few moves.
+    let hintMoves = 0, hintTimer = 0;
+    function showTouchHint() {
+      if (!touchUI || state !== 'play') return;
+      hintMoves = 0;
+      clearTimeout(hintTimer);
+      touchHint.classList.remove('fade');
+      touchHint.hidden = false;
+      placeTouchHint();
+      hintTimer = setTimeout(hideTouchHint, 7000);
+    }
+    // Sit the hint in the free space below the maze if there is room, else in a wide side gutter,
+    // else over the middle of the maze, clear of the snail (bottom-left) and the strawberry (top-right).
+    function placeTouchHint() {
+      if (!maze) return;
+      const wasHidden = touchHint.hidden;
+      touchHint.hidden = false;
+      touchHint.classList.remove('side');
+      touchHint.style.top = touchHint.style.bottom = touchHint.style.left = '';
+      const hh = touchHint.offsetHeight || 44;
+      touchHint.hidden = wasHidden;
+      const s = safeInsets();
+      const mazeBottom = view.oy + view.cs * maze.rows;
+      const below = VH - Math.max(18, s.b) - mazeBottom;
+      const gutter = view.ox - Math.max(8, s.l);
+      if (below >= hh + 8) return;
+      if (gutter >= 190) {
+        touchHint.classList.add('side');
+        touchHint.style.left = Math.round(Math.max(8, s.l) + gutter / 2) + 'px';
+        touchHint.style.bottom = Math.round(VH - mazeBottom) + 'px';
+      } else {
+        touchHint.style.top = Math.round(view.oy + (mazeBottom - view.oy - hh) / 2) + 'px';
+        touchHint.style.bottom = 'auto';
+      }
+    }
+    function hideTouchHint() {
+      if (touchHint.hidden || touchHint.classList.contains('fade')) return;
+      clearTimeout(hintTimer);
+      touchHint.classList.add('fade');
+      hintTimer = setTimeout(() => { touchHint.hidden = true; touchHint.classList.remove('fade'); }, reduceMotion ? 0 : 400);
+    }
+    function noteTouch() {
+      if (touchUI) return;
       touchUI = true;
-      dpad.hidden = false;
-      resize();
+      showTouchHint();
     }
 
     // ---------- Seeded decoration ----------
@@ -728,6 +742,7 @@
       paused = false;
       sfx.start();
       say('Maze 1. Find the strawberry.');
+      showTouchHint();
       canvas.focus && canvas.focus({ preventScroll: true });
     }
 
@@ -747,8 +762,8 @@
     }
 
     // ---------- Input ----------
-    // The snail only ever crawls in a direction the player chose: one held on the keyboard or pad,
-    // or the last swipe. It never turns a corner or picks a branch by itself.
+    // The snail only ever crawls in a direction the player chose: one held on the keyboard,
+    // or the last swipe or tap. It never turns a corner or picks a branch by itself.
     const held = [];       // directions currently held, most recent last
     function press(d) {
       const i = held.indexOf(d);
@@ -768,6 +783,13 @@
       snail.swipe = d;
       snail.bumped = false;
       if (snail.dir !== null && d === OPP[snail.dir]) reverse();
+      if (++hintMoves >= 4) hideTouchHint();
+    }
+    // Tapping the snail stops it: it finishes the step it is on and waits there.
+    function stopSnail() {
+      if (state !== 'play' || paused) return;
+      held.length = 0;
+      snail.swipe = null;
     }
 
     const KEY_DIRS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
@@ -799,53 +821,56 @@
     });
     window.addEventListener('blur', () => { held.length = 0; snail.swipe = null; });
 
-    // Swipes on the play area.
-    let swipeStart = null;
+    // Touch and mouse on the play area. There is no on-screen pad: repeated taps on one small button
+    // were what let iPhone and iPad Safari read them as a double-tap zoom.
+    // - Swipe (or drag) to crawl that way; keep dragging to steer, each new stretch turns again.
+    // - Tap beside the snail to crawl towards the tap (whichever of across or up/down is further).
+    // - Tap on the snail itself to stop.
+    // Each finger is tracked on its own.
+    const SWIPE_MIN = 22;
+    const gestures = new Map();
+    const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    // What a tap means is judged against where the snail was when the finger went down: a moving snail
+    // can crawl most of a cell during a slow tap, and a tap on it must still stop it, not turn it round.
+    function tapAction(e) {
+      if (state !== 'play' || paused || !maze) return null;
+      const r = canvas.getBoundingClientRect();
+      const p = snailPos();
+      const dx = e.clientX - r.left - (view.ox + p.x * view.cs), dy = e.clientY - r.top - (view.oy + p.y * view.cs);
+      return Math.hypot(dx, dy) < Math.max(24, view.cs * .7) ? 'stop' : dirOf(dx, dy);
+    }
+    function doTap(action) {
+      if (action === null || state !== 'play' || paused) return;
+      if (action === 'stop') stopSnail();
+      else swipe(action);
+    }
     canvas.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') showTouchUI();
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (e.pointerType === 'touch') noteTouch();
+      gestures.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: false, tap: tapAction(e) });
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      e.preventDefault();
     });
     canvas.addEventListener('pointermove', e => {
-      if (!swipeStart || swipeStart.id !== e.pointerId) return;
-      const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
-      if (Math.hypot(dx, dy) < 22) return;
-      swipe(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
-      swipeStart.x = e.clientX; swipeStart.y = e.clientY;
+      const g = gestures.get(e.pointerId);
+      if (!g) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (Math.hypot(dx, dy) < SWIPE_MIN) return;
+      swipe(dirOf(dx, dy));
+      g.x = e.clientX; g.y = e.clientY; g.moved = true;
     });
-    const endSwipe = e => { if (swipeStart && swipeStart.id === e.pointerId) swipeStart = null; };
-    canvas.addEventListener('pointerup', endSwipe);
-    canvas.addEventListener('pointercancel', endSwipe);
-    canvas.addEventListener('lostpointercapture', endSwipe);
-
-    // Direction pad: one surface, direction from the angle to its centre, so a thumb can roll between arrows.
-    let padPointer = null, padDir = null;
-    function setPadDir(d) {
-      if (d === padDir) return;
-      if (padDir !== null) release(padDir);
-      padDir = d;
-      if (d !== null && state === 'play' && !paused) press(d);
-      padBtns.forEach(b => b.classList.toggle('on', +b.dataset.dir === d));
-    }
-    function padDirFrom(e) {
-      const r = dpad.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      if (Math.hypot(dx, dy) < 12) return null;
-      return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-    }
-    dpad.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      padPointer = e.pointerId;
-      try { dpad.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      setPadDir(padDirFrom(e));
+    canvas.addEventListener('pointerup', e => {
+      const g = gestures.get(e.pointerId);
+      if (!g) return;
+      gestures.delete(e.pointerId);
+      if (!g.moved) doTap(g.tap);
     });
-    dpad.addEventListener('pointermove', e => { if (e.pointerId === padPointer) setPadDir(padDirFrom(e)); });
-    const endPad = e => { if (e.pointerId === padPointer) { padPointer = null; setPadDir(null); } };
-    dpad.addEventListener('pointerup', endPad);
-    dpad.addEventListener('pointercancel', endPad);
-    dpad.addEventListener('lostpointercapture', endPad);
-    dpad.addEventListener('contextmenu', e => e.preventDefault());
+    const endGesture = e => { gestures.delete(e.pointerId); };
+    canvas.addEventListener('pointercancel', endGesture);
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    // Cancelling touchstart on the play area is what reliably stops iPhone and iPad Safari from zooming
+    // on a double tap or pinch, scrolling, or showing the text magnifier; pointer events still arrive.
+    canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
     $('playBtn').addEventListener('click', startGame);
     $('againBtn').addEventListener('click', startGame);
@@ -857,7 +882,6 @@
       paused = !paused;
       pauseOverlay.hidden = !paused;
       held.length = 0;
-      setPadDir(null);
       if (paused) { $('resumeBtn').focus({ preventScroll: true }); say('Paused'); }
       else { lastFrame = performance.now(); say('Resumed'); }
     }
@@ -992,6 +1016,7 @@
       $('newBest').hidden = !isBest || score === 0;
       $('overNote').textContent = level > 1 ? 'You cleared ' + (level - 1) + (level === 2 ? ' maze' : ' mazes') + ' before the clock ran dry.' : 'The strawberry is always in the top-right corner. Lettuce buys time.';
       overOverlay.hidden = false;
+      hideTouchHint();
       $('againBtn').focus({ preventScroll: true });
       say('Dried out on maze ' + level + '. Score ' + score + '.');
     }
@@ -1197,7 +1222,12 @@
     }
 
     // ---------- Boot ----------
-    if (touchUI) dpad.hidden = false;
+    // Read-only peek for automated playtests.
+    window.__snailTrail = {
+      get state() { return state; },
+      get snail() { const p = snailPos(); return { cx: snail.cx, cy: snail.cy, dir: snail.dir, swipe: snail.swipe, x: p.x, y: p.y }; },
+      get maze() { return maze && { cols: maze.cols, rows: maze.rows, ox: view.ox, oy: view.oy, cs: view.cs, walls: Array.from(maze.walls) }; }
+    };
     if (best > 0) {
       const sb = $('startBest');
       sb.hidden = false;
