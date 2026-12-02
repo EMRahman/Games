@@ -1179,6 +1179,8 @@
         prompt: 'Fix a bug in A Fine Day: pressing the side the turn card asks for ("Car park ahead - PRESS left") sends the car past the car park and into School Street, because indicate() only parks when the car is already inside the parking window and otherwise sets an indicator for the next junction. [...] Fix it so that pressing the requested side at any time the card says "Car park ahead" (including while still turning into the road) is remembered as the intent to park and the car turns in when it reaches the parking window, without setting an indicator for the following junction. The press chip and button highlighting must match what pressing does; pressing again cancels. (abridged)' },
       { date: '2026-12-02', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'Real steering. ◀ and ▶ (and the arrow keys, A and D, the turn card\'s button, or a drag across the road) now steer for as long as they are held: the steering wheel on the dashboard turns, and the car moves across the road at a rate set by the wheel and its speed, and stays where you leave it. There is no more tapping before a junction: steer towards a side road as you come up to it and the car indicates, slows and turns in; steer the other way to straighten up. The ⇄ Lane button is gone, because lane changes are steering too, and the bus lane cameras see where the car really is: drift over a bus lane\'s solid line in its hours and you are fined. The car will not steer into a vehicle alongside.',
         prompt: 'Driving game: the steering is not obvious to move. Make it a true steering; not that you have to press before the corner; make the car move. which means if they accidentally end up on the bus lane then they get a ticket' },
+      { date: '2026-12-02', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'No more "Van stops dead" card at the first yellow box. The delivery van still turns in and stops in your exit, hazards on, before your light goes green, but nothing tells you so: watch the road past the box and wait behind the line, or drive into it and get the box junction penalty.',
+        prompt: 'Driving game: Don\'t warn at the start there\'s a van in front; make the player make the mistake if they can\'t see the distance' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -3861,8 +3863,7 @@
         return;
       }
       if (J.lights ? lightState(J, c.e.horiz) !== 'green' : P.v < 1) return;
-      boxBlock(D, null);
-      runNote(2, 'Van stops dead', 'Green light, and a delivery van pulls in just past the yellow box, hazards on.');
+      boxBlock(D, null);   // no card: the van in the exit is there to be seen, not announced
     }
     // The van comes up the road on the right of the exit (it has green while you wait) and turns left into it.
     function boxVan(D) {
@@ -3892,8 +3893,7 @@
       if (v.s >= s0 - .5 || (v.v < 3 && s0 - v.s < 3)) {
         vehicles = vehicles.filter(o => o !== v);
         D.van = null;
-        boxBlock(D, v.s);
-        runNote(2, 'Van stops dead', 'A delivery van turns in just past the yellow box and stops dead, hazards on. Your light is still red.');
+        boxBlock(D, v.s);   // no card: only a driver watching the exit sees it in time
       }
     }
     function boxBlock(D, s) {
