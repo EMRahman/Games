@@ -4016,10 +4016,11 @@
       state.time += rawDt;
       if (state.shake > 0) state.shake = Math.max(0, state.shake - rawDt * 24);
 
-      // Update Swing Meter
+      // Update Swing Meter (paused whenever any modal is open)
+      const modalOpen = isModalOpen();
       const club = CLUBS[state.clubIdx];
       const isPutt = !!club.isPutter;
-      if (state.phase === 'power') {
+      if (!modalOpen && state.phase === 'power') {
         const speed = isPutt ? 0.92 : 1.18;
         state.meterPos += state.meterDir * speed * rawDt;
         if (state.meterPos >= 1.06) {
@@ -4029,7 +4030,7 @@
           state.meterPos = 0;
           state.meterDir = 1;
         }
-      } else if (state.phase === 'snap') {
+      } else if (!modalOpen && state.phase === 'snap') {
         // Sweep back down through the sweet spot (-0.16) to -0.34
         const speed = 1.38;
         state.meterPos -= speed * rawDt;
@@ -4240,11 +4241,17 @@
       Sound.click();
     });
 
+    function isModalOpen() {
+      return !el.menuModal.hidden || !el.boardModal.hidden || !el.clubModal.hidden;
+    }
+
     $('btnSwing').addEventListener('click', handleSwingTrigger);
     el.meterTrack.addEventListener('click', handleSwingTrigger);
     el.meterTrack.addEventListener('keydown', e => {
+      if (isModalOpen() || e.repeat) return;
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
+        e.stopPropagation();
         handleSwingTrigger();
       }
     });
@@ -4300,6 +4307,7 @@
     // Board Modal
     $('btnBoard').addEventListener('click', () => {
       if (!state.started) return;
+      cancelSwing();
       renderBoardModal();
       el.boardModal.hidden = false;
     });
@@ -4368,6 +4376,7 @@
     });
 
     $('btnMenu').addEventListener('click', () => {
+      cancelSwing();
       updateHUD();
       el.menuModal.hidden = false;
     });
@@ -4399,7 +4408,7 @@
     let typedBuf = '';
     window.addEventListener('keydown', e => {
       // Allow normal keyboard nav inside modals
-      const modalOpen = !el.menuModal.hidden || !el.boardModal.hidden || !el.clubModal.hidden;
+      const modalOpen = isModalOpen();
       if (e.code === 'Escape') {
         if (!el.clubModal.hidden) { el.clubModal.hidden = true; return; }
         if (!el.boardModal.hidden) { el.boardModal.hidden = true; return; }
@@ -4424,7 +4433,8 @@
       else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); changeClub(-1); }
       else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); changeClub(1); }
       else if (e.code === 'Space' || e.code === 'Enter') {
-        if (document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A')) return;
+        if (e.defaultPrevented || e.repeat) return;
+        if (document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A' || document.activeElement === el.meterTrack)) return;
         e.preventDefault();
         handleSwingTrigger();
       }
