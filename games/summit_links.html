@@ -956,14 +956,15 @@
     }
 
     .seg-btn {
-      min-height: 36px;
-      padding: 0 11px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
       border: 0;
       border-radius: 7px;
       background: transparent;
       color: var(--muted);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
@@ -1122,12 +1123,13 @@
     /* Practice Hole Picker */
     .hole-picker {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .hp-btn {
+      min-width: 44px;
       min-height: 44px;
       border-radius: 8px;
       border: 1px solid var(--line-soft);
@@ -1146,9 +1148,9 @@
     /* Responsive Breakpoints */
     .map-close-btn {
       display: none;
-      min-width: 36px;
-      height: 36px;
-      padding: 0 8px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, .08);
@@ -1167,8 +1169,8 @@
         position: absolute;
         top: 10px;
         right: 10px;
-        width: min(210px, 46vw);
-        height: min(310px, 56vh);
+        width: min(236px, 60vw);
+        height: min(330px, 58vh);
         border: 1.5px solid var(--line);
         border-radius: 14px;
         overflow: hidden;
@@ -1349,8 +1351,8 @@
       <aside class="side-panel collapsed" id="sidePanel" aria-label="Hole Overview Map">
         <div class="side-head">
           <span>Overview</span>
-          <div style="display:flex;gap:5px;align-items:center;">
-            <button class="nav-btn" id="btnRecenter" type="button" style="height:36px;min-width:36px;padding:0 8px;font-size:11px;" title="Aim straight at pin (R)">🎯 Pin</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="nav-btn" id="btnRecenter" type="button" style="padding:0 10px;font-size:11.5px;" title="Aim straight at pin (R)">🎯 Pin</button>
             <button class="map-close-btn" id="btnMapClose" type="button" aria-label="Close Map">✕</button>
           </div>
         </div>
