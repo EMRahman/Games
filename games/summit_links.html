@@ -587,8 +587,21 @@
     .meter-zone {
       display: flex;
       flex-direction: column;
+      justify-content: center;
       gap: 5px;
-      min-width: 0;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 2px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .meter-zone:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
     }
 
     .meter-labels {
@@ -719,17 +732,17 @@
       pointer-events: none;
     }
 
-    .meter-track.putting .meter-zone-snap,
-    .meter-track.putting .meter-sweet {
+    #meterTrack.putting .meter-zone-snap,
+    #meterTrack.putting .meter-sweet {
       display: none;
     }
 
-    .meter-track.putting .meter-power-bg {
+    #meterTrack.putting .meter-power-bg {
       left: 0;
       background: linear-gradient(90deg, rgba(88, 201, 107, .22) 0%, rgba(88, 201, 107, .42) 60%, rgba(244, 201, 93, .45) 85%, rgba(224, 82, 76, .45) 100%);
     }
 
-    .meter-track.putting .meter-fill {
+    #meterTrack.putting .meter-fill {
       left: 0;
     }
 
@@ -1382,13 +1395,13 @@
         <button class="ctl-btn" id="btnClubUp" type="button" aria-label="Longer Club">+</button>
       </div>
 
-      <div class="meter-zone">
+      <div class="meter-zone" id="meterTrack" role="button" tabindex="0" aria-label="Swing Meter">
         <div class="meter-labels">
           <span id="meterLeftLbl">Impact Zone</span>
           <span class="meter-prompt" id="meterPrompt">1. Start · 2. Power · 3. Strike</span>
           <span id="meterRightLbl">100%</span>
         </div>
-        <div class="meter-track" id="meterTrack" role="button" tabindex="0" aria-label="Swing Meter">
+        <div class="meter-track">
           <div class="meter-zone-snap"></div>
           <div class="meter-sweet"></div>
           <div class="meter-power-bg"></div>
