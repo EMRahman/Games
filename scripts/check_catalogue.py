@@ -3,7 +3,7 @@
 
 Enforces the catalogue rules in AGENT.md:
 
-* every root-level game file (*.html other than index.html) has exactly one
+* every game file (games/*.html) has exactly one
   card on index.html, and every card links to an existing game file;
 * card links are relative (no "/game.html", no external URLs);
 * every card has a data-icon;
@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = "index.html"
+GAMES_DIR = "games"
 
 
 class LandingPage(HTMLParser):
@@ -82,7 +83,7 @@ def readme_titles(text: str) -> list[str]:
 
 def main() -> int:
     errors: list[str] = []
-    game_files = sorted(p.name for p in ROOT.glob("*.html") if p.name != INDEX)
+    game_files = sorted(f"{GAMES_DIR}/{p.name}" for p in (ROOT / GAMES_DIR).glob("*.html"))
 
     page = LandingPage()
     page.feed((ROOT / INDEX).read_text(encoding="utf-8"))
@@ -99,7 +100,7 @@ def main() -> int:
         if not card["icon"]:
             errors.append(f"{where}: card '{name or href}' has no data-icon")
         if re.match(r"^([a-z][a-z0-9+.-]*:|//|/)", href, re.I):
-            errors.append(f"{where}: card link '{href}' must be a relative path such as 'game.html'")
+            errors.append(f"{where}: card link '{href}' must be a relative path such as 'games/game.html'")
             continue
         target = href.split("#")[0].split("?")[0]
         if not (ROOT / target).is_file():
@@ -134,10 +135,10 @@ def main() -> int:
             errors.append(f"README.md: lists '{title}', which has no card on {INDEX}")
 
     # Route back to the library
-    back_link = re.compile(r"""href\s*=\s*["'](?:\./)?index\.html["']""")
+    back_link = re.compile(r"""href\s*=\s*["'](?:\.\./)index\.html["']""")
     for game in game_files:
         if not back_link.search((ROOT / game).read_text(encoding="utf-8")):
-            errors.append(f'{game}: no link back to the library (href="index.html")')
+            errors.append(f'{game}: no link back to the library (href="../index.html")')
 
     if errors:
         print(f"Catalogue check failed with {len(errors)} problem(s):")

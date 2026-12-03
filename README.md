@@ -29,6 +29,14 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
+## Layout
+
+- `index.html` — landing page and canonical game list
+- `games/` — one self-contained HTML file per game
+- `icons/` — shared favicons
+- `docs/` — README artwork
+- `scripts/` — catalogue check run in CI
+
 ## Run locally
 
 Open `index.html` in a browser, or serve the folder:
