@@ -4,10 +4,10 @@ This repository is a collection of self-contained browser games. `index.html` is
 
 ## Adding or changing a game
 
-- Every playable game must be a self-contained `.html` file in the repository root unless there is a clear technical reason to add an asset folder.
+- Every playable game must be a self-contained `.html` file in `games/` unless there is a clear technical reason to add an asset folder. Games link back with `href="../index.html"` and shared icons with `../icons/`.
 - Whenever a game is added, renamed, or removed, update the card collection in `index.html` in the same change. A new game is not complete until it appears on the landing page and its card link works from a GitHub Pages project URL.
 - Give every landing-page game card a `data-icon`; the above-the-fold quick-launch menu is generated from the card collection.
-- Draw each card's artwork as an inline SVG scene (`<svg class="card-svg" viewBox="0 0 300 150">`) that shows the game being played in the game's own colours, with element ids prefixed by a short game-specific prefix. Add a matching 24 × 24 `<symbol id="qi-<game file name>">` to the quick-launch sprite in `index.html`; the card's `data-icon` is the fallback. Any hover motion must sit inside `prefers-reduced-motion: no-preference`, and the still scene must be complete on its own.
+- Draw each card's artwork as an inline SVG scene (`<svg class="card-svg" viewBox="0 0 300 150">`) that shows the game being played in the game's own colours, with element ids prefixed by a short game-specific prefix. Add a matching 24 × 24 `<symbol id="qi-<game file name without .html>">` to the quick-launch sprite in `index.html`; the card's `data-icon` is the fallback. Any hover motion must sit inside `prefers-reduced-motion: no-preference`, and the still scene must be complete on its own.
 - Update the visible game count on the landing page whenever the card collection changes.
 - Keep the game list in `README.md` synchronized with the landing-page collection.
 - Use relative links. Do not use root-relative paths such as `/game.html`; the site must work when GitHub Pages serves it below `/<repository-name>/`.
@@ -47,7 +47,7 @@ Before considering a game change complete:
 3. Play the changed game with mouse/keyboard and with touch emulation.
 4. Check portrait and landscape layouts when the game supports mobile play.
 5. Confirm that text does not overflow, controls remain reachable, and important content is not hidden behind safe areas.
-6. Confirm that the landing-page card list and displayed game count match all playable root-level game HTML files other than `index.html`. Run `python3 scripts/check_catalogue.py`; it checks cards, icons, counts, the README list, and each game's link back to `index.html`, and runs on every pull request.
+6. Confirm that the landing-page card list and displayed game count match all playable `games/*.html` files. Run `python3 scripts/check_catalogue.py`; it checks cards, icons, counts, the README list, and each game's link back to `../index.html`, and runs on every pull request.
 
 
 ### Post-PR Review Protocol
