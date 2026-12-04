@@ -26,7 +26,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Emberwing** — first-person 3D dragon flight in three chapters
 - **A Fine Day** — ironic London driving with an out-of-date sat-nav
 - **Sortie** — first-person 3D WWII cockpit flight over London and the Pacific
-- **Summit Links** — 18-hole retro alpine golf with 3-click swings, wind, sloped greens, and a 24-golfer leaderboard
+- **Summit Links** — 18-hole retro alpine golf with two-tap swings, wind, sloped greens, and a 24-golfer leaderboard
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
