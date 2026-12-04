@@ -219,10 +219,25 @@
       cursor: ew-resize;
     }
 
+    #glCanvas,
     #viewCanvas {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
+    }
+
+    #glCanvas { background: #8fc0e2; }
+
+    /* Soft lens vignette over the course view (pure CSS, no per-frame cost) */
+    .viewport-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(ellipse 78% 72% at 50% 46%, rgba(6, 14, 22, 0) 62%, rgba(6, 14, 22, .26) 100%);
     }
 
     /* Floating Viewport Overlays */
@@ -870,6 +885,10 @@
     /* Title Screen Hero inside Modal */
     .title-hero {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: clamp(200px, 36vw, 250px);
       border-radius: 14px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -880,10 +899,22 @@
     }
 
     .title-hero svg {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
-      max-height: 112px;
-      margin: 0 auto 8px;
+      height: 100%;
+    }
+
+    .title-hero > :not(svg) { position: relative; }
+
+    @media (max-width: 520px) {
+      .title-hero {
+        min-height: 0;
+        padding-top: 150px;
+        background: linear-gradient(180deg, #13281c, #0d1c14);
+      }
+      .title-hero svg { height: 160px; bottom: auto; }
     }
 
     .title-kicker {
@@ -1327,6 +1358,7 @@
     <!-- Play Area: 3D Course Viewport + Classic Top-Down Overview -->
     <main class="play-area">
       <section class="viewport-wrap" id="viewportWrap" aria-label="3D Course View — drag left or right to aim">
+        <canvas id="glCanvas" aria-hidden="true"></canvas>
         <canvas id="viewCanvas"></canvas>
 
         <div class="vp-overlays">
@@ -1426,28 +1458,74 @@
       </div>
       <div class="modal-body">
         <div class="title-hero">
-          <svg viewBox="0 0 320 104" aria-hidden="true">
+          <svg viewBox="0 0 640 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
               <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#1e5699"/>
-                <stop offset=".68" stop-color="#69b5eb"/>
-                <stop offset="1" stop-color="#f7d7a3"/>
+                <stop offset="0" stop-color="#17467f"/>
+                <stop offset=".3" stop-color="#3f8bcf"/>
+                <stop offset=".44" stop-color="#9ccbea"/>
+                <stop offset=".52" stop-color="#f3d9a8"/>
               </linearGradient>
+              <radialGradient id="heroSun" cx="530" cy="50" r="90" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fffbe6"/>
+                <stop offset=".12" stop-color="#fff2c2" stop-opacity=".95"/>
+                <stop offset=".4" stop-color="#ffe7a8" stop-opacity=".28"/>
+                <stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="heroGround" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5e9d4c"/>
+                <stop offset="1" stop-color="#2b6a2f"/>
+              </linearGradient>
+              <linearGradient id="heroPond" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#cfe7f4"/>
+                <stop offset="1" stop-color="#3b88bd"/>
+              </linearGradient>
+              <linearGradient id="heroScrim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset=".5" stop-color="#08121c" stop-opacity="0"/>
+                <stop offset="1" stop-color="#08121c" stop-opacity=".78"/>
+              </linearGradient>
+              <clipPath id="heroFair"><path d="M150 330 C226 240 292 198 318 182 L348 182 C378 198 470 240 580 330 Z"/></clipPath>
             </defs>
-            <rect width="320" height="72" fill="url(#heroSky)"/>
-            <circle cx="256" cy="24" r="12" fill="#fff3c4" opacity=".9"/>
-            <!-- Original Twin Alpine Peaks -->
-            <path d="M18 72 L94 14 L138 42 L182 8 L254 72 Z" fill="#466587"/>
-            <path d="M94 14 L76 34 L90 29 L102 36 L112 27 Z" fill="#eef6fc"/>
-            <path d="M182 8 L156 36 L174 30 L187 38 L200 28 L210 34 Z" fill="#ffffff"/>
-            <path d="M0 72 Q80 56 165 68 T320 62 L320 104 L0 104 Z" fill="#3a8a3e"/>
-            <path d="M52 104 Q146 74 224 72 Q256 72 288 104 Z" fill="#58b94f"/>
-            <ellipse cx="198" cy="78" rx="34" ry="8" fill="#6fe064"/>
-            <ellipse cx="116" cy="87" rx="22" ry="6" fill="#e8cf8e"/>
-            <line x1="205" y1="77" x2="205" y2="49" stroke="#f7f4ea" stroke-width="1.8"/>
-            <path d="M205 49 L221 54 L205 59 Z" fill="#e0524c"/>
-            <path d="M84 96 Q142 36 202 76" fill="none" stroke="#fff7d1" stroke-width="1.6" stroke-dasharray="4 4"/>
-            <circle cx="84" cy="96" r="3" fill="#fff"/>
+            <rect width="640" height="252" fill="url(#heroSky)"/>
+            <circle cx="530" cy="50" r="90" fill="url(#heroSun)"/>
+            <g fill="#fff" opacity=".55">
+              <ellipse cx="96" cy="46" rx="46" ry="7"/><ellipse cx="128" cy="40" rx="28" ry="8"/>
+              <ellipse cx="430" cy="30" rx="38" ry="5"/><ellipse cx="452" cy="26" rx="20" ry="6"/>
+            </g>
+            <!-- Crown Ridge: the twin peaks, sunlit from the right -->
+            <g transform="matrix(1 0 0 .8 0 -8)">
+            <path d="M-10 150 L60 112 L96 122 L150 92 L188 30 L214 58 L240 46 L282 92 L318 64 L364 18 L404 70 L436 58 L500 112 L560 128 L650 150 L650 170 L-10 170 Z" fill="#8aa3c2"/>
+            <path d="M188 30 L150 92 L96 122 L60 112 L-10 150 L-10 170 L196 170 L192 104 Z" fill="#5d7798"/>
+            <path d="M364 18 L318 64 L282 92 L262 170 L372 170 L360 92 Z" fill="#5d7798"/>
+            <path d="M436 58 L414 90 L430 170 L470 170 L444 96 Z" fill="#6c86a6"/>
+            <path d="M188 30 L214 58 L206 62 L198 54 L190 68 L182 57 L172 65 L167 56 Z" fill="#fff"/>
+            <path d="M188 30 L190 68 L182 57 L172 65 L167 56 Z" fill="#c8d6ea"/>
+            <path d="M364 18 L398 62 L388 59 L380 71 L372 61 L364 79 L356 63 L346 71 L338 59 L328 61 Z" fill="#fff"/>
+            <path d="M364 18 L364 79 L356 63 L346 71 L338 59 L328 61 Z" fill="#c8d6ea"/>
+            <path d="M436 58 L452 72 L444 76 L438 70 L430 78 L424 68 Z" fill="#f4f8fc"/>
+            <path d="M-10 170 L-10 150 C60 138 120 146 200 152 C280 158 340 138 430 144 C520 150 590 136 650 146 L650 170 Z" fill="#6f8f96" opacity=".75"/>
+            <path d="M0 186 0 160 5 147 9 158 14 149 18 161 23 153 27 162 31 148 34 163 39 154 45 162 51 154 57 160 62 147 66 161 71 153 76 161 79 151 83 161 87 149 92 160 97 150 102 162 106 150 110 164 116 146 122 163 126 148 130 163 133 151 137 161 142 149 148 160 153 141 159 159 165 148 170 157 174 140 179 158 184 144 189 158 193 151 197 158 201 144 204 159 207 151 210 158 215 149 220 158 225 148 230 158 233 142 237 155 241 145 244 154 248 139 252 153 256 145 261 154 264 142 267 154 271 147 275 156 279 147 283 158 287 151 292 159 296 147 300 160 305 143 309 160 313 144 316 160 322 143 327 159 332 149 338 157 343 149 349 158 354 147 358 160 364 154 370 162 373 149 377 162 381 151 385 164 388 150 391 164 397 151 402 163 408 152 414 163 418 153 422 161 425 152 429 160 432 147 435 160 441 143 447 159 452 146 457 161 460 154 463 160 469 147 475 162 479 147 484 160 490 149 496 160 501 145 506 157 511 141 516 155 520 139 524 154 530 139 536 155 541 141 547 156 551 144 555 157 558 145 562 158 567 141 573 158 578 147 583 158 589 145 594 158 597 141 600 156 604 144 608 155 613 144 617 155 621 147 624 157 627 144 631 159 636 143 641 160 640 160 640 186Z" fill="#2c5546"/>
+            <rect y="160" width="640" height="170" fill="url(#heroGround)"/>
+            <!-- Fairway, mowing stripes, green and hazards -->
+            <path d="M150 330 C226 240 292 198 318 182 L348 182 C378 198 470 240 580 330 Z" fill="#62b44f"/>
+            <g clip-path="url(#heroFair)" fill="#7ccb62">
+              <rect y="184" width="640" height="4"/><rect y="194" width="640" height="6"/><rect y="208" width="640" height="9"/><rect y="228" width="640" height="13"/><rect y="256" width="640" height="18"/><rect y="294" width="640" height="24"/>
+            </g>
+            <ellipse cx="420" cy="200" rx="44" ry="7.5" fill="#d9e8c4" opacity=".7"/>
+            <ellipse cx="420" cy="200" rx="41" ry="6.2" fill="url(#heroPond)"/>
+            <ellipse cx="333" cy="177" rx="36" ry="7.5" fill="#56ad4b"/>
+            <ellipse cx="333" cy="176.5" rx="31" ry="6" fill="#86dc6f"/>
+            <ellipse cx="288" cy="188" rx="17" ry="4.2" fill="#c9b27a"/>
+            <ellipse cx="288" cy="188.6" rx="15.5" ry="3.4" fill="#f0dfab"/>
+            <line x1="344" y1="176" x2="344" y2="142" stroke="#f7f4ea" stroke-width="1.6"/>
+            <path d="M344 142 L362 147 L344 152 Z" fill="#e0483e"/>
+            <path d="M120 138 L116.6 145.8 L118.6 145.1 L115.4 153.6 L118.1 153 L114.1 161.5 L117.6 160.8 L112.9 169.3 L119.3 169.3 L119.3 172 L120.7 172 L120.7 169.3 L127.1 169.3 L122.4 160.8 L125.9 161.5 L121.9 153 L124.6 153.6 L121.4 145.1 L123.4 145.8ZM140 148 L137.4 154 L138.9 153.5 L136.5 160 L138.6 159.4 L135.5 165.9 L138.2 165.4 L134.5 171.9 L139.5 171.9 L139.5 174 L140.5 174 L140.5 171.9 L145.5 171.9 L141.8 165.4 L144.5 165.9 L141.4 159.4 L143.5 160 L141.1 153.5 L142.6 154ZM160 141 L157 147.9 L158.8 147.3 L155.9 154.8 L158.3 154.2 L154.8 161.7 L157.9 161.1 L153.7 168.6 L159.4 168.6 L159.4 171 L160.6 171 L160.6 168.6 L166.3 168.6 L162.1 161.1 L165.2 161.7 L161.7 154.2 L164.1 154.8 L161.2 147.3 L163 147.9ZM470 138 L466.8 145.4 L468.7 144.7 L465.6 152.7 L468.2 152.1 L464.5 160.1 L467.8 159.4 L463.3 167.4 L469.3 167.4 L469.3 170 L470.7 170 L470.7 167.4 L476.7 167.4 L472.2 159.4 L475.5 160.1 L471.8 152.1 L474.4 152.7 L471.3 144.7 L473.2 145.4ZM492 148 L489.6 153.5 L491 153 L488.7 159 L490.7 158.6 L487.8 164.6 L490.3 164.1 L487 170.1 L491.5 170.1 L491.5 172 L492.5 172 L492.5 170.1 L497 170.1 L493.7 164.1 L496.2 164.6 L493.3 158.6 L495.3 159 L493 153 L494.4 153.5ZM512 133 L508.4 141.3 L510.5 140.6 L507.1 149.6 L510 148.8 L505.8 157.8 L509.5 157.1 L504.4 166.1 L511.2 166.1 L511.2 169 L512.8 169 L512.8 166.1 L519.6 166.1 L514.5 157.1 L518.2 157.8 L514 148.8 L516.9 149.6 L513.5 140.6 L515.6 141.3ZM532 144 L529.2 150.4 L530.9 149.9 L528.2 156.9 L530.5 156.3 L527.1 163.3 L530 162.8 L526.1 169.8 L531.4 169.8 L531.4 172 L532.6 172 L532.6 169.8 L537.9 169.8 L534 162.8 L536.9 163.3 L533.5 156.3 L535.8 156.9 L533.1 149.9 L534.8 150.4Z" fill="#1f4a2c"/>
+            </g>
+            <path d="M246 226 Q290 40 340 130" fill="none" stroke="#fff6d6" stroke-width="2" stroke-dasharray="5 5" opacity=".9"/>
+            <circle cx="246" cy="226" r="3.6" fill="#fff"/>
+            <path d="M18 102 L1.4 136.5 L11.3 133.5 L-4.7 171 L8.8 168 L-10.9 205.5 L6.3 202.5 L-17 240 L14.5 240 L14.5 252 L21.5 252 L21.5 240 L53 240 L29.7 202.5 L46.9 205.5 L27.2 168 L40.8 171 L24.7 133.5 L34.6 136.5ZM62 140 L49.6 165.8 L57 163.5 L45.1 191.5 L55.2 189.3 L40.5 217.3 L53.3 215 L36 243 L59.4 243 L59.4 252 L64.6 252 L64.6 243 L88 243 L70.7 215 L83.5 217.3 L68.8 189.3 L78.9 191.5 L67 163.5 L74.3 165.8ZM-6 132 L-19.3 159.6 L-11.4 157.2 L-24.2 187.2 L-13.4 184.8 L-29.1 214.8 L-15.4 212.4 L-34 242.4 L-8.8 242.4 L-8.8 252 L-3.2 252 L-3.2 242.4 L22 242.4 L3.4 212.4 L17.1 214.8 L1.4 184.8 L12.2 187.2 L-0.6 157.2 L7.3 159.6Z" fill="#123020"/>
+            <path d="M610 92 L592.4 128.8 L602.9 125.6 L586 165.6 L600.3 162.4 L579.5 202.4 L597.6 199.2 L573 239.2 L606.3 239.2 L606.3 252 L613.7 252 L613.7 239.2 L647 239.2 L622.4 199.2 L640.5 202.4 L619.7 162.4 L634 165.6 L617.1 125.6 L627.6 128.8ZM570 134 L557.2 161.1 L564.8 158.8 L552.5 188.3 L562.9 185.9 L547.7 215.4 L561 213.1 L543 242.6 L567.3 242.6 L567.3 252 L572.7 252 L572.7 242.6 L597 242.6 L579 213.1 L592.3 215.4 L577.1 185.9 L587.5 188.3 L575.2 158.8 L582.8 161.1ZM642 122 L627.8 151.9 L636.2 149.3 L622.5 181.8 L634.1 179.2 L617.2 211.7 L632 209.1 L612 241.6 L639 241.6 L639 252 L645 252 L645 241.6 L672 241.6 L652 209.1 L666.8 211.7 L649.9 179.2 L661.5 181.8 L647.8 149.3 L656.2 151.9Z" fill="#123020"/>
+            <rect width="640" height="252" fill="url(#heroScrim)"/>
           </svg>
           <div class="title-kicker">18-Hole Championship Alpine Links · Par 72</div>
           <h1 class="title-main">SUMMIT LINKS</h1>
@@ -1549,6 +1627,15 @@
     console.log('Prompt: ' + META.prompt);
     console.log('Date: ' + META.date);
     console.log('Model: ' + META.model);
+    const UPDATES = [
+      {
+        date: '2026-12-04',
+        model: 'Claude Opus 5.5 (claude-opus-5-5)',
+        change: 'Graphics overhaul: WebGL course renderer (lit terrain, mowing stripes, sunken bunkers, reflective ponds, painted billboard forests, layered alpine ranges with clouds, 3D flag and clubhouse, time of day across the round), a redrawn golfer with a full swing animation, a painted overview map and new title art. The canvas renderer remains as a fallback.',
+        prompt: 'Improve the golf game; it is a bit naff at the moment graphics wise'
+      }
+    ];
+    for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
     const STORAGE_KEY = 'summit_links_v1';
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1899,6 +1986,132 @@
         return base * (1 - k);
       }
       return base;
+    }
+
+    // ---------------------------------------------------------
+    // 2b. VISUAL TERRAIN SHAPING (rendering only — ball physics keep sampleElev)
+    // Sunken bunkers, flat ponds in banks, a raised tee and gentler-looking greens.
+    // ---------------------------------------------------------
+    const VIS = { greenTilt: 0.32, teeLift: 0.2, bunkerDepth: 0.45, stripe: 16 };
+    const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
+    function smooth01(t) {
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      return t * t * (3 - 2 * t);
+    }
+
+    function sstep(e0, e1, x) {
+      return smooth01((x - e0) / (e1 - e0));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Pad p for which (x, y) lies exactly on the ellipse grown by p on both radii, i.e. the same
+    // rule as inEllipse(x, y, e, p): negative inside, positive outside, true distance for circles.
+    function ellipsePad(x, y, e, maxPad) {
+      if (e._c === undefined) {
+        e._c = Math.cos(-(e.rot || 0));
+        e._s = Math.sin(-(e.rot || 0));
+      }
+      const dx = x - e.x, dy = y - e.y;
+      const reach = Math.max(e.rx, e.ry) + maxPad;
+      if (dx * dx + dy * dy >= reach * reach) return maxPad;
+      const lx = dx * e._c - dy * e._s;
+      const ly = dx * e._s + dy * e._c;
+      const lx2 = lx * lx, ly2 = ly * ly;
+      let lo = -Math.min(e.rx, e.ry) + 1e-4;
+      let hi = maxPad;
+      let rx = e.rx + hi, ry = e.ry + hi;
+      if (lx2 / (rx * rx) + ly2 / (ry * ry) > 1) return maxPad;
+      for (let i = 0; i < 15; i++) {
+        const mid = (lo + hi) * 0.5;
+        rx = e.rx + mid;
+        ry = e.ry + mid;
+        if (lx2 / (rx * rx) + ly2 / (ry * ry) > 1) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) * 0.5;
+    }
+
+    // Rolling hills, a gentler-looking green tilt and a flat, slightly raised tee (no hazards)
+    function visualBase(hole, x, y) {
+      const h = hole.hill;
+      const base = Math.sin(x * h.fx + hole.num) * Math.cos(y * h.fy) * h.amp + y * h.tiltY;
+      let z = base;
+      const g = hole.green;
+      const gd = Math.hypot((x - g.x) / (g.rx + 18), (y - g.y) / (g.ry + 18));
+      if (gd < 1) {
+        const gElev = g.elev + ((x - g.x) * g.sx + (y - g.y) * g.sy) * 18 * VIS.greenTilt;
+        const s = smooth01((1 - gd) * 1.8);
+        z = base * (1 - s) + gElev * s;
+      } else {
+        const td = Math.hypot(x, y);
+        if (td < 14) z = base * (td / 14);
+      }
+      const tq = Math.max(Math.abs(x) - 9, Math.abs(y) - 7);
+      if (tq < 1.4) z += VIS.teeLift * (1 - smooth01(tq / 1.4));
+      return z;
+    }
+
+    // Flat surface level for a pond: between the lowest and the average ground it covers, so
+    // ponds on a slope are cut in on the uphill side and held by a low embankment downhill
+    function waterLevel(hole, w) {
+      if (w._lvl !== undefined) return w._lvl;
+      const c = Math.cos(w.rot || 0), s = Math.sin(w.rot || 0);
+      let lo = Infinity, sum = 0, n = 0;
+      for (let i = 0; i <= 10; i++) {
+        for (let j = 0; j <= 10; j++) {
+          const lx = (i / 5 - 1) * w.rx, ly = (j / 5 - 1) * w.ry;
+          if ((lx * lx) / (w.rx * w.rx) + (ly * ly) / (w.ry * w.ry) > 1) continue;
+          const wx = w.x + lx * c - ly * s;
+          const wy = w.y + lx * s + ly * c;
+          if (ellipsePad(wx, wy, hole.green, 6) < 4.4) continue;
+          const z = visualBase(hole, wx, wy);
+          lo = Math.min(lo, z);
+          sum += z;
+          n++;
+        }
+      }
+      if (!n) lo = sum = visualBase(hole, w.x, w.y), n = 1;
+      w._lvl = lo + 0.5 * (sum / n - lo) - 0.25;
+      return w._lvl;
+    }
+
+    function renderElev(hole, x, y) {
+      let z = visualBase(hole, x, y);
+      for (const b of hole.bunkers) {
+        const p = ellipsePad(x, y, b, 1.2);
+        if (p < 1.2) z -= VIS.bunkerDepth * smooth01((1.2 - p) / 2.6);
+      }
+      if (hole.water.length) {
+        let gp = null;
+        for (const w of hole.water) {
+          const p = ellipsePad(x, y, w, 9);
+          if (p >= 9) continue;
+          const lvl = waterLevel(hole, w);
+          const bankW = Math.max(2.2, Math.min(6.5, (z - lvl) * 1.5));
+          // Flat to the waterline plus a shore band (wider than a terrain cell), then a bank
+          const q = p - 1.4;
+          let m = q <= 0 ? 1 : 1 - smooth01(q / bankW);
+          if (m <= 0) continue;
+          if (gp === null) gp = ellipsePad(x, y, hole.green, 6);
+          m *= smooth01((gp - 1.2) / 2.0); // greens stay dry; their fringe banks down to the water
+          z += (lvl - z) * m;
+        }
+      }
+      return z;
+    }
+
+    // Beyond the course region: freeze the hole's tilt at the region edge and let the valley rise
+    function outerElev(hole, x, y, R) {
+      const cx = x < R.minX ? R.minX : x > R.maxX ? R.maxX : x;
+      const cy = y < R.minY ? R.minY : y > R.maxY ? R.maxY : y;
+      const dOut = Math.hypot(x - cx, y - cy);
+      const h = hole.hill;
+      const base = Math.sin(x * h.fx + hole.num) * Math.cos(y * h.fy) * h.amp + cy * h.tiltY;
+      return base + dOut * 0.022 + sstep(250, 1500, dOut) * 38;
     }
 
     function generateTrees(hole) {
@@ -2411,6 +2624,7 @@
       }
 
       autoSelectClub();
+      prepareHoleVisuals(h);
       snapCameraToAddress(true);
       el.resultBanner.classList.remove('show');
       el.btnSkip.hidden = true;
@@ -2424,7 +2638,7 @@
       const onGreen = surf === 'green' || (CLUBS[state.clubIdx].isPutter && distToPin() < 36);
       const distBack = onGreen ? 5.4 : 9.2;
       const heightUp = onGreen ? 2.2 : 3.3;
-      const bz = sampleElev(h, state.ball.x, state.ball.y);
+      const bz = groundZ(state.ball.x, state.ball.y);
       state.targetCam = {
         x: state.ball.x - Math.sin(state.aim) * distBack,
         y: state.ball.y - Math.cos(state.aim) * distBack,
@@ -2504,6 +2718,7 @@
       const isPutt = !!club.isPutter;
 
       state.lastSafeBall = { x: state.ball.x, y: state.ball.y };
+      state.swingFrom = { x: state.ball.x, y: state.ball.y, aim: state.aim };
       state.phase = 'flight';
       state.flightTime = 0;
       state.fastForward = false;
@@ -3480,11 +3695,8 @@
       }
       vctx.globalAlpha = 1;
 
-      // 13. Classic Foreground Golfer Sprite (at address & swing, smoothly fades when camera chases shot)
-      if (state.phase !== 'holed' && (state.phase !== 'flight' || state.flightTime < 0.7)) {
-        const alpha = state.phase === 'flight' ? Math.max(0, 1 - state.flightTime / 0.65) : 1;
-        drawForegroundGolfer(vctx, w, h, alpha);
-      }
+      // 13. The golfer, standing at the ball (shared with the WebGL renderer)
+      drawGolfer(vctx, cam, w, h, focal, holeLook(hole));
 
       vctx.restore();
     }
@@ -3766,104 +3978,2307 @@
       ctx.stroke();
     }
 
-    function drawForegroundGolfer(ctx, w, h, alpha) {
-      const club = CLUBS[state.clubIdx];
-      const isPutt = !!club.isPutter;
-      const scale = Math.min(1.15, Math.max(0.72, Math.min(w, h) / 560));
-      const gx = w * 0.5 - (isPutt ? 52 : 68) * scale;
-      const gy = h * (isPutt ? 0.77 : 0.83);
+    // ---------------------------------------------------------
+    // 13b. PER-HOLE VISUAL WORLD (distance fields, forest, shadows, terrain grid, painted map)
+    // ---------------------------------------------------------
+    // Light changes through the round: crisp alpine daylight on the front nine,
+    // warming to golden late-afternoon sun for the closing holes.
+    function holeLook(hole) {
+      const t = (hole.num - 1) / 17;
+      const k = sstep(0.42, 1.0, t);
+      const elev = lerp(0.82, 0.36, k);
+      const worldAz = 0.62 + k * 0.3;
+      const az = worldAz - hole.heading * Math.PI / 180;
+      const mixc = (a, b) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+      const sunTint = mixc([1.0, 0.96, 0.88], [1.0, 0.8, 0.56]);
+      const amb = mixc([0.45, 0.5, 0.58], [0.47, 0.45, 0.52]);
+      const ambLum = amb[0] * 0.3 + amb[1] * 0.59 + amb[2] * 0.11;
+      const sunScale = Math.min(1.3, (1.02 - ambLum) / Math.sin(elev));
+      return {
+        k,
+        elev,
+        worldAz,
+        sun: [Math.sin(az) * Math.cos(elev), Math.cos(az) * Math.cos(elev), Math.sin(elev)],
+        sunCol: sunTint.map(v => v * sunScale),
+        sunTint,
+        amb,
+        zenith: mixc([0.1, 0.32, 0.64], [0.16, 0.27, 0.53]),
+        midSky: mixc([0.3, 0.57, 0.84], [0.44, 0.55, 0.74]),
+        horizon: mixc([0.74, 0.86, 0.95], [0.98, 0.8, 0.6]),
+        fog: mixc([0.71, 0.82, 0.9], [0.88, 0.78, 0.66]),
+        fogDen: 0.00046
+      };
+    }
 
-      // Compute swing angle (-1.6 full backswing -> 0 address -> +1.5 follow-through)
-      let swingAng = 0;
-      if (state.phase === 'power') {
-        swingAng = -state.meterPos * (isPutt ? 0.62 : 1.75);
-      } else if (state.phase === 'snap') {
-        const back = state.lockedPower * 1.75;
-        const frac = Math.max(0, (state.meterPos + 0.16) / (state.lockedPower + 0.16));
-        swingAng = -back * frac;
-      } else if (state.phase === 'flight') {
-        swingAng = isPutt ? 0.65 : 1.55;
+    // Render-only forest beyond the out-of-bounds line (no collisions: balls there are already OB)
+    function buildDecorTrees(hole, R) {
+      const rng = mulberry32(hole.seed * 7 + 13);
+      const out = [];
+      const sp = 12.5, ext = 130;
+      const g = hole.green;
+      for (let y = R.minY - ext; y <= R.maxY + ext; y += sp) {
+        for (let x = R.minX - ext; x <= R.maxX + ext; x += sp) {
+          const tx = x + (rng() - 0.5) * sp * 0.95;
+          const ty = y + (rng() - 0.5) * sp * 0.95;
+          const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), r5 = rng(), r6 = rng();
+          const dens = 0.5 + 0.5 * Math.sin(tx * 0.029 + hole.num * 1.7) * Math.cos(ty * 0.023 - hole.num * 0.9);
+          if (r1 > 0.2 + dens * 0.72) continue;
+          const rib = distToRibbon(tx, ty, hole.ribbon);
+          if (rib.dist - rib.halfW < 76 + r2 * 14) continue;
+          if (Math.hypot(tx, ty) < 64) continue;
+          if (Math.hypot(tx - g.x, ty - g.y) < 60) continue;
+          if (hole.clubhouse && Math.hypot(tx - hole.clubhouse.x, ty - hole.clubhouse.y) < 36) continue;
+          let wet = false;
+          for (const w of hole.water) {
+            if (ellipsePad(tx, ty, w, 8) < 7) { wet = true; break; }
+          }
+          if (wet) continue;
+          out.push({ x: tx, y: ty, h: 12 + r3 * 10, r: 4.6 + r4 * 3.2, shade: 0.8 + r5 * 0.3, kind: r6 > 0.18 ? 'pine' : 'birch', decor: true });
+        }
+      }
+      return out;
+    }
+
+    // Fine lattice over the course, geometrically widening out to a distant valley rim
+    function gridLines(min, max, sp) {
+      const n = Math.max(1, Math.ceil((max - min) / sp));
+      const st = (max - min) / n;
+      const lo = [];
+      let s = st, v = min;
+      while (v > min - 1700) { s *= 1.33; v -= s; lo.push(v); }
+      const out = lo.reverse();
+      for (let i = 0; i <= n; i++) out.push(min + i * st);
+      s = st;
+      v = max;
+      while (v < max + 1700) { s *= 1.33; v += s; out.push(v); }
+      return out;
+    }
+
+    // Working buffers reused from hole to hole (avoids ~16 MB of garbage per hole)
+    const scratchBufs = {};
+    function scratchF32(name, n) {
+      let b = scratchBufs[name];
+      if (!b || b.length < n) b = scratchBufs[name] = new Float32Array(Math.ceil(n * 1.1));
+      return b.subarray(0, n);
+    }
+
+    function buildHoleVisuals(hole) {
+      const t0 = performance.now();
+      const rib = hole.ribbon, g = hole.green;
+
+      // 1. Course region covered by the distance-field textures
+      let minX = -70, maxX = 70, minY = -80, maxY = 70;
+      for (const p of rib) {
+        const m = p.w + 98;
+        minX = Math.min(minX, p.x - m);
+        maxX = Math.max(maxX, p.x + m);
+        minY = Math.min(minY, p.y - m);
+        maxY = Math.max(maxY, p.y + m);
+      }
+      minX = Math.min(minX, g.x - 90);
+      maxX = Math.max(maxX, g.x + 90);
+      minY = Math.min(minY, g.y - 90);
+      maxY = Math.max(maxY, g.y + 90);
+      for (const w of hole.water) {
+        const r = Math.max(w.rx, w.ry) + 30;
+        minX = Math.min(minX, w.x - r);
+        maxX = Math.max(maxX, w.x + r);
+        minY = Math.min(minY, w.y - r);
+        maxY = Math.max(maxY, w.y + r);
+      }
+      if (hole.clubhouse) {
+        const c = hole.clubhouse;
+        minX = Math.min(minX, c.x - 60);
+        maxX = Math.max(maxX, c.x + 60);
+        minY = Math.min(minY, c.y - 60);
+        maxY = Math.max(maxY, c.y + 60);
+      }
+      const res = Math.min(1.6, Math.sqrt(560000 / ((maxX - minX) * (maxY - minY))));
+      const W = Math.ceil((maxX - minX) * res) + 1;
+      const H = Math.ceil((maxY - minY) * res) + 1;
+      maxX = minX + (W - 1) / res;
+      maxY = minY + (H - 1) / res;
+      const R = { minX, maxX, minY, maxY, res, W, H };
+      const N = W * H;
+
+      // 2. Signed distance to the fairway edge — the very rule sampleSurface uses (min of d - w)
+      const fair = scratchF32('fair', N);
+      const along = scratchF32('along', N);
+      const segs = [];
+      let cum = 0;
+      for (let i = 0; i < rib.length - 1; i++) {
+        const a = rib[i], b = rib[i + 1];
+        const vx = b.x - a.x, vy = b.y - a.y;
+        const l2 = vx * vx + vy * vy || 1;
+        const len = Math.sqrt(l2);
+        segs.push({ idx: i, ax: a.x, ay: a.y, vx, vy, l2, aw: a.w, dw: b.w - a.w, t0: cum, len, minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y), wMax: Math.max(a.w, b.w), lb: 0 });
+        cum += len;
+      }
+      const order = segs.slice();
+      let segBest = 0, segT = 0;
+      const segDist = (s, x, y) => {
+        const wx = x - s.ax, wy = y - s.ay;
+        let t = (wx * s.vx + wy * s.vy) / s.l2;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = wx - s.vx * t, py = wy - s.vy * t;
+        segT = t;
+        return Math.sqrt(px * px + py * py) - (s.aw + s.dw * t);
+      };
+      for (let j = 0; j < H; j++) {
+        const y = minY + j / res;
+        for (const s of order) s.lb = Math.max(0, s.minY - y, y - s.maxY) - s.wMax;
+        order.sort((p, q) => p.lb - q.lb);
+        const row = j * W;
+        for (let i = 0; i < W; i++) {
+          const x = minX + i / res;
+          // Start from the neighbour's closest segment, then skip segments whose box is too far
+          const s0 = segs[segBest];
+          let best = segDist(s0, x, y), bestT = s0.t0 + segT * s0.len;
+          for (let k = 0; k < order.length; k++) {
+            const s = order[k];
+            const cap = best < 96 ? best : 96; // beyond ~85 yd every distance encodes the same
+            if (s.lb >= cap) break;
+            if (s === s0) continue;
+            const bx = Math.max(0, s.minX - x, x - s.maxX) - s.wMax;
+            if (bx >= cap) continue;
+            const d = segDist(s, x, y);
+            if (d < best) {
+              best = d;
+              bestT = s.t0 + segT * s.len;
+              segBest = s.idx;
+            }
+          }
+          fair[row + i] = best;
+          along[row + i] = bestT;
+        }
       }
 
+      // 3. Green, bunker and water fields (same padding rule as inEllipse)
+      const FAR = 24;
+      const greenF = scratchF32('green', N).fill(FAR);
+      const sandF = scratchF32('sand', N).fill(FAR);
+      const waterF = scratchF32('water', N).fill(FAR);
+      const stamp = (arr, e) => {
+        const reach = Math.max(e.rx, e.ry) + FAR;
+        const i0 = Math.max(0, Math.floor((e.x - reach - minX) * res));
+        const i1 = Math.min(W - 1, Math.ceil((e.x + reach - minX) * res));
+        const j0 = Math.max(0, Math.floor((e.y - reach - minY) * res));
+        const j1 = Math.min(H - 1, Math.ceil((e.y + reach - minY) * res));
+        for (let j = j0; j <= j1; j++) {
+          const y = minY + j / res;
+          for (let i = i0; i <= i1; i++) {
+            const k = j * W + i;
+            const p = ellipsePad(minX + i / res, y, e, FAR);
+            if (p < arr[k]) arr[k] = p;
+          }
+        }
+      };
+      stamp(greenF, g);
+      for (const b of hole.bunkers) stamp(sandF, b);
+      for (const w of hole.water) stamp(waterF, w);
+
+      // 4. Light, trees and their ground heights
+      const look = holeLook(hole);
+      const decor = buildDecorTrees(hole, R);
+      const trees = hole.trees.concat(decor);
+      const inRegion = (x, y) => x >= minX - 1e-6 && x <= maxX + 1e-6 && y >= minY - 1e-6 && y <= maxY + 1e-6;
+      for (const t of trees) {
+        t.z0 = inRegion(t.x, t.y) ? renderElev(hole, t.x, t.y) : outerElev(hole, t.x, t.y, R);
+        t.seed = Math.abs(Math.sin(t.x * 12.9898 + t.y * 78.233) * 43758.5453) % 1;
+      }
+
+      // 5. Baked tree / clubhouse shadows and forest floor
+      const shade = scratchF32('shade', N).fill(1);
+      const floorD = scratchF32('floor', N).fill(0);
+      const sl = Math.hypot(look.sun[0], look.sun[1]) || 1;
+      const dirX = -look.sun[0] / sl, dirY = -look.sun[1] / sl;
+      const cot = Math.cos(look.elev) / Math.sin(look.elev);
+      for (const t of trees) {
+        const L = t.h * 0.92 * cot;
+        const ra = L * 0.5 + t.r * 0.35;
+        const rb = t.r * (t.kind === 'birch' ? 1.0 : 0.84);
+        const cx = t.x + dirX * L * 0.5, cy = t.y + dirY * L * 0.5;
+        const rDisc = t.r * 1.3;
+        const invDisc2 = 1 / (rDisc * rDisc);
+        // Implicit shadow ellipse qa*dx^2 + qb*dx*dy + qc*dy^2 <= 1 (bounds the tapered shape)
+        const qa = (dirX * dirX) / (ra * ra) + (dirY * dirY) / (rb * rb);
+        const qb = 2 * dirX * dirY * (1 / (ra * ra) - 1 / (rb * rb));
+        const qc = (dirY * dirY) / (ra * ra) + (dirX * dirX) / (rb * rb);
+        const yr = Math.sqrt((4 * qa) / Math.max(1e-9, 4 * qa * qc - qb * qb));
+        const j0 = Math.max(0, Math.ceil((Math.min(cy - yr, t.y - rDisc) - minY) * res));
+        const j1 = Math.min(H - 1, Math.floor((Math.max(cy + yr, t.y + rDisc) - minY) * res));
+        if (j0 > j1) continue;
+        const birch = t.kind === 'birch';
+        for (let j = j0; j <= j1; j++) {
+          const y = minY + j / res;
+          let xa = Infinity, xb = -Infinity;
+          const dyc = y - cy;
+          const disc = qb * qb * dyc * dyc - 4 * qa * (qc * dyc * dyc - 1);
+          if (disc >= 0) {
+            const sq = Math.sqrt(disc);
+            xa = cx + (-qb * dyc - sq) / (2 * qa);
+            xb = cx + (-qb * dyc + sq) / (2 * qa);
+          }
+          const dyt = y - t.y;
+          if (Math.abs(dyt) < rDisc) {
+            const hw = Math.sqrt(rDisc * rDisc - dyt * dyt);
+            xa = Math.min(xa, t.x - hw);
+            xb = Math.max(xb, t.x + hw);
+          }
+          if (xa > xb) continue;
+          const i0 = Math.max(0, Math.ceil((xa - minX) * res));
+          const i1 = Math.min(W - 1, Math.floor((xb - minX) * res));
+          for (let i = i0; i <= i1; i++) {
+            const x = minX + i / res;
+            const k = j * W + i;
+            const dx = x - cx, dy = y - cy;
+            const u = (dx * dirX + dy * dirY) / ra;
+            const v = (-dx * dirY + dy * dirX) / rb;
+            const taper = birch ? 1 : Math.max(0.25, 1 - (u + 1) * 0.3);
+            const vt = v / taper;
+            const q2 = u * u + vt * vt;
+            if (q2 < 1) {
+              const dark = 0.62 * (1 - sstep(0.55, 1.0, Math.sqrt(q2)));
+              if (1 - dark < shade[k]) shade[k] = 1 - dark;
+            }
+            const ex = x - t.x, ey = y - t.y;
+            const dt2 = (ex * ex + ey * ey) * invDisc2;
+            if (dt2 < 1) {
+              if (t.decor) { if (1 - dt2 > floorD[k]) floorD[k] = 1 - dt2; }
+              else shade[k] = Math.min(shade[k], 0.72 + 0.28 * Math.sqrt(dt2));
+            }
+          }
+        }
+      }
+      if (hole.clubhouse) {
+        const c = hole.clubhouse;
+        const cr = Math.cos(c.rot || 0), sr = Math.sin(c.rot || 0);
+        const len = 9.5 * cot;
+        const reach = 16 + len;
+        const i0 = Math.max(0, Math.floor((c.x - reach - minX) * res));
+        const i1 = Math.min(W - 1, Math.ceil((c.x + reach - minX) * res));
+        const j0 = Math.max(0, Math.floor((c.y - reach - minY) * res));
+        const j1 = Math.min(H - 1, Math.ceil((c.y + reach - minY) * res));
+        for (let j = j0; j <= j1; j++) {
+          const y = minY + j / res;
+          for (let i = i0; i <= i1; i++) {
+            const x = minX + i / res;
+            let hit = false;
+            for (let s = 0; s <= 12 && !hit; s++) {
+              const px = x - dirX * len * (s / 12) - c.x;
+              const py = y - dirY * len * (s / 12) - c.y;
+              const lx = px * cr + py * sr, ly = -px * sr + py * cr;
+              hit = Math.abs(lx) <= 12.2 && Math.abs(ly) <= 7.2;
+            }
+            if (hit) {
+              const k = j * W + i;
+              shade[k] = Math.min(shade[k], 0.4);
+            }
+          }
+        }
+      }
+
+      // 6. Pack into two RGBA textures (distances: 128 = edge, K texels per yard)
+      const texA = new Uint8Array(N * 4);
+      const texB = new Uint8Array(N * 4);
+      const sw = (Math.PI * 2) / VIS.stripe;
+      const b8 = v => (v <= 0 ? 0 : v >= 255 ? 255 : (v + 0.5) | 0);
+      if (LITTLE_ENDIAN) {
+        const A32 = new Uint32Array(texA.buffer), B32 = new Uint32Array(texB.buffer);
+        for (let k = 0; k < N; k++) {
+          A32[k] = (b8(128 + fair[k] * 6) | (b8(128 + greenF[k] * 6) << 8) | (b8(128 + sandF[k] * 6) << 16) | (b8(128 + waterF[k] * 6) << 24)) >>> 0;
+          B32[k] = (b8(128 + fair[k] * 1.5) | (b8(shade[k] * 255) << 8) | (b8(127.5 + 127.4 * Math.sin(along[k] * sw)) << 16) | (b8(floorD[k] * 255) << 24)) >>> 0;
+        }
+      } else {
+        for (let k = 0; k < N; k++) {
+          const o = k * 4;
+          texA[o] = b8(128 + fair[k] * 6);
+          texA[o + 1] = b8(128 + greenF[k] * 6);
+          texA[o + 2] = b8(128 + sandF[k] * 6);
+          texA[o + 3] = b8(128 + waterF[k] * 6);
+          texB[o] = b8(128 + fair[k] * 1.5);
+          texB[o + 1] = b8(shade[k] * 255);
+          texB[o + 2] = b8(127.5 + 127.4 * Math.sin(along[k] * sw));
+          texB[o + 3] = b8(floorD[k] * 255);
+        }
+      }
+      const border = k => {
+        const o = k * 4;
+        texA[o] = texA[o + 1] = texA[o + 2] = texA[o + 3] = 255;
+        texB[o] = 255;
+        texB[o + 1] = 255;
+        texB[o + 2] = 128;
+        texB[o + 3] = 0;
+      };
+      for (let i = 0; i < W; i++) { border(i); border((H - 1) * W + i); }
+      for (let j = 0; j < H; j++) { border(j * W); border(j * W + W - 1); }
+
+      // 7. Terrain lattice (kept under 65k vertices for 16-bit indices)
+      let sp = Math.max(1.9, Math.sqrt(((maxX - minX) * (maxY - minY)) / 36000));
+      let xs = gridLines(minX, maxX, sp), ys = gridLines(minY, maxY, sp);
+      while (xs.length * ys.length >= 65000) {
+        sp *= 1.1;
+        xs = gridLines(minX, maxX, sp);
+        ys = gridLines(minY, maxY, sp);
+      }
+      const nx = xs.length, ny = ys.length;
+      const zs = new Float32Array(nx * ny);
+      for (let j = 0; j < ny; j++) {
+        const y = ys[j];
+        for (let i = 0; i < nx; i++) {
+          const x = xs[i];
+          zs[j * nx + i] = inRegion(x, y) ? renderElev(hole, x, y) : outerElev(hole, x, y, R);
+        }
+      }
+      const nrm = new Float32Array(nx * ny * 3);
+      const EX = 1.7;
+      for (let j = 0; j < ny; j++) {
+        const ja = Math.max(0, j - 1), jb = Math.min(ny - 1, j + 1);
+        for (let i = 0; i < nx; i++) {
+          const ia = Math.max(0, i - 1), ib = Math.min(nx - 1, i + 1);
+          const dzdx = (zs[j * nx + ib] - zs[j * nx + ia]) / (xs[ib] - xs[ia]);
+          const dzdy = (zs[jb * nx + i] - zs[ja * nx + i]) / (ys[jb] - ys[ja]);
+          const ax = -dzdx * EX, ay = -dzdy * EX;
+          const l = Math.sqrt(ax * ax + ay * ay + 1);
+          const o = (j * nx + i) * 3;
+          nrm[o] = ax / l;
+          nrm[o + 1] = ay / l;
+          nrm[o + 2] = 1 / l;
+        }
+      }
+
+      const grid = { xs, ys, zs, nrm };
+      // The overview art is painted on first use (on phones, when the map is first opened)
+      return { R, look, texA, texB, trees, decorCount: decor.length, grid, map: null, ms: Math.round(performance.now() - t0) };
+    }
+
+    // Painted top-down course art for the overview map (north up, one pixel per texel)
+    // Reads the packed distance-field textures, so the big float fields can be freed after the build
+    function paintOverview(hole, R, texA, texB, trees, look, grid) {
+      const { W, H, res, minX, maxY } = R;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+      if (!c) return null;
+      const img = c.createImageData(W, H);
+      const px = img.data;
+      // Relief shading: sun-facing term per lattice vertex, bilinearly interpolated per texel
+      const { xs, ys, nrm } = grid;
+      const nx = xs.length;
+      const sun = look.sun;
+      const lit = new Float32Array(xs.length * ys.length);
+      for (let k = 0; k < lit.length; k++) {
+        lit[k] = nrm[k * 3] * sun[0] + nrm[k * 3 + 1] * sun[1] + nrm[k * 3 + 2] * sun[2];
+      }
+      const colI = new Int32Array(W), colF = new Float32Array(W);
+      const rowI = new Int32Array(H), rowF = new Float32Array(H);
+      let gi = 0;
+      for (let i = 0; i < W; i++) {
+        const x = minX + i / res;
+        while (gi < xs.length - 2 && xs[gi + 1] <= x) gi++;
+        colI[i] = gi;
+        colF[i] = Math.max(0, Math.min(1, (x - xs[gi]) / (xs[gi + 1] - xs[gi])));
+      }
+      gi = 0;
+      for (let j = 0; j < H; j++) {
+        const y = R.minY + j / res;
+        while (gi < ys.length - 2 && ys[gi + 1] <= y) gi++;
+        rowI[j] = gi;
+        rowF[j] = Math.max(0, Math.min(1, (y - ys[gi]) / (ys[gi + 1] - ys[gi])));
+      }
+      const cov = (d, edge) => {
+        const v = 0.5 - (d - edge) * res;
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      };
+      for (let jj = 0; jj < H; jj++) {
+        const j = H - 1 - jj; // flip so north is up
+        const y = R.minY + j / res;
+        for (let i = 0; i < W; i++) {
+          const k = j * W + i;
+          const x = minX + i / res;
+          const o4 = k * 4;
+          const aR = texA[o4];
+          const fair = aR > 0 && aR < 255 ? (aR - 128) / 6 : (texB[o4] - 128) / 1.5;
+          const hash = ((i * 73856093) ^ (j * 19349663)) & 255;
+          const grain = 0.94 + (hash / 255) * 0.12;
+          // native grass -> forest floor
+          let r = 86, gg = 110, b = 52;
+          const fl = texB[o4 + 3] / 255;
+          r = lerp(r, 30, fl); gg = lerp(gg, 62, fl); b = lerp(b, 36, fl);
+          let m = cov(fair, 68);
+          r = lerp(r, 50, m); gg = lerp(gg, 99, m); b = lerp(b, 44, m);
+          m = cov(fair, 34);
+          r = lerp(r, 61, m); gg = lerp(gg, 121, m); b = lerp(b, 50, m);
+          m = cov(fair, 2);
+          r = lerp(r, 72, m); gg = lerp(gg, 140, m); b = lerp(b, 59, m);
+          m = cov(fair, 0);
+          const band = texB[o4 + 2] > 128;
+          r = lerp(r, band ? 92 : 80, m); gg = lerp(gg, band ? 178 : 160, m); b = lerp(b, band ? 74 : 64, m);
+          m = Math.min(cov(Math.abs(x) - 9, 0), cov(Math.abs(y) - 7, 0));
+          r = lerp(r, 96, m); gg = lerp(gg, 184, m); b = lerp(b, 80, m);
+          // pond bank, water, sand, fringe, green (sampleSurface priority order)
+          const dG = (texA[o4 + 1] - 128) / 6, dS = (texA[o4 + 2] - 128) / 6, dW = (texA[o4 + 3] - 128) / 6;
+          const dry = cov(-dG, -3.5);
+          m = cov(dW, 0.7) * dry * (1 - cov(dW, 0));
+          r = lerp(r, 120, m * 0.6); gg = lerp(gg, 116, m * 0.6); b = lerp(b, 86, m * 0.6);
+          m = cov(dW, 0) * dry * (1 - cov(dS, 0));
+          const deep = Math.min(1, -dW / 10);
+          r = lerp(r, lerp(70, 30, deep), m); gg = lerp(gg, lerp(156, 98, deep), m); b = lerp(b, lerp(204, 158, deep), m);
+          m = cov(dS, 0);
+          const lip = 1 - Math.min(1, -dS / 1.2);
+          r = lerp(r, lerp(238, 206, lip), m); gg = lerp(gg, lerp(216, 182, lip), m); b = lerp(b, lerp(156, 120, lip), m);
+          m = cov(dG, 3.2);
+          r = lerp(r, 84, m); gg = lerp(gg, 170, m); b = lerp(b, 70, m);
+          m = cov(dG, 0);
+          r = lerp(r, 116, m); gg = lerp(gg, 212, m); b = lerp(b, 98, m);
+          // shadows + relief shading
+          const sh = 0.5 + 0.5 * (texB[o4 + 1] / 255);
+          const k00 = rowI[j] * nx + colI[i], fu = colF[i], fv = rowF[j];
+          const lv = (lit[k00] * (1 - fu) + lit[k00 + 1] * fu) * (1 - fv) + (lit[k00 + nx] * (1 - fu) + lit[k00 + nx + 1] * fu) * fv;
+          const relief = Math.max(0.78, Math.min(1.22, 1 + (lv - sun[2]) * 2.2));
+          const f = sh * relief * grain;
+          const o = (jj * W + i) * 4;
+          px[o] = Math.min(255, r * f);
+          px[o + 1] = Math.min(255, gg * f);
+          px[o + 2] = Math.min(255, b * f);
+          px[o + 3] = 255;
+        }
+      }
+      c.putImageData(img, 0, 0);
+
+      // Tree canopies (shadows are already painted)
+      const hx = sun[0], hy = -sun[1];
+      const hl = Math.hypot(hx, hy) || 1;
+      for (const t of trees) {
+        const X = (t.x - minX) * res + 0.5;
+        const Y = (maxY - t.y) * res + 0.5;
+        if (X < -10 || Y < -10 || X > W + 10 || Y > H + 10) continue;
+        const rr = Math.max(1.4, t.r * 0.8 * res);
+        const birch = t.kind === 'birch';
+        c.fillStyle = t.decor ? (birch ? '#2f5f2c' : '#173520') : (birch ? '#3d7a37' : '#1d4626');
+        c.beginPath();
+        c.arc(X, Y, rr, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = birch ? 'rgba(170, 210, 110, .55)' : 'rgba(110, 160, 90, .45)';
+        c.beginPath();
+        c.arc(X + (hx / hl) * rr * 0.32, Y + (hy / hl) * rr * 0.32, rr * 0.55, 0, Math.PI * 2);
+        c.fill();
+      }
+      if (hole.clubhouse) {
+        const ch = hole.clubhouse;
+        c.save();
+        c.translate((ch.x - minX) * res, (maxY - ch.y) * res);
+        c.rotate(-(ch.rot || 0));
+        c.fillStyle = '#7c3328';
+        c.fillRect(-12.5 * res, -7 * res, 25 * res, 14 * res);
+        c.fillStyle = '#a0473a';
+        c.fillRect(-12.5 * res, -7 * res, 25 * res, 7 * res);
+        c.restore();
+      }
+      return cv;
+    }
+
+    let currentVis = null;
+    function prepareHoleVisuals(hole) {
+      if (currentVis && currentVis.hole === hole) return currentVis;
+      const V = buildHoleVisuals(hole);
+      V.hole = hole;
+      currentVis = V;
+      if (Scene3D.ok) {
+        try {
+          Scene3D.setHole(hole, V);
+        } catch (err) {
+          console.warn('Summit Links: WebGL setup failed; using the canvas renderer.', err);
+          Scene3D.disable();
+        }
+      }
+      return V;
+    }
+
+    // Height of the rendered ground (matches the WebGL terrain mesh, including the outer valley)
+    function meshElev(x, y) {
+      const hole = state.hole;
+      const V = currentVis;
+      if (!V || V.hole !== hole) return renderElev(hole, x, y);
+      const R = V.R;
+      if (x >= R.minX && x <= R.maxX && y >= R.minY && y <= R.maxY) return renderElev(hole, x, y);
+      return outerElev(hole, x, y, R);
+    }
+
+    function groundZ(x, y) {
+      return Scene3D.ok ? meshElev(x, y) : sampleElev(state.hole, x, y);
+    }
+
+    // Move a physics height onto the rendered surface near the ground (air shots are untouched)
+    function drawZ(x, y, z) {
+      if (!Scene3D.ok) return z;
+      const hole = state.hole;
+      const ge = sampleElev(hole, x, y);
+      if (z - ge > 12) return z;
+      const delta = meshElev(x, y) - ge;
+      if (delta > -1e-4 && delta < 1e-4) return z;
+      const above = Math.max(0, z - ge);
+      return z + delta * (1 - smooth01(above / Math.max(2, Math.abs(delta) * 3)));
+    }
+
+    // ---------------------------------------------------------
+    // 13c. WEBGL COURSE RENDERER (sky, mountains, terrain, water, trees, flag, clubhouse)
+    // Falls back to the canvas renderer above if WebGL is missing or the context is lost.
+    // ---------------------------------------------------------
+    // Tileable value-noise fbm in four channels: R fine, G medium, B coarse, A grain
+    function makeNoiseData(size) {
+      const rng = mulberry32(90210);
+      const chan = (cells, octaves, persistence) => {
+        const out = new Float32Array(size * size);
+        let amp = 1;
+        for (let o = 0; o < octaves; o++) {
+          const n = cells << o;
+          const lat = new Float32Array(n * n);
+          for (let i = 0; i < lat.length; i++) lat[i] = rng();
+          const scale = n / size;
+          for (let y = 0; y < size; y++) {
+            const fy = y * scale, yi = Math.floor(fy), ty = fy - yi;
+            const sy = ty * ty * (3 - 2 * ty);
+            const y0 = (yi % n) * n, y1 = ((yi + 1) % n) * n;
+            for (let x = 0; x < size; x++) {
+              const fx = x * scale, xi = Math.floor(fx), tx = fx - xi;
+              const sx = tx * tx * (3 - 2 * tx);
+              const x0 = xi % n, x1 = (xi + 1) % n;
+              const a = lat[y0 + x0], b = lat[y0 + x1], c = lat[y1 + x0], d = lat[y1 + x1];
+              out[y * size + x] += amp * (a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy);
+            }
+          }
+          amp *= persistence;
+        }
+        let lo = Infinity, hi = -Infinity;
+        for (let i = 0; i < out.length; i++) {
+          if (out[i] < lo) lo = out[i];
+          if (out[i] > hi) hi = out[i];
+        }
+        const k = 1 / ((hi - lo) || 1);
+        for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) * k;
+        return out;
+      };
+      const r = chan(32, 3, 0.5), g = chan(8, 5, 0.55), b = chan(4, 5, 0.5), a = chan(128, 1, 0.5);
+      const data = new Uint8Array(size * size * 4);
+      for (let i = 0; i < size * size; i++) {
+        data[i * 4] = Math.round(r[i] * 255);
+        data[i * 4 + 1] = Math.round(g[i] * 255);
+        data[i * 4 + 2] = Math.round(b[i] * 255);
+        data[i * 4 + 3] = Math.round(a[i] * 255);
+      }
+      return data;
+    }
+
+    const Scene3D = (() => {
+      const api = { ok: false, reason: 'not started' };
+      let cv = null, gl = null, derivs = false, aniso = null;
+      let progSky = null, progTerrain = null, progLit = null, progSprite = null;
+      let triBuf = null, terrain = null, house = null;
+      let texSdfA = null, texSdfB = null;
+      let spriteVbo = null, spriteIbo = null, spriteCap = 0, spriteArr = null;
+      let litVbo = null;
+      const litArr = new Float32Array(9 * 96);
+      const sortList = [];
+      let vis = null;
+      let enabledAttribs = 0;
+      const NEAR = 0.45, FAR = 4200;
+      const ATLAS_W = 2048, ATLAS_H = 1024;
+
+      const FS_HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+
+      const SKY_COMMON = `
+#define PI 3.14159265
+#define TAU 6.28318531
+uniform vec3 uSunDir;
+uniform vec3 uSunTint;
+uniform vec3 uZenith;
+uniform vec3 uMidSky;
+uniform vec3 uHorizon;
+uniform vec3 uFogCol;
+vec3 skyGradient(vec3 d) {
+  float e = d.z;
+  vec3 c;
+  if (e >= 0.0) {
+    c = mix(uHorizon, uMidSky, smoothstep(0.0, 0.26, e));
+    c = mix(c, uZenith, smoothstep(0.2, 0.9, e));
+  } else {
+    c = mix(uHorizon, uFogCol, smoothstep(0.0, -0.08, e));
+  }
+  float sd = max(dot(d, uSunDir), 0.0);
+  c += uSunTint * (0.08 * pow(sd, 3.0) + 0.24 * pow(sd, 28.0)) * (1.0 - 0.5 * smoothstep(0.0, 0.7, e));
+  return c;
+}
+`;
+
+      const SKY_VS = `
+attribute vec2 aPos;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform vec3 uFwd;
+uniform vec3 uRay;
+varying vec3 vDir;
+void main() {
+  vDir = uRight * (aPos.x * uRay.x) + uUp * (aPos.y * uRay.y - uRay.z) + uFwd;
+  gl_Position = vec4(aPos, 0.99999, 1.0);
+}
+`;
+
+      const SKY_FS = `
+uniform float uHeading;
+uniform float uSunAz;
+uniform float uClouds;
+uniform float uPix;
+uniform sampler2D uNoise;
+varying vec3 vDir;
+
+float angDiff(float a, float b) { return mod(a - b + PI, TAU) - PI; }
+float pk(float th, float c, float hgt, float k) { return hgt - abs(angDiff(th, c)) * k; }
+float nzg(float th, float freq, float row) { return texture2D(uNoise, vec2(th * freq / TAU, row)).g - 0.5; }
+float nzr(float th, float freq, float row) { return texture2D(uNoise, vec2(th * freq / TAU, row)).r - 0.5; }
+
+// Crown Ridge: the original twin peaks plus the wider range around the valley
+float ridgeMain(float th) {
+  float m = 0.16 + 0.08 * sin(th * 3.0) + 0.05 * cos(th * 7.0) + 0.03 * sin(th * 15.0);
+  m = max(m, pk(th, 0.18, 1.02, 2.25));
+  m = max(m, pk(th, -0.26, 0.8, 2.4));
+  m = max(m, pk(th, 1.45, 0.66, 1.9));
+  m = max(m, pk(th, -1.65, 0.6, 2.0));
+  m = max(m, pk(th, 2.55, 0.5, 2.2));
+  m = max(m, pk(th, -2.62, 0.46, 2.1));
+  m += nzg(th, 9.0, 0.17) * 0.16 * m + nzr(th, 41.0, 0.61) * 0.06 * m;
+  return m * 0.29;
+}
+float ridgeMid(float th) {
+  float m = 0.2 + 0.1 * sin(th * 5.0 + 1.3) + 0.07 * sin(th * 11.0 + 0.4) + 0.05 * cos(th * 2.0 + 2.1);
+  m += nzg(th, 13.0, 0.43) * 0.14 + nzr(th, 53.0, 0.79) * 0.05;
+  return m * 0.3;
+}
+float ridgeNear(float th) {
+  float m = 0.12 + 0.05 * sin(th * 7.0 + 2.0) + 0.04 * cos(th * 4.0 + 0.6);
+  m += nzg(th, 29.0, 0.91) * 0.06 + nzr(th, 170.0, 0.33) * 0.035;
+  return m * 0.28;
+}
+
+// Faces are lit from their slope along the ridge, measured over a wider span the further down
+// the face we are, so small notches shade the crest while the big faces shade the slopes.
+vec3 paintRange(vec3 col, float th, float e, float s, float sl, float sunRel,
+                vec3 rockD, vec3 rockL, vec3 snowD, vec3 snowL, float snowLine,
+                float hazeTop, float hazeBot, float freq) {
+  float cover = smoothstep(s + uPix, s - uPix, e);
+  if (cover <= 0.0) return col;
+  float depth = max(s - e, 0.0);
+  float side = clamp(sl * 2.4, -1.0, 1.0) * clamp(-sin(sunRel) * 2.0, -1.0, 1.0);
+  float front = -cos(sunRel);
+  float g1 = texture2D(uNoise, vec2(th * freq / TAU, e * 1.1 + 0.21)).g;
+  float g2 = texture2D(uNoise, vec2(th * freq * 2.9 / TAU, e * 2.6 + 0.57)).r;
+  float rough = (g1 - 0.5) * 0.75 + (g2 - 0.5) * 0.4;
+  float light = clamp(0.5 + 0.42 * side + 0.12 * front + rough * 0.4, 0.0, 1.0);
+  vec3 c = mix(rockD, rockL * mix(vec3(1.0), uSunTint, 0.55), light);
+  // Snow above the snow line, reaching further down the gullies
+  float line = snowLine + rough * 0.045 + abs(sl) * 0.012;
+  float snow = smoothstep(line - uPix * 1.5, line + uPix * 1.5, e);
+  vec3 sc = mix(snowD, snowL * mix(vec3(1.0), uSunTint, 0.45), clamp(0.18 + light * 1.1, 0.0, 1.0));
+  c = mix(c, sc, snow);
+  float haze = mix(hazeTop, hazeBot, smoothstep(0.0, s + 0.01, depth));
+  c = mix(c, uHorizon * 0.55 + uFogCol * 0.45, haze);
+  return mix(col, c, cover);
+}
+
+vec3 paintForest(vec3 col, float th, float e, float s, float sl, float sunRel) {
+  float cover = smoothstep(s + uPix, s - uPix, e);
+  if (cover <= 0.0) return col;
+  float side = clamp(sl * 2.5, -1.0, 1.0) * clamp(-sin(sunRel) * 2.0, -1.0, 1.0);
+  float depth = max(s - e, 0.0);
+  float crowns = texture2D(uNoise, vec2(th * 150.0 / TAU, e * 9.0)).r;
+  float light = clamp(0.45 + 0.3 * side - 0.1 * cos(sunRel) + (crowns - 0.5) * 0.35, 0.0, 1.0);
+  vec3 c = mix(vec3(0.07, 0.17, 0.12), vec3(0.24, 0.4, 0.26) * mix(vec3(1.0), uSunTint, 0.5), light);
+  c = mix(c, uFogCol, mix(0.38, 0.62, smoothstep(0.0, s + 0.02, depth)));
+  return mix(col, c, cover);
+}
+
+void main() {
+  vec3 d = normalize(vDir);
+  float e = asin(clamp(d.z, -1.0, 1.0));
+  float th = atan(d.x, d.y) + uHeading;
+  vec3 col = skyGradient(d);
+  float sd = dot(d, uSunDir);
+  col += uSunTint * smoothstep(0.99955, 0.99985, sd) * 1.6;
+  col += uSunTint * pow(max(sd, 0.0), 600.0) * 0.6;
+  if (d.z > 0.0) {
+    vec2 cp = d.xy / (d.z + 0.1) + vec2(uClouds, uClouds * 0.37);
+    float n = texture2D(uNoise, cp * 0.085).b * 0.58 + texture2D(uNoise, cp * 0.21 + 0.31).g * 0.3 + texture2D(uNoise, cp * 0.57 + 0.7).r * 0.12;
+    float dens = smoothstep(0.52, 0.75, n) * smoothstep(0.03, 0.2, d.z);
+    float thick = smoothstep(0.55, 0.85, n);
+    vec3 cc = mix(vec3(1.0, 0.99, 0.97), vec3(0.72, 0.77, 0.86), thick * 0.6);
+    cc = cc * mix(vec3(1.0), uSunTint, 0.35) + uSunTint * pow(max(sd, 0.0), 6.0) * 0.22;
+    col = mix(col, cc, dens * 0.9);
+  }
+  if (e < 0.36) {
+    float sunRel = angDiff(uSunAz, th);
+    float s1 = ridgeMain(th);
+    float w1 = 0.004 + max(s1 - e, 0.0) * 0.9;
+    float sl1 = (ridgeMain(th + w1) - ridgeMain(th - w1)) / (2.0 * w1);
+    col = paintRange(col, th, e, s1, sl1, sunRel, vec3(0.25, 0.32, 0.44), vec3(0.62, 0.67, 0.75), vec3(0.6, 0.69, 0.84), vec3(1.0, 1.0, 0.98), 0.115, 0.24, 0.66, 23.0);
+    float s2 = ridgeMid(th);
+    float w2 = 0.004 + max(s2 - e, 0.0) * 0.9;
+    float sl2 = (ridgeMid(th + w2) - ridgeMid(th - w2)) / (2.0 * w2);
+    col = paintRange(col, th, e, s2, sl2, sunRel, vec3(0.17, 0.25, 0.28), vec3(0.43, 0.5, 0.5), vec3(0.6, 0.68, 0.79), vec3(0.95, 0.97, 0.97), 0.1, 0.32, 0.6, 37.0);
+    float s3 = ridgeNear(th);
+    float w3 = 0.004 + max(s3 - e, 0.0) * 1.2;
+    float sl3 = (ridgeNear(th + w3) - ridgeNear(th - w3)) / (2.0 * w3);
+    col = paintForest(col, th, e, s3, sl3, sunRel);
+  }
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+      const TERRAIN_VS = `
+attribute vec3 aPos;
+attribute vec3 aNrm;
+uniform mat4 uVP;
+varying vec3 vPos;
+varying vec3 vNrm;
+void main() {
+  vPos = aPos;
+  vNrm = aNrm;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+
+      const TERRAIN_FS = `
+uniform sampler2D uSdfA;
+uniform sampler2D uSdfB;
+uniform sampler2D uNoise;
+uniform vec4 uTexMap;
+uniform vec4 uBox;
+uniform vec3 uCamPos;
+uniform vec3 uSunCol;
+uniform vec3 uAmb;
+uniform float uFogDen;
+uniform float uTime;
+uniform float uPixAng;
+uniform vec2 uPin;
+uniform float uCupR;
+uniform vec4 uGrid;
+uniform vec2 uFlow;
+varying vec3 vPos;
+varying vec3 vNrm;
+
+float gFoot = 0.05;
+float aaw(float d, float mn) {
+#ifdef HAS_DERIV
+  return max(fwidth(d) * 0.75, mn);
+#else
+  return max(gFoot * 0.75, mn);
+#endif
+}
+
+void main() {
+  vec3 toCam = uCamPos - vPos;
+  float dist = length(toCam);
+  vec3 V = toCam / dist;
+  gFoot = dist * uPixAng / max(0.12, V.z);
+  vec2 wp = vPos.xy;
+  vec2 uv = (wp - uTexMap.xy) * uTexMap.zw;
+  vec4 A = texture2D(uSdfA, uv);
+  vec4 B = texture2D(uSdfB, uv);
+  float dF = (A.r - 0.50196) * 42.5;
+  float dG = (A.g - 0.50196) * 42.5;
+  float dS = (A.b - 0.50196) * 42.5;
+  float dW = (A.a - 0.50196) * 42.5;
+  float dC = (B.r - 0.50196) * 170.0;
+  float shade = B.g;
+  float stripe = B.b * 2.0 - 1.0;
+  float floorD = B.a;
+
+  float nF = texture2D(uNoise, wp * 0.47).r;
+  float nM = texture2D(uNoise, wp * 0.067).g;
+  float nB = texture2D(uNoise, wp * 0.0105).b;
+  float nG = texture2D(uNoise, wp * 0.09).a;
+  float grain = 0.94 + 0.12 * nG;
+
+  // Native alpine meadow, forest floor and distant forest canopy
+  float dOut = length(max(abs(wp - uBox.xy) - uBox.zw, 0.0));
+  vec3 col = vec3(0.42, 0.53, 0.22) * (0.8 + 0.32 * nM) * (0.88 + 0.22 * nF);
+  float flowers = smoothstep(0.9, 0.96, nG) * (1.0 - smoothstep(14.0, 40.0, dist));
+  col = mix(col, mix(vec3(0.97, 0.94, 0.78), vec3(0.78, 0.58, 0.92), step(0.5, nF)), flowers * 0.85);
+  float canopy = clamp(max(floorD * 0.9, smoothstep(30.0, 220.0, dOut + (nB - 0.5) * 140.0)), 0.0, 1.0);
+  col = mix(col, vec3(0.11, 0.25, 0.14) * (0.62 + 0.75 * nM) * (0.85 + 0.3 * nF), canopy);
+
+  // Deep rough, rough and the first cut
+  col = mix(col, vec3(0.18, 0.39, 0.16) * (0.8 + 0.36 * nM) * (0.86 + 0.26 * nF), 1.0 - smoothstep(66.5, 69.5, dC + (nM - 0.5) * 3.0));
+  col = mix(col, vec3(0.22, 0.47, 0.18) * (0.88 + 0.22 * nM) * (0.9 + 0.18 * nF), 1.0 - smoothstep(33.2, 34.8, dC));
+  float wF = aaw(dF, 0.012);
+  col = mix(col, vec3(0.27, 0.55, 0.21) * (0.93 + 0.12 * nF), 1.0 - smoothstep(1.6 - wF, 1.6 + wF, dF));
+
+  // Fairway with mowing stripes (stripes fade out where they would alias)
+  float ws = aaw(stripe, 0.001);
+  float band = mix(smoothstep(-ws, ws, stripe), 0.5, smoothstep(0.35, 0.9, ws));
+  vec3 fair = mix(vec3(0.31, 0.62, 0.24), vec3(0.39, 0.74, 0.3), band) * (0.95 + 0.1 * nF) * (0.96 + 0.08 * nM);
+  col = mix(col, fair, 1.0 - smoothstep(-wF, wF, dF));
+
+  // Tee box: a slightly raised, finely cross-mown deck with a darker collar
+  vec2 tq = abs(wp) - vec2(9.0, 7.0);
+  float dT = max(tq.x, tq.y);
+  float wT = aaw(dT, 0.01);
+  float wy = aaw(wp.y, 0.001) * 2.2;
+  float teeBand = mix(smoothstep(-wy, wy, sin(wp.y * 2.4)), 0.5, smoothstep(0.3, 0.8, wy));
+  vec3 tee = mix(vec3(0.35, 0.69, 0.28), vec3(0.4, 0.76, 0.32), teeBand) * (0.96 + 0.08 * nF);
+  col = mix(col, col * 0.82, (1.0 - smoothstep(0.0, 0.5, dT)) * smoothstep(-wT, wT, dT));
+  col = mix(col, tee, 1.0 - smoothstep(-wT, wT, dT));
+
+  // Pond banks
+  float wW = aaw(dW, 0.012);
+  float wG = aaw(dG, 0.012);
+  float dry = smoothstep(3.2, 3.6, dG);
+  col = mix(col, col * vec3(0.8, 0.76, 0.64), (1.0 - smoothstep(0.0, 2.6, dW)) * dry * 0.55);
+  col = mix(col, vec3(0.5, 0.46, 0.36) * (0.85 + 0.3 * nF), (1.0 - smoothstep(0.0, 0.55, dW)) * dry * 0.85);
+
+  // Bunkers with darker turf lips
+  float wS = aaw(dS, 0.012);
+  float sandM = 1.0 - smoothstep(-wS, wS, dS);
+  col *= 1.0 - 0.2 * (1.0 - smoothstep(0.0, 0.45, dS)) * (1.0 - sandM);
+  vec3 sand = vec3(0.92, 0.83, 0.6) * (0.9 + 0.16 * nG) * (0.95 + 0.1 * nM);
+  float rk = dot(wp, vec2(0.6, 0.8)) * 7.0 + nF * 4.0;
+  float wr = aaw(rk, 0.001);
+  sand *= 1.0 - 0.06 * (1.0 - smoothstep(0.4, 1.2, wr)) * smoothstep(-0.4, 0.4, sin(rk));
+  sand *= 1.0 - 0.14 * smoothstep(-0.9, -0.05, dS);
+  // The turf lip shades the sand on the side facing the sun
+  if (sandM > 0.0) {
+    vec2 lipUV = (wp + uSunDir.xy / max(0.3, uSunDir.z) * 0.42 - uTexMap.xy) * uTexMap.zw;
+    float dSL = (texture2D(uSdfA, lipUV).b - 0.50196) * 42.5;
+    sand *= 1.0 - 0.32 * smoothstep(-0.25, 0.35, dSL);
+  }
+  col = mix(col, sand, sandM);
+
+  // Fringe and putting green
+  col = mix(col, vec3(0.31, 0.64, 0.26) * (0.95 + 0.08 * nF), 1.0 - smoothstep(3.2 - wG, 3.2 + wG, dG));
+  float hatch = smoothstep(-0.2, 0.2, sin((wp.x + wp.y) * 0.85)) * 0.5 + smoothstep(-0.2, 0.2, sin((wp.x - wp.y) * 0.85)) * 0.5;
+  vec3 green = mix(vec3(0.38, 0.75, 0.31), vec3(0.43, 0.82, 0.35), hatch) * (0.97 + 0.05 * nF);
+  col = mix(col, green, 1.0 - smoothstep(-wG, wG, dG));
+
+  // Slope-reading grid and downhill flow dots near the green
+  if (uGrid.z > 0.0) {
+    vec2 gp = wp - uGrid.xy;
+    vec2 dl = (0.5 - abs(fract(gp * 0.25) - 0.5)) * 4.0;
+    float lw = aaw(gp.x, 0.01) * 1.3;
+    float inG = 1.0 - smoothstep(-0.6, -0.2, dG);
+    float line = 1.0 - smoothstep(0.02, 0.02 + lw, min(dl.x, dl.y));
+    col = mix(col, vec3(0.92, 1.0, 0.9), line * 0.22 * uGrid.z * inG);
+    if (abs(uFlow.x) + abs(uFlow.y) > 0.0) {
+      vec2 q = gp - uFlow * (3.2 * (uGrid.w - 0.5));
+      vec2 cq = (fract(q / 6.0 + 0.5) - 0.5) * 6.0;
+      float dotR = 0.12 + lw * 0.5;
+      float dotM = (1.0 - smoothstep(dotR - lw, dotR + lw, length(cq))) * sin(uGrid.w * PI);
+      dotM *= (1.0 - smoothstep(-1.4, -1.0, dG)) * (1.0 - smoothstep(50.0, 70.0, dist));
+      col = mix(col, vec3(1.0, 0.96, 0.62), dotM * uGrid.z);
+    }
+  }
+
+  col *= mix(grain, 1.0, sandM * 0.6);
+
+  // Sunlight, baked tree shadows and soft sky light
+  vec3 N = normalize(vNrm);
+  float diff = max(dot(N, uSunDir), 0.0);
+  col *= uAmb * (0.88 + 0.12 * N.z) + uSunCol * diff * mix(0.3, 1.0, shade);
+
+  // The cup
+  float dc = length(wp - uPin);
+  float wc = aaw(dc, 0.004);
+  float cupM = 1.0 - smoothstep(uCupR - wc, uCupR + wc, dc);
+  vec3 cupC = mix(vec3(0.03, 0.05, 0.04), vec3(0.82, 0.84, 0.82), smoothstep(uCupR * 0.6, uCupR * 0.92, dc));
+  col = mix(col, cupC * (uAmb + uSunCol * 0.25), cupM);
+
+  // Water: rippled sky reflection over a turquoise-to-deep body, sun glint and a soft shore line
+  float waterM = (1.0 - smoothstep(-wW, wW, dW)) * smoothstep(3.5 - wG, 3.5 + wG, dG) * smoothstep(-wS, wS, dS);
+  if (waterM > 0.0) {
+    vec2 q1 = wp * 0.085 + vec2(uTime * 0.012, uTime * 0.007);
+    vec2 q2 = wp * 0.2 + vec2(-uTime * 0.01, uTime * 0.013);
+    float fade = 1.0 - smoothstep(60.0, 260.0, dist);
+    vec3 Nw = normalize(vec3(
+      ((texture2D(uNoise, q1).g - 0.5) * 0.09 + (texture2D(uNoise, q2).r - 0.5) * 0.05) * fade,
+      ((texture2D(uNoise, q1.yx + 0.37).g - 0.5) * 0.09 + (texture2D(uNoise, q2.yx + 0.61).r - 0.5) * 0.05) * fade,
+      1.0));
+    vec3 Rr = reflect(-V, Nw);
+    Rr.z = abs(Rr.z);
+    float fres = 0.04 + 0.96 * pow(1.0 - max(dot(Nw, V), 0.0), 5.0);
+    vec3 body = mix(vec3(0.16, 0.5, 0.58), vec3(0.05, 0.27, 0.45), smoothstep(0.0, 9.0, -dW)) * (uAmb + uSunCol * 0.55);
+    // Reflected sky, with the dark treeline mirrored just above the horizon (ripples only wobble its edge)
+    vec3 refl = skyGradient(Rr);
+    float er = mix(V.z, Rr.z, 0.15);
+    float shoreH = 0.045 + 0.035 * texture2D(uNoise, vec2(atan(Rr.x, Rr.y) * 1.6, 0.3)).g;
+    vec3 trees = mix(vec3(0.09, 0.2, 0.15), uFogCol * 0.8, 0.3) * (uAmb + uSunCol * 0.35);
+    refl = mix(trees, refl, smoothstep(shoreH - 0.035, shoreH + 0.035, er));
+    vec3 wcol = mix(body, refl, clamp(fres, 0.0, 1.0) * 0.9);
+    wcol += uSunTint * pow(max(dot(Rr, uSunDir), 0.0), 220.0) * 2.2 * mix(0.3, 1.0, shade);
+    wcol = mix(wcol, vec3(0.86, 0.93, 0.95) * (uAmb + uSunCol * 0.6), (1.0 - smoothstep(0.0, 0.45, -dW)) * 0.45);
+    col = mix(col, wcol, waterM);
+  }
+
+  float fog = 1.0 - exp(-dist * uFogDen);
+  gl_FragColor = vec4(mix(col, uFogCol, fog), 1.0);
+}
+`;
+
+      const LIT_VS = `
+attribute vec3 aPos;
+attribute vec3 aNrm;
+attribute vec3 aCol;
+uniform mat4 uVP;
+varying vec3 vPos;
+varying vec3 vNrm;
+varying vec3 vCol;
+void main() {
+  vPos = aPos;
+  vNrm = aNrm;
+  vCol = aCol;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+
+      const LIT_FS = `
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uAmb;
+uniform vec3 uFogCol;
+uniform vec3 uCamPos;
+uniform float uFogDen;
+varying vec3 vPos;
+varying vec3 vNrm;
+varying vec3 vCol;
+void main() {
+  vec3 N = normalize(vNrm);
+  vec3 V = uCamPos - vPos;
+  if (dot(N, V) < 0.0) N = -N;
+  vec3 c = vCol * (uAmb + uSunCol * max(dot(N, uSunDir), 0.0));
+  float fog = 1.0 - exp(-length(V) * uFogDen);
+  gl_FragColor = vec4(mix(c, uFogCol, fog), 1.0);
+}
+`;
+
+      const SPRITE_VS = `
+attribute vec3 aPos;
+attribute vec2 aUV;
+attribute vec4 aCol;
+uniform mat4 uVP;
+uniform vec3 uCamPos;
+uniform float uFogDen;
+varying vec2 vUV;
+varying vec4 vCol;
+varying float vFog;
+void main() {
+  vUV = aUV;
+  vCol = aCol;
+  vFog = 1.0 - exp(-length(aPos - uCamPos) * uFogDen);
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+
+      const SPRITE_FS = `
+uniform sampler2D uAtlas;
+uniform vec3 uFogCol;
+varying vec2 vUV;
+varying vec4 vCol;
+varying float vFog;
+void main() {
+  vec4 t = texture2D(uAtlas, vUV);
+  if (t.a < 0.03) discard;
+  vec3 c = t.rgb * vCol.rgb;
+  c = mix(c, uFogCol * t.a, vFog);
+  gl_FragColor = vec4(c, t.a) * vCol.a;
+}
+`;
+
+      const LOOK_UNIFORMS = ['uSunDir', 'uSunCol', 'uSunTint', 'uZenith', 'uMidSky', 'uHorizon', 'uFogCol', 'uAmb', 'uFogDen', 'uCamPos'];
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+          throw new Error('Shader compile failed: ' + gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      function makeProgram(vs, fs, attribs, uniforms, samplers) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+        attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+          throw new Error('Program link failed: ' + gl.getProgramInfoLog(p));
+        }
+        const u = {};
+        for (const n of uniforms.concat(LOOK_UNIFORMS)) u[n] = gl.getUniformLocation(p, n);
+        gl.useProgram(p);
+        for (const n in samplers) gl.uniform1i(gl.getUniformLocation(p, n), samplers[n]);
+        return { p, u, n: attribs.length };
+      }
+
+      function use(prog) {
+        gl.useProgram(prog.p);
+        const top = Math.max(prog.n, enabledAttribs);
+        for (let i = 0; i < top; i++) {
+          if (i < prog.n) gl.enableVertexAttribArray(i);
+          else gl.disableVertexAttribArray(i);
+        }
+        enabledAttribs = prog.n;
+      }
+
+      function setLook(prog, look, cam) {
+        const u = prog.u;
+        gl.uniform3fv(u.uSunDir, look.sun);
+        gl.uniform3fv(u.uSunCol, look.sunCol);
+        gl.uniform3fv(u.uSunTint, look.sunTint);
+        gl.uniform3fv(u.uZenith, look.zenith);
+        gl.uniform3fv(u.uMidSky, look.midSky);
+        gl.uniform3fv(u.uHorizon, look.horizon);
+        gl.uniform3fv(u.uFogCol, look.fog);
+        gl.uniform3fv(u.uAmb, look.amb);
+        gl.uniform1f(u.uFogDen, look.fogDen);
+        gl.uniform3f(u.uCamPos, cam.x, cam.y, cam.z);
+      }
+
+      function makeTex(unit, w, h, data, opts) {
+        const t = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!opts.premultiply);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        if (data && data.getContext) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        const wrap = opts.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        if (opts.mip) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          if (aniso) {
+            const maxA = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+            gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxA));
+          }
+        } else {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        }
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        return t;
+      }
+
+      function updateTex(tex, unit, w, h, data) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      }
+
+      function basis(cam) {
+        const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+        const sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+        return { right: [cy, -sy, 0], up: [-sp * sy, -sp * cy, cp], fwd: [cp * sy, cp * cy, sp] };
+      }
+
+      // Same projection as projectPoint(): principal point at 44% of the height
+      function viewProj(cam, B, w, h, focal, shx, shy) {
+        const ax = (2 * focal) / w, ay = (2 * focal) / h, oy = 1 - 2 * 0.44;
+        const A = (FAR + NEAR) / (FAR - NEAR), Bz = (-2 * FAR * NEAR) / (FAR - NEAR);
+        const R = B.right, U = B.up, F = B.fwd;
+        const tr = -(R[0] * cam.x + R[1] * cam.y + R[2] * cam.z);
+        const tu = -(U[0] * cam.x + U[1] * cam.y + U[2] * cam.z);
+        const tf = -(F[0] * cam.x + F[1] * cam.y + F[2] * cam.z);
+        const ox = (2 * shx) / w, oyS = (-2 * shy) / h;
+        const r0 = [ax * R[0] + ox * F[0], ax * R[1] + ox * F[1], ax * R[2] + ox * F[2], ax * tr + ox * tf];
+        const r1 = [ay * U[0] + (oy + oyS) * F[0], ay * U[1] + (oy + oyS) * F[1], ay * U[2] + (oy + oyS) * F[2], ay * tu + (oy + oyS) * tf];
+        const r2 = [A * F[0], A * F[1], A * F[2], A * tf + Bz];
+        const r3 = [F[0], F[1], F[2], tf];
+        return new Float32Array([
+          r0[0], r1[0], r2[0], r3[0],
+          r0[1], r1[1], r2[1], r3[1],
+          r0[2], r1[2], r2[2], r3[2],
+          r0[3], r1[3], r2[3], r3[3]
+        ]);
+      }
+
+      function buildHouse(hole, ch) {
+        const out = [];
+        const cr = Math.cos(ch.rot || 0), sr = Math.sin(ch.rot || 0);
+        const z0 = renderElev(hole, ch.x, ch.y) - 0.6;
+        const P = (lx, ly, lz) => [ch.x + lx * cr - ly * sr, ch.y + lx * sr + ly * cr, z0 + lz];
+        const Nn = (lx, ly, lz) => {
+          const l = Math.hypot(lx, ly, lz) || 1;
+          return [(lx * cr - ly * sr) / l, (lx * sr + ly * cr) / l, lz / l];
+        };
+        const tri = (a, b, c, n, col) => {
+          for (const v of [a, b, c]) out.push(v[0], v[1], v[2], n[0], n[1], n[2], col[0], col[1], col[2]);
+        };
+        const quad = (a, b, c, d, n, col) => { tri(a, b, c, n, col); tri(a, c, d, n, col); };
+        const box = (x0, x1, y0, y1, za, zb, col, top) => {
+          quad(P(x0, y0, za), P(x1, y0, za), P(x1, y0, zb), P(x0, y0, zb), Nn(0, -1, 0), col);
+          quad(P(x1, y1, za), P(x0, y1, za), P(x0, y1, zb), P(x1, y1, zb), Nn(0, 1, 0), col);
+          quad(P(x0, y1, za), P(x0, y0, za), P(x0, y0, zb), P(x0, y1, zb), Nn(-1, 0, 0), col);
+          quad(P(x1, y0, za), P(x1, y1, za), P(x1, y1, zb), P(x1, y0, zb), Nn(1, 0, 0), col);
+          if (top) quad(P(x0, y0, zb), P(x1, y0, zb), P(x1, y1, zb), P(x0, y1, zb), Nn(0, 0, 1), top);
+        };
+        const HW = 11, HD = 6, WALL = 6.2, RIDGE = 10.8, OV = 1.2;
+        const stone = [0.56, 0.54, 0.5], plaster = [0.93, 0.89, 0.8], timber = [0.42, 0.27, 0.17];
+        const roof = [0.5, 0.2, 0.16], glass = [0.17, 0.27, 0.36], frame = [0.98, 0.96, 0.9];
+        box(-HW, HW, -HD, HD, 0, 1.7, stone);
+        box(-HW, HW, -HD, HD, 1.7, WALL, plaster);
+        box(-HW - 0.06, HW + 0.06, -HD - 0.06, HD + 0.06, 3.8, 4.15, timber);
+        tri(P(-HW, -HD, WALL), P(-HW, HD, WALL), P(-HW, 0, RIDGE), Nn(-1, 0, 0), plaster);
+        tri(P(HW, HD, WALL), P(HW, -HD, WALL), P(HW, 0, RIDGE), Nn(1, 0, 0), plaster);
+        const ez = WALL - OV * ((RIDGE - WALL) / HD);
+        quad(P(-HW - OV, -HD - OV, ez), P(HW + OV, -HD - OV, ez), P(HW + OV, 0, RIDGE), P(-HW - OV, 0, RIDGE), Nn(0, -(RIDGE - ez), HD + OV), roof);
+        quad(P(HW + OV, HD + OV, ez), P(-HW - OV, HD + OV, ez), P(-HW - OV, 0, RIDGE), P(HW + OV, 0, RIDGE), Nn(0, RIDGE - ez, HD + OV), roof);
+        for (const wx of [-7.6, -2.6, 2.6, 7.6]) {
+          for (const side of [-1, 1]) {
+            const yy = side * (HD + 0.08);
+            for (const [za, zb] of [[2.3, 3.45], [4.55, 5.65]]) {
+              quad(P(wx - 1.25, yy, za - 0.12), P(wx + 1.25, yy, za - 0.12), P(wx + 1.25, yy, zb + 0.12), P(wx - 1.25, yy, zb + 0.12), Nn(0, side, 0), frame);
+              const y2 = side * (HD + 0.12);
+              quad(P(wx - 1.05, y2, za), P(wx + 1.05, y2, za), P(wx + 1.05, y2, zb), P(wx - 1.05, y2, zb), Nn(0, side, 0), glass);
+            }
+          }
+        }
+        box(4.6, 6.2, 0.8, 2.4, 7.2, 12.4, stone, [0.33, 0.31, 0.3]);
+        const data = new Float32Array(out);
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        return { vbo, count: data.length / 9 };
+      }
+
+      // Pole + waving pennant, scaled up with distance so it stays readable from the tee
+      function buildFlag(cam, B, focal, time) {
+        const hole = state.hole;
+        const px = hole.pin.x, py = hole.pin.y;
+        const pz = renderElev(hole, px, py);
+        const dist = Math.hypot(px - cam.x, py - cam.y, pz - cam.z);
+        const POLE = 2.5;
+        const ex = Math.max(1, ((30 / focal) * dist) / POLE);
+        const poleH = POLE * ex;
+        const poleW = Math.max(0.035, (1.7 / focal) * dist);
+        const a = litArr;
+        let n = 0;
+        const push = (p, nn, col) => {
+          a[n++] = p[0]; a[n++] = p[1]; a[n++] = p[2];
+          a[n++] = nn[0]; a[n++] = nn[1]; a[n++] = nn[2];
+          a[n++] = col[0]; a[n++] = col[1]; a[n++] = col[2];
+        };
+        const rx = B.right[0] * poleW * 0.5, ry = B.right[1] * poleW * 0.5;
+        const toCam = [-B.fwd[0], -B.fwd[1], 0.3];
+        const poleCol = [0.97, 0.96, 0.92];
+        const p0 = [px - rx, py - ry, pz], p1 = [px + rx, py + ry, pz];
+        const p2 = [px + rx, py + ry, pz + poleH], p3 = [px - rx, py - ry, pz + poleH];
+        push(p0, toCam, poleCol); push(p1, toCam, poleCol); push(p2, toCam, poleCol);
+        push(p0, toCam, poleCol); push(p2, toCam, poleCol); push(p3, toCam, poleCol);
+
+        const wd = [Math.sin(state.windDir), Math.cos(state.windDir)];
+        const pp = [wd[1], -wd[0]];
+        const ws = Math.min(1, state.windSpeed / 14);
+        const hang = (1 - ws) * 1.0;
+        const L = 0.95 * ex, Hc = 0.6 * ex;
+        const amp = 0.1 * ex * (0.35 + ws);
+        const top = pz + poleH - 0.03 * ex;
+        const speed = 5 + state.windSpeed * 0.5;
+        const cols = 8;
+        const pt = (s, row) => {
+          const wave = Math.sin(s * 5.5 - time * speed) * amp * s;
+          const out = Math.cos(hang) * L * s, down = Math.sin(hang) * L * s;
+          return [px + wd[0] * out + pp[0] * wave, py + wd[1] * out + pp[1] * wave, top - down - row * Hc];
+        };
+        const cloth = [0.87, 0.24, 0.2];
+        for (let i = 0; i < cols; i++) {
+          const s0 = i / cols, s1 = (i + 1) / cols;
+          const a0 = pt(s0, 0), a1 = pt(s1, 0), b0 = pt(s0, 1), b1 = pt(s1, 1);
+          const ux = a1[0] - a0[0], uy = a1[1] - a0[1], uz = a1[2] - a0[2];
+          const vx = b0[0] - a0[0], vy = b0[1] - a0[1], vz = b0[2] - a0[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const l = Math.hypot(nx, ny, nz) || 1;
+          const nn = [nx / l, ny / l, nz / l];
+          const shadeK = 0.9 + 0.1 * Math.sin(i * 1.7);
+          const c = [cloth[0] * shadeK, cloth[1] * shadeK, cloth[2] * shadeK];
+          push(a0, nn, c); push(a1, nn, c); push(b1, nn, c);
+          push(a0, nn, c); push(b1, nn, c); push(b0, nn, c);
+        }
+        return n / 9;
+      }
+
+      function ensureSpriteCapacity(quads) {
+        if (quads <= spriteCap) return;
+        spriteCap = Math.max(quads, Math.ceil(spriteCap * 1.5), 256);
+        spriteArr = new Float32Array(spriteCap * 36);
+        const idx = new Uint16Array(spriteCap * 6);
+        for (let i = 0; i < spriteCap; i++) {
+          const b = i * 4, o = i * 6;
+          idx[o] = b; idx[o + 1] = b + 1; idx[o + 2] = b + 2;
+          idx[o + 3] = b; idx[o + 4] = b + 2; idx[o + 5] = b + 3;
+        }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, spriteIbo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      }
+
+      // Painted billboard trees (camera-facing, sorted back to front) plus the tee markers
+      function buildSprites(cam, B, wCss, focal, time, look) {
+        const trees = vis.trees;
+        sortList.length = 0;
+        const tanH = (wCss * 0.5) / focal;
+        const fl = Math.hypot(B.fwd[0], B.fwd[1]) || 1;
+        const hx = B.fwd[0] / fl, hy = B.fwd[1] / fl;
+        const rx = B.right[0], ry = B.right[1];
+        for (let i = 0; i < trees.length; i++) {
+          const t = trees[i];
+          const dx = t.x - cam.x, dy = t.y - cam.y;
+          const f = dx * hx + dy * hy;
+          if (f < 0.6 || f > 1500) continue;
+          const r = dx * rx + dy * ry;
+          if (Math.abs(r) - t.r * 1.4 > f * tanH * 1.12 + 2) continue;
+          t._f = f;
+          sortList.push(t);
+        }
+        sortList.sort((p, q) => q._f - p._f);
+        ensureSpriteCapacity(sortList.length + 2);
+        const a = spriteArr;
+        let n = 0;
+        const sunRight = look.sun[0] * rx + look.sun[1] * ry > 0;
+        const sl = Math.hypot(look.sun[0], look.sun[1]) || 1;
+        const front = -(look.sun[0] * hx + look.sun[1] * hy) / sl;
+        const light = 0.86 + 0.16 * front;
+        const tint = look.sunTint;
+        const tr = light * (0.7 + 0.3 * tint[0]), tg = light * (0.7 + 0.3 * tint[1]), tb = light * (0.7 + 0.3 * tint[2]);
+        const windK = reducedMotion ? 0 : Math.min(1, state.windSpeed / 14) * 0.22;
+        const wdx = Math.sin(state.windDir), wdy = Math.cos(state.windDir);
+        const vTop = 1 / ATLAS_H, vBot = 511 / ATLAS_H;
+        let spriteAlpha = 1;
+        const quad = (x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3, u0, u1, v0, v1, cr, cg, cb) => {
+          const verts = [[x0, y0, z0, u0, v1], [x1, y1, z1, u1, v1], [x2, y2, z2, u1, v0], [x3, y3, z3, u0, v0]];
+          for (const v of verts) {
+            a[n++] = v[0]; a[n++] = v[1]; a[n++] = v[2]; a[n++] = v[3]; a[n++] = v[4];
+            a[n++] = cr; a[n++] = cg; a[n++] = cb; a[n++] = spriteAlpha;
+          }
+        };
+        for (const t of sortList) {
+          const pine = t.kind !== 'birch';
+          const slot = pine ? Math.min(4, Math.floor(t.seed * 5)) : 5 + Math.min(2, Math.floor(t.seed * 3));
+          const hw = t.r * (pine ? 1.2 : 1.32);
+          const H = t.h * 1.07;
+          let u0 = (slot * 256 + 1) / ATLAS_W, u1 = ((slot + 1) * 256 - 1) / ATLAS_W;
+          if (sunRight) { const s = u0; u0 = u1; u1 = s; }
+          const sway = windK * Math.sin(time * 1.3 + t.seed * 40);
+          const sx = wdx * sway, sy = wdy * sway;
+          const z = t.z0 - 0.3;
+          const k = (0.88 + (t.shade - 1) * 0.55);
+          spriteAlpha = smooth01((t._f - 2.5) / 7);
+          if (spriteAlpha <= 0.01) continue;
+          quad(t.x - rx * hw, t.y - ry * hw, z,
+            t.x + rx * hw, t.y + ry * hw, z,
+            t.x + rx * hw + sx, t.y + ry * hw + sy, z + H,
+            t.x - rx * hw + sx, t.y - ry * hw + sy, z + H,
+            u0, u1, vTop, vBot, tr * k, tg * k, tb * k);
+        }
+        // Tee markers (small gold spheres)
+        spriteAlpha = 1;
+        const hole = state.hole;
+        for (const mx of [-4.5, 4.5]) {
+          const z = renderElev(hole, mx, 0.5);
+          const s = 0.1;
+          quad(mx - rx * s, 0.5 - ry * s, z - 0.02, mx + rx * s, 0.5 + ry * s, z - 0.02, mx + rx * s, 0.5 + ry * s, z + 2 * s - 0.02, mx - rx * s, 0.5 - ry * s, z + 2 * s - 0.02,
+            2 / ATLAS_W, 126 / ATLAS_W, 514 / ATLAS_H, 638 / ATLAS_H, 1.0, 0.84, 0.36);
+        }
+        return n / 36;
+      }
+
+      api.init = function (canvas) {
+        cv = canvas;
+        try {
+          const attrs = { alpha: false, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' };
+          gl = canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);
+          if (!gl) {
+            api.disable('WebGL unavailable');
+            return false;
+          }
+          derivs = !!gl.getExtension('OES_standard_derivatives');
+          aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
+          const deriv = derivs ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIV 1\n' : '';
+          progSky = makeProgram(SKY_VS, FS_HEAD + SKY_COMMON + SKY_FS, ['aPos'],
+            ['uRight', 'uUp', 'uFwd', 'uRay', 'uHeading', 'uSunAz', 'uClouds', 'uPix'], { uNoise: 3 });
+          progTerrain = makeProgram(TERRAIN_VS, deriv + FS_HEAD + SKY_COMMON + TERRAIN_FS, ['aPos', 'aNrm'],
+            ['uVP', 'uTexMap', 'uBox', 'uTime', 'uPixAng', 'uPin', 'uCupR', 'uGrid', 'uFlow'], { uNoise: 0, uSdfA: 1, uSdfB: 2 });
+          progLit = makeProgram(LIT_VS, FS_HEAD + LIT_FS, ['aPos', 'aNrm', 'aCol'], ['uVP'], {});
+          progSprite = makeProgram(SPRITE_VS, FS_HEAD + SPRITE_FS, ['aPos', 'aUV', 'aCol'], ['uVP'], { uAtlas: 4 });
+
+          triBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const noise = makeNoiseData(256);
+          makeTex(0, 256, 256, noise, { repeat: true, mip: true });
+          makeTex(3, 256, 256, noise, { repeat: true, mip: false });
+          texSdfA = makeTex(1, 1, 1, new Uint8Array([255, 255, 255, 255]), {});
+          texSdfB = makeTex(2, 1, 1, new Uint8Array([255, 255, 128, 0]), {});
+          makeTex(4, ATLAS_W, ATLAS_H, paintSpriteAtlas(ATLAS_W, ATLAS_H), { mip: true, premultiply: true });
+          spriteVbo = gl.createBuffer();
+          spriteIbo = gl.createBuffer();
+          litVbo = gl.createBuffer();
+          ensureSpriteCapacity(512);
+          canvas.addEventListener('webglcontextlost', e => {
+            e.preventDefault();
+            api.disable('WebGL context lost');
+          }, false);
+          if (gl.isContextLost()) {
+            api.disable('WebGL context lost');
+            return false;
+          }
+          api.ok = true;
+          api.reason = '';
+          return true;
+        } catch (err) {
+          console.warn('Summit Links: WebGL renderer unavailable; using the canvas renderer.', err);
+          api.disable(String((err && err.message) || err));
+          return false;
+        }
+      };
+
+      api.disable = function (why) {
+        api.ok = false;
+        if (why) api.reason = why;
+        if (cv) cv.hidden = true;
+      };
+
+      api.setHole = function (hole, V) {
+        if (!api.ok) return;
+        vis = V;
+        const R = V.R;
+        updateTex(texSdfA, 1, R.W, R.H, V.texA);
+        updateTex(texSdfB, 2, R.W, R.H, V.texB);
+        const { xs, ys, zs, nrm } = V.grid;
+        const nx = xs.length, ny = ys.length;
+        const verts = new Float32Array(nx * ny * 6);
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            const k = j * nx + i, o = k * 6;
+            verts[o] = xs[i];
+            verts[o + 1] = ys[j];
+            verts[o + 2] = zs[k];
+            verts[o + 3] = nrm[k * 3];
+            verts[o + 4] = nrm[k * 3 + 1];
+            verts[o + 5] = nrm[k * 3 + 2];
+          }
+        }
+        const idx = new Uint16Array((nx - 1) * (ny - 1) * 6);
+        let p = 0;
+        for (let j = 0; j < ny - 1; j++) {
+          for (let i = 0; i < nx - 1; i++) {
+            const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+            if ((i + j) & 1) {
+              idx[p++] = a; idx[p++] = b; idx[p++] = d;
+              idx[p++] = a; idx[p++] = d; idx[p++] = c;
+            } else {
+              idx[p++] = a; idx[p++] = b; idx[p++] = c;
+              idx[p++] = b; idx[p++] = d; idx[p++] = c;
+            }
+          }
+        }
+        if (!terrain) terrain = { vbo: gl.createBuffer(), ibo: gl.createBuffer(), count: 0 };
+        gl.bindBuffer(gl.ARRAY_BUFFER, terrain.vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrain.ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+        terrain.count = idx.length;
+        if (house) gl.deleteBuffer(house.vbo);
+        house = hole.clubhouse ? buildHouse(hole, hole.clubhouse) : null;
+        ensureSpriteCapacity(V.trees.length + 4);
+      };
+
+      api.render = function () {
+        if (!api.ok || !vis || !terrain) return;
+        if (gl.isContextLost()) {
+          api.disable('WebGL context lost');
+          throw new Error('WebGL context lost');
+        }
+        const wCss = cv.clientWidth || 1, hCss = cv.clientHeight || 1;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const budget = 2.4e6;
+        if (wCss * hCss * dpr * dpr > budget) dpr = Math.max(1, Math.sqrt(budget / (wCss * hCss)));
+        const W = Math.max(1, Math.round(wCss * dpr)), H = Math.max(1, Math.round(hCss * dpr));
+        if (cv.width !== W || cv.height !== H) {
+          cv.width = W;
+          cv.height = H;
+        }
+        gl.viewport(0, 0, W, H);
+        const cam = state.cam;
+        const hole = state.hole;
+        const look = vis.look;
+        const focal = Math.min(wCss, hCss) * 0.88;
+        const B = basis(cam);
+        const VP = viewProj(cam, B, wCss, hCss, focal, state.shakeX || 0, state.shakeY || 0);
+        const time = reducedMotion ? 0 : state.time;
+
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+        gl.depthMask(true);
+        gl.clearColor(look.fog[0], look.fog[1], look.fog[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        // 1. Terrain, hazards and greens
+        use(progTerrain);
+        let u = progTerrain.u;
+        gl.uniformMatrix4fv(u.uVP, false, VP);
+        setLook(progTerrain, look, cam);
+        const R = vis.R;
+        gl.uniform4f(u.uTexMap, R.minX - 0.5 / R.res, R.minY - 0.5 / R.res, R.res / R.W, R.res / R.H);
+        gl.uniform4f(u.uBox, (R.minX + R.maxX) / 2, (R.minY + R.maxY) / 2, (R.maxX - R.minX) / 2, (R.maxY - R.minY) / 2);
+        gl.uniform1f(u.uTime, time);
+        gl.uniform1f(u.uPixAng, 1 / focal);
+        const pinZ = renderElev(hole, hole.pin.x, hole.pin.y);
+        const pinDist = Math.hypot(hole.pin.x - cam.x, hole.pin.y - cam.y, pinZ - cam.z);
+        gl.uniform2f(u.uPin, hole.pin.x, hole.pin.y);
+        gl.uniform1f(u.uCupR, Math.max(0.13, pinDist * 0.0032));
+        const dPin = distToPin();
+        const onGreen = getCurrentSurface() === 'green';
+        gl.uniform4f(u.uGrid, hole.green.x, hole.green.y, dPin < 58 || onGreen ? 1 : 0, reducedMotion ? 0.5 : (state.time * 0.85) % 1);
+        const smag = Math.hypot(hole.green.sx, hole.green.sy);
+        if (smag > 0.004) gl.uniform2f(u.uFlow, -hole.green.sx / smag, -hole.green.sy / smag);
+        else gl.uniform2f(u.uFlow, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, terrain.vbo);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrain.ibo);
+        gl.drawElements(gl.TRIANGLES, terrain.count, gl.UNSIGNED_SHORT, 0);
+
+        // 2. Clubhouse and flag
+        use(progLit);
+        gl.uniformMatrix4fv(progLit.u.uVP, false, VP);
+        setLook(progLit, look, cam);
+        if (house) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, house.vbo);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12);
+          gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 36, 24);
+          gl.drawArrays(gl.TRIANGLES, 0, house.count);
+        }
+        if (!(onGreen && dPin < 3) && state.phase !== 'holed') {
+          const nFlag = buildFlag(cam, B, focal, time);
+          gl.bindBuffer(gl.ARRAY_BUFFER, litVbo);
+          gl.bufferData(gl.ARRAY_BUFFER, litArr.subarray(0, nFlag * 9), gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 36, 12);
+          gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 36, 24);
+          gl.drawArrays(gl.TRIANGLES, 0, nFlag);
+        }
+
+        // 3. Sky and mountains fill only what the ground left uncovered
+        gl.depthMask(false);
+        use(progSky);
+        u = progSky.u;
+        setLook(progSky, look, cam);
+        gl.uniform3fv(u.uRight, B.right);
+        gl.uniform3fv(u.uUp, B.up);
+        gl.uniform3fv(u.uFwd, B.fwd);
+        gl.uniform3f(u.uRay, (wCss * 0.5) / focal, (hCss * 0.5) / focal, ((0.5 - 0.44) * hCss) / focal);
+        gl.uniform1f(u.uHeading, (hole.heading * Math.PI) / 180);
+        gl.uniform1f(u.uSunAz, look.worldAz);
+        gl.uniform1f(u.uClouds, reducedMotion ? 0 : state.time * (0.004 + state.windSpeed * 0.0009));
+        gl.uniform1f(u.uPix, 1 / focal);
+        gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.depthMask(true);
+
+        // 4. Trees and tee markers, back to front
+        const quads = buildSprites(cam, B, wCss, focal, time, look);
+        if (quads > 0) {
+          use(progSprite);
+          gl.uniformMatrix4fv(progSprite.u.uVP, false, VP);
+          setLook(progSprite, look, cam);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.bindBuffer(gl.ARRAY_BUFFER, spriteVbo);
+          gl.bufferData(gl.ARRAY_BUFFER, spriteArr.subarray(0, quads * 36), gl.DYNAMIC_DRAW);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+          gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12);
+          gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, spriteIbo);
+          gl.drawElements(gl.TRIANGLES, quads * 6, gl.UNSIGNED_SHORT, 0);
+          gl.disable(gl.BLEND);
+        }
+      };
+
+      return api;
+    })();
+
+    // ---------------------------------------------------------
+    // 13e. OVERLAY (drawn on the 2D canvas above the WebGL view):
+    // aim guide, golfer, ball, shot tracer and particles
+    // ---------------------------------------------------------
+    function renderOverlay() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.clearRect(0, 0, viewCanvas.width, viewCanvas.height);
+      const w = viewCanvas.width / dpr;
+      const h = viewCanvas.height / dpr;
+      if (w < 10 || h < 10) return;
+      vctx.save();
+      vctx.scale(dpr, dpr);
+      vctx.translate(state.shakeX || 0, state.shakeY || 0);
+      const cam = state.cam;
+      const focal = Math.min(w, h) * 0.88;
+      const look = currentVis ? currentVis.look : holeLook(state.hole);
+
+      if (state.phase === 'aim' || state.phase === 'power' || state.phase === 'snap') {
+        drawAimGuide(vctx, cam, w, h, focal);
+      }
+      drawGolfer(vctx, cam, w, h, focal, look);
+
+      // Luminous shot tracer, fading toward the tee end
+      const tr = state.tracer;
+      if (tr.length > 1 && (state.phase === 'flight' || state.phase === 'holed')) {
+        const gold = state.usedBoost && state.flightTime < 4;
+        const pts = [];
+        const step = Math.max(1, Math.floor(tr.length / 400));
+        for (let i = 0; i < tr.length; i += step) {
+          const tp = tr[i];
+          pts.push(projectPoint(tp.x, tp.y, drawZ(tp.x, tp.y, tp.z) + 0.1, cam, w, h, focal));
+        }
+        const last = tr[tr.length - 1];
+        pts.push(projectPoint(last.x, last.y, drawZ(last.x, last.y, last.z) + 0.1, cam, w, h, focal));
+        vctx.lineCap = 'round';
+        vctx.lineJoin = 'round';
+        const chunks = 10;
+        for (let c = 0; c < chunks; c++) {
+          const i0 = Math.floor((c / chunks) * (pts.length - 1));
+          const i1 = Math.floor(((c + 1) / chunks) * (pts.length - 1));
+          if (i1 <= i0) continue;
+          vctx.beginPath();
+          let started = false;
+          for (let i = i0; i <= i1; i++) {
+            const pp = pts[i];
+            if (!pp) { started = false; continue; }
+            if (!started) { vctx.moveTo(pp.x, pp.y); started = true; } else vctx.lineTo(pp.x, pp.y);
+          }
+          const a = 0.25 + 0.75 * ((c + 1) / chunks);
+          vctx.strokeStyle = gold ? `rgba(255, 196, 60, ${0.26 * a})` : `rgba(255, 246, 214, ${0.2 * a})`;
+          vctx.lineWidth = 6;
+          vctx.stroke();
+          vctx.strokeStyle = gold ? `rgba(255, 214, 90, ${0.95 * a})` : `rgba(255, 252, 236, ${0.88 * a})`;
+          vctx.lineWidth = 2;
+          vctx.stroke();
+        }
+      }
+      drawBall(vctx, cam, w, h, focal, look);
+
+      // Particles (divots, sand, splashes)
+      for (const pt of state.particles) {
+        const pp = projectPoint(pt.x, pt.y, drawZ(pt.x, pt.y, pt.z), cam, w, h, focal);
+        if (!pp) continue;
+        vctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        vctx.fillStyle = pt.color;
+        const pr = Math.max(1.4, Math.min(5, pp.scale * 0.09));
+        vctx.beginPath();
+        vctx.arc(pp.x, pp.y, pr, 0, Math.PI * 2);
+        vctx.fill();
+      }
+      vctx.globalAlpha = 1;
+      vctx.restore();
+    }
+
+    // A level circle at the target's ground height, projected in true perspective
+    function groundRing(ctx, x, y, r, cam, w, h, focal, lift) {
+      ctx.beginPath();
+      let n = 0;
+      const z = groundZ(x, y) + lift;
+      for (let i = 0; i <= 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        const p = projectPoint(px, py, z, cam, w, h, focal);
+        if (!p) continue;
+        if (n++ === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      return n > 2;
+    }
+
+    function drawAimGuide(ctx, cam, w, h, focal) {
+      const club = CLUBS[state.clubIdx];
+      const eff = getLieEfficiency(getCurrentSurface(), club);
+      const reach = club.isPutter ? Math.min(distToPin(), club.carry * eff) : club.carry * eff;
+      const sa = Math.sin(state.aim), ca = Math.cos(state.aim);
+      const segs = club.isPutter ? 12 : 18;
+      for (let i = 1; i < segs; i++) {
+        const d = (i / segs) * reach;
+        const wx = state.ball.x + sa * d, wy = state.ball.y + ca * d;
+        const p = projectPoint(wx, wy, groundZ(wx, wy) + 0.06, cam, w, h, focal);
+        if (!p) continue;
+        const r = Math.max(1.3, Math.min(3.6, p.scale * 0.11));
+        ctx.fillStyle = 'rgba(30, 22, 0, .35)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + r * 0.35, r * 1.15, r * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 233, 140, .92)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tx = state.ball.x + sa * reach, ty = state.ball.y + ca * reach;
+      const tp = projectPoint(tx, ty, groundZ(tx, ty), cam, w, h, focal);
+      if (!tp) return;
+      const rPx = Math.max(6, Math.min(30, tp.scale * (club.isPutter ? 0.55 : 2.8)));
+      const rW = rPx / tp.scale;
+      if (groundRing(ctx, tx, ty, rW, cam, w, h, focal, 0.05)) {
+        ctx.strokeStyle = 'rgba(25, 18, 0, .45)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.strokeStyle = '#f4c95d';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      if (!club.isPutter && groundRing(ctx, tx, ty, rW * 0.32, cam, w, h, focal, 0.05)) {
+        ctx.fillStyle = 'rgba(244, 201, 93, .55)';
+        ctx.fill();
+      }
+    }
+
+    function drawBall(ctx, cam, w, h, focal, look) {
+      const b = state.ball;
+      if (state.phase === 'holed' && distToPin() < 0.3) return;
+      const gz = groundZ(b.x, b.y);
+      const bz = drawZ(b.x, b.y, b.z);
+      const p0 = projectPoint(b.x, b.y, bz, cam, w, h, focal);
+      if (!p0) return;
+      const r = Math.max(state.phase === 'flight' ? 3 : 2.5, Math.min(6.2, p0.scale * 0.055));
+      const rW = r / p0.scale;
+      const onTee = getCurrentSurface() === 'tee' && (state.phase === 'aim' || state.phase === 'power' || state.phase === 'snap') && !CLUBS[state.clubIdx].isPutter;
+      const peg = onTee ? rW * 0.9 : 0;
+      const height = Math.max(0, bz - gz);
+      const sun = look.sun;
+      // Soft contact shadow, cast away from the sun once airborne
+      const k = height / Math.max(0.2, sun[2]);
+      const sx = b.x - sun[0] * k, sy = b.y - sun[1] * k;
+      const sp = projectPoint(sx, sy, groundZ(sx, sy) + 0.02, cam, w, h, focal);
+      if (sp) {
+        const fade = 1 - smooth01(height / 45);
+        const sr = Math.max(1.5, Math.min(7, sp.scale * 0.06)) * (1 + height * 0.01);
+        const dist = Math.hypot(sx - cam.x, sy - cam.y) || 1;
+        const squash = Math.max(0.18, Math.min(1, (cam.z - groundZ(sx, sy)) / dist));
+        ctx.fillStyle = `rgba(8, 22, 12, ${0.38 * fade})`;
+        ctx.beginPath();
+        ctx.ellipse(sp.x, sp.y, sr * 1.15, sr * 1.15 * squash, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const bp = projectPoint(b.x, b.y, bz + rW + peg, cam, w, h, focal);
+      if (!bp) return;
+      if (peg > 0) {
+        const tp = projectPoint(b.x, b.y, bz, cam, w, h, focal);
+        if (tp) {
+          ctx.fillStyle = '#f6f3ea';
+          ctx.beginPath();
+          ctx.moveTo(tp.x - r * 0.18, tp.y);
+          ctx.lineTo(tp.x + r * 0.18, tp.y);
+          ctx.lineTo(bp.x + r * 0.55, bp.y + r * 0.85);
+          ctx.lineTo(bp.x - r * 0.55, bp.y + r * 0.85);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      const lx = -0.38, ly = -0.42;
+      const gold = state.boostReady;
+      const g = ctx.createRadialGradient(bp.x + lx * r, bp.y + ly * r, r * 0.08, bp.x, bp.y, r);
+      g.addColorStop(0, gold ? '#fff6c8' : '#ffffff');
+      g.addColorStop(0.5, gold ? '#ffd75e' : '#f2f3f1');
+      g.addColorStop(1, gold ? '#c08d1e' : '#a9b0b6');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(20, 35, 50, .45)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    // ---- The golfer: a small 3D rig (metres, golfer space: +x toward the ball, +y toward the
+    // target, +z up) posed through the swing, projected with the course camera and drawn as
+    // shaded limbs. Right-handed, seen down the line from behind the ball.
+    const CLUB_LENGTH_M = { '1W': 1.14, '3W': 1.09, '5W': 1.07, '3I': 0.99, '4I': 0.98, '5I': 0.97, '6I': 0.96, '7I': 0.95, '8I': 0.94, '9I': 0.92, PW: 0.9, SW: 0.89, LW: 0.89, PT: 0.86 };
+    const M2Y = 1.0936;
+
+    function v3(x, y, z) { return [x, y, z]; }
+    function vAdd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function vScale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+    function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    function vCross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+    function vLen(a) { return Math.hypot(a[0], a[1], a[2]); }
+    function vNorm(a) { const l = vLen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+    function vRot(v, k, ang) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const kxv = vCross(k, v), kd = vDot(k, v) * (1 - c);
+      return [v[0] * c + kxv[0] * s + k[0] * kd, v[1] * c + kxv[1] * s + k[1] * kd, v[2] * c + kxv[2] * s + k[2] * kd];
+    }
+
+    // Two-bone limb: elbow/knee bends toward the pole direction
+    function solveJoint(a, b, la, lb, pole) {
+      const ab = vSub(b, a);
+      const d = vLen(ab);
+      const u = vScale(ab, 1 / (d || 1));
+      if (d >= la + lb - 1e-4) return vAdd(a, vScale(u, (d * la) / (la + lb)));
+      const x = (la * la - lb * lb + d * d) / (2 * d);
+      const y = Math.sqrt(Math.max(0, la * la - x * x));
+      let pp = vSub(pole, vScale(u, vDot(pole, u)));
+      if (vLen(pp) < 1e-5) pp = [0, 0, -1];
+      return vAdd(vAdd(a, vScale(u, x)), vScale(vNorm(pp), y));
+    }
+
+    // Swing state -> { back, hinge, turn, through } (back/through 0..1)
+    function swingState(isPutt) {
+      const st = { back: 0, hingeK: 0, turnK: 0, through: 0 };
+      if (state.phase === 'power') {
+        st.back = Math.max(0, state.meterPos);
+        st.hingeK = smooth01(st.back * 1.5);
+        st.turnK = st.back;
+      } else if (state.phase === 'snap') {
+        const q = Math.max(0, Math.min(1, (state.meterPos + 0.16) / (state.lockedPower + 0.16)));
+        st.back = state.lockedPower * q;
+        st.hingeK = smooth01(state.lockedPower * 1.5) * smooth01(q * 1.9);
+        st.turnK = state.lockedPower * Math.pow(q, 0.75);
+      } else if (state.phase === 'flight') {
+        const t = Math.min(1, state.flightTime / (isPutt ? 0.6 : 0.5));
+        st.through = 1 - Math.pow(1 - t, 2.2);
+      }
+      return st;
+    }
+
+    function golferJoints(club, st, time) {
+      const isPutt = !!club.isPutter;
+      const isWood = club.id.endsWith('W');
+      const C = (CLUB_LENGTH_M[club.id] || 0.95) - 0.08;
+      const tau0 = isPutt ? 0.78 : isWood ? 0.56 : 0.6;
+      const half = isPutt ? 0.15 : isWood ? 0.25 : 0.21;
+      const thr = st.through;
+      // Body pivot through the follow-through
+      const tau = isPutt ? tau0 : lerp(tau0, 0.08, smooth01(thr * 1.2));
+      const pelvisZ = (isPutt ? 0.97 : 0.95) + (isPutt ? 0 : 0.04 * thr);
+      const P0 = v3(-0.11 + (isPutt ? 0 : 0.06 * thr), isPutt ? 0 : 0.12 * thr, pelvisZ);
+      const spine = vNorm(v3(Math.sin(tau), isPutt ? 0 : -0.12 * thr, Math.cos(tau)));
+      const S0 = vAdd(P0, vScale(spine, 0.52));
+
+      // Club and hands at address (hands stay on a circle in the shaft plane)
+      const S0a = vAdd(v3(-0.11, 0, isPutt ? 0.97 : 0.95), vScale(v3(Math.sin(tau0), 0, Math.cos(tau0)), 0.52));
+      const hx = S0a[0] + (isPutt ? 0.12 : 0.15);
+      const hz = isPutt ? 0.74 : Math.min(0.8, C * 0.86);
+      const B = v3(hx + Math.sqrt(Math.max(0.01, C * C - hz * hz)), -0.05, 0.02);
+      const Ha = v3(hx, isPutt ? 0.0 : 0.05, hz);
+      const u0 = vNorm(vSub(Ha, B));
+      const n0 = vNorm(vCross(u0, v3(0, 1, 0)));
+      const Pc = vSub(S0a, vScale(n0, vDot(vSub(S0a, B), n0)));
+      const rv = vSub(Ha, Pc);
+      const rh = vLen(rv);
+      const e2 = vScale(rv, 1 / rh);
+      const e1 = vNorm(vSub(v3(0, -1, 0), vScale(e2, -e2[1])));
+      const axis = vCross(e2, e1);
+      const d0 = vNorm(vSub(B, Ha));
+
+      let phi, psi, turn;
+      if (isPutt) {
+        phi = st.back * 0.42 - thr * 0.5;
+        psi = 0;
+        turn = st.back * 0.16 - thr * 0.18;
+      } else {
+        phi = st.back * 1.98 - thr * 2.55;
+        psi = st.hingeK * 2.05 - smooth01((thr - 0.25) / 0.75) * 1.5;
+        turn = st.turnK * 1.45 - thr * 1.75;
+      }
+      if (state.phase === 'aim' && !reducedMotion) phi += Math.sin(time * 1.7) * 0.012;
+      const hands = vAdd(Pc, vAdd(vScale(e2, rh * Math.cos(phi)), vScale(e1, rh * Math.sin(phi))));
+      const cdir = vNorm(vRot(d0, axis, phi + psi));
+      const head = vAdd(hands, vScale(cdir, C));
+      const grip = vSub(hands, vScale(cdir, 0.08));
+      const trailHand = vAdd(hands, vScale(cdir, 0.09));
+
+      // Shoulders turn about the spine, hips about vertical
+      const shL = vAdd(S0, vRot(v3(0, 0.2, 0), spine, -turn));
+      const shR = vAdd(S0, vRot(v3(0, -0.2, 0), spine, -turn));
+      const hipTurn = -turn * (isPutt ? 0 : 0.5) + (isPutt ? 0 : -0.25 * thr);
+      const hipL = vAdd(P0, vRot(v3(0, 0.13, 0), v3(0, 0, 1), hipTurn));
+      const hipR = vAdd(P0, vRot(v3(0, -0.13, 0), v3(0, 0, 1), hipTurn));
+
+      // Feet planted; the trail heel releases onto the toe in the finish
+      const footL = v3(0.03, half, 0);
+      const footR = v3(0.0, -half, 0);
+      const ankleL = vAdd(footL, v3(-0.02, 0, 0.08));
+      const ankleR = vAdd(footR, v3(-0.02 + 0.05 * thr, 0.05 * thr, 0.08 + 0.09 * thr));
+      const toeL = vAdd(footL, v3(0.2, 0.03, 0.03));
+      const toeR = vAdd(footR, v3(0.2 - 0.04 * thr, -0.03 + 0.08 * thr, 0.03));
+      const heelL = vAdd(footL, v3(-0.07, 0, 0.04));
+      const heelR = vAdd(footR, v3(-0.07 + 0.08 * thr, 0.06 * thr, 0.04 + 0.13 * thr));
+      const kneeL = solveJoint(hipL, ankleL, 0.46, 0.45, v3(1, 0.1 * st.back, 0));
+      const kneeR = solveJoint(hipR, ankleR, 0.46, 0.45, v3(1, 0.5 * thr, 0));
+      const elbowL = solveJoint(shL, hands, 0.31, 0.29, v3(-0.4, 0.2 * thr, -1));
+      const elbowR = solveJoint(shR, trailHand, 0.31, 0.29, v3(-0.4, -0.15, -1));
+
+      // Head stays over the ball, then turns to watch the shot
+      const neck = vAdd(S0, vScale(spine, 0.08));
+      const look = vNorm(vAdd(v3(Math.sin(tau0 + 0.5), 0, -Math.cos(tau0 + 0.5) * 0.4), v3(0, 1.4 * thr, 0.5 * thr)));
+      const headC = vAdd(vAdd(neck, vScale(spine, 0.13)), vScale(look, 0.035));
+      return { isPutt, isWood, ballX: B[0], P0, S0, shL, shR, hipL, hipR, kneeL, kneeR, ankleL, ankleR, toeL, toeR, heelL, heelR, elbowL, elbowR, hands, trailHand, grip, head, cdir, neck, headC, look };
+    }
+
+    const golferShadow = { cv: null, ctx: null };
+
+    function drawGolfer(ctx, cam, w, h, focal, look) {
+      if (state.phase === 'holed') return;
+      const club = CLUBS[state.clubIdx];
+      const isPutt = !!club.isPutter;
+      let alpha = 1;
+      let from = state.ball, aim = state.aim;
+      if (state.phase === 'flight') {
+        from = state.swingFrom || state.lastSafeBall;
+        aim = state.swingFrom ? state.swingFrom.aim : state.aim;
+        if (!isPutt) alpha = 1 - smooth01((state.flightTime - 0.85) / 0.55);
+      }
+      if (alpha <= 0.01) return;
+      const st = swingState(isPutt);
+      const J = golferJoints(club, st, state.time);
+
+      // Golfer space -> world (yards): the feet sit so the address club head meets the ball
+      const rx = Math.cos(aim), ry = -Math.sin(aim);
+      const fx = Math.sin(aim), fy = Math.cos(aim);
+      const bxM = J.ballX;
+      const ox = from.x - rx * bxM * M2Y, oy = from.y - ry * bxM * M2Y;
+      const oz = groundZ(from.x, from.y);
+      const toWorld = p => [ox + (rx * p[0] + fx * p[1]) * M2Y, oy + (ry * p[0] + fy * p[1]) * M2Y, oz + p[2] * M2Y];
+      const P = {};
+      for (const key in J) {
+        const v = J[key];
+        if (!Array.isArray(v)) continue;
+        if (key === 'cdir' || key === 'look') continue;
+        const wp = toWorld(v);
+        const p = projectPoint(wp[0], wp[1], wp[2], cam, w, h, focal);
+        if (!p) return;
+        P[key] = p;
+      }
+      const avgScale = P.P0.scale * M2Y;
+      if (avgScale < 6) return;
+
+      // Cast shadow: flatten the figure onto the ground along the sun
+      const sun = look.sun;
+      const sk = 1 / Math.max(0.25, sun[2]);
+      const shadowPt = key => {
+        const wp = toWorld(J[key]);
+        const hgt = wp[2] - oz;
+        const sx = wp[0] - sun[0] * sk * hgt, sy = wp[1] - sun[1] * sk * hgt;
+        return projectPoint(sx, sy, groundZ(sx, sy) + 0.03, cam, w, h, focal);
+      };
+      const dprNow = Math.min(window.devicePixelRatio || 1, 2);
+      if (!golferShadow.cv) {
+        golferShadow.cv = document.createElement('canvas');
+        golferShadow.ctx = golferShadow.cv.getContext('2d');
+      }
+      const sc = golferShadow.cv, sctx = golferShadow.ctx;
+      if (sc.width !== viewCanvas.width || sc.height !== viewCanvas.height) {
+        sc.width = viewCanvas.width;
+        sc.height = viewCanvas.height;
+      }
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, sc.width, sc.height);
+      sctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
+      sctx.translate(state.shakeX || 0, state.shakeY || 0);
+      sctx.strokeStyle = '#000';
+      sctx.fillStyle = '#000';
+      sctx.lineCap = 'round';
+      sctx.lineJoin = 'round';
+      const shadowSeg = (a, b, wM) => {
+        const pa = shadowPt(a), pb = shadowPt(b);
+        if (!pa || !pb) return;
+        sctx.lineWidth = Math.max(1, wM * avgScale);
+        sctx.beginPath();
+        sctx.moveTo(pa.x, pa.y);
+        sctx.lineTo(pb.x, pb.y);
+        sctx.stroke();
+      };
+      shadowSeg('ankleL', 'kneeL', 0.13); shadowSeg('kneeL', 'hipL', 0.16);
+      shadowSeg('ankleR', 'kneeR', 0.13); shadowSeg('kneeR', 'hipR', 0.16);
+      shadowSeg('P0', 'S0', 0.34);
+      shadowSeg('S0', 'headC', 0.2);
+      shadowSeg('shL', 'elbowL', 0.1); shadowSeg('elbowL', 'hands', 0.09);
+      shadowSeg('shR', 'elbowR', 0.1); shadowSeg('elbowR', 'trailHand', 0.09);
+      shadowSeg('grip', 'head', 0.03);
+      const hs = shadowPt('headC');
+      if (hs) {
+        sctx.beginPath();
+        sctx.arc(hs.x, hs.y, 0.13 * avgScale, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 0.22 * alpha;
+      ctx.drawImage(sc, 0, 0);
+      ctx.restore();
+
+      // Palette (warmed by the late-afternoon light)
+      const tintK = look.k || 0;
+      const warm = (r, g, b) => `rgb(${Math.round(Math.min(255, r * (1 + 0.06 * tintK)))}, ${Math.round(g * (1 - 0.03 * tintK))}, ${Math.round(b * (1 - 0.12 * tintK))})`;
+      const col = {
+        trouser: warm(205, 190, 156), trouserD: warm(160, 146, 116),
+        shirt: warm(243, 238, 225), shirtD: warm(200, 196, 186),
+        vest: warm(31, 64, 100), vestD: warm(20, 44, 70),
+        skin: warm(226, 178, 140), skinD: warm(190, 140, 106),
+        cap: warm(224, 72, 62), shoe: warm(245, 243, 236), shoeD: warm(60, 48, 40),
+        glove: warm(250, 250, 246), outline: 'rgba(12, 22, 32, .55)'
+      };
+
+      const items = [];
+      const seg = (a, b, wM, c, depthBias = 0) => {
+        const pa = P[a], pb = P[b];
+        items.push({ f: (pa.f + pb.f) * 0.5 + depthBias, draw: () => {
+          const lw = Math.max(1.2, wM * ((pa.scale + pb.scale) * 0.5) * M2Y);
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = col.outline;
+          ctx.lineWidth = lw + 1.6;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          ctx.strokeStyle = c;
+          ctx.lineWidth = lw;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        } });
+      };
+      // Legs and shoes
+      seg('heelL', 'toeL', 0.1, col.shoe, 0.02);
+      seg('ankleL', 'kneeL', 0.125, col.trouserD);
+      seg('kneeL', 'hipL', 0.16, col.trouserD);
+      seg('heelR', 'toeR', 0.1, col.shoe, 0.02);
+      seg('ankleR', 'kneeR', 0.125, col.trouser);
+      seg('kneeR', 'hipR', 0.16, col.trouser);
+      // Torso: vest over shirt, built from hips and shoulders
+      items.push({ f: (P.P0.f + P.S0.f) * 0.5, draw: () => {
+        const s = ((P.P0.scale + P.S0.scale) * 0.5) * M2Y;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        const path = () => {
+          ctx.beginPath();
+          ctx.moveTo(P.hipL.x, P.hipL.y);
+          ctx.lineTo(P.hipR.x, P.hipR.y);
+          ctx.lineTo(P.shR.x, P.shR.y);
+          ctx.lineTo(P.shL.x, P.shL.y);
+          ctx.closePath();
+        };
+        path();
+        ctx.strokeStyle = col.outline;
+        ctx.lineWidth = 0.24 * s + 1.6;
+        ctx.stroke();
+        ctx.fillStyle = col.vest;
+        ctx.fill();
+        ctx.strokeStyle = col.vest;
+        ctx.lineWidth = 0.24 * s;
+        ctx.stroke();
+        // belt line and sunlit back highlight
+        ctx.strokeStyle = col.vestD;
+        ctx.lineWidth = Math.max(1, 0.03 * s);
+        ctx.beginPath();
+        ctx.moveTo(P.hipL.x, P.hipL.y);
+        ctx.lineTo(P.hipR.x, P.hipR.y);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, .12)';
+        ctx.lineWidth = Math.max(1, 0.06 * s);
+        ctx.beginPath();
+        ctx.moveTo(lerp(P.P0.x, P.S0.x, 0.15) - 0.07 * s, lerp(P.P0.y, P.S0.y, 0.15));
+        ctx.lineTo(lerp(P.P0.x, P.S0.x, 0.85) - 0.07 * s, lerp(P.P0.y, P.S0.y, 0.85));
+        ctx.stroke();
+        // collar
+        ctx.strokeStyle = col.shirt;
+        ctx.lineWidth = Math.max(1.2, 0.07 * s);
+        ctx.beginPath();
+        ctx.moveTo(P.shL.x, P.shL.y);
+        ctx.lineTo(P.neck.x, P.neck.y);
+        ctx.lineTo(P.shR.x, P.shR.y);
+        ctx.stroke();
+      } });
+      // Arms (shirt sleeves), gloved lead hand
+      seg('shL', 'elbowL', 0.1, col.shirtD);
+      seg('elbowL', 'hands', 0.085, col.shirtD);
+      seg('shR', 'elbowR', 0.1, col.shirt, -0.05);
+      seg('elbowR', 'trailHand', 0.085, col.shirt, -0.05);
+      items.push({ f: P.hands.f - 0.06, draw: () => {
+        const s = P.hands.scale * M2Y;
+        ctx.fillStyle = col.glove;
+        ctx.strokeStyle = col.outline;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(P.hands.x, P.hands.y, Math.max(1.2, 0.05 * s), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = col.skin;
+        ctx.beginPath();
+        ctx.arc(P.trailHand.x, P.trailHand.y, Math.max(1.1, 0.045 * s), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } });
+      // Club: shaft and head
+      items.push({ f: (P.grip.f + P.head.f) * 0.5 - 0.02, draw: () => {
+        const s = ((P.grip.scale + P.head.scale) * 0.5) * M2Y;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(10, 16, 22, .55)';
+        ctx.lineWidth = Math.max(1.4, 0.016 * s + 1.2);
+        ctx.beginPath(); ctx.moveTo(P.grip.x, P.grip.y); ctx.lineTo(P.head.x, P.head.y); ctx.stroke();
+        ctx.strokeStyle = '#dfe6ec';
+        ctx.lineWidth = Math.max(0.9, 0.016 * s);
+        ctx.beginPath(); ctx.moveTo(P.grip.x, P.grip.y); ctx.lineTo(P.head.x, P.head.y); ctx.stroke();
+        ctx.strokeStyle = '#1d2329';
+        ctx.lineWidth = Math.max(1.2, 0.026 * s);
+        ctx.beginPath();
+        ctx.moveTo(P.grip.x, P.grip.y);
+        ctx.lineTo(lerp(P.grip.x, P.head.x, 0.27), lerp(P.grip.y, P.head.y, 0.27));
+        ctx.stroke();
+        // club head: a short blade continuing the shaft's ground line
+        const hs = P.head.scale * M2Y;
+        const dx = P.head.x - P.grip.x, dy = P.head.y - P.grip.y;
+        const dl = Math.hypot(dx, dy) || 1;
+        const len = (J.isWood ? 0.11 : J.isPutt ? 0.1 : 0.08) * hs;
+        const thick = Math.max(2, (J.isWood ? 0.07 : 0.045) * hs);
+        ctx.strokeStyle = J.isWood ? '#20262c' : '#c9d3dc';
+        ctx.lineWidth = thick;
+        ctx.beginPath();
+        ctx.moveTo(P.head.x, P.head.y);
+        ctx.lineTo(P.head.x + (dx / dl) * len * 0.6 + len * 0.5, P.head.y + (dy / dl) * len * 0.3);
+        ctx.stroke();
+      } });
+      // Head with cap and visor
+      items.push({ f: P.headC.f, draw: () => {
+        const s = P.headC.scale * M2Y;
+        const r = Math.max(2, 0.115 * s);
+        ctx.fillStyle = col.skin;
+        ctx.strokeStyle = col.outline;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(P.headC.x, P.headC.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // hair at the back of the head, cap crown and a visor toward where the golfer looks
+        const lk = J.look;
+        const lx = rx * lk[0] + fx * lk[1], ly = ry * lk[0] + fy * lk[1];
+        const rr = lx * Math.cos(cam.yaw) - ly * Math.sin(cam.yaw); // look direction along screen-right
+        const side = rr >= 0 ? 1 : -1;
+        ctx.fillStyle = '#4a3324';
+        ctx.beginPath();
+        ctx.arc(P.headC.x - side * r * 0.35, P.headC.y + r * 0.1, r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = col.skin;
+        ctx.beginPath();
+        ctx.arc(P.headC.x + side * r * 0.18, P.headC.y + r * 0.12, r * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = col.cap;
+        ctx.beginPath();
+        ctx.ellipse(P.headC.x, P.headC.y - r * 0.25, r * 1.02, r * 0.78, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(P.headC.x + side * r * 0.95 * Math.min(1, Math.abs(rr) + 0.35), P.headC.y - r * 0.2, r * 0.75 * Math.min(1, Math.abs(rr) + 0.4), r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } });
+
+      items.sort((a, b) => b.f - a.f);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.translate(gx, gy);
-      ctx.scale(scale, scale);
-
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,.28)';
-      ctx.beginPath();
-      ctx.ellipse(2, 6, 32, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Legs (classic khaki slacks)
-      ctx.strokeStyle = '#d8ccb0';
-      ctx.lineWidth = 13;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-10, -56); ctx.lineTo(-14, -4);
-      ctx.moveTo(10, -56); ctx.lineTo(14, -4);
-      ctx.stroke();
-
-      // Golf shoes
-      ctx.fillStyle = '#f4f2ec';
-      ctx.beginPath();
-      ctx.ellipse(-15, 0, 9, 4.5, 0, 0, Math.PI * 2);
-      ctx.ellipse(16, 0, 9, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Torso (alpine navy vest over cream polo)
-      ctx.save();
-      ctx.translate(0, -64);
-      ctx.rotate(swingAng * 0.08);
-      ctx.fillStyle = '#1b3c60';
-      ctx.beginPath();
-      ctx.roundRect(-16, -42, 32, 46, 10);
-      ctx.fill();
-      // Cream collar & gold trim
-      ctx.fillStyle = '#f7f4ea';
-      ctx.beginPath();
-      ctx.moveTo(-7, -42); ctx.lineTo(0, -32); ctx.lineTo(7, -42);
-      ctx.closePath();
-      ctx.fill();
-
-      // Head & Visor Cap
-      ctx.fillStyle = '#e5b893';
-      ctx.beginPath();
-      ctx.arc(2, -54, 11.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#e0483e';
-      ctx.beginPath();
-      ctx.arc(2, -57, 12, Math.PI, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(2, -58, 17, 3.8);
-
-      // Arms & Golf Club rotating around shoulder pivot
-      ctx.save();
-      ctx.translate(10, -34);
-      ctx.rotate(swingAng);
-      // Arms
-      ctx.strokeStyle = '#f7f4ea';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(-4, 0); ctx.lineTo(16, 26);
-      ctx.stroke();
-      // Club shaft
-      ctx.strokeStyle = '#d8e3ec';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(16, 26);
-      ctx.lineTo(isPutt ? 32 : 44, isPutt ? 72 : 84);
-      ctx.stroke();
-      // Club head
-      ctx.fillStyle = club.id.endsWith('W') ? '#1c242b' : '#b7c7d6';
-      ctx.beginPath();
-      ctx.ellipse(isPutt ? 34 : 46, isPutt ? 73 : 85, isPutt ? 7 : 8.5, 4.5, 0.25, 0, Math.PI * 2);
-      ctx.fill();
+      for (const it of items) it.draw();
       ctx.restore();
+    }
 
-      ctx.restore();
-      ctx.restore();
+    // ---------------------------------------------------------
+    // 13d. PAINTED SPRITE ATLAS (trees, ball) — drawn once at start-up
+    // ---------------------------------------------------------
+    function paintSpriteAtlas(W, H) {
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+      const pines = [
+        { lit: '#5d9c50', mid: '#2f6a37', dark: '#143b21', width: 1.0, tiers: 12, seed: 11 },
+        { lit: '#6ea95a', mid: '#3a7339', dark: '#1c4526', width: 0.9, tiers: 11, seed: 23 },
+        { lit: '#4f8c57', mid: '#295d3c', dark: '#113322', width: 0.76, tiers: 13, seed: 37 },
+        { lit: '#b6c35f', mid: '#879c44', dark: '#4b6429', width: 0.86, tiers: 10, seed: 41 },
+        { lit: '#5a944e', mid: '#2f6437', dark: '#143821', width: 0.66, tiers: 14, seed: 53 }
+      ];
+      pines.forEach((p, i) => paintPine(c, i * 256, 0, 256, 512, p));
+      const birches = [
+        { lit: '#b0d36a', mid: '#71a347', dark: '#386a2f', seed: 61 },
+        { lit: '#cad46b', mid: '#93b14a', dark: '#507b32', seed: 73 },
+        { lit: '#97c55e', mid: '#5e9742', dark: '#2d5f2a', seed: 89 }
+      ];
+      birches.forEach((p, i) => paintBirch(c, (5 + i) * 256, 0, 256, 512, p));
+      paintBallSprite(c, 0, 512, 128);
+      return cv;
+    }
+
+    function paintPine(c, x0, y0, W, H, p) {
+      const rng = mulberry32(p.seed);
+      const cx = x0 + W / 2;
+      const base = y0 + H - 6;
+      c.save();
+      c.beginPath();
+      c.rect(x0, y0, W, H);
+      c.clip();
+      // Trunk
+      const tg = c.createLinearGradient(cx - 10, 0, cx + 10, 0);
+      tg.addColorStop(0, '#7a5434');
+      tg.addColorStop(0.45, '#4e3420');
+      tg.addColorStop(1, '#2b1b10');
+      c.fillStyle = tg;
+      c.beginPath();
+      c.moveTo(cx - 10, base);
+      c.lineTo(cx - 4, base - H * 0.4);
+      c.lineTo(cx + 4, base - H * 0.4);
+      c.lineTo(cx + 10, base);
+      c.closePath();
+      c.fill();
+      // Drooping tiers, bottom to top, each lit from the left
+      const top = y0 + 10;
+      const bottom = base - H * 0.1;
+      const span = bottom - top;
+      const maxHW = W * 0.47 * p.width;
+      for (let i = 0; i < p.tiers; i++) {
+        const t = i / (p.tiers - 1);
+        const yb = bottom - span * t * 0.93;
+        const hw = Math.max(6, maxHW * (1 - Math.pow(t, 0.92) * 0.93) * (0.86 + rng() * 0.22));
+        const th = span * (0.2 - t * 0.07) + 10;
+        const tipX = cx + (rng() - 0.5) * 5;
+        const droop = hw * 0.24;
+        const g = c.createLinearGradient(cx - hw, 0, cx + hw, 0);
+        g.addColorStop(0, p.lit);
+        g.addColorStop(0.45, p.mid);
+        g.addColorStop(1, p.dark);
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(tipX, yb - th);
+        c.quadraticCurveTo(cx + hw * 0.5, yb - th * 0.3, cx + hw, yb + droop);
+        const n = 8 + Math.floor(hw / 8);
+        for (let k = 1; k < n; k++) {
+          const f = k / n;
+          const xx = cx + hw - f * hw * 2;
+          const arch = -Math.sin(f * Math.PI) * droop * 0.45;
+          const jag = (k % 2 ? 1 : -0.5) * (3 + rng() * 6);
+          c.lineTo(xx, yb + droop + arch + jag);
+        }
+        c.lineTo(cx - hw, yb + droop);
+        c.quadraticCurveTo(cx - hw * 0.5, yb - th * 0.3, tipX, yb - th);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = 'rgba(6, 22, 10, .28)';
+        c.lineWidth = 2;
+        c.stroke();
+      }
+      // Needle texture and soft shading only over painted pixels
+      c.globalCompositeOperation = 'source-atop';
+      for (let k = 0; k < 2400; k++) {
+        const yy = top + rng() * (bottom - top + 20);
+        const xx = cx + (rng() - 0.5) * maxHW * 2;
+        const side = (xx - (cx - maxHW)) / (maxHW * 2);
+        const lit = side < 0.5 && rng() < 0.7;
+        c.strokeStyle = lit ? 'rgba(190, 226, 140, .3)' : 'rgba(4, 22, 10, .3)';
+        c.lineWidth = 1.2 + rng() * 1.4;
+        const ang = Math.PI / 2 + (rng() < 0.5 ? 1 : -1) * Math.PI * (0.18 + rng() * 0.25);
+        const len = 3 + rng() * 6;
+        c.beginPath();
+        c.moveTo(xx, yy);
+        c.lineTo(xx + Math.cos(ang) * len, yy + Math.sin(ang) * len);
+        c.stroke();
+      }
+      const ao = c.createLinearGradient(0, top, 0, base);
+      ao.addColorStop(0, 'rgba(255, 250, 220, .08)');
+      ao.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+      ao.addColorStop(1, 'rgba(0, 0, 0, .3)');
+      c.fillStyle = ao;
+      c.fillRect(x0, y0, W, H);
+      c.restore();
+    }
+
+    function paintBirch(c, x0, y0, W, H, p) {
+      const rng = mulberry32(p.seed);
+      const cx = x0 + W / 2;
+      const base = y0 + H - 6;
+      c.save();
+      c.beginPath();
+      c.rect(x0, y0, W, H);
+      c.clip();
+      // Pale trunk with dark bark marks and a few branches
+      const lean = (rng() - 0.5) * 14;
+      const topY = y0 + H * 0.3;
+      const tg = c.createLinearGradient(cx - 8, 0, cx + 8, 0);
+      tg.addColorStop(0, '#fbf8ef');
+      tg.addColorStop(0.6, '#ddd8cb');
+      tg.addColorStop(1, '#a9a393');
+      c.fillStyle = tg;
+      c.beginPath();
+      c.moveTo(cx - 8, base);
+      c.lineTo(cx + lean - 3, topY);
+      c.lineTo(cx + lean + 3, topY);
+      c.lineTo(cx + 8, base);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#2b2924';
+      for (let k = 0; k < 26; k++) {
+        const f = rng();
+        const yy = base - f * (base - topY);
+        const xx = cx + lean * f + (rng() - 0.5) * 6;
+        c.fillRect(xx - 3, yy, 3 + rng() * 5, 1.5 + rng() * 1.5);
+      }
+      c.strokeStyle = '#cfc9ba';
+      c.lineWidth = 3;
+      for (let k = 0; k < 5; k++) {
+        const f = 0.55 + rng() * 0.4;
+        const sx = cx + lean * f, sy = base - f * (base - topY);
+        const dir = k % 2 ? 1 : -1;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.quadraticCurveTo(sx + dir * 20, sy - 20, sx + dir * (34 + rng() * 26), sy - 40 - rng() * 30);
+        c.stroke();
+      }
+      // Clustered leaf canopy, lit from the left
+      const ccx = cx + lean * 0.7, ccy = y0 + H * 0.34;
+      const blobs = [];
+      for (let k = 0; k < 20; k++) {
+        const a = rng() * Math.PI * 2, rr = Math.sqrt(rng());
+        blobs.push({ x: ccx + Math.cos(a) * rr * W * 0.3, y: ccy + Math.sin(a) * rr * H * 0.21, r: 24 + rng() * 24 });
+      }
+      blobs.sort((q, r2) => q.y - r2.y);
+      for (const b of blobs) {
+        const g = c.createRadialGradient(b.x - b.r * 0.4, b.y - b.r * 0.45, b.r * 0.1, b.x, b.y, b.r);
+        g.addColorStop(0, p.lit);
+        g.addColorStop(0.55, p.mid);
+        g.addColorStop(1, p.dark);
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalCompositeOperation = 'source-atop';
+      for (let k = 0; k < 2600; k++) {
+        const xx = ccx + (rng() - 0.5) * W * 0.9;
+        const yy = ccy + (rng() - 0.5) * H * 0.62;
+        const lit = xx < ccx + (rng() - 0.3) * 50;
+        c.fillStyle = lit ? (rng() < 0.5 ? 'rgba(214, 236, 150, .38)' : 'rgba(150, 196, 96, .35)') : 'rgba(10, 34, 14, .32)';
+        c.beginPath();
+        c.ellipse(xx, yy, 2 + rng() * 2.6, 1.2 + rng() * 1.6, rng() * Math.PI, 0, Math.PI * 2);
+        c.fill();
+      }
+      const ao = c.createLinearGradient(0, y0 + H * 0.1, 0, y0 + H * 0.6);
+      ao.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      ao.addColorStop(1, 'rgba(0, 0, 0, .22)');
+      c.fillStyle = ao;
+      c.fillRect(x0, y0, W, H * 0.62);
+      c.restore();
+    }
+
+    function paintBallSprite(c, x0, y0, S) {
+      const r = S * 0.44, cx = x0 + S / 2, cy = y0 + S / 2;
+      const g = c.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.08, cx, cy, r);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.55, '#f1f2f2');
+      g.addColorStop(1, '#a8afb5');
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fill();
     }
 
     // ---------------------------------------------------------
@@ -3871,6 +6286,47 @@
     // ---------------------------------------------------------
     let mapTransform = { sx: 1, ox: 0, oy: 0, w: 1, h: 1 };
 
+    // Plain vector map, used only if the painted course art is unavailable
+    function drawVectorMap(hole, toX, toY, scale, w, h) {
+      mctx.fillStyle = '#1f4e2a';
+      mctx.fillRect(0, 0, w, h);
+      const rib = hole.ribbon;
+      mctx.beginPath();
+      for (let i = 0; i < rib.length; i++) {
+        const p = rib[i];
+        const px = toX(p.x - p.nx * p.w);
+        const py = toY(p.y - p.ny * p.w);
+        if (i === 0) mctx.moveTo(px, py); else mctx.lineTo(px, py);
+      }
+      for (let i = rib.length - 1; i >= 0; i--) {
+        const p = rib[i];
+        mctx.lineTo(toX(p.x + p.nx * p.w), toY(p.y + p.ny * p.w));
+      }
+      mctx.closePath();
+      mctx.fillStyle = '#49a342';
+      mctx.fill();
+      const blob = (e, color) => {
+        mctx.save();
+        mctx.translate(toX(e.x), toY(e.y));
+        mctx.rotate(-(e.rot || 0));
+        mctx.fillStyle = color;
+        mctx.beginPath();
+        mctx.ellipse(0, 0, e.rx * scale, e.ry * scale, 0, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.restore();
+      };
+      for (const wat of hole.water) blob(wat, '#2680bd');
+      for (const bk of hole.bunkers) blob(bk, '#ead392');
+      blob(hole.green, '#73de63');
+      for (const t of hole.trees) {
+        mctx.fillStyle = t.kind === 'birch' ? '#3a7a42' : '#163820';
+        mctx.beginPath();
+        mctx.arc(toX(t.x), toY(t.y), Math.max(2, t.r * scale * 0.72), 0, Math.PI * 2);
+        mctx.fill();
+      }
+    }
+
+    const narrowLayout = window.matchMedia('(max-width: 860px)');
     function renderOverviewMap() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = mapCanvas.width / dpr;
@@ -3893,12 +6349,25 @@
       const toY = y => h * 0.5 - (y - cy) * scale;
       mapTransform = { scale, cx, cy, w, h };
 
-      // Rough background
-      mctx.fillStyle = '#1f4e2a';
-      mctx.fillRect(0, 0, w, h);
+      // Painted course art (built once per hole from the same fields as the 3D view)
+      const vis = currentVis && currentVis.hole === hole ? currentVis : null;
+      if (vis && !vis.map && !vis.mapTried) {
+        vis.mapTried = true;
+        vis.map = paintOverview(hole, vis.R, vis.texA, vis.texB, vis.trees, vis.look, vis.grid);
+      }
+      if (vis && vis.map) {
+        const R = vis.R;
+        mctx.fillStyle = '#17331f';
+        mctx.fillRect(0, 0, w, h);
+        mctx.imageSmoothingEnabled = true;
+        mctx.imageSmoothingQuality = 'high';
+        mctx.drawImage(vis.map, toX(R.minX - 0.5 / R.res), toY(R.maxY + 0.5 / R.res), (R.W / R.res) * scale, (R.H / R.res) * scale);
+      } else {
+        drawVectorMap(hole, toX, toY, scale, w, h);
+      }
 
-      // Subtle yardage grid
-      mctx.strokeStyle = 'rgba(255,255,255,.05)';
+      // Subtle 50-yard grid
+      mctx.strokeStyle = 'rgba(255, 255, 255, .06)';
       mctx.lineWidth = 1;
       for (let gx = Math.floor(b.minX / 50) * 50; gx <= b.maxX; gx += 50) {
         mctx.beginPath(); mctx.moveTo(toX(gx), 0); mctx.lineTo(toX(gx), h); mctx.stroke();
@@ -3907,69 +6376,9 @@
         mctx.beginPath(); mctx.moveTo(0, toY(gy)); mctx.lineTo(w, toY(gy)); mctx.stroke();
       }
 
-      // Fairway ribbon
-      const rib = hole.ribbon;
-      mctx.beginPath();
-      for (let i = 0; i < rib.length; i++) {
-        const p = rib[i];
-        const px = toX(p.x - p.nx * p.w);
-        const py = toY(p.y - p.ny * p.w);
-        if (i === 0) mctx.moveTo(px, py); else mctx.lineTo(px, py);
-      }
-      for (let i = rib.length - 1; i >= 0; i--) {
-        const p = rib[i];
-        mctx.lineTo(toX(p.x + p.nx * p.w), toY(p.y + p.ny * p.w));
-      }
-      mctx.closePath();
-      mctx.fillStyle = '#49a342';
-      mctx.fill();
-
-      // Water
-      for (const wat of hole.water) {
-        mctx.save();
-        mctx.translate(toX(wat.x), toY(wat.y));
-        mctx.rotate(-(wat.rot || 0));
-        mctx.fillStyle = '#2680bd';
-        mctx.beginPath();
-        mctx.ellipse(0, 0, wat.rx * scale, wat.ry * scale, 0, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.restore();
-      }
-
-      // Bunkers
-      for (const bk of hole.bunkers) {
-        mctx.save();
-        mctx.translate(toX(bk.x), toY(bk.y));
-        mctx.rotate(-(bk.rot || 0));
-        mctx.fillStyle = '#ead392';
-        mctx.beginPath();
-        mctx.ellipse(0, 0, bk.rx * scale, bk.ry * scale, 0, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.restore();
-      }
-
-      // Green
-      const g = hole.green;
-      mctx.save();
-      mctx.translate(toX(g.x), toY(g.y));
-      mctx.rotate(-(g.rot || 0));
-      mctx.fillStyle = '#73de63';
-      mctx.beginPath();
-      mctx.ellipse(0, 0, g.rx * scale, g.ry * scale, 0, 0, Math.PI * 2);
-      mctx.fill();
-      mctx.restore();
-
-      // Trees
-      for (const t of hole.trees) {
-        mctx.fillStyle = t.kind === 'birch' ? '#3a7a42' : '#163820';
-        mctx.beginPath();
-        mctx.arc(toX(t.x), toY(t.y), Math.max(2, t.r * scale * 0.72), 0, Math.PI * 2);
-        mctx.fill();
-      }
-
       // Previous shot path
       if (state.shotHistory.length > 1) {
-        mctx.strokeStyle = 'rgba(255,255,255,.55)';
+        mctx.strokeStyle = 'rgba(255, 255, 255, .7)';
         mctx.lineWidth = 1.4;
         mctx.setLineDash([3, 3]);
         mctx.beginPath();
@@ -3979,35 +6388,60 @@
         });
         mctx.stroke();
         mctx.setLineDash([]);
+        mctx.fillStyle = 'rgba(255, 255, 255, .8)';
+        for (let i = 1; i < state.shotHistory.length; i++) {
+          const pt = state.shotHistory[i];
+          mctx.beginPath();
+          mctx.arc(toX(pt.x), toY(pt.y), 1.8, 0, Math.PI * 2);
+          mctx.fill();
+        }
       }
 
-      // Current Aim Line & Expected Landing Spot
+      // Current aim line & expected landing spot
       const club = CLUBS[state.clubIdx];
       const eff = getLieEfficiency(getCurrentSurface(), club);
       const reach = club.isPutter ? Math.min(distToPin(), club.carry * eff) : club.carry * eff;
       const bx = state.ball.x, by = state.ball.y;
       const tx = bx + Math.sin(state.aim) * reach;
       const ty = by + Math.cos(state.aim) * reach;
-
-      mctx.strokeStyle = '#f4c95d';
-      mctx.lineWidth = 1.8;
+      mctx.lineCap = 'round';
+      mctx.strokeStyle = 'rgba(20, 14, 0, .45)';
+      mctx.lineWidth = 3.6;
       mctx.beginPath();
       mctx.moveTo(toX(bx), toY(by));
       mctx.lineTo(toX(tx), toY(ty));
       mctx.stroke();
-
+      mctx.strokeStyle = '#f4c95d';
+      mctx.lineWidth = 1.8;
+      mctx.stroke();
       mctx.beginPath();
-      mctx.arc(toX(tx), toY(ty), 4.5, 0, Math.PI * 2);
+      mctx.arc(toX(tx), toY(ty), 5, 0, Math.PI * 2);
+      mctx.strokeStyle = 'rgba(20, 14, 0, .45)';
+      mctx.lineWidth = 3.4;
+      mctx.stroke();
+      mctx.strokeStyle = '#f4c95d';
+      mctx.lineWidth = 1.8;
       mctx.stroke();
 
-      // Pin marker
+      // Pin flag
+      const px = toX(hole.pin.x), py = toY(hole.pin.y);
+      mctx.strokeStyle = '#f7f4ea';
+      mctx.lineWidth = 1.4;
+      mctx.beginPath();
+      mctx.moveTo(px, py);
+      mctx.lineTo(px, py - 12);
+      mctx.stroke();
       mctx.fillStyle = '#e0483e';
       mctx.beginPath();
-      mctx.arc(toX(hole.pin.x), toY(hole.pin.y), 3.6, 0, Math.PI * 2);
+      mctx.moveTo(px, py - 12);
+      mctx.lineTo(px + 8, py - 9.5);
+      mctx.lineTo(px, py - 7);
+      mctx.closePath();
       mctx.fill();
-      mctx.strokeStyle = '#fff';
-      mctx.lineWidth = 1;
-      mctx.stroke();
+      mctx.fillStyle = '#0d1a12';
+      mctx.beginPath();
+      mctx.arc(px, py, 1.8, 0, Math.PI * 2);
+      mctx.fill();
 
       // Ball marker
       mctx.fillStyle = '#fff';
@@ -4017,6 +6451,13 @@
       mctx.strokeStyle = '#112233';
       mctx.lineWidth = 1.2;
       mctx.stroke();
+
+      // Inner frame shading
+      const vg = mctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+      vg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vg.addColorStop(1, 'rgba(0, 0, 0, .28)');
+      mctx.fillStyle = vg;
+      mctx.fillRect(0, 0, w, h);
 
       mctx.restore();
     }
@@ -4100,11 +6541,11 @@
           const b = state.ball;
           const spd = Math.hypot(b.vx, b.vy);
           const dir = spd > 1 ? Math.atan2(b.vx, b.vy) : state.aim;
-          const gz = sampleElev(state.hole, b.x, b.y);
+          const gz = groundZ(b.x, b.y);
           state.targetCam = {
             x: b.x - Math.sin(dir) * 18,
             y: b.y - Math.cos(dir) * 18,
-            z: Math.max(gz + 5.5, b.z + 4.5),
+            z: Math.max(gz + 5.5, drawZ(b.x, b.y, b.z) + 4.5),
             yaw: dir,
             pitch: -0.16
           };
@@ -4130,9 +6571,32 @@
         pt.z += pt.vz * rawDt;
       }
 
+      // Ground clearance for the camera over the rendered terrain
+      const camGround = groundZ(state.cam.x, state.cam.y);
+      if (state.cam.z < camGround + 1.3) state.cam.z = camGround + 1.3;
+      if (state.shake > 0.2 && !reducedMotion) {
+        state.shakeX = (Math.random() - 0.5) * state.shake;
+        state.shakeY = (Math.random() - 0.5) * state.shake;
+      } else {
+        state.shakeX = 0;
+        state.shakeY = 0;
+      }
+
       resizeCanvases();
-      render3DView();
-      renderOverviewMap();
+      if (Scene3D.ok) {
+        try {
+          Scene3D.render();
+          renderOverlay();
+        } catch (err) {
+          console.warn('Summit Links: WebGL renderer failed; switching to the canvas renderer.', err);
+          Scene3D.disable();
+          render3DView();
+        }
+      } else {
+        render3DView();
+      }
+      // On narrow screens the map panel is faded out until opened; skip drawing it while hidden
+      if (state.mapOpen || !narrowLayout.matches) renderOverviewMap();
       requestAnimationFrame(frame);
     }
 
@@ -4468,6 +6932,16 @@
         $('btnBoard').click();
       }
     });
+
+    // Start the WebGL course renderer (append ?renderer=canvas to the URL to force the fallback)
+    const glCanvas = $('glCanvas');
+    if (/[?&]renderer=(canvas|2d)\b/.test(location.search)) {
+      Scene3D.disable('Canvas renderer requested');
+    } else {
+      Scene3D.init(glCanvas);
+    }
+    // Small read-only hook for automated visual checks
+    window.__summitLinks = { state, COURSE, Scene3D, loadHole, snapCameraToAddress, autoSelectClub, bearingToPin, updateHUD, launchBall, groundZ, renderElev, sampleElev, visuals: () => currentVis };
 
     // Initialize course preview behind the start modal
     loadSaved();
