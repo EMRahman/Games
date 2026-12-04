@@ -654,33 +654,9 @@
       cursor: pointer;
     }
 
-    /* Impact zone & Power scale */
-    .meter-zone-snap {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 24%;
-      background: linear-gradient(90deg, rgba(224, 82, 76, .55) 0%, rgba(244, 201, 93, .55) 35%, rgba(88, 201, 107, .85) 50%, rgba(244, 201, 93, .55) 65%, rgba(224, 82, 76, .55) 100%);
-      border-right: 2px solid rgba(255, 255, 255, .55);
-    }
-
-    .meter-sweet {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 11.2%;
-      width: 2.2%;
-      background: #fff;
-      box-shadow: 0 0 8px #7ef096;
-    }
-
     .meter-power-bg {
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 24%;
-      right: 0;
+      inset: 0;
       background: linear-gradient(90deg, rgba(50, 148, 224, .22) 0%, rgba(88, 201, 107, .3) 65%, rgba(244, 201, 93, .36) 88%, rgba(224, 82, 76, .48) 100%);
     }
 
@@ -714,7 +690,7 @@
       position: absolute;
       top: 2px;
       bottom: 2px;
-      left: 24%;
+      left: 0;
       width: 0;
       background: linear-gradient(90deg, #4db8ff, #65de80, #f4c95d, #ff6b57);
       border-radius: 0 4px 4px 0;
@@ -722,22 +698,11 @@
       opacity: .88;
     }
 
-    .meter-lock-mark {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      margin-left: -1.5px;
-      background: #fff;
-      display: none;
-      z-index: 3;
-    }
-
     .meter-needle {
       position: absolute;
       top: -1px;
       bottom: -1px;
-      left: 24%;
+      left: 0;
       width: 4px;
       margin-left: -2px;
       background: #fff;
@@ -747,23 +712,13 @@
       pointer-events: none;
     }
 
-    #meterTrack.putting .meter-zone-snap,
-    #meterTrack.putting .meter-sweet {
-      display: none;
-    }
-
     #meterTrack.putting .meter-power-bg {
-      left: 0;
       background: linear-gradient(90deg, rgba(88, 201, 107, .22) 0%, rgba(88, 201, 107, .42) 60%, rgba(244, 201, 93, .45) 85%, rgba(224, 82, 76, .45) 100%);
-    }
-
-    #meterTrack.putting .meter-fill {
-      left: 0;
     }
 
     /* Big Primary Swing Button */
     .swing-btn {
-      min-width: 112px;
+      min-width: 124px;
       height: 50px;
       padding: 0 18px;
       border-radius: 12px;
@@ -786,10 +741,6 @@
     .swing-btn.phase-power {
       background: linear-gradient(180deg, #e5a92e, #b87b16);
       border-color: #fff2be;
-    }
-    .swing-btn.phase-snap {
-      background: linear-gradient(180deg, #de5246, #a82e25);
-      border-color: #ffd0c9;
     }
     .swing-btn:disabled {
       opacity: .5;
@@ -1427,20 +1378,21 @@
         <button class="ctl-btn" id="btnClubUp" type="button" aria-label="Longer Club">+</button>
       </div>
 
-      <div class="meter-zone" id="meterTrack" role="button" tabindex="0" aria-label="Swing Meter">
+      <div class="meter-zone" id="meterTrack" role="button" tabindex="0" aria-label="Swing Meter" aria-describedby="meterPrompt">
         <div class="meter-labels">
-          <span id="meterLeftLbl">Impact Zone</span>
-          <span class="meter-prompt" id="meterPrompt">1. Start · 2. Power · 3. Strike</span>
+          <span id="meterLeftLbl">0%</span>
+          <span class="meter-prompt" id="meterPrompt">1. Start · 2. Set power</span>
           <span id="meterRightLbl">100%</span>
         </div>
         <div class="meter-track">
-          <div class="meter-zone-snap"></div>
-          <div class="meter-sweet"></div>
           <div class="meter-power-bg"></div>
-          <div class="meter-ticks" id="meterTicks"></div>
+          <div class="meter-ticks">
+            <span class="meter-tick" style="left:25%"></span>
+            <span class="meter-tick" style="left:50%"></span>
+            <span class="meter-tick" style="left:75%"></span>
+          </div>
           <div class="meter-fill" id="meterFill"></div>
           <div class="meter-target-pin" id="meterTargetPin" title="Ideal power to pin"></div>
-          <div class="meter-lock-mark" id="meterLockMark"></div>
           <div class="meter-needle" id="meterNeedle"></div>
         </div>
       </div>
@@ -1529,7 +1481,7 @@
           </svg>
           <div class="title-kicker">18-Hole Championship Alpine Links · Par 72</div>
           <h1 class="title-main">SUMMIT LINKS</h1>
-          <p class="title-sub">Classic 3-click precision golf beneath Crown Ridge. Outplay 23 rivals across 18 original holes.</p>
+          <p class="title-sub">Alpine golf with two-tap swings. Outplay 23 rivals across 18 original holes.</p>
         </div>
 
         <div class="mode-grid" id="modeGrid">
@@ -1566,7 +1518,7 @@
         </div>
 
         <div class="help-grid" style="margin-top:10px;">
-          <div><strong>How to Play:</strong> Drag the 3D view, tap the overview map, or press <span class="kbd">←</span> <span class="kbd">→</span> to aim. Pick a club (<span class="kbd">↑</span> <span class="kbd">↓</span> or club badge). Press <span class="kbd">Space</span> or tap <strong>SWING</strong>: tap once to start backswing, a second time at your desired power (gold marker = pin distance), and a third time right on the green sweet spot for a straight strike. Putts use simple 2-tap power!</div>
+          <div><strong>How to Play</strong><br>Drag the 3D view, tap the overview map, or press <span class="kbd">←</span> <span class="kbd">→</span> to aim. Pick a club with <span class="kbd">↑</span> <span class="kbd">↓</span> or the club badge. Tap <strong>SWING</strong> or <strong>PUTT</strong> to start the meter, then tap again at the power you want to hit the ball. The gold marker shows the estimated power to reach the pin. You can also press <span class="kbd">Space</span> for both steps.</div>
           <div id="bestRecordLine" style="color:var(--gold);font-weight:700;"></div>
         </div>
       </div>
@@ -2283,17 +2235,17 @@
         get enabled() { return enabled; },
         setEnabled(v) { enabled = !!v; },
         click() { tone(680, 0.05, 'triangle', 0.08); },
-        strike(isWood, isPutt, quality) {
+        strike(isWood, isPutt) {
           if (isPutt) {
             tone(320, 0.055, 'triangle', 0.12, 0, 180);
           } else if (isWood) {
             tone(220, 0.11, 'triangle', 0.22, 0, 95);
             noise(0.11, 0.18, 1200);
-            if (quality > 0.88) tone(880, 0.08, 'sine', 0.08, 0.02);
+            tone(880, 0.08, 'sine', 0.08, 0.02);
           } else {
             tone(410, 0.08, 'triangle', 0.16, 0, 140);
             noise(0.09, 0.16, 2200);
-            if (quality > 0.88) tone(1040, 0.07, 'sine', 0.07, 0.02);
+            tone(1040, 0.07, 'sine', 0.07, 0.02);
           }
         },
         bounce(surf) {
@@ -2350,16 +2302,14 @@
       clubIdx: 0,
       windSpeed: 5,        // mph
       windDir: 1.1,        // radians (direction wind blows TOWARD)
-      phase: 'aim',        // 'aim' | 'power' | 'snap' | 'flight' | 'holed'
+      phase: 'aim',        // 'aim' | 'power' | 'downswing' | 'flight' | 'holed'
       boostReady: false,   // easter egg super-drive
       usedBoost: false,
 
       // Swing meter state
-      meterPos: 0,         // 0..1.08 (power), then during snap: 0 down to -0.32 (sweet spot at -0.16)
+      meterPos: 0,         // 0..1
       meterDir: 1,
       lockedPower: 0,
-      lockedSnap: 0,       // -1..+1 (0 = dead center!)
-      golferPhase: 0,      // visual animation value
 
       // Ball flight visuals
       tracer: [],
@@ -2411,10 +2361,8 @@
       hudClubName: $('hudClubName'),
       hudClubDist: $('hudClubDist'),
       meterTrack: $('meterTrack'),
-      meterTicks: $('meterTicks'),
       meterFill: $('meterFill'),
       meterTargetPin: $('meterTargetPin'),
-      meterLockMark: $('meterLockMark'),
       meterNeedle: $('meterNeedle'),
       meterPrompt: $('meterPrompt'),
       meterLeftLbl: $('meterLeftLbl'),
@@ -2600,7 +2548,6 @@
       state.particles = [];
       state.phase = 'aim';
       state.fastForward = false;
-      state.golferPhase = 0;
 
       // Alpine breeze (stronger on Windy Notch & Summit Vista)
       const windRng = mulberry32(h.seed + ((Date.now() / 60000) | 0));
@@ -2653,7 +2600,7 @@
     // 10. SWING METER & SHOT PHYSICS
     // ---------------------------------------------------------
     function handleSwingTrigger() {
-      if (!state.started) return;
+      if (!state.started || isModalOpen()) return;
       if (state.phase === 'holed') {
         openHoleSummary();
         return;
@@ -2663,49 +2610,27 @@
         return;
       }
 
-      const club = CLUBS[state.clubIdx];
-      const isPutt = !!club.isPutter;
-
       if (state.phase === 'aim') {
         Sound.click();
         state.phase = 'power';
         state.meterPos = 0;
         state.meterDir = 1;
-        state.lockedPower = 0;
-        state.lockedSnap = 0;
-        el.meterLockMark.style.display = 'none';
         updateSwingControls();
       } else if (state.phase === 'power') {
-        Sound.click();
-        state.lockedPower = Math.max(0.08, Math.min(1.06, state.meterPos));
-        if (isPutt) {
-          // 2-click putting: clean strike right on second tap!
-          state.lockedSnap = 0;
+        state.lockedPower = Math.max(0.08, state.meterPos);
+        if (reducedMotion) {
           launchBall();
         } else {
-          // 3-click full swing: lock power, sweep down to sweet spot
-          state.phase = 'snap';
-          state.meterDir = -1;
-          const pct = 24 + (state.lockedPower / 1.06) * 76;
-          el.meterLockMark.style.left = pct + '%';
-          el.meterLockMark.style.display = 'block';
+          state.phase = 'downswing';
           updateSwingControls();
         }
-      } else if (state.phase === 'snap') {
-        // Sweet spot is at meterPos = -0.16 (center of 0..24% snap zone, i.e., 12%)
-        // Snap zone spans meterPos from 0 (right edge = 24%) down to -0.32 (left edge = 0%)
-        const offset = (state.meterPos - (-0.16)) / 0.16; // -1 (far early/left) .. 0 (sweet) .. +1 (late/right)
-        state.lockedSnap = Math.max(-1.25, Math.min(1.25, offset));
-        launchBall();
       }
     }
 
     function cancelSwing() {
-      if (state.phase === 'power' || state.phase === 'snap') {
+      if (state.phase === 'power') {
         state.phase = 'aim';
         state.meterPos = 0;
-        state.golferPhase = 0;
-        el.meterLockMark.style.display = 'none';
         updateSwingControls();
         showCaddie('Stance reset.');
       }
@@ -2723,10 +2648,7 @@
       state.flightTime = 0;
       state.fastForward = false;
       state.tracer = [{ x: state.ball.x, y: state.ball.y, z: state.ball.z }];
-      state.golferPhase = 1.6;
       el.btnSkip.hidden = false;
-
-      const quality = Math.max(0, 1 - Math.abs(state.lockedSnap));
 
       if (isPutt) {
         // Pure rolling putt calibrated so 100% power rolls ~club.carry yards on flat green
@@ -2740,8 +2662,7 @@
         state.ball.airborne = false;
         state.ball.bounces = 99;
         state.ball.spin = 0;
-        state.ball.sideCurve = 0;
-        Sound.strike(false, true, 1);
+        Sound.strike(false, true);
         showCaddie(`Putt away — ${Math.round(targetDist * 3)} ft stroke.`);
       } else {
         // Full / Pitch / Chip shot
@@ -2752,9 +2673,7 @@
           Sound.thunder();
           state.shake = 10;
         }
-        // Slight power loss on mishits
-        const strikeEff = 0.82 + 0.18 * quality;
-        const desiredCarry = club.carry * state.lockedPower * eff * strikeEff * boostMult;
+        const desiredCarry = club.carry * state.lockedPower * eff * boostMult;
 
         // Projectile physics: gravity G = 10.72 yd/s^2 (9.8 m/s^2)
         // With mild aerodynamic drag, tune initial speed so range matches desiredCarry cleanly
@@ -2764,35 +2683,24 @@
         const sin2 = Math.max(0.32, Math.sin(2 * loftRad));
         const v0 = Math.sqrt((desiredCarry * G) / sin2) * 1.03;
 
-        // Direction error + hook/slice curve from snap accuracy
-        // Negative lockedSnap = early = pull/hook left; positive = late = push/slice right
-        const pullPushRad = state.lockedSnap * 0.14;
-        const launchAngle = state.aim + pullPushRad;
         const vHoriz = v0 * Math.cos(loftRad);
 
-        state.ball.vx = Math.sin(launchAngle) * vHoriz;
-        state.ball.vy = Math.cos(launchAngle) * vHoriz;
+        state.ball.vx = Math.sin(state.aim) * vHoriz;
+        state.ball.vy = Math.cos(state.aim) * vHoriz;
         state.ball.vz = v0 * Math.sin(loftRad);
         state.ball.z = sampleElev(state.hole, state.ball.x, state.ball.y) + 0.08;
         state.ball.airborne = true;
         state.ball.bounces = 0;
-        state.ball.spin = club.spin * (0.5 + 0.5 * quality);
-        state.ball.sideCurve = state.lockedSnap * (club.id === '1W' ? 6.5 : 4.2);
+        state.ball.spin = club.spin;
 
         const isWood = club.id.endsWith('W');
-        Sound.strike(isWood, false, quality);
+        Sound.strike(isWood, false);
 
         // Divot / sand puff particles
         spawnParticles(state.ball.x, state.ball.y, state.ball.z, surf === 'sand' ? '#f0d894' : '#65c45c', surf === 'sand' ? 16 : 9);
 
         if (boostMult > 1) {
           showCaddie('ALPINE THUNDER! That ball just broke the sound barrier!', 'highlight');
-        } else if (quality > 0.9) {
-          showCaddie(`Pure strike with the ${club.name}!`, 'highlight');
-        } else if (state.lockedSnap < -0.45) {
-          showCaddie('Pulled it left — watch the draw!');
-        } else if (state.lockedSnap > 0.45) {
-          showCaddie('Pushed right — fading away!');
         } else {
           showCaddie(`${club.name} — ${Math.round(state.lockedPower * 100)}% power.`);
         }
@@ -2829,13 +2737,6 @@
         b.vx += Math.sin(state.windDir) * windForce * dt;
         b.vy += Math.cos(state.windDir) * windForce * dt;
 
-        // Lateral hook/slice curve perpendicular to current velocity
-        const spd = Math.hypot(b.vx, b.vy) || 1;
-        const rx = b.vy / spd;
-        const ry = -b.vx / spd;
-        b.vx += rx * b.sideCurve * dt;
-        b.vy += ry * b.sideCurve * dt;
-
         // Mild aerodynamic drag
         const drag = 0.045 * dt;
         b.vx *= (1 - drag);
@@ -2856,7 +2757,6 @@
             b.vx = -b.vx * 0.28 + (Math.random() - 0.5) * 4;
             b.vy = -b.vy * 0.28 + (Math.random() - 0.5) * 4;
             b.vz = Math.min(b.vz * 0.2, 2);
-            b.sideCurve = 0;
             // Push slightly outside tree radius to avoid sticking
             const push = (t.r * 0.68) / (td || 0.1);
             b.x = t.x + (b.x - t.x) * push;
@@ -2900,7 +2800,6 @@
             b.vx *= horizKeep;
             b.vy *= horizKeep;
             b.vz = Math.abs(b.vz) * rest;
-            b.sideCurve *= 0.2;
             if (b.vz < 1.9 || b.bounces >= 3) {
               b.vz = 0;
               b.airborne = false;
@@ -3018,7 +2917,6 @@
       // Check gimme tap-in within 1.4 ft (0.47 yd) — nope, let's let cup capture handle <= 0.56 yd!
       state.shotNum++;
       state.phase = 'aim';
-      state.golferPhase = 0;
       el.btnSkip.hidden = true;
 
       // Safety cap at Par + 6 so a player never gets stuck forever
@@ -3281,24 +3179,10 @@
 
       // Target power pin on swing meter
       const maxReach = Math.max(1, (club.carry + (club.isPutter ? 0 : club.roll * 0.65)) * eff);
-      const idealPct = Math.min(1.04, dPin / maxReach);
-      if (club.isPutter) {
-        el.meterTrack.classList.add('putting');
-        el.meterTargetPin.style.left = Math.min(98, (idealPct / 1.06) * 100) + '%';
-        el.meterLeftLbl.textContent = '0 ft';
-        el.meterRightLbl.textContent = `${Math.round(club.carry * 3 * eff)} ft`;
-        el.meterTicks.innerHTML = [25, 50, 75].map(p =>
-          `<span class="meter-tick" style="left:${(p / 106) * 100}%"></span>`
-        ).join('');
-      } else {
-        el.meterTrack.classList.remove('putting');
-        el.meterTargetPin.style.left = Math.min(98, 24 + (idealPct / 1.06) * 76) + '%';
-        el.meterLeftLbl.textContent = 'Strike Zone';
-        el.meterRightLbl.textContent = '100%';
-        el.meterTicks.innerHTML = [25, 50, 75, 100].map(p =>
-          `<span class="meter-tick" style="left:${24 + (p / 106) * 76}%"></span>`
-        ).join('');
-      }
+      el.meterTargetPin.style.left = Math.min(98, (dPin / maxReach) * 100) + '%';
+      el.meterTrack.classList.toggle('putting', !!club.isPutter);
+      el.meterLeftLbl.textContent = club.isPutter ? '0 ft' : '0%';
+      el.meterRightLbl.textContent = club.isPutter ? `${Math.round(club.carry * 3 * eff)} ft` : '100%';
 
       // Mulligan button only in practice mode
       el.btnMulligan.hidden = !(state.started && state.mode === 'practice' && state.shotNum > 1);
@@ -3309,29 +3193,23 @@
     }
 
     function updateSwingControls() {
-      const club = CLUBS[state.clubIdx];
-      const isPutt = !!club.isPutter;
-      el.btnSwing.disabled = false;
-      el.btnSwing.classList.remove('phase-power', 'phase-snap');
+      const isPutt = CLUBS[state.clubIdx].isPutter;
+      const swinging = state.phase === 'downswing';
+      el.btnSwing.disabled = swinging || state.phase === 'flight';
+      el.btnSwing.classList.toggle('phase-power', state.phase === 'power');
 
       if (state.phase === 'holed') {
         el.btnSwing.textContent = 'NEXT →';
         el.meterPrompt.textContent = 'Hole complete — open scorecard';
-      } else if (state.phase === 'flight') {
+      } else if (el.btnSwing.disabled) {
         el.btnSwing.textContent = 'WATCH';
-        el.btnSwing.disabled = true;
-        el.meterPrompt.textContent = 'Ball in play...';
+        el.meterPrompt.textContent = swinging ? 'Swinging…' : 'Ball in play…';
       } else if (state.phase === 'aim') {
         el.btnSwing.textContent = isPutt ? 'PUTT' : 'SWING';
-        el.meterPrompt.textContent = isPutt ? 'Putt: 1. Start · 2. Distance' : '1. Start · 2. Power · 3. Strike';
+        el.meterPrompt.textContent = '1. Start · 2. Set power';
       } else if (state.phase === 'power') {
-        el.btnSwing.textContent = isPutt ? 'STRIKE!' : 'POWER!';
-        el.btnSwing.classList.add('phase-power');
-        el.meterPrompt.textContent = 'Tap at gold target for pin distance!';
-      } else if (state.phase === 'snap') {
-        el.btnSwing.textContent = 'STRIKE!';
-        el.btnSwing.classList.add('phase-snap');
-        el.meterPrompt.textContent = 'Hit the white center line!';
+        el.btnSwing.textContent = isPutt ? 'HIT PUTT' : 'HIT SHOT';
+        el.meterPrompt.textContent = 'Stop at desired power';
       }
     }
 
@@ -3603,7 +3481,7 @@
       }
 
       // 9. Aim Ground Guide & Expected Carry Reticle (when aiming)
-      if (state.phase === 'aim' || state.phase === 'power' || state.phase === 'snap') {
+      if (state.phase === 'aim' || state.phase === 'power') {
         drawAimReticle3D(vctx, hole, cam, w, h, focal);
       }
 
@@ -5530,7 +5408,7 @@ void main() {
       const focal = Math.min(w, h) * 0.88;
       const look = currentVis ? currentVis.look : holeLook(state.hole);
 
-      if (state.phase === 'aim' || state.phase === 'power' || state.phase === 'snap') {
+      if (state.phase === 'aim' || state.phase === 'power') {
         drawAimGuide(vctx, cam, w, h, focal);
       }
       drawGolfer(vctx, cam, w, h, focal, look);
@@ -5651,7 +5529,7 @@ void main() {
       if (!p0) return;
       const r = Math.max(state.phase === 'flight' ? 3 : 2.5, Math.min(6.2, p0.scale * 0.055));
       const rW = r / p0.scale;
-      const onTee = getCurrentSurface() === 'tee' && (state.phase === 'aim' || state.phase === 'power' || state.phase === 'snap') && !CLUBS[state.clubIdx].isPutter;
+      const onTee = getCurrentSurface() === 'tee' && (state.phase === 'aim' || state.phase === 'power' || state.phase === 'downswing') && !CLUBS[state.clubIdx].isPutter;
       const peg = onTee ? rW * 0.9 : 0;
       const height = Math.max(0, bz - gz);
       const sun = look.sun;
@@ -5735,15 +5613,10 @@ void main() {
     // Swing state -> { back, hinge, turn, through } (back/through 0..1)
     function swingState(isPutt) {
       const st = { back: 0, hingeK: 0, turnK: 0, through: 0 };
-      if (state.phase === 'power') {
-        st.back = Math.max(0, state.meterPos);
+      if (state.phase === 'power' || state.phase === 'downswing') {
+        st.back = state.meterPos;
         st.hingeK = smooth01(st.back * 1.5);
         st.turnK = st.back;
-      } else if (state.phase === 'snap') {
-        const q = Math.max(0, Math.min(1, (state.meterPos + 0.16) / (state.lockedPower + 0.16)));
-        st.back = state.lockedPower * q;
-        st.hingeK = smooth01(state.lockedPower * 1.5) * smooth01(q * 1.9);
-        st.turnK = state.lockedPower * Math.pow(q, 0.75);
       } else if (state.phase === 'flight') {
         const t = Math.min(1, state.flightTime / (isPutt ? 0.6 : 0.5));
         st.through = 1 - Math.pow(1 - t, 2.2);
@@ -6480,49 +6353,17 @@ void main() {
       if (!modalOpen && state.phase === 'power') {
         const speed = isPutt ? 0.92 : 1.18;
         state.meterPos += state.meterDir * speed * rawDt;
-        if (state.meterPos >= 1.06) {
-          state.meterPos = 1.06;
+        if (state.meterPos >= 1) {
+          state.meterPos = 1;
           state.meterDir = -1;
         } else if (state.meterPos <= 0) {
           state.meterPos = 0;
           state.meterDir = 1;
         }
-      } else if (!modalOpen && state.phase === 'snap') {
-        // Sweep back down through the sweet spot (-0.16) to -0.34
-        const speed = 1.38;
-        state.meterPos -= speed * rawDt;
-        if (state.meterPos <= -0.34) {
-          // Missed click: heavy mishit!
-          state.lockedSnap = -1.2;
-          launchBall();
-        }
-      }
-
-      // Render Swing Meter DOM position
-      if (isPutt) {
-        const pct = Math.max(0, Math.min(100, (state.meterPos / 1.06) * 100));
-        el.meterNeedle.style.left = pct + '%';
-        el.meterFill.style.width = pct + '%';
-      } else {
-        if (state.phase === 'aim') {
-          el.meterNeedle.style.left = '24%';
-          el.meterFill.style.width = '0%';
-        } else if (state.phase === 'power') {
-          const wPct = Math.max(0, Math.min(76, (state.meterPos / 1.06) * 76));
-          el.meterNeedle.style.left = (24 + wPct) + '%';
-          el.meterFill.style.width = wPct + '%';
-        } else if (state.phase === 'snap') {
-          if (state.meterPos >= 0) {
-            const wPct = (state.meterPos / 1.06) * 76;
-            el.meterNeedle.style.left = (24 + wPct) + '%';
-            el.meterFill.style.width = wPct + '%';
-          } else {
-            // Map 0..-0.32 -> 24%..0%
-            const sPct = Math.max(0, 24 + (state.meterPos / 0.32) * 24);
-            el.meterNeedle.style.left = sPct + '%';
-            el.meterFill.style.width = '0%';
-          }
-        }
+      } else if (state.phase === 'downswing') {
+        // Bring the club back to the ball over 160 ms while the meter holds the chosen power.
+        state.meterPos = Math.max(0, state.meterPos - (rawDt / 0.16) * state.lockedPower);
+        if (state.meterPos === 0) launchBall();
       }
 
       // Step Ball Flight Physics
@@ -6551,6 +6392,14 @@ void main() {
           };
         }
       }
+
+      // Show the chosen power until the next shot is ready.
+      let power = state.lockedPower;
+      if (state.phase === 'aim') power = 0;
+      if (state.phase === 'power') power = state.meterPos;
+      const pct = (power * 100) + '%';
+      el.meterNeedle.style.left = pct;
+      el.meterFill.style.width = pct;
 
       // Smooth Camera Interpolation
       const camLerp = Math.min(1, rawDt * (reducedMotion ? 16 : 6.5));
