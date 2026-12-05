@@ -27,6 +27,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **A Fine Day** — ironic London driving with an out-of-date sat-nav
 - **Sortie** — first-person 3D WWII cockpit flight over London and the Pacific
 - **Summit Links** — 18-hole retro alpine golf with two-tap swings, wind, sloped greens, and a 24-golfer leaderboard
+- **Crest Rush** — sunset surfing with a timed pop-up, coin trails, and reefs to dodge
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 

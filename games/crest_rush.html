@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#092a32">
+  <meta name="description" content="Time your pop-up, carve along a sunset wave, and collect coins in Crest Rush.">
+  <title>Crest Rush — Side Quest</title>
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff5dc;
+      --muted: #a8cbc5;
+      --deep: #092a32;
+      --line: #356069;
+      --gold: #ffce72;
+      --mint: #92e2c5;
+      --paper: #fff0d2;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 0, #16464d, var(--deep) 66%);
+    }
+
+    button, a { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    .shell {
+      width: min(100%, 1280px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: auto;
+      display: grid;
+      grid-template-rows: auto minmax(330px, 1fr) auto;
+      gap: 14px;
+      padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+    }
+
+    .topbar, .dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #103940;
+      font-size: .85rem;
+      font-weight: 750;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .back { background: transparent; padding-inline: 12px; }
+    .button:disabled { color: #9cbab7; background: #0e3037; border-color: #2b5058; }
+    .button:not(:disabled):active, .steer[data-held] { background: #255763; }
+
+    .scoreboard {
+      display: flex;
+      align-items: stretch;
+      gap: 3px;
+      margin: 0 0 0 auto;
+      padding: 5px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0b3038;
+    }
+
+    .scoreboard div { min-width: 91px; padding: 0 13px; text-align: center; }
+    .scoreboard div + div { border-left: 1px solid var(--line); }
+    .scoreboard dt {
+      color: var(--muted);
+      font-size: .64rem;
+      font-weight: 750;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .scoreboard dd { margin: 0; font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #coins { color: var(--gold); }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #688c83;
+      border-radius: 24px;
+      background: #107a7a;
+      box-shadow: 0 18px 44px #021e2580;
+    }
+    .stage[data-phase="ride"], .stage[data-phase="timing"] {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+    .panel {
+      position: absolute;
+      top: clamp(14px, 5%, 40px);
+      right: clamp(14px, 4%, 52px);
+      width: min(360px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      overflow: auto;
+      padding: clamp(18px, 3vw, 30px);
+      border: 1px solid #fffae8;
+      border-radius: 16px;
+      color: #103c43;
+      background: var(--paper);
+      box-shadow: 0 12px 40px #122d3770;
+    }
+
+    .panel h1, .panel h2 {
+      margin: 0;
+      color: #123b40;
+      font: italic 700 clamp(2.65rem, 5.5vw, 4.75rem)/.98 Georgia, "Times New Roman", serif;
+      letter-spacing: -.068em;
+    }
+    .panel h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+    .panel p { margin: 12px 0 17px; max-width: 30ch; font-size: .96rem; line-height: 1.4; }
+
+    .primary {
+      min-height: 46px;
+      padding: 0 17px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #fff6e3;
+      background: #124b51;
+      font-weight: 800;
+    }
+    .panel .primary:focus-visible { outline-color: #905222; }
+    .primary:active { background: #207078; }
+
+    .timing {
+      color: var(--ink);
+      background: #10373e;
+      border-color: #6aa296;
+    }
+    .timing h2 { color: var(--ink); }
+    .timing p { color: var(--muted); margin-bottom: 12px; }
+    .timing .primary { color: #142d33; background: var(--gold); }
+    .timing .primary:focus-visible { outline-color: var(--mint); }
+    .meter {
+      position: relative;
+      height: 20px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      border: 1px solid #678d8e;
+      border-radius: 5px;
+      background: #09282f;
+    }
+    .meter-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-inline: 1px solid #ccffe2;
+      background: repeating-linear-gradient(-45deg, #87dbb5 0 5px, #a9f3c6 5px 10px);
+    }
+    .meter-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 2px;
+      background: #fff8df;
+      box-shadow: 0 0 0 1px #06323a;
+      transform: translateX(-50%);
+    }
+
+    .dock { min-height: 48px; }
+    .hint { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+    .controls { display: flex; gap: 8px; flex: none; }
+    .steer { touch-action: none; }
+    .steer span { color: var(--mint); font-size: 1rem; }
+    .steer:disabled span { color: var(--muted); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .back:hover, .button:not(:disabled):hover { border-color: var(--mint); }
+      .primary:hover { filter: brightness(1.12); }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        gap: 9px;
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+          max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .topbar { gap: 6px; }
+      .back, .topbar .button { padding-inline: 8px; }
+      .scoreboard div { min-width: 0; padding-inline: clamp(5px, 1.6vw, 11px); }
+      .scoreboard dd { font-size: 1rem; }
+      .scoreboard dt { font-size: .6rem; letter-spacing: .04em; }
+      .stage { border-radius: 16px; }
+      .panel { left: 50%; right: auto; transform: translateX(-50%); }
+      .dock { flex-wrap: wrap; gap: 8px; }
+      .controls { width: 100%; }
+      .steer { flex: 1; }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .shell {
+        grid-template-rows: auto minmax(188px, 1fr) auto;
+        gap: 6px;
+        padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+      }
+      .dock { flex-wrap: nowrap; min-height: 44px; }
+      .controls { width: auto; }
+      .panel { top: 8px; max-height: calc(100% - 16px); padding: 10px 14px; width: min(294px, calc(100% - 28px)); }
+      .panel h1 { font-size: 2.7rem; }
+      .panel h2 { font-size: 1.9rem; }
+      .panel p { margin: 7px 0 9px; font-size: .84rem; }
+      .meter { margin-bottom: 8px; height: 16px; }
+      .primary { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-label="Crest Rush">
+    <header class="topbar">
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> <span>Side Quest</span></a>
+      <dl class="scoreboard" aria-label="Scores">
+        <div><dt>Coins</dt><dd id="coins">0</dd></div>
+        <div><dt>Ride</dt><dd id="distance">0 m</dd></div>
+        <div><dt>Best</dt><dd id="best">0</dd></div>
+      </dl>
+      <button class="button" id="pause" type="button" disabled>Pause</button>
+    </header>
+
+    <section class="stage" id="stage" tabindex="-1" aria-label="Surfing area" aria-describedby="hint" data-phase="intro">
+      <canvas id="ocean" aria-hidden="true"></canvas>
+
+      <div class="panel" id="intro">
+        <h1>Crest Rush</h1>
+        <p>Time your pop-up, then carve down the line to collect coins and dodge the reef.</p>
+        <button class="primary" id="start" type="button">Catch a wave <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div class="panel timing" id="timing" hidden>
+        <h2>Get to your feet</h2>
+        <p id="timing-hint">Pop up when the marker hits the striped zone.</p>
+        <div class="meter" aria-hidden="true">
+          <div class="meter-zone" id="zone"></div>
+          <div class="meter-needle" id="needle"></div>
+        </div>
+        <button class="primary" id="pop" type="button" aria-describedby="timing-hint">Pop up <span aria-hidden="true">· Space</span></button>
+      </div>
+
+      <div class="panel" id="paused" hidden>
+        <h2>Ride paused</h2>
+        <p>Pick up where you left off.</p>
+        <button class="primary" id="resume" type="button">Resume</button>
+      </div>
+
+      <div class="panel" id="result" hidden>
+        <h2>Wipeout!</h2>
+        <p id="result-text"></p>
+        <button class="primary" id="retry" type="button">Try another wave <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <footer class="dock">
+      <p class="hint" id="hint">Steer with ↑ / ↓, the buttons, or a drag on the wave.</p>
+      <div class="controls" aria-label="Steering controls">
+        <button class="button steer" id="climb" type="button" disabled><span aria-hidden="true">↑</span> Climb</button>
+        <button class="button steer" id="drop" type="button" disabled><span aria-hidden="true">↓</span> Drop</button>
+      </div>
+    </footer>
+    <div class="sr-only" id="status" role="status"></div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      console.info('Crest Rush | Creation date: 2026-12-05 | Model: GPT-6 (Codex)', {
+        prompt: 'create a new game for surfing ; have to gr tup pn the bowrd; ride the wave and collect coins'
+      });
+
+      const byId = id => document.getElementById(id);
+      const stage = byId('stage');
+      const canvas = byId('ocean');
+      const ctx = canvas.getContext('2d');
+      const pauseButton = byId('pause');
+      const climb = byId('climb');
+      const drop = byId('drop');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const storageKey = 'crest_rush_best';
+      const takeoff = { duration: 3.4, start: .49, end: .88 };
+      const depthMin = .16;
+      const depthMax = .86;
+      const defaultDepth = .50;
+      const coinTrails = [
+        [.50, .50, .45, .37, .30],
+        [.34, .44, .57, .70, .76],
+        [.74, .66, .52, .39, .28],
+        [.25, .29, .47, .60, .63],
+        [.66, .53, .43, .48, .60],
+        [.47, .59, .71, .67, .55]
+      ];
+      const panels = Object.fromEntries(['intro', 'timing', 'paused', 'result'].map(id => [id, byId(id)]));
+      const steering = new Map([[climb, -1], [drop, 1]]);
+      const keyDirections = new Map([['ArrowUp', -1], ['w', -1], ['ArrowDown', 1], ['s', 1]]);
+      const heldKeys = new Set();
+      const heldPointers = new Map();
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const mix = (from, to, amount) => from + (to - from) * amount;
+
+      let phase = 'intro';
+      let pausedPhase = null;
+      let width = 1;
+      let height = 1;
+      let artScale = 1;
+      let tallness = 0;
+      let riderX = 0;
+      let clock = 0;
+      let frameTime = 0;
+      let timingTime = 0;
+      let rideTime = 0;
+      let travel = 0;
+      let depth = defaultDepth;
+      let targetDepth = depth;
+      let lean = 0;
+      let coins = 0;
+      let best = 0;
+      let nextTrail = 0;
+      let trailIndex = 0;
+      let dragPointer = null;
+      let scenery;
+      let objects = [];
+      let flashes = [];
+      let wipeoutTime = 0;
+
+      try { best = Math.max(0, parseInt(localStorage.getItem(storageKey), 10) || 0); } catch {}
+
+      const coinReadout = byId('coins');
+      const distanceReadout = byId('distance');
+      const bestReadout = byId('best');
+      const status = byId('status');
+      const needle = byId('needle');
+      byId('zone').style.left = takeoff.start * 100 + '%';
+      byId('zone').style.right = (1 - takeoff.end) * 100 + '%';
+
+      function setText(element, text) {
+        if (element.textContent !== text) element.textContent = text;
+      }
+
+      function updateScores() {
+        setText(coinReadout, String(coins));
+        setText(distanceReadout, Math.floor(travel * 85) + ' m');
+        setText(bestReadout, String(best));
+      }
+
+      function clearInput() {
+        heldKeys.clear();
+        heldPointers.clear();
+        dragPointer = null;
+        targetDepth = depth;
+        for (const button of steering.keys()) button.removeAttribute('data-held');
+      }
+
+      function setPhase(next, focus) {
+        clearInput();
+        phase = next;
+        stage.dataset.phase = phase;
+        for (const [name, panel] of Object.entries(panels)) panel.hidden = name !== next;
+        pauseButton.disabled = !['timing', 'ride', 'paused'].includes(next);
+        pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
+        climb.disabled = drop.disabled = next !== 'ride';
+        if (focus) focus.focus({ preventScroll: true });
+      }
+
+      function start() {
+        timingTime = rideTime = travel = coins = lean = wipeoutTime = 0;
+        depth = defaultDepth;
+        objects = [];
+        flashes = [];
+        nextTrail = .56;
+        trailIndex = 0;
+        pausedPhase = null;
+        needle.style.left = '0%';
+        updateScores();
+        setPhase('timing', byId('pop'));
+        status.textContent = 'Paddling. Pop up when the marker reaches the striped zone.';
+      }
+
+      function popUp() {
+        if (phase !== 'timing') return;
+        const timing = timingTime / takeoff.duration;
+        if (timing < takeoff.start) {
+          wipeout('Too early. Let the wave lift the board before you stand.');
+          return;
+        }
+        if (timing > takeoff.end) {
+          wipeout('Too late. Stand as the marker enters the striped zone.');
+          return;
+        }
+        spawnTrails();
+        setPhase('ride', stage);
+        status.textContent = 'You’re up. Climb and drop to follow the coins.';
+      }
+
+      function wipeout(reason) {
+        wipeoutTime = 0;
+        byId('result-text').textContent = reason;
+        setPhase('result', byId('retry'));
+        status.textContent = `Wipeout. ${reason} ${coins} ${coins === 1 ? 'coin' : 'coins'} collected.`;
+      }
+
+      function togglePause() {
+        if (phase === 'paused') {
+          const previous = pausedPhase;
+          setPhase(previous, previous === 'timing' ? byId('pop') : stage);
+          status.textContent = 'Resumed.';
+        } else if (phase === 'timing' || phase === 'ride') {
+          pausedPhase = phase;
+          setPhase('paused', byId('resume'));
+          status.textContent = 'Paused.';
+        }
+      }
+
+      function spawnTrails() {
+        while (nextTrail < travel + 1.18) {
+          const trail = coinTrails[trailIndex % coinTrails.length];
+          trail.forEach((lane, index) => {
+            objects.push({ kind: 'coin', x: nextTrail + index * .087, lane, seed: index + trailIndex });
+          });
+          if (trailIndex > 0) {
+            const lane = trailIndex === 2 ? .5 : trail[2] < .54 ? .76 : .26;
+            objects.push({ kind: 'rock', x: nextTrail + .174, lane });
+          }
+          nextTrail += .78 + (trailIndex % 3) * .09;
+          trailIndex++;
+        }
+      }
+
+      function collect(coin) {
+        coin.taken = true;
+        coins++;
+        if (!reducedMotion.matches) flashes.push({ x: coin.x, lane: coin.lane, age: 0 });
+        if (coins > best) {
+          best = coins;
+          try { localStorage.setItem(storageKey, String(best)); } catch {}
+        }
+      }
+
+      function update(dt) {
+        if (phase === 'paused') return;
+        if (phase !== 'result' || wipeoutTime < .8) clock += dt;
+        if (phase === 'timing') {
+          timingTime += dt;
+          const progress = timingTime / takeoff.duration;
+          if (progress >= 1) {
+            wipeout('The wave passed. Pop up as the marker enters the striped zone.');
+          } else {
+            needle.style.left = (progress * 100) + '%';
+            if (progress >= takeoff.start && progress <= takeoff.end) setText(status, 'Pop up now!');
+            else if (progress > takeoff.end) setText(status, 'The timing window has passed.');
+          }
+        }
+        if (phase === 'result') wipeoutTime += dt;
+        if (phase !== 'ride') return;
+
+        rideTime += dt;
+        travel += dt * (.285 + Math.min(rideTime * .004, .24));
+        let steer = 0;
+        for (const key of heldKeys) steer += keyDirections.get(key);
+        for (const button of heldPointers.values()) steer += steering.get(button);
+        targetDepth = clamp(targetDepth + Math.sign(steer) * dt * .68, depthMin, depthMax);
+
+        const change = (targetDepth - depth) * Math.min(1, dt * 13);
+        depth += change;
+        lean = mix(lean, clamp(change * 25, -.3, .3), Math.min(1, dt * 9));
+
+        spawnTrails();
+        const rider = riderX / width;
+        for (const object of objects) {
+          const z = object.x - travel - rider;
+          const xLimit = object.kind === 'rock' ? 23 : 28;
+          if (object.taken || Math.abs(z * width) > xLimit * artScale) continue;
+          if (object.kind === 'coin' && Math.abs(object.lane - depth) < .10) collect(object);
+          if (object.kind === 'rock' && Math.abs(object.lane - depth) < .105) {
+            wipeout('You hit the reef. Climb or drop around the rocks on your next ride.');
+            break;
+          }
+        }
+        objects = objects.filter(object => !object.taken && object.x - travel > -.10);
+        flashes.forEach(flash => { flash.age += dt; });
+        flashes = flashes.filter(flash => flash.age < .48);
+        updateScores();
+      }
+
+      function resize() {
+        const bounds = canvas.getBoundingClientRect();
+        width = Math.max(1, bounds.width);
+        height = Math.max(1, bounds.height);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        artScale = clamp(Math.min(width / 485, height / 375), .66, 1.22);
+        tallness = clamp((height / width - .62) * .15, 0, .17);
+        riderX = width * .28;
+        scenery = {
+          sky: gradient(0, height * .55, [[0, '#ec987d'], [.52, '#ffd198'], [1, '#ffe9b4']]),
+          farSea: gradient(height * (.39 + tallness), height * .78, [[0, '#469991'], [.3, '#367f7f'], [1, '#145760']]),
+          face: gradient(height * (.27 + tallness), height, [
+            [0, '#b4e7c5'], [.24, '#64cfb4'], [.48, '#209d99'], [.74, '#096a77'], [1, '#084654']
+          ])
+        };
+        draw();
+      }
+
+      function gradient(from, to, colors) {
+        const paint = ctx.createLinearGradient(0, from, 0, to);
+        for (const [stop, color] of colors) paint.addColorStop(stop, color);
+        return paint;
+      }
+
+      function ellipse(x, y, rx, ry, fill, angle = 0) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function stroke(color, thickness, points) {
+        ctx.beginPath();
+        ctx.moveTo(...points[0]);
+        for (const point of points.slice(1)) ctx.lineTo(...point);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = thickness;
+        ctx.stroke();
+      }
+
+      function crest(x) {
+        const across = x / width;
+        const motion = reducedMotion.matches ? 0 : clock;
+        const hump = .178 * Math.exp(-Math.pow((across - .025) / .258, 2));
+        return height * (.455 + tallness + .094 * (1 - Math.exp(-4 * across)) - hump
+          + .015 * Math.sin(across * 8.3 + motion * 1.8));
+      }
+
+      function waveY(x, lane) {
+        return mix(crest(x), height * .955, lane);
+      }
+
+      function noise(index) {
+        const value = Math.sin(index * 78.233 + 3.1) * 43758.5453;
+        return value - Math.floor(value);
+      }
+
+      function drawSky() {
+        ctx.fillStyle = scenery.sky;
+        ctx.fillRect(0, 0, width, height);
+        const horizon = height * (.401 + tallness);
+        const sunX = width * (tallness > .07 ? .69 : .59);
+        const sunY = horizon - height * (tallness > .07 ? .085 : .15);
+        const radius = Math.min(height * .14, width * .15);
+        const halo = ctx.createRadialGradient(sunX, sunY, radius * .4, sunX, sunY, radius * 2.15);
+        halo.addColorStop(0, '#fff4bcba');
+        halo.addColorStop(1, '#fff0b200');
+        ellipse(sunX, sunY, radius * 2.15, radius * 2.15, halo);
+        ellipse(sunX, sunY, radius, radius, '#fff3c6');
+
+        for (let i = 0; i < 11; i++) {
+          const x = width * noise(i + 60);
+          const y = height * (.04 + .36 * noise(i + 86)) + tallness * height * .75;
+          ellipse(x, y, width * (.025 + .12 * noise(i + 102)), 1 + artScale * noise(i + 91) * 3,
+            i % 2 ? '#fff5cb59' : '#ea947878');
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, horizon - height * .05);
+        ctx.bezierCurveTo(width * .07, horizon - height * .052, width * .09, horizon - height * .124, width * .145, horizon - height * .075);
+        ctx.bezierCurveTo(width * .24, horizon + height * .018, width * .32, horizon - height * .020, width * .43, horizon + 2);
+        ctx.lineTo(0, horizon + 12);
+        ctx.fillStyle = '#926a64';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(width * .72, horizon + 2);
+        ctx.bezierCurveTo(width * .83, horizon - height * .006, width * .85, horizon - height * .063, width * .91, horizon - height * .051);
+        ctx.lineTo(width, horizon - height * .079);
+        ctx.lineTo(width, horizon + 8);
+        ctx.fillStyle = '#af8070';
+        ctx.fill();
+
+        ctx.fillStyle = scenery.farSea;
+        ctx.fillRect(0, horizon, width, height - horizon);
+        for (let i = 0; i < 46; i++) {
+          const x = noise(i + 160) * width;
+          const y = horizon + 2 + noise(i + 240) * height * .17;
+          const light = Math.abs(x - sunX) < radius * .76 ? '#ffe4a9b5' : '#a1d8bf67';
+          ellipse(x, y, (5 + noise(i + 259) * 37) * artScale, (.4 + noise(i + 310) * 1.25) * artScale, light);
+        }
+        for (let i = 0; i < 4; i++) {
+          const x = width * (.28 + i * .067);
+          const y = horizon - height * (.155 + noise(i + 50) * .10);
+          const span = (5 + noise(i + 67) * 5) * artScale;
+          ctx.beginPath();
+          ctx.moveTo(x - span, y + span * .08);
+          ctx.quadraticCurveTo(x - span * .42, y - span * .44, x, y + span * .28);
+          ctx.quadraticCurveTo(x + span * .5, y - span * .58, x + span * .97, y - span * .24);
+          ctx.strokeStyle = '#664b4c';
+          ctx.lineWidth = 1.2 * artScale;
+          ctx.stroke();
+        }
+      }
+
+      function crestPath() {
+        ctx.beginPath();
+        ctx.moveTo(0, crest(0));
+        for (let i = 1; i <= 60; i++) {
+          const x = width * i / 60;
+          ctx.lineTo(x, crest(x));
+        }
+      }
+
+      function drawWave() {
+        crestPath();
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fillStyle = scenery.face;
+        ctx.fill();
+
+        const motion = reducedMotion.matches ? 0 : clock;
+        for (let i = 0; i < 16; i++) {
+          const lane = .028 + i * .061;
+          ctx.beginPath();
+          for (let j = 0; j <= 44; j++) {
+            const x = width * j / 44;
+            const wavelet = Math.sin(j * .26 + i * 1.2 + motion * (1.1 + lane)) * height * (.007 + lane * .014);
+            const y = waveY(x, lane) + wavelet;
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = i % 3 === 0 ? '#bdf9d934' : '#064b623c';
+          ctx.lineWidth = (1 + lane * 9) * artScale;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < 105; i++) {
+          const lane = .09 + .89 * noise(i + 370);
+          const shift = motion * (.12 + lane * .1) + travel * .18;
+          const x = (((noise(i + 490) - shift) % 1 + 1) % 1) * (width + 80) - 40;
+          const y = waveY(x, lane);
+          const length = (4 + noise(i + 540) * 41) * (.5 + lane * .82) * artScale;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + length * .65, y - 3 - lane * 5, x + length, y - lane * 4);
+          ctx.strokeStyle = i % 3 === 0 ? '#d6ffe046' : '#a9efd037';
+          ctx.lineWidth = (.6 + noise(i + 582) * 1.2) * artScale;
+          ctx.stroke();
+        }
+
+        crestPath();
+        ctx.strokeStyle = '#b8f5d7';
+        ctx.lineWidth = 3 * artScale;
+        ctx.stroke();
+
+        // The curling lip breaks on the left and thins out behind the surfer.
+        const lip = width * (width < 500 ? .32 : .30);
+        const peak = crest(0);
+        ctx.beginPath();
+        ctx.moveTo(0, peak + height * .24);
+        ctx.lineTo(0, peak - height * .015);
+        ctx.bezierCurveTo(lip * .39, peak - height * .054, lip * .88, peak + height * .015, lip, crest(lip) + height * .017);
+        ctx.bezierCurveTo(lip * .73, peak + height * .059, lip * .21, peak + height * .01, lip * .30, peak + height * .118);
+        ctx.bezierCurveTo(lip * .36, peak + height * .194, lip * .76, peak + height * .23, lip * 1.11, peak + height * .253);
+        ctx.bezierCurveTo(lip * .7, peak + height * .267, lip * .19, peak + height * .221, 0, peak + height * .24);
+        ctx.fillStyle = '#d0f6d8d9';
+        ctx.fill();
+
+        for (let i = 0; i < 36; i++) {
+          const spread = noise(i + 708);
+          const x = (noise(i + 642) * lip * 1.39) + Math.sin(motion * 3 + i) * 4 * artScale;
+          const y = i < 20
+            ? crest(x) - height * spread * .049
+            : waveY(x * .54, .16 + spread * .29);
+          ellipse(x, y, (.55 + noise(i + 682) * 3) * artScale, (.6 + spread * 1.65) * artScale, '#e5ffe5ad');
+        }
+      }
+
+      function drawCoin(x, y, seed, scale = 1) {
+        const pulse = reducedMotion.matches ? .9 : .80 + Math.sin(clock * 5 + seed * 1.4) * .14;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(artScale * scale, artScale * scale);
+        ellipse(0, 1, 13.1 * pulse, 12, '#975426');
+        ellipse(0, 0, 11.4 * pulse, 10.6, '#ffcf65');
+        ellipse(0, 0, 8.9 * pulse, 8.1, '#ffe695');
+        ellipse(0, 0, 7.15 * pulse, 6.6, '#eea83c');
+        ctx.beginPath();
+        ctx.moveTo(0, -4.7);
+        ctx.lineTo(3 * pulse, 0);
+        ctx.lineTo(0, 4.7);
+        ctx.lineTo(-3 * pulse, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#fff1b6';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRock(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(artScale, artScale);
+        ellipse(0, 4, 25, 6, '#c6f4d1a8');
+        ellipse(1, 4, 21, 4, '#155465');
+        ctx.beginPath();
+        ctx.moveTo(-20, 2);
+        ctx.lineTo(-13, -9);
+        ctx.lineTo(-6, -11);
+        ctx.lineTo(2, -23);
+        ctx.lineTo(13, -17);
+        ctx.lineTo(22, 2);
+        ctx.closePath();
+        ctx.fillStyle = '#213e49';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-13, -9);
+        ctx.lineTo(-6, -11);
+        ctx.lineTo(2, -23);
+        ctx.lineTo(13, -17);
+        ctx.lineTo(6, -10);
+        ctx.lineTo(-2, -13);
+        ctx.lineTo(-7, -6);
+        ctx.closePath();
+        ctx.fillStyle = '#a98571';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBoard() {
+        ctx.beginPath();
+        ctx.moveTo(-36, 1);
+        ctx.bezierCurveTo(-24, -5, 20, -6, 38, -4);
+        ctx.bezierCurveTo(31, 3, 7, 7, -16, 6);
+        ctx.quadraticCurveTo(-30, 6, -36, 1);
+        ctx.fillStyle = '#fff0b7';
+        ctx.fill();
+        ctx.strokeStyle = '#285259';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        stroke('#dc6b48', 2.2, [[-24, 2], [10, 0], [32, -3]]);
+      }
+
+      function drawSurfer() {
+        const y = waveY(riderX, depth);
+        const paddling = phase === 'timing' || (phase === 'paused' && pausedPhase === 'timing')
+          || (phase === 'result' && rideTime === 0);
+        const fallen = phase === 'result';
+        const motion = reducedMotion.matches ? 0 : clock;
+        ctx.save();
+        ctx.translate(riderX, y);
+        ctx.scale(artScale, artScale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = 0; i < 15; i++) {
+          const x = -30 - noise(i + 805) * (29 + i * 4);
+          const spread = Math.sin(i * 6 + motion * 3) * (3 + i * .36);
+          ellipse(x, spread + 5, 1.1 + noise(i + 915) * 5.4, .8 + noise(i + 892) * 1.1, '#dbffdfb5', lean);
+        }
+        ctx.rotate(fallen ? -.34 * Math.min(1, wipeoutTime * 3) : lean - .06);
+        drawBoard();
+
+        if (fallen) {
+          for (let i = 0; i < 16; i++) {
+            const fall = Math.min(1, wipeoutTime * 3);
+            const x = noise(i + 847) * 88 - 44;
+            const y = -noise(i + 932) * (10 + fall * 15) + 4;
+            ellipse(x, y, 1 + noise(i + 985) * 3.3, 1.5 + noise(i + 1000) * 2, '#e5ffe7be');
+          }
+        } else if (paddling) {
+          const paddle = Math.sin(motion * 10) * 9;
+          stroke('#182f39', 7, [[-27, -4], [-8, -8]]);
+          stroke('#ed784f', 10, [[-11, -8], [10, -12]]);
+          stroke('#b96544', 4, [[6, -11], [paddle, -3], [paddle - 9, 8]]);
+          ellipse(16, -15, 6.4, 6.3, '#b96544');
+          ellipse(14, -18, 6, 3.7, '#193940', -.4);
+        } else {
+          const lift = phase === 'intro' ? 1 : Math.min(1, rideTime * 5);
+          ctx.scale(1, .60 + lift * .4);
+          stroke('#a85e44', 4.2, [[6, -31], [19, -29], [31, -36]]);
+          stroke('#a85e44', 4.7, [[-5, -29], [-19, -24], [-29, -24]]);
+          stroke('#20424a', 8.6, [[-5, -20], [-12, -13], [-20, -2]]);
+          stroke('#193439', 8.6, [[-3, -18], [12, -14], [16, -2]]);
+          stroke('#ae6248', 4.1, [[-20, -3], [-15, -2]]);
+          stroke('#ae6248', 4.1, [[16, -2], [22, -3]]);
+          stroke('#ed784f', 13, [[-8, -21], [0, -37]]);
+          stroke('#ffaf75', 2.5, [[-8, -25], [-3, -34]]);
+          ellipse(4, -45, 7, 7.2, '#b96544');
+          ellipse(2, -48, 7.4, 4.7, '#193940', -.43);
+          ellipse(9, -44, 2, 2.4, '#c77955');
+        }
+
+        ctx.restore();
+      }
+
+      function draw() {
+        drawSky();
+        drawWave();
+
+        if (phase === 'intro') {
+          for (let i = 0; i < 5; i++) {
+            const x = width * (.43 + i * .105);
+            drawCoin(x, waveY(x, .46 - i * .065) - 13 * artScale, i);
+          }
+        }
+        for (const object of objects) {
+          const x = (object.x - travel) * width;
+          if (x < -35 || x > width + 35) continue;
+          const y = waveY(x, object.lane);
+          if (object.kind === 'coin') drawCoin(x, y - 13 * artScale, object.seed);
+          else drawRock(x, y);
+        }
+
+        drawSurfer();
+        for (const flash of flashes) {
+          const x = (flash.x - travel) * width;
+          const y = waveY(x, flash.lane) - flash.age * 49;
+          ctx.save();
+          ctx.globalAlpha = 1 - flash.age / .48;
+          ctx.font = '800 ' + (15 * artScale) + 'px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fff5b6';
+          ctx.fillText('+1', x, y - 14);
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(.05, Math.max(0, (now - (frameTime || now)) / 1000));
+        frameTime = now;
+        update(dt);
+        if (phase !== 'paused' && (phase !== 'result' || wipeoutTime < .9)
+            && (phase !== 'intro' || !reducedMotion.matches)) draw();
+        requestAnimationFrame(loop);
+      }
+
+      function dragTo(event) {
+        const y = event.clientY - canvas.getBoundingClientRect().top;
+        targetDepth = clamp((y - crest(riderX)) / (height * .955 - crest(riderX)), depthMin, depthMax);
+      }
+
+      canvas.addEventListener('pointerdown', event => {
+        if (phase !== 'ride' || dragPointer !== null || event.button !== 0) return;
+        dragPointer = event.pointerId;
+        canvas.setPointerCapture(event.pointerId);
+        dragTo(event);
+      });
+      canvas.addEventListener('pointermove', event => {
+        if (event.pointerId === dragPointer) dragTo(event);
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        canvas.addEventListener(type, event => {
+          if (event.pointerId === dragPointer) dragPointer = null;
+        });
+      }
+
+      for (const [button, direction] of steering) {
+        const nudge = () => { targetDepth = clamp(targetDepth + direction * .075, depthMin, depthMax); };
+        button.addEventListener('pointerdown', event => {
+          if (phase !== 'ride' || event.button !== 0) return;
+          heldPointers.set(event.pointerId, button);
+          button.setPointerCapture(event.pointerId);
+          button.setAttribute('data-held', '');
+          nudge();
+        });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+          button.addEventListener(type, event => {
+            heldPointers.delete(event.pointerId);
+            if (![...heldPointers.values()].includes(button)) button.removeAttribute('data-held');
+          });
+        }
+        button.addEventListener('click', event => {
+          if (phase === 'ride' && event.detail === 0) nudge();
+        });
+      }
+
+      document.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'Escape' && ['paused', 'ride', 'timing'].includes(phase)) {
+          event.preventDefault();
+          if (!event.repeat) togglePause();
+        }
+        if (event.key === ' ' && phase === 'timing' && !event.target.closest('a, button')) {
+          event.preventDefault();
+          if (!event.repeat) popUp();
+        }
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (phase === 'ride' && keyDirections.has(key)) {
+          event.preventDefault();
+          if (!heldKeys.has(key)) targetDepth = clamp(targetDepth + keyDirections.get(key) * .025, depthMin, depthMax);
+          heldKeys.add(key);
+        }
+      });
+      document.addEventListener('keyup', event => {
+        heldKeys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && (phase === 'ride' || phase === 'timing')) togglePause();
+      });
+      window.addEventListener('blur', clearInput);
+
+      byId('start').addEventListener('click', start);
+      byId('retry').addEventListener('click', start);
+      byId('pop').addEventListener('click', popUp);
+      byId('resume').addEventListener('click', togglePause);
+      pauseButton.addEventListener('click', togglePause);
+
+      updateScores();
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
