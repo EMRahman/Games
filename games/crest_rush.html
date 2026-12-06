@@ -152,6 +152,7 @@
     .panel .primary:focus-visible { outline-color: #905222; }
     a.primary { display: inline-flex; align-items: center; text-decoration: none; }
     .primary:active { background: #207078; }
+    .primary:disabled { opacity: .5; }
 
     /* The pop-up meter sits as a slim heads-up bar so the first-person view stays visible. */
     .timing {
@@ -294,7 +295,7 @@
 
       <div class="panel" id="paused" hidden>
         <h2>Ride paused</h2>
-        <p>Pick up where you left off.</p>
+        <p id="paused-text">Pick up where you left off.</p>
         <button class="primary" id="resume" type="button">Resume</button>
       </div>
 
@@ -494,7 +495,20 @@
         pauseButton.disabled = !['timing', 'ride', 'paused'].includes(next);
         pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
         climb.disabled = drop.disabled = next !== 'ride';
+        syncGraphicsState();
         if (focus) focus.focus({ preventScroll: true });
+      }
+
+      // While the WebGL context is lost there is no wave to look at, so nothing may start or resume.
+      function syncGraphicsState() {
+        const lost = !glReady;
+        byId('resume').disabled = lost;
+        byId('start').disabled = lost;
+        byId('retry').disabled = lost;
+        if (phase === 'paused') pauseButton.disabled = lost;
+        setText(byId('paused-text'), lost
+          ? 'The 3D view was interrupted. You can carry on once it comes back.'
+          : 'Pick up where you left off.');
       }
 
       function start() {
@@ -544,6 +558,7 @@
 
       function togglePause() {
         if (phase === 'paused') {
+          if (!glReady) return;
           const previous = pausedPhase;
           setPhase(previous, previous === 'timing' ? byId('pop') : stage);
           status.textContent = 'Resumed.';
@@ -1133,9 +1148,28 @@
         worldCanvas.addEventListener('webglcontextlost', event => {
           event.preventDefault();
           glReady = false;
+          worldCanvas.style.visibility = 'hidden';
+          ctx.clearRect(0, 0, width, height);
+          // Freeze an active run: the meter, travel and reef checks must not continue without a view.
+          if (phase === 'timing' || phase === 'ride') togglePause();
+          syncGraphicsState();
+          if (phase === 'paused') status.textContent = 'Paused. The 3D view was interrupted.';
         });
         worldCanvas.addEventListener('webglcontextrestored', () => {
-          try { buildGL(); draw(); } catch (error) { console.warn('Crest Rush: WebGL restore failed.', error); }
+          try {
+            buildGL();
+          } catch (error) {
+            console.warn('Crest Rush: WebGL restore failed.', error);
+            setPhase('nogl');
+            return;
+          }
+          worldCanvas.style.visibility = '';
+          syncGraphicsState();
+          if (phase === 'paused') {
+            byId('resume').focus({ preventScroll: true });
+            status.textContent = 'The 3D view is back. Press Resume to carry on.';
+          }
+          draw();
         });
         return true;
       }
@@ -1573,7 +1607,7 @@
       }
 
       function draw() {
-        if (phase === 'nogl') {
+        if (phase === 'nogl' || !glReady) {
           ctx.clearRect(0, 0, width, height);
           return;
         }
@@ -1687,7 +1721,7 @@
 
       // Debug hooks for automated playtests.
       window.__crestRush = {
-        state: () => ({ phase, depth, targetDepth, travel, distance, speed, coins, best, objects: objects.length, glReady }),
+        state: () => ({ phase, timingTime, rideTime, depth, targetDepth, travel, distance, speed, coins, best, objects: objects.length, glReady }),
         start,
         popUp,
         setTiming: seconds => { timingTime = seconds; },
