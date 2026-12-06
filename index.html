@@ -783,10 +783,14 @@
     <symbol id="qi-sortie" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#1e3858"/><path d="M2 13h20v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#0d4473"/><path d="M2 12l20-4v5H2z" fill="#c97642" fill-opacity=".6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#f2b84b" stroke-width="1.2" stroke-opacity=".85"/><path d="M12 4.5l1.8 5.2 7.2 1.8v1.6l-7.2-.2-0.6 4.8 2.6 1.5v1.3L12 19.3l-3.8 1.2v-1.3l2.6-1.5-.6-4.8-7.2.2v-1.6l7.2-1.8z" fill="#e8e2d0"/><circle cx="7.4" cy="11.8" r="1.2" fill="#204885"/><circle cx="7.4" cy="11.8" r=".55" fill="#d93829"/><circle cx="16.6" cy="11.8" r="1.2" fill="#204885"/><circle cx="16.6" cy="11.8" r=".55" fill="#d93829"/></symbol>
     <symbol id="qi-summit_links" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#2d74b8"/><path d="M2 14l6.5-7 3.5 3.8 4-5.3 6 8.5z" fill="#4f6d8c"/><path d="M8.5 7l-1.9 2.6 1.4-.6 1.3.8.8-.8zM16 5.5l-2.3 3.2 1.6-.7 1.4.9 1.2-.8z" fill="#f7fbff"/><path d="M2 14h20v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#46a342"/><ellipse cx="15" cy="16.5" rx="5.5" ry="2.2" fill="#70dc60"/><path d="M15.5 16V7.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 7.5l4.2 1.6-4.2 1.6z" fill="#e0483e"/><circle cx="7.5" cy="18.2" r="1.7" fill="#fff"/></symbol>
     <symbol id="qi-crest_rush" viewBox="0 0 24 24">
-      <rect x="2" y="2" width="20" height="20" rx="4" fill="#153d47"/>
-      <circle cx="17.5" cy="7" r="3" fill="#ffce72"/>
-      <path d="M2 15c4-3 4-8 9-7 3 0 4 2 4 3-3-1-5 .6-4 3 1.4 3 6 4 11 1v3a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#59c5b1"/>
-      <path d="M3 15c4-3 4-8 9-6.6 1.4.4 2.4 1.4 3 2.6-3-1-5 .6-4 3 1.4 3 6 4 10 1.5" fill="none" stroke="#e4fad3" stroke-width="1.15" stroke-linecap="round"/>
+      <rect x="2" y="2" width="20" height="20" rx="4" fill="#ffd198"/>
+      <circle cx="16.5" cy="7.5" r="2.4" fill="#fff3c6"/>
+      <path d="M2 12h20v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#2f7f80"/>
+      <path d="M2 6a4 4 0 0 1 1.17-2.83L13 12l3.5 10H6a4 4 0 0 1-4-4z" fill="#45b8a6"/>
+      <path d="M3.2 3.2L13 12" stroke="#e5ffe5" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="9" cy="12.6" r="1.6" fill="#ffce72" stroke="#975426" stroke-width=".5"/>
+      <path d="M8.6 22c.5-3 1.7-5.4 3.4-6.8 1.7 1.4 2.9 3.8 3.4 6.8z" fill="#fff0b7" stroke="#285259" stroke-width=".5"/>
+      <path d="M12 15.6V22" stroke="#dc6b48" stroke-width=".7"/>
     </symbol>
   </svg>
 
@@ -1792,46 +1796,66 @@
                 <defs>
                   <clipPath id="cr-clip"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
                   <linearGradient id="cr-sky" x2="0%" y2="100%">
-                    <stop stop-color="#ec987d"/><stop offset="1" stop-color="#ffe9b4"/>
+                    <stop stop-color="#ec987d"/><stop offset=".6" stop-color="#ffd198"/><stop offset="1" stop-color="#ffe9b4"/>
                   </linearGradient>
-                  <linearGradient id="cr-wave" x2="0%" y2="100%">
-                    <stop stop-color="#8be3c2"/><stop offset=".45" stop-color="#209d99"/><stop offset="1" stop-color="#084654"/>
+                  <linearGradient id="cr-face" x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#b4e7c5"/><stop offset=".28" stop-color="#64cfb4"/><stop offset=".6" stop-color="#209d99"/><stop offset="1" stop-color="#096a77"/>
                   </linearGradient>
+                  <linearGradient id="cr-sea" x2="0%" y2="100%">
+                    <stop stop-color="#8fc2ae"/><stop offset=".22" stop-color="#367f7f"/><stop offset="1" stop-color="#0d4e5a"/>
+                  </linearGradient>
+                  <radialGradient id="cr-sun">
+                    <stop stop-color="#fff4bc" stop-opacity=".9"/><stop offset="1" stop-color="#fff0b2" stop-opacity="0"/>
+                  </radialGradient>
                 </defs>
                 <g clip-path="url(#cr-clip)">
-                  <rect width="300" height="88" fill="url(#cr-sky)"/>
-                  <circle cx="206" cy="48" r="27" fill="#fff3c6"/>
-                  <path d="M3 69c32-4 42-23 62-15s33 11 62 14h172v37H0z" fill="#926a64"/>
-                  <path d="M0 70h300v44H0z" fill="#438c87"/>
-                  <path d="M160 74h71m-57 5h35m13 4h46M82 22h45m103 7h30" stroke="#fff2bf" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
-                  <path d="M0 49c53-36 74 11 101 28 41 26 110 11 199 16v57H0z" fill="url(#cr-wave)"/>
-                  <path d="M0 49c53-36 74 11 101 28 41 26 110 11 199 16" fill="none" stroke="#bff2d0" stroke-width="2"/>
-                  <path d="M0 48c51-30 79 8 88 24-28-18-56-24-64-8-9 20 26 39 62 42C25 116 6 86 0 96z" fill="#dcf7d7"/>
-                  <g fill="none" stroke-linecap="round">
-                    <path d="M19 93c28 23 57 33 118 33s85-10 151-8M19 120c39 24 96 22 152 16s79-4 114-4" stroke="#075b6b" stroke-width="3" opacity=".55"/>
-                    <path d="M44 76c-1 11 24 25 46 28m33 12c44 0 52-11 87-10m26-5 30-1M50 132l23 6m144 1 34-2" stroke="#b2e9cc" stroke-width="1.3" opacity=".64"/>
-                    <path d="M50 111c17 3 27 1 44-5m-29 12 31-8" stroke="#e1ffdf" stroke-width="1.6"/>
+                  <rect width="300" height="66" fill="url(#cr-sky)"/>
+                  <circle cx="168" cy="48" r="32" fill="url(#cr-sun)"/>
+                  <circle cx="168" cy="48" r="11" fill="#fff3c6"/>
+                  <g fill="none" stroke-linecap="round" stroke-width="1.6">
+                    <path d="M198 24h44m-30 6h52M190 15h24" stroke="#fff5cb" opacity=".65"/>
+                    <path d="M216 39h40m-64 6h22" stroke="#ea9478" opacity=".75"/>
                   </g>
-                  <g transform="translate(112 103) rotate(-6)">
-                    <path d="M-28 0C-16-4 19-5 29-3 26 3 8 5-13 4-23 4-26 2-28 0z" fill="#fff0b7" stroke="#204f55"/>
-                    <path d="M-21 1 20-2" stroke="#dc6b48" stroke-width="1.5"/>
-                    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3-23l9 2 10-5m-26 3-11 6-7-1" stroke="#b96544" stroke-width="3"/>
-                      <path d="m-3-13-7 4-6 7m13-11 12 4 4 7" stroke="#193940" stroke-width="6"/>
-                      <path d="m-5-14 6-13" stroke="#ed784f" stroke-width="9"/>
-                    </g>
-                    <circle cx="4" cy="-33" r="5.2" fill="#b96544"/><path d="M-1-34a5.2 5.2 0 0 1 10-2l-4 3z" fill="#193940"/>
+                  <path d="M206 64c12-5 22-11 34-9 10 2 16 6 28 6s18-4 32-3v6z" fill="#af8070" opacity=".9"/>
+                  <path d="M150 62h150v88h-96z" fill="url(#cr-sea)"/>
+                  <path d="M180 70h28m-10 7h36m8 9h30m-60 14h44m-20 18h40" stroke="#a1d8bf" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+                  <path d="M0 0l150 62 54 88H0z" fill="url(#cr-face)"/>
+                  <g stroke="#d6ffe0" stroke-width="1.3" stroke-linecap="round" opacity=".4">
+                    <path d="M24 60 146 63M12 96l134-32M44 140l104-76M100 146l48-82"/>
                   </g>
-                  <g fill="#ffce72" stroke="#975426" stroke-width="1.4">
-                    <ellipse cx="158" cy="105" rx="7" ry="7.5"/><ellipse cx="184" cy="99" rx="6.8" ry="7.5"/><ellipse cx="211" cy="93" rx="6" ry="7.5"/><ellipse cx="239" cy="92" rx="6.6" ry="7.5"/><ellipse cx="266" cy="92" rx="5.5" ry="7.5"/>
+                  <path d="M0 1.5 150 62" stroke="#e5ffe5" stroke-width="3.4"/>
+                  <g fill="#e5ffe5" opacity=".8">
+                    <circle cx="34" cy="10" r="2.6"/><circle cx="52" cy="17" r="1.8"/><circle cx="76" cy="27" r="2.2"/><circle cx="98" cy="37" r="1.5"/><circle cx="122" cy="47" r="1.3"/>
                   </g>
-                  <path d="m158 101 2.6 4-2.6 4-2.6-4zm26-6 2.5 4-2.5 4-2.5-4zm27-6 2.4 4-2.4 4-2.4-4zm28-1 2.5 4-2.5 4-2.5-4zm27 0 2.2 4-2.2 4-2.2-4z" fill="#fff0a8"/>
+                  <path d="M150 63l54 87" stroke="#e5ffe5" stroke-width="2" opacity=".5"/>
+                  <ellipse cx="168" cy="111" rx="11" ry="3.2" fill="#c6f4d1" opacity=".75"/>
+                  <path d="M159 111l4-6 3-1 4-8 6 4 4 11z" fill="#213e49"/>
+                  <path d="M163 105l3-1 4-8 6 4-3 4-4-2-3 4z" fill="#a98571"/>
+                  <g stroke="#975426" stroke-width="1.2" fill="#ffce72">
+                    <ellipse cx="84" cy="97" rx="6.2" ry="7"/><ellipse cx="106" cy="85" rx="4.4" ry="5"/><ellipse cx="121" cy="76.5" rx="3.2" ry="3.6"/><ellipse cx="131.5" cy="71" rx="2.3" ry="2.6"/><ellipse cx="138.5" cy="67.4" rx="1.7" ry="1.9"/>
+                  </g>
+                  <path d="m84 93 2.4 4-2.4 4-2.4-4zm22-11 1.7 3-1.7 3-1.7-3z" fill="#fff0a8"/>
+                  <path d="M116 150c6-20 22-38 34-46 12 8 28 26 34 46z" fill="#fff0b7" stroke="#285259" stroke-width="1.3"/>
+                  <path d="M150 105v45" stroke="#dc6b48" stroke-width="2.2"/>
+                  <path d="M156 118l3 12" stroke="#fffbe2" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+                  <g stroke-linecap="round">
+                    <path d="M8 152 46 126" stroke="#7d3f2b" stroke-width="13"/>
+                    <path d="M8 152 46 126" stroke="#b96544" stroke-width="10.5"/>
+                    <path d="M6 154l14-10" stroke="#ed784f" stroke-width="15"/>
+                    <path d="M292 152l-36-20" stroke="#7d3f2b" stroke-width="13"/>
+                    <path d="M292 152l-36-20" stroke="#b96544" stroke-width="10.5"/>
+                    <path d="M294 154l-14-8" stroke="#ed784f" stroke-width="15"/>
+                  </g>
+                  <g fill="#b96544" stroke="#7d3f2b" stroke-width="1.2">
+                    <ellipse cx="52" cy="120" rx="10" ry="6" transform="rotate(-34 52 120)"/>
+                    <ellipse cx="250" cy="128" rx="10" ry="6" transform="rotate(29 250 128)"/>
+                  </g>
                 </g>
                 <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#e0edbc" stroke-opacity=".65"/>
               </svg>
             </div>
             <div class="game-copy">
-              <div><h3>Crest Rush</h3><p>Time your pop-up, carve along a sunset wave, and follow the coins around the reef.</p></div>
+              <div><h3>Crest Rush</h3><p>Ride a sunset wave in first person: time your pop-up, carve up and down the face, and follow the coins around the reef.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Sports</span><span>Touch ready</span></div>
             </div>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#092a32">
-  <meta name="description" content="Time your pop-up, carve along a sunset wave, and collect coins in Crest Rush.">
+  <meta name="description" content="Ride a sunset wave in first person: time your pop-up, carve up and down the face, and collect coins in Crest Rush.">
   <title>Crest Rush — Side Quest</title>
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
@@ -150,21 +150,31 @@
       font-weight: 800;
     }
     .panel .primary:focus-visible { outline-color: #905222; }
+    a.primary { display: inline-flex; align-items: center; text-decoration: none; }
     .primary:active { background: #207078; }
+    .primary:disabled { opacity: .5; }
 
+    /* The pop-up meter sits as a slim heads-up bar so the first-person view stays visible. */
     .timing {
+      top: clamp(10px, 3%, 22px);
+      left: 50%;
+      right: auto;
+      width: min(440px, calc(100% - 20px));
+      padding: 13px 16px 15px;
+      transform: translateX(-50%);
       color: var(--ink);
-      background: #10373e;
+      background: #10373eeb;
       border-color: #6aa296;
     }
-    .timing h2 { color: var(--ink); }
-    .timing p { color: var(--muted); margin-bottom: 12px; }
-    .timing .primary { color: #142d33; background: var(--gold); }
+    .timing h2 { color: var(--ink); font-size: clamp(1.45rem, 3vw, 2.05rem); }
+    .timing p { max-width: none; margin: 6px 0 10px; color: var(--muted); font-size: .88rem; }
+    .timing-row { display: flex; align-items: center; gap: 12px; }
+    .timing .primary { flex: none; color: #142d33; background: var(--gold); }
     .timing .primary:focus-visible { outline-color: var(--mint); }
     .meter {
       position: relative;
+      flex: 1;
       height: 20px;
-      margin-bottom: 14px;
       overflow: hidden;
       border: 1px solid #678d8e;
       border-radius: 5px;
@@ -222,6 +232,8 @@
       .scoreboard dt { font-size: .6rem; letter-spacing: .04em; }
       .stage { border-radius: 16px; }
       .panel { left: 50%; right: auto; transform: translateX(-50%); }
+      .timing { padding: 11px 12px 12px; }
+      .timing p { font-size: .82rem; }
       .dock { flex-wrap: wrap; gap: 8px; }
       .controls { width: 100%; }
       .steer { flex: 1; }
@@ -239,7 +251,10 @@
       .panel h1 { font-size: 2.7rem; }
       .panel h2 { font-size: 1.9rem; }
       .panel p { margin: 7px 0 9px; font-size: .84rem; }
-      .meter { margin-bottom: 8px; height: 16px; }
+      .timing { width: min(400px, calc(100% - 16px)); padding: 8px 12px 10px; }
+      .timing h2 { font-size: 1.25rem; margin-bottom: 6px; }
+      .timing p { display: none; }
+      .meter { height: 16px; }
       .primary { min-height: 44px; }
     }
   </style>
@@ -256,28 +271,31 @@
       <button class="button" id="pause" type="button" disabled>Pause</button>
     </header>
 
-    <section class="stage" id="stage" tabindex="-1" aria-label="Surfing area" aria-describedby="hint" data-phase="intro">
-      <canvas id="ocean" aria-hidden="true"></canvas>
+    <section class="stage" id="stage" tabindex="-1" aria-label="First-person view from the surfboard" aria-describedby="hint" data-phase="intro">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
 
       <div class="panel" id="intro">
         <h1>Crest Rush</h1>
-        <p>Time your pop-up, then carve down the line to collect coins and dodge the reef.</p>
-        <button class="primary" id="start" type="button">Catch a wave <span aria-hidden="true">→</span></button>
+        <p>Ride a sunset wave from the board. Time your pop-up, then carve up and down the face to collect coins and dodge the reef.</p>
+        <button class="primary" id="start" type="button">Paddle out <span aria-hidden="true">→</span></button>
       </div>
 
       <div class="panel timing" id="timing" hidden>
         <h2>Get to your feet</h2>
-        <p id="timing-hint">Pop up when the marker hits the striped zone.</p>
-        <div class="meter" aria-hidden="true">
-          <div class="meter-zone" id="zone"></div>
-          <div class="meter-needle" id="needle"></div>
+        <p id="timing-hint">Paddle in, then pop up as the marker crosses the striped zone.</p>
+        <div class="timing-row">
+          <div class="meter" aria-hidden="true">
+            <div class="meter-zone" id="zone"></div>
+            <div class="meter-needle" id="needle"></div>
+          </div>
+          <button class="primary" id="pop" type="button" aria-describedby="timing-hint">Pop up <span aria-hidden="true">· Space</span></button>
         </div>
-        <button class="primary" id="pop" type="button" aria-describedby="timing-hint">Pop up <span aria-hidden="true">· Space</span></button>
       </div>
 
       <div class="panel" id="paused" hidden>
         <h2>Ride paused</h2>
-        <p>Pick up where you left off.</p>
+        <p id="paused-text">Pick up where you left off.</p>
         <button class="primary" id="resume" type="button">Resume</button>
       </div>
 
@@ -286,13 +304,19 @@
         <p id="result-text"></p>
         <button class="primary" id="retry" type="button">Try another wave <span aria-hidden="true">→</span></button>
       </div>
+
+      <div class="panel" id="nogl" hidden>
+        <h2>3D is unavailable</h2>
+        <p>Crest Rush draws the wave with WebGL, which this browser has turned off or does not support. Try another browser or turn on hardware acceleration.</p>
+        <a class="primary" href="../index.html">Back to Side Quest</a>
+      </div>
     </section>
 
     <footer class="dock">
-      <p class="hint" id="hint">Steer with ↑ / ↓, the buttons, or a drag on the wave.</p>
+      <p class="hint" id="hint">Steer with ← / →, the buttons, or a sideways drag. Climb toward the lip, drop toward the flats.</p>
       <div class="controls" aria-label="Steering controls">
-        <button class="button steer" id="climb" type="button" disabled><span aria-hidden="true">↑</span> Climb</button>
-        <button class="button steer" id="drop" type="button" disabled><span aria-hidden="true">↓</span> Drop</button>
+        <button class="button steer" id="climb" type="button" disabled><span aria-hidden="true">←</span> Climb</button>
+        <button class="button steer" id="drop" type="button" disabled>Drop <span aria-hidden="true">→</span></button>
       </div>
     </footer>
     <div class="sr-only" id="status" role="status"></div>
@@ -305,11 +329,18 @@
       console.info('Crest Rush | Creation date: 2026-12-05 | Model: GPT-6 (Codex)', {
         prompt: 'create a new game for surfing ; have to gr tup pn the bowrd; ride the wave and collect coins'
       });
+      console.info('Crest Rush update | Date: 2026-12-06 | Model: Claude Opus 5.5 (claude-opus-5-5)', {
+        prompt: 'Make the suring game a first person riding game instead',
+        change: 'Rebuilt as a first-person ride: a WebGL wave face and sunset sky seen from the board, '
+          + 'a look back at the incoming set while paddling, a pop-up into a bottom turn, sideways climb/drop '
+          + 'steering with banking, arms, board nose, spray, and coins and reef rocks in 3D.'
+      });
 
       const byId = id => document.getElementById(id);
       const stage = byId('stage');
-      const canvas = byId('ocean');
-      const ctx = canvas.getContext('2d');
+      const worldCanvas = byId('world');
+      const overlay = byId('overlay');
+      const ctx = overlay.getContext('2d');
       const pauseButton = byId('pause');
       const climb = byId('climb');
       const drop = byId('drop');
@@ -319,6 +350,19 @@
       const depthMin = .16;
       const depthMax = .86;
       const defaultDepth = .50;
+
+      // The wave, in metres. x runs down the line (the way you ride), y is up and z runs across
+      // the wave: z = 0 is the crest and z = FACE is the trough. A lane of 0 is the lip, 1 the trough.
+      const FACE = 10;
+      const CREST = 4.4;
+      const COIN_STEP = 7.4;
+      const FIRST_TRAIL = 46;
+      const SPAWN_AHEAD = 108;
+      const COIN_RADIUS = .5;
+      const COIN_LIFT = 1.2;
+      const PADDLE_YAW = .95;
+      const LOOK_BACK_YAW = -1.75;
+      const NEAR = .05;
       const coinTrails = [
         [.50, .50, .45, .37, .30],
         [.34, .44, .57, .70, .76],
@@ -327,26 +371,45 @@
         [.66, .53, .43, .48, .60],
         [.47, .59, .71, .67, .55]
       ];
-      const panels = Object.fromEntries(['intro', 'timing', 'paused', 'result'].map(id => [id, byId(id)]));
+      const SUN = (() => {
+        const azimuth = -.16;
+        const elevation = .085;
+        return [Math.cos(elevation) * Math.cos(azimuth), Math.sin(elevation), Math.cos(elevation) * Math.sin(azimuth)];
+      })();
+      const panels = Object.fromEntries(['intro', 'timing', 'paused', 'result', 'nogl'].map(id => [id, byId(id)]));
       const steering = new Map([[climb, -1], [drop, 1]]);
-      const keyDirections = new Map([['ArrowUp', -1], ['w', -1], ['ArrowDown', 1], ['s', 1]]);
+      const keyDirections = new Map([
+        ['ArrowLeft', -1], ['a', -1], ['ArrowUp', -1], ['w', -1],
+        ['ArrowRight', 1], ['d', 1], ['ArrowDown', 1], ['s', 1]
+      ]);
       const heldKeys = new Set();
       const heldPointers = new Map();
       const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
       const mix = (from, to, amount) => from + (to - from) * amount;
+      const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      const ease = t => t * t * (3 - 2 * t);
+      const frac = value => value - Math.floor(value);
+
+      // Small vector helpers (arrays of three numbers).
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const norm = a => scale(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+      const lerp3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
       let phase = 'intro';
       let pausedPhase = null;
       let width = 1;
       let height = 1;
-      let artScale = 1;
-      let tallness = 0;
-      let riderX = 0;
       let clock = 0;
       let frameTime = 0;
       let timingTime = 0;
       let rideTime = 0;
       let travel = 0;
+      let distance = 0;
+      let speed = 0;
       let depth = defaultDepth;
       let targetDepth = depth;
       let lean = 0;
@@ -355,10 +418,15 @@
       let nextTrail = 0;
       let trailIndex = 0;
       let dragPointer = null;
-      let scenery;
+      let dragStartX = 0;
+      let dragStartDepth = 0;
       let objects = [];
       let flashes = [];
+      let particles = [];
+      let sprayTimer = 0;
+      let crestTimer = 0;
       let wipeoutTime = 0;
+      let glReady = false;
 
       try { best = Math.max(0, parseInt(localStorage.getItem(storageKey), 10) || 0); } catch {}
 
@@ -370,13 +438,44 @@
       byId('zone').style.left = takeoff.start * 100 + '%';
       byId('zone').style.right = (1 - takeoff.end) * 100 + '%';
 
+      // ---------------------------------------------------------------------------------------
+      // Wave shape (mirrored exactly by the GLSL below)
+      // ---------------------------------------------------------------------------------------
+      function amplitude(x) {
+        return (1 - .7 * smooth(90, 360, x) - .3 * smooth(360, 1400, x))
+          * (1 - .45 * smooth(-12, -50, x) - .55 * smooth(-50, -400, x));
+      }
+
+      function profile(z) {
+        if (z < 0) return Math.exp(-((z / 13) ** 2)) + .22 * Math.exp(-(((z - .45) / .8) ** 2));
+        const lip = (z - .45) / .8;
+        return (z < FACE ? (1 - z / FACE) ** 2.6 : 0) + .22 * Math.exp(-lip * lip);
+      }
+
+      function surface(x, z) {
+        const a = amplitude(x);
+        const trough = (z - FACE - 4.5) / 6;
+        const swell = (z + 58) / 14;
+        return CREST * a * profile(z) - .32 * a * Math.exp(-trough * trough) + Math.exp(-swell * swell);
+      }
+
+      function normalAt(x, z) {
+        const e = .08;
+        const dx = (surface(x + e, z) - surface(x - e, z)) / (2 * e);
+        const dz = (surface(x, z + e) - surface(x, z - e)) / (2 * e);
+        return norm([-dx, 1, -dz]);
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // Game flow
+      // ---------------------------------------------------------------------------------------
       function setText(element, text) {
         if (element.textContent !== text) element.textContent = text;
       }
 
       function updateScores() {
         setText(coinReadout, String(coins));
-        setText(distanceReadout, Math.floor(travel * 85) + ' m');
+        setText(distanceReadout, Math.floor(distance) + ' m');
         setText(bestReadout, String(best));
       }
 
@@ -384,7 +483,7 @@
         heldKeys.clear();
         heldPointers.clear();
         dragPointer = null;
-        targetDepth = depth;
+        targetDepth = clamp(depth, depthMin, depthMax);
         for (const button of steering.keys()) button.removeAttribute('data-held');
       }
 
@@ -396,21 +495,39 @@
         pauseButton.disabled = !['timing', 'ride', 'paused'].includes(next);
         pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
         climb.disabled = drop.disabled = next !== 'ride';
+        syncGraphicsState();
         if (focus) focus.focus({ preventScroll: true });
       }
 
+      // While the WebGL context is lost there is no wave to look at, so nothing may start or resume.
+      function syncGraphicsState() {
+        const lost = !glReady;
+        byId('resume').disabled = lost;
+        byId('start').disabled = lost;
+        byId('retry').disabled = lost;
+        if (phase === 'paused') pauseButton.disabled = lost;
+        setText(byId('paused-text'), lost
+          ? 'The 3D view was interrupted. You can carry on once it comes back.'
+          : 'Pick up where you left off.');
+      }
+
       function start() {
-        timingTime = rideTime = travel = coins = lean = wipeoutTime = 0;
-        depth = defaultDepth;
+        timingTime = rideTime = travel = distance = coins = lean = wipeoutTime = speed = 0;
+        depth = targetDepth = defaultDepth;
         objects = [];
         flashes = [];
-        nextTrail = .56;
+        particles = [];
         trailIndex = 0;
         pausedPhase = null;
         needle.style.left = '0%';
         updateScores();
         setPhase('timing', byId('pop'));
         status.textContent = 'Paddling. Pop up when the marker reaches the striped zone.';
+      }
+
+      function takeoffLane(progress) {
+        // In front of the wave at first, then lifted up the face as it arrives.
+        return progress < .45 ? 1 + .8 * (1 - progress / .45) : 1 - (progress - .45) / .55 * .75;
       }
 
       function popUp() {
@@ -424,8 +541,11 @@
           wipeout('Too late. Stand as the marker enters the striped zone.');
           return;
         }
+        depth = takeoffLane(timing);
+        nextTrail = travel + FIRST_TRAIL;
         spawnTrails();
         setPhase('ride', stage);
+        targetDepth = clamp(depth, depthMin, depthMax);
         status.textContent = 'You’re up. Climb and drop to follow the coins.';
       }
 
@@ -438,6 +558,7 @@
 
       function togglePause() {
         if (phase === 'paused') {
+          if (!glReady) return;
           const previous = pausedPhase;
           setPhase(previous, previous === 'timing' ? byId('pop') : stage);
           status.textContent = 'Resumed.';
@@ -449,16 +570,16 @@
       }
 
       function spawnTrails() {
-        while (nextTrail < travel + 1.18) {
+        while (nextTrail < travel + SPAWN_AHEAD) {
           const trail = coinTrails[trailIndex % coinTrails.length];
           trail.forEach((lane, index) => {
-            objects.push({ kind: 'coin', x: nextTrail + index * .087, lane, seed: index + trailIndex });
+            objects.push({ kind: 'coin', x: nextTrail + index * COIN_STEP, lane, seed: index + trailIndex });
           });
           if (trailIndex > 0) {
             const lane = trailIndex === 2 ? .5 : trail[2] < .54 ? .76 : .26;
-            objects.push({ kind: 'rock', x: nextTrail + .174, lane });
+            objects.push({ kind: 'rock', x: nextTrail + COIN_STEP * 2, lane });
           }
-          nextTrail += .78 + (trailIndex % 3) * .09;
+          nextTrail += 66 + (trailIndex % 3) * 7.6;
           trailIndex++;
         }
       }
@@ -466,18 +587,74 @@
       function collect(coin) {
         coin.taken = true;
         coins++;
-        if (!reducedMotion.matches) flashes.push({ x: coin.x, lane: coin.lane, age: 0 });
+        if (!reducedMotion.matches) {
+          const view = toView([coin.x - travel, surface(coin.x - travel, coin.lane * FACE) + COIN_LIFT, coin.lane * FACE]);
+          const point = view[2] > NEAR ? screen(view) : [width / 2, height * .55];
+          flashes.push({ sx: clamp(point[0] / width, .12, .88), sy: clamp(point[1] / height, .2, .8), age: 0 });
+          for (let i = 0; i < 14; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const burst = 1.6 + Math.random() * 3.2;
+            particles.push({
+              kind: 'spark', x: coin.x, y: surface(coin.x - travel, coin.lane * FACE) + COIN_LIFT, z: coin.lane * FACE,
+              vx: speed + Math.cos(angle) * burst, vy: Math.sin(angle) * burst + 1, vz: (Math.random() - .5) * 2.4,
+              age: 0, life: .35 + Math.random() * .25, r: .012 + Math.random() * .014, gravity: 3
+            });
+          }
+        }
         if (coins > best) {
           best = coins;
           try { localStorage.setItem(storageKey, String(best)); } catch {}
         }
       }
 
+      function emitSpray(pose) {
+        const side = Math.random() < .72 ? (lean < 0 ? 1 : -1) : (lean < 0 ? -1 : 1);
+        const along = .25 + Math.random() * .8;
+        const point = add(add(pose.foot, scale(pose.u, along)), scale(pose.v, side * .27));
+        const kick = Math.abs(lean);
+        particles.push({
+          kind: 'spray', x: point[0] + travel, y: point[1] + .03, z: point[2],
+          vx: speed * (.5 + Math.random() * .3), vy: 1.4 + Math.random() * 2.2 + kick * 5,
+          vz: side * (.8 + Math.random() * 1.6 + kick * 5),
+          age: 0, life: .45 + Math.random() * .35, r: .035 + Math.random() * .07, gravity: 9.8
+        });
+      }
+
+      function emitCrestSpray(from, to) {
+        const x = from + Math.random() * (to - from);
+        const z = -.25 + Math.random() * .5;
+        particles.push({
+          kind: 'spray', x: x + travel, y: surface(x, z) + .05, z,
+          vx: 0, vy: 1.2 + Math.random() * 1.8, vz: -(1.2 + Math.random() * 2),
+          age: 0, life: .8 + Math.random() * .7, r: .1 + Math.random() * .22, gravity: 2.4, mist: true
+        });
+      }
+
+      function updateParticles(dt) {
+        for (const p of particles) {
+          p.age += dt;
+          p.vy -= p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+        }
+        particles = particles.filter(p => p.age < p.life && p.y > surface(p.x - travel, p.z) - .2);
+        if (particles.length > 420) particles.splice(0, particles.length - 420);
+      }
+
       function update(dt) {
         if (phase === 'paused') return;
-        if (phase !== 'result' || wipeoutTime < .8) clock += dt;
+        const live = phase !== 'result' || wipeoutTime < 1.2;
+        if (live) clock += dt;
+        const motion = !reducedMotion.matches;
+
+        if (phase === 'intro' && motion) {
+          travel += dt * 7;
+          lean = Math.sin(clock * .55) * .07;
+        }
         if (phase === 'timing') {
           timingTime += dt;
+          travel += dt * 1.5;
           const progress = timingTime / takeoff.duration;
           if (progress >= 1) {
             wipeout('The wave passed. Pop up as the marker enters the striped zone.');
@@ -488,234 +665,658 @@
           }
         }
         if (phase === 'result') wipeoutTime += dt;
+
+        if (motion && live && phase !== 'result') {
+          // Wind-blown spray feathering off the lip ahead.
+          crestTimer += dt * 70;
+          const ahead = phase === 'timing' ? [-35, 60] : [3, 80];
+          while (crestTimer > 1) { crestTimer--; emitCrestSpray(ahead[0], ahead[1]); }
+        }
+        if (motion && live) updateParticles(dt);
+        flashes.forEach(flash => { flash.age += dt; });
+        flashes = flashes.filter(flash => flash.age < .6);
         if (phase !== 'ride') return;
 
         rideTime += dt;
-        travel += dt * (.285 + Math.min(rideTime * .004, .24));
+        speed = 12 * (1 + Math.min(rideTime * .014, .84));
+        travel += dt * speed;
+        distance += dt * speed;
         let steer = 0;
         for (const key of heldKeys) steer += keyDirections.get(key);
         for (const button of heldPointers.values()) steer += steering.get(button);
         targetDepth = clamp(targetDepth + Math.sign(steer) * dt * .68, depthMin, depthMax);
 
-        const change = (targetDepth - depth) * Math.min(1, dt * 13);
-        depth += change;
-        lean = mix(lean, clamp(change * 25, -.3, .3), Math.min(1, dt * 9));
+        const before = depth;
+        depth += (targetDepth - depth) * Math.min(1, dt * 13);
+        const laneSpeed = dt > 0 ? (depth - before) / dt : 0;
+        lean = mix(lean, clamp(laneSpeed * .42, -.3, .3), Math.min(1, dt * 9));
 
         spawnTrails();
-        const rider = riderX / width;
         for (const object of objects) {
-          const z = object.x - travel - rider;
-          const xLimit = object.kind === 'rock' ? 23 : 28;
-          if (object.taken || Math.abs(z * width) > xLimit * artScale) continue;
-          if (object.kind === 'coin' && Math.abs(object.lane - depth) < .10) collect(object);
-          if (object.kind === 'rock' && Math.abs(object.lane - depth) < .105) {
+          if (object.checked) continue;
+          const rel = object.x - travel;
+          if (rel > (object.kind === 'rock' ? 1.7 : 1.9)) continue;
+          object.checked = true;
+          const gap = Math.abs(object.lane - depth);
+          if (object.kind === 'coin' && gap < .10) collect(object);
+          if (object.kind === 'rock' && gap < .105) {
             wipeout('You hit the reef. Climb or drop around the rocks on your next ride.');
             break;
           }
         }
-        objects = objects.filter(object => !object.taken && object.x - travel > -.10);
-        flashes.forEach(flash => { flash.age += dt; });
-        flashes = flashes.filter(flash => flash.age < .48);
+        objects = objects.filter(object => !object.taken && object.x - travel > -6);
+
+        if (motion && phase === 'ride') {
+          sprayTimer += dt * (speed / 12) * (14 + 80 * Math.abs(lean));
+          const pose = computePose();
+          while (sprayTimer > 1) { sprayTimer--; emitSpray(pose); }
+        }
         updateScores();
       }
 
-      function resize() {
-        const bounds = canvas.getBoundingClientRect();
-        width = Math.max(1, bounds.width);
-        height = Math.max(1, bounds.height);
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * pixelRatio);
-        canvas.height = Math.round(height * pixelRatio);
-        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-        artScale = clamp(Math.min(width / 485, height / 375), .66, 1.22);
-        tallness = clamp((height / width - .62) * .15, 0, .17);
-        riderX = width * .28;
-        scenery = {
-          sky: gradient(0, height * .55, [[0, '#ec987d'], [.52, '#ffd198'], [1, '#ffe9b4']]),
-          farSea: gradient(height * (.39 + tallness), height * .78, [[0, '#469991'], [.3, '#367f7f'], [1, '#145760']]),
-          face: gradient(height * (.27 + tallness), height, [
-            [0, '#b4e7c5'], [.24, '#64cfb4'], [.48, '#209d99'], [.74, '#096a77'], [1, '#084654']
-          ])
+      // ---------------------------------------------------------------------------------------
+      // The rider's body and camera
+      // ---------------------------------------------------------------------------------------
+      const cam = { pos: [0, 0, 0], right: [0, 0, 1], up: [0, 1, 0], fwd: [1, 0, 0], fpx: 1, tanX: 1, tanY: 1 };
+
+      function computePose() {
+        const source = phase === 'paused' ? pausedPhase : phase;
+        const riding = source === 'ride' || source === 'intro' || (source === 'result' && rideTime > 0);
+        const motion = !reducedMotion.matches;
+        let lane;
+        let stand;
+        let boardYaw;
+        let lookYaw;
+        let lookBack = 0;
+        let progress = 1;
+        if (riding) {
+          lane = depth;
+          stand = source === 'intro' ? 1 : ease(clamp(rideTime / .55, 0, 1));
+          boardYaw = mix(PADDLE_YAW, lean * .8, stand);
+          lookYaw = mix(PADDLE_YAW, lean * .62 - .1, stand);
+        } else {
+          progress = clamp(timingTime / takeoff.duration, 0, 1);
+          lane = takeoffLane(progress);
+          stand = 0;
+          lookBack = motion ? 1 - smooth(.15, .38, progress) : 0;
+          boardYaw = PADDLE_YAW;
+          lookYaw = mix(PADDLE_YAW, LOOK_BACK_YAW, ease(lookBack));
+        }
+
+        const z = lane * FACE;
+        const foot = [0, surface(0, z), z];
+        const n = normalAt(0, z);
+        const heading = [Math.cos(boardYaw), 0, Math.sin(boardYaw)];
+        const u = norm(sub(heading, scale(n, dot(heading, n))));
+        const v = cross(u, n);
+        const bodyUp = norm(lerp3(n, [0, 1, 0], stand * .85));
+        const eyeHeight = mix(.46, 1.45, stand);
+        let eye = add(add(foot, scale(u, mix(-.05, -.15, stand))), scale(bodyUp, eyeHeight));
+        if (motion) {
+          eye = add(eye, [0, Math.sin(clock * 9.4) * .014 * (1 - stand) + Math.sin(clock * 2.3) * .022 * stand, 0]);
+        }
+
+        const boardPitch = Math.asin(clamp(u[1], -1, 1));
+        const boardRoll = Math.asin(clamp(v[1], -1, 1));
+        let pitch = mix(-.13 + boardPitch * (1 - lookBack), -.25 + boardPitch * .35, stand) + lookBack * .2;
+        let roll = mix(-boardRoll * .7 * (1 - lookBack), -boardRoll * .3 - lean * .32, stand);
+        let yaw = lookYaw;
+
+        if (phase === 'result') {
+          const t = motion ? clamp(wipeoutTime / .75, 0, 1) : 0;
+          pitch -= 2.4 * t * t;
+          roll += 1.1 * t;
+          yaw += .4 * t;
+          eye = add(eye, [0, -smooth(.2, .8, t) * (eyeHeight + 1.1), 0]);
+        }
+        return { lane, stand, foot, n, u, v, eye, yaw, pitch, roll, lookBack, progress };
+      }
+
+      function setCamera(pose) {
+        // Looking back at the incoming set narrows the view, like focusing on the wave.
+        const zoom = mix(1, .74, pose.lookBack);
+        const cp = Math.cos(pose.pitch);
+        const fwd = [cp * Math.cos(pose.yaw), Math.sin(pose.pitch), cp * Math.sin(pose.yaw)];
+        const right0 = norm([-fwd[2], 0, fwd[0]]);
+        const up0 = cross(right0, fwd);
+        const cr = Math.cos(pose.roll);
+        const sr = Math.sin(pose.roll);
+        cam.pos = pose.eye;
+        cam.fwd = fwd;
+        cam.right = add(scale(right0, cr), scale(up0, sr));
+        cam.up = sub(scale(up0, cr), scale(right0, sr));
+        const aspect = width / height;
+        let vfov = Math.max(54 * Math.PI / 180, 2 * Math.atan(Math.tan(35 * Math.PI / 180) / aspect)) * zoom;
+        vfov += clamp((speed - 12) / 10, 0, 1) * .07;
+        cam.tanY = Math.tan(vfov / 2);
+        cam.tanX = cam.tanY * aspect;
+        cam.fpx = (height / 2) / cam.tanY;
+      }
+
+      function toView(point) {
+        const d = sub(point, cam.pos);
+        return [dot(d, cam.right), dot(d, cam.up), dot(d, cam.fwd)];
+      }
+
+      function screen(view) {
+        return [width / 2 + view[0] * cam.fpx / view[2], height / 2 - view[1] * cam.fpx / view[2]];
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // WebGL: sunset sky and the wave
+      // ---------------------------------------------------------------------------------------
+      const GLSL_WAVE = `
+        const float FACE = 10.0;
+        const float CREST = 4.4;
+        float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+        float amplitude(float x) {
+          return (1.0 - 0.7 * ss(90.0, 360.0, x) - 0.3 * ss(360.0, 1400.0, x))
+            * (1.0 - 0.45 * ss(-12.0, -50.0, x) - 0.55 * ss(-50.0, -400.0, x));
+        }
+        float profile(float z) {
+          float lip = (z - 0.45) / 0.8;
+          float bump = 0.22 * exp(-lip * lip);
+          if (z < 0.0) { float b = z / 13.0; return exp(-b * b) + bump; }
+          if (z < FACE) return pow(1.0 - z / FACE, 2.6) + bump;
+          return bump;
+        }
+        float surface(vec2 p) {
+          float a = amplitude(p.x);
+          float t = (p.y - FACE - 4.5) / 6.0;
+          float s = (p.y + 58.0) / 14.0;
+          return CREST * a * profile(p.y) - 0.32 * a * exp(-t * t) + exp(-s * s);
+        }`;
+
+      const GLSL_SKY = `
+        uniform vec3 uSun;
+        vec3 skyBase(vec3 d) {
+          float e = d.y;
+          vec3 c = mix(vec3(1.0, 0.914, 0.706), vec3(1.0, 0.820, 0.596), ss(0.0, 0.1, e));
+          c = mix(c, vec3(0.925, 0.596, 0.490), ss(0.08, 0.34, e));
+          c = mix(c, vec3(0.80, 0.47, 0.46), ss(0.32, 0.95, e));
+          float s = max(dot(d, uSun), 0.0);
+          c += vec3(1.0, 0.9, 0.66) * (pow(s, 10.0) * 0.22 + pow(s, 90.0) * 0.35);
+          return c;
+        }`;
+
+      const SKY_VS = `
+        attribute vec2 aPos;
+        uniform vec3 uFwd;
+        uniform vec3 uRightT;
+        uniform vec3 uUpT;
+        varying vec3 vDir;
+        void main() {
+          vDir = uFwd + aPos.x * uRightT + aPos.y * uUpT;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }`;
+
+      const SKY_FS = `
+        precision highp float;
+        uniform sampler2D uNoise;
+        uniform vec2 uCloud;
+        varying vec3 vDir;
+        float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+        ${GLSL_SKY}
+        float hills(float az) {
+          float coast = ss(0.42, 0.56, az) * (1.0 - ss(2.45, 2.75, az));
+          float h = coast * (0.010 + 0.003 * sin(az * 23.0) + 0.002 * sin(az * 57.0 + 1.3));
+          float t1 = (az - 0.66) / 0.085;
+          float t2 = (az - 1.05) / 0.2;
+          float t3 = (az - 1.9) / 0.32;
+          float t4 = (az + 0.62) / 0.06;
+          h = max(h, 0.034 * exp(-t1 * t1));
+          h = max(h, coast * 0.022 * exp(-t2 * t2));
+          h = max(h, coast * 0.018 * exp(-t3 * t3));
+          h = max(h, 0.011 * exp(-t4 * t4));
+          return h;
+        }
+        void main() {
+          vec3 d = normalize(vDir);
+          float e = d.y;
+          vec3 c = skyBase(d);
+          float az = atan(d.z, d.x);
+          float band = ss(0.012, 0.05, e) * (1.0 - ss(0.22, 0.42, e));
+          if (band > 0.0) {
+            vec4 n = texture2D(uNoise, vec2(az * 0.47746 + uCloud.x, e * 5.5));
+            float cloud = ss(0.56, 0.74, n.a) * band;
+            vec3 tint = n.b > 0.5 ? vec3(1.0, 0.96, 0.80) : vec3(0.918, 0.58, 0.47);
+            c = mix(c, tint, cloud * 0.5);
+          }
+          float s = dot(d, uSun);
+          c = mix(c, vec3(1.0, 0.953, 0.776), ss(0.99915, 0.99935, s));
+          float h = hills(az);
+          if (e < h && e > -0.03) {
+            float k = clamp(e / max(h, 0.001), 0.0, 1.0);
+            vec3 rock = az < 0.0 ? vec3(0.573, 0.416, 0.392) : vec3(0.686, 0.502, 0.439);
+            vec3 haze = skyBase(normalize(vec3(d.x, 0.0, d.z) + vec3(0.0, 0.001, 0.0)));
+            c = mix(haze, rock, 0.42 + 0.38 * k);
+          }
+          gl_FragColor = vec4(c, 1.0);
+        }`;
+
+      const WATER_VS = `
+        attribute vec2 aPos;
+        uniform mat4 uViewProj;
+        varying vec3 vPos;
+        varying vec3 vNormal;
+        varying float vBroken;
+        ${GLSL_WAVE}
+        void main() {
+          float h = surface(aPos);
+          float e = 0.08;
+          float dx = (surface(aPos + vec2(e, 0.0)) - surface(aPos - vec2(e, 0.0))) / (2.0 * e);
+          float dz = (surface(aPos + vec2(0.0, e)) - surface(aPos - vec2(0.0, e))) / (2.0 * e);
+          vNormal = normalize(vec3(-dx, 1.0, -dz));
+          vPos = vec3(aPos.x, h, aPos.y);
+          vBroken = ss(-7.0, -24.0, aPos.x);
+          gl_Position = uViewProj * vec4(vPos, 1.0);
+        }`;
+
+      const WATER_FS = `
+        precision highp float;
+        uniform sampler2D uNoise;
+        uniform vec3 uCam;
+        uniform vec4 uOffA;
+        uniform vec4 uOffB;
+        varying vec3 vPos;
+        varying vec3 vNormal;
+        varying float vBroken;
+        ${GLSL_WAVE}
+        ${GLSL_SKY}
+        void main() {
+          vec3 toCam = uCam - vPos;
+          float dist = length(toCam);
+          vec3 V = toCam / dist;
+          float close = 1.0 - ss(25.0, 220.0, dist);
+          float mid = 1.0 - ss(70.0, 700.0, dist);
+          float z = vPos.z;
+
+          vec4 r1 = texture2D(uNoise, vPos.xz / 9.0 + uOffA.zw);
+          vec4 r2 = texture2D(uNoise, vPos.xz / 3.2 + uOffB.xy);
+          vec2 slope = (r1.rg - 0.5) * 0.5 * mid + (r2.rg - 0.5) * 0.42 * close;
+          vec3 n = normalize(vNormal + vec3(slope.x, 0.0, slope.y) * vNormal.y);
+
+          float hf = clamp(vPos.y / CREST, 0.0, 1.0);
+          vec3 body = mix(vec3(0.031, 0.275, 0.329), vec3(0.035, 0.416, 0.467), ss(0.0, 0.1, hf));
+          body = mix(body, vec3(0.125, 0.616, 0.600), ss(0.08, 0.4, hf));
+          body = mix(body, vec3(0.392, 0.812, 0.706), ss(0.38, 0.78, hf));
+          body = mix(body, vec3(0.706, 0.906, 0.773), ss(0.78, 1.0, hf));
+          float sea = max(ss(FACE + 2.0, FACE + 30.0, z), ss(-8.0, -40.0, z));
+          body = mix(body, vec3(0.255, 0.565, 0.545), sea * (1.0 - ss(0.05, 0.3, hf)));
+
+          float diffuse = max(dot(n, uSun), 0.0);
+          vec3 col = body * (0.74 + 0.26 * n.y + diffuse * 0.45);
+          float glow = pow(max(dot(-V, uSun), 0.0), 4.0);
+          col += vec3(0.50, 0.92, 0.70) * ss(0.35, 1.0, hf) * (0.16 + 0.5 * glow);
+
+          float fres = 0.02 + 0.5 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+          vec3 R = reflect(-V, n);
+          R.y = abs(R.y);
+          col = mix(col, skyBase(R), fres);
+          col += vec3(1.0, 0.92, 0.72) * pow(max(dot(R, uSun), 0.0), 300.0) * 1.4 * mid;
+
+          vec4 streakN = texture2D(uNoise, vec2(vPos.x / 64.0, z / 2.0) + uOffA.xy);
+          vec4 foamN = texture2D(uNoise, vec2(vPos.x / 5.0, z / 2.4) + uOffB.zw);
+          float amp = amplitude(vPos.x);
+          float lip = (z - 0.3) / 0.85;
+          float crestFoam = ss(0.3, 0.8, exp(-lip * lip) * amp * (0.45 + foamN.b));
+          float face = ss(-0.5, 0.8, z) * (1.0 - ss(FACE - 3.0, FACE + 1.0, z));
+          float streak = ss(0.64, 0.68, streakN.a) * face * 0.2 * mid * ss(4.0, 18.0, dist);
+          float tr = (z - FACE - 1.0) / 2.6;
+          float trough = exp(-tr * tr) * ss(0.62, 0.82, foamN.b) * 0.42 * mid;
+          float broken = vBroken * ss(-7.0, 0.5, z) * (1.0 - ss(FACE + 2.0, FACE + 14.0, z))
+            * ss(0.28, 0.55, foamN.b * 0.7 + foamN.a * 0.5);
+          float foam = clamp(max(max(crestFoam, broken), streak + trough), 0.0, 1.0);
+          vec3 foamCol = vec3(0.90, 1.0, 0.90) * (0.82 + 0.18 * n.y) + vec3(0.1, 0.06, 0.0) * diffuse;
+          col = mix(col, foamCol, foam);
+
+          float fog = 1.0 - exp(-dist * 0.0017);
+          vec3 haze = skyBase(normalize(vec3(-V.x, 0.0, -V.z) + vec3(0.0, 0.001, 0.0)));
+          gl_FragColor = vec4(mix(col, haze, fog), 1.0);
+        }`;
+
+      let gl = null;
+      let sky = null;
+      let water = null;
+      let noiseTexture = null;
+      let triangleBuffer = null;
+      let gridBuffer = null;
+      let gridIndexBuffer = null;
+      let gridIndexCount = 0;
+      const viewProj = new Float32Array(16);
+
+      function compile(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+          throw new Error(gl.getShaderInfoLog(shader) || 'Shader compile failed');
+        }
+        return shader;
+      }
+
+      function program(vs, fs, uniforms) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+        gl.bindAttribLocation(p, 0, 'aPos');
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+          throw new Error(gl.getProgramInfoLog(p) || 'Program link failed');
+        }
+        const locations = { program: p };
+        for (const name of uniforms) locations[name] = gl.getUniformLocation(p, name);
+        return locations;
+      }
+
+      function rng(seed) {
+        return () => {
+          seed = (seed + 0x6D2B79F5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
-        draw();
       }
 
-      function gradient(from, to, colors) {
-        const paint = ctx.createLinearGradient(0, from, 0, to);
-        for (const [stop, color] of colors) paint.addColorStop(stop, color);
-        return paint;
+      // A tileable 256 × 256 noise texture: R/G slopes and A height of one field, B a second field.
+      function noiseData() {
+        const size = 256;
+        const field = (seed, octaves) => {
+          const random = rng(seed);
+          const out = new Float32Array(size * size);
+          let weight = 0;
+          for (const [cells, amp] of octaves) {
+            const lattice = Array.from({ length: cells * cells }, random);
+            const step = size / cells;
+            weight += amp;
+            for (let y = 0; y < size; y++) {
+              const gy = y / step;
+              const y0 = Math.floor(gy);
+              const fy = ease(gy - y0);
+              const r0 = (y0 % cells) * cells;
+              const r1 = ((y0 + 1) % cells) * cells;
+              for (let x = 0; x < size; x++) {
+                const gx = x / step;
+                const x0 = Math.floor(gx);
+                const fx = ease(gx - x0);
+                const c0 = x0 % cells;
+                const c1 = (x0 + 1) % cells;
+                const top = mix(lattice[r0 + c0], lattice[r0 + c1], fx);
+                const bottom = mix(lattice[r1 + c0], lattice[r1 + c1], fx);
+                out[y * size + x] += mix(top, bottom, fy) * amp;
+              }
+            }
+          }
+          let min = Infinity;
+          let max = -Infinity;
+          for (const value of out) { min = Math.min(min, value); max = Math.max(max, value); }
+          for (let i = 0; i < out.length; i++) out[i] = (out[i] - min) / (max - min || 1);
+          return out;
+        };
+        const a = field(7, [[8, .5], [16, .27], [32, .14], [64, .09]]);
+        const b = field(31, [[16, .5], [32, .3], [64, .2]]);
+        const data = new Uint8Array(size * size * 4);
+        const at = (x, y) => a[((y + size) % size) * size + ((x + size) % size)];
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const i = (y * size + x) * 4;
+            data[i] = clamp(128 + (at(x + 1, y) - at(x - 1, y)) * 1400, 0, 255);
+            data[i + 1] = clamp(128 + (at(x, y + 1) - at(x, y - 1)) * 1400, 0, 255);
+            data[i + 2] = b[y * size + x] * 255;
+            data[i + 3] = a[y * size + x] * 255;
+          }
+        }
+        return { size, data };
       }
 
+      function gridData() {
+        const axis = (min, max, coreMin, coreMax, step, growth) => {
+          const values = [];
+          for (let v = coreMin; v <= coreMax + 1e-6; v += step) values.push(v);
+          let v = values[values.length - 1];
+          while (v < max) { v += step + (v - coreMax) * growth; values.push(Math.min(v, max)); }
+          v = values[0];
+          while (v > min) { v -= step + (coreMin - v) * growth; values.unshift(Math.max(v, min)); }
+          return values;
+        };
+        const xs = axis(-2600, 3200, -6, 30, 1, .07);
+        const zs = axis(-2600, 3200, -4, 14, .25, .07);
+        const positions = new Float32Array(xs.length * zs.length * 2);
+        let k = 0;
+        for (const z of zs) for (const x of xs) { positions[k++] = x; positions[k++] = z; }
+        const indices = new Uint16Array((xs.length - 1) * (zs.length - 1) * 6);
+        k = 0;
+        for (let j = 0; j < zs.length - 1; j++) {
+          for (let i = 0; i < xs.length - 1; i++) {
+            const a = j * xs.length + i;
+            const b = a + xs.length;
+            indices[k++] = a; indices[k++] = b; indices[k++] = a + 1;
+            indices[k++] = a + 1; indices[k++] = b; indices[k++] = b + 1;
+          }
+        }
+        return { positions, indices };
+      }
+
+      let noiseCache = null;
+      let gridCache = null;
+
+      function buildGL() {
+        glReady = false;
+        sky = program(SKY_VS, SKY_FS, ['uFwd', 'uRightT', 'uUpT', 'uSun', 'uNoise', 'uCloud']);
+        water = program(WATER_VS, WATER_FS, ['uViewProj', 'uCam', 'uSun', 'uNoise', 'uOffA', 'uOffB']);
+
+        noiseCache = noiseCache || noiseData();
+        noiseTexture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, noiseTexture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, noiseCache.size, noiseCache.size, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseCache.data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+
+        triangleBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, triangleBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+        gridCache = gridCache || gridData();
+        gridBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, gridCache.positions, gl.STATIC_DRAW);
+        gridIndexBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gridIndexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, gridCache.indices, gl.STATIC_DRAW);
+        gridIndexCount = gridCache.indices.length;
+
+        gl.enableVertexAttribArray(0);
+        gl.disable(gl.CULL_FACE);
+        glReady = true;
+      }
+
+      function initGL() {
+        const attributes = { antialias: true, alpha: false, depth: true, powerPreference: 'default' };
+        try {
+          gl = worldCanvas.getContext('webgl', attributes) || worldCanvas.getContext('experimental-webgl', attributes);
+        } catch { gl = null; }
+        if (!gl) return false;
+        try {
+          buildGL();
+        } catch (error) {
+          console.warn('Crest Rush: WebGL setup failed.', error);
+          return false;
+        }
+        worldCanvas.addEventListener('webglcontextlost', event => {
+          event.preventDefault();
+          glReady = false;
+          worldCanvas.style.visibility = 'hidden';
+          ctx.clearRect(0, 0, width, height);
+          // Freeze an active run: the meter, travel and reef checks must not continue without a view.
+          if (phase === 'timing' || phase === 'ride') togglePause();
+          syncGraphicsState();
+          if (phase === 'paused') status.textContent = 'Paused. The 3D view was interrupted.';
+        });
+        worldCanvas.addEventListener('webglcontextrestored', () => {
+          try {
+            buildGL();
+          } catch (error) {
+            console.warn('Crest Rush: WebGL restore failed.', error);
+            setPhase('nogl');
+            return;
+          }
+          worldCanvas.style.visibility = '';
+          syncGraphicsState();
+          if (phase === 'paused') {
+            byId('resume').focus({ preventScroll: true });
+            status.textContent = 'The 3D view is back. Press Resume to carry on.';
+          }
+          draw();
+        });
+        return true;
+      }
+
+      function renderWorld() {
+        if (!glReady || gl.isContextLost()) return;
+        const motion = reducedMotion.matches ? 0 : clock;
+
+        // Perspective × view, column-major, looking down -z in eye space.
+        const near = .1;
+        const far = 6000;
+        const f = 1 / cam.tanY;
+        const aspect = cam.tanX / cam.tanY;
+        const { right: r, up: u, fwd: w, pos: p } = cam;
+        const view = [
+          r[0], u[0], -w[0], 0,
+          r[1], u[1], -w[1], 0,
+          r[2], u[2], -w[2], 0,
+          -dot(r, p), -dot(u, p), dot(w, p), 1
+        ];
+        const proj = [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+        for (let col = 0; col < 4; col++) {
+          for (let row = 0; row < 4; row++) {
+            let sum = 0;
+            for (let k = 0; k < 4; k++) sum += proj[k * 4 + row] * view[col * 4 + k];
+            viewProj[col * 4 + row] = sum;
+          }
+        }
+
+        gl.viewport(0, 0, worldCanvas.width, worldCanvas.height);
+        gl.clearColor(1, .91, .7, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, noiseTexture);
+
+        gl.disable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.useProgram(sky.program);
+        gl.uniform3fv(sky.uFwd, cam.fwd);
+        gl.uniform3fv(sky.uRightT, scale(cam.right, cam.tanX));
+        gl.uniform3fv(sky.uUpT, scale(cam.up, cam.tanY));
+        gl.uniform3fv(sky.uSun, SUN);
+        gl.uniform1i(sky.uNoise, 0);
+        gl.uniform2f(sky.uCloud, frac(motion * .0015), 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, triangleBuffer);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.useProgram(water.program);
+        gl.uniformMatrix4fv(water.uViewProj, false, viewProj);
+        gl.uniform3fv(water.uCam, cam.pos);
+        gl.uniform3fv(water.uSun, SUN);
+        gl.uniform1i(water.uNoise, 0);
+        // Texture offsets are wrapped here so the shader never sees large numbers.
+        gl.uniform4f(water.uOffA, frac(travel / 64), frac(motion * .45), frac(travel / 9 + motion * .004), frac(motion * .03));
+        gl.uniform4f(water.uOffB, frac(travel / 3.2), frac(motion * .19), frac(travel / 5), frac(motion * .5));
+        gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gridIndexBuffer);
+        gl.drawElements(gl.TRIANGLES, gridIndexCount, gl.UNSIGNED_SHORT, 0);
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // Overlay: coins, reef, spray, the board and your arms
+      // ---------------------------------------------------------------------------------------
       function ellipse(x, y, rx, ry, fill, angle = 0) {
         ctx.beginPath();
-        ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+        ctx.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), angle, 0, Math.PI * 2);
         ctx.fillStyle = fill;
         ctx.fill();
       }
 
-      function stroke(color, thickness, points) {
-        ctx.beginPath();
-        ctx.moveTo(...points[0]);
-        for (const point of points.slice(1)) ctx.lineTo(...point);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = thickness;
-        ctx.stroke();
-      }
-
-      function crest(x) {
-        const across = x / width;
-        const motion = reducedMotion.matches ? 0 : clock;
-        const hump = .178 * Math.exp(-Math.pow((across - .025) / .258, 2));
-        return height * (.455 + tallness + .094 * (1 - Math.exp(-4 * across)) - hump
-          + .015 * Math.sin(across * 8.3 + motion * 1.8));
-      }
-
-      function waveY(x, lane) {
-        return mix(crest(x), height * .955, lane);
-      }
-
-      function noise(index) {
-        const value = Math.sin(index * 78.233 + 3.1) * 43758.5453;
-        return value - Math.floor(value);
-      }
-
-      function drawSky() {
-        ctx.fillStyle = scenery.sky;
-        ctx.fillRect(0, 0, width, height);
-        const horizon = height * (.401 + tallness);
-        const sunX = width * (tallness > .07 ? .69 : .59);
-        const sunY = horizon - height * (tallness > .07 ? .085 : .15);
-        const radius = Math.min(height * .14, width * .15);
-        const halo = ctx.createRadialGradient(sunX, sunY, radius * .4, sunX, sunY, radius * 2.15);
-        halo.addColorStop(0, '#fff4bcba');
-        halo.addColorStop(1, '#fff0b200');
-        ellipse(sunX, sunY, radius * 2.15, radius * 2.15, halo);
-        ellipse(sunX, sunY, radius, radius, '#fff3c6');
-
-        for (let i = 0; i < 11; i++) {
-          const x = width * noise(i + 60);
-          const y = height * (.04 + .36 * noise(i + 86)) + tallness * height * .75;
-          ellipse(x, y, width * (.025 + .12 * noise(i + 102)), 1 + artScale * noise(i + 91) * 3,
-            i % 2 ? '#fff5cb59' : '#ea947878');
-        }
-
-        ctx.beginPath();
-        ctx.moveTo(0, horizon - height * .05);
-        ctx.bezierCurveTo(width * .07, horizon - height * .052, width * .09, horizon - height * .124, width * .145, horizon - height * .075);
-        ctx.bezierCurveTo(width * .24, horizon + height * .018, width * .32, horizon - height * .020, width * .43, horizon + 2);
-        ctx.lineTo(0, horizon + 12);
-        ctx.fillStyle = '#926a64';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(width * .72, horizon + 2);
-        ctx.bezierCurveTo(width * .83, horizon - height * .006, width * .85, horizon - height * .063, width * .91, horizon - height * .051);
-        ctx.lineTo(width, horizon - height * .079);
-        ctx.lineTo(width, horizon + 8);
-        ctx.fillStyle = '#af8070';
-        ctx.fill();
-
-        ctx.fillStyle = scenery.farSea;
-        ctx.fillRect(0, horizon, width, height - horizon);
-        for (let i = 0; i < 46; i++) {
-          const x = noise(i + 160) * width;
-          const y = horizon + 2 + noise(i + 240) * height * .17;
-          const light = Math.abs(x - sunX) < radius * .76 ? '#ffe4a9b5' : '#a1d8bf67';
-          ellipse(x, y, (5 + noise(i + 259) * 37) * artScale, (.4 + noise(i + 310) * 1.25) * artScale, light);
-        }
-        for (let i = 0; i < 4; i++) {
-          const x = width * (.28 + i * .067);
-          const y = horizon - height * (.155 + noise(i + 50) * .10);
-          const span = (5 + noise(i + 67) * 5) * artScale;
-          ctx.beginPath();
-          ctx.moveTo(x - span, y + span * .08);
-          ctx.quadraticCurveTo(x - span * .42, y - span * .44, x, y + span * .28);
-          ctx.quadraticCurveTo(x + span * .5, y - span * .58, x + span * .97, y - span * .24);
-          ctx.strokeStyle = '#664b4c';
-          ctx.lineWidth = 1.2 * artScale;
-          ctx.stroke();
-        }
-      }
-
-      function crestPath() {
-        ctx.beginPath();
-        ctx.moveTo(0, crest(0));
-        for (let i = 1; i <= 60; i++) {
-          const x = width * i / 60;
-          ctx.lineTo(x, crest(x));
-        }
-      }
-
-      function drawWave() {
-        crestPath();
-        ctx.lineTo(width, height);
-        ctx.lineTo(0, height);
-        ctx.closePath();
-        ctx.fillStyle = scenery.face;
-        ctx.fill();
-
-        const motion = reducedMotion.matches ? 0 : clock;
-        for (let i = 0; i < 16; i++) {
-          const lane = .028 + i * .061;
-          ctx.beginPath();
-          for (let j = 0; j <= 44; j++) {
-            const x = width * j / 44;
-            const wavelet = Math.sin(j * .26 + i * 1.2 + motion * (1.1 + lane)) * height * (.007 + lane * .014);
-            const y = waveY(x, lane) + wavelet;
-            if (j === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+      function clipPolygon(points) {
+        const view = points.map(toView);
+        const out = [];
+        for (let i = 0; i < view.length; i++) {
+          const a = view[i];
+          const b = view[(i + 1) % view.length];
+          const aIn = a[2] >= NEAR;
+          const bIn = b[2] >= NEAR;
+          if (aIn) out.push(a);
+          if (aIn !== bIn) {
+            const t = (NEAR - a[2]) / (b[2] - a[2]);
+            out.push([mix(a[0], b[0], t), mix(a[1], b[1], t), NEAR]);
           }
-          ctx.strokeStyle = i % 3 === 0 ? '#bdf9d934' : '#064b623c';
-          ctx.lineWidth = (1 + lane * 9) * artScale;
-          ctx.stroke();
         }
-
-        for (let i = 0; i < 105; i++) {
-          const lane = .09 + .89 * noise(i + 370);
-          const shift = motion * (.12 + lane * .1) + travel * .18;
-          const x = (((noise(i + 490) - shift) % 1 + 1) % 1) * (width + 80) - 40;
-          const y = waveY(x, lane);
-          const length = (4 + noise(i + 540) * 41) * (.5 + lane * .82) * artScale;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.quadraticCurveTo(x + length * .65, y - 3 - lane * 5, x + length, y - lane * 4);
-          ctx.strokeStyle = i % 3 === 0 ? '#d6ffe046' : '#a9efd037';
-          ctx.lineWidth = (.6 + noise(i + 582) * 1.2) * artScale;
-          ctx.stroke();
-        }
-
-        crestPath();
-        ctx.strokeStyle = '#b8f5d7';
-        ctx.lineWidth = 3 * artScale;
-        ctx.stroke();
-
-        // The curling lip breaks on the left and thins out behind the surfer.
-        const lip = width * (width < 500 ? .32 : .30);
-        const peak = crest(0);
-        ctx.beginPath();
-        ctx.moveTo(0, peak + height * .24);
-        ctx.lineTo(0, peak - height * .015);
-        ctx.bezierCurveTo(lip * .39, peak - height * .054, lip * .88, peak + height * .015, lip, crest(lip) + height * .017);
-        ctx.bezierCurveTo(lip * .73, peak + height * .059, lip * .21, peak + height * .01, lip * .30, peak + height * .118);
-        ctx.bezierCurveTo(lip * .36, peak + height * .194, lip * .76, peak + height * .23, lip * 1.11, peak + height * .253);
-        ctx.bezierCurveTo(lip * .7, peak + height * .267, lip * .19, peak + height * .221, 0, peak + height * .24);
-        ctx.fillStyle = '#d0f6d8d9';
-        ctx.fill();
-
-        for (let i = 0; i < 36; i++) {
-          const spread = noise(i + 708);
-          const x = (noise(i + 642) * lip * 1.39) + Math.sin(motion * 3 + i) * 4 * artScale;
-          const y = i < 20
-            ? crest(x) - height * spread * .049
-            : waveY(x * .54, .16 + spread * .29);
-          ellipse(x, y, (.55 + noise(i + 682) * 3) * artScale, (.6 + spread * 1.65) * artScale, '#e5ffe5ad');
-        }
+        return out.map(screen);
       }
 
-      function drawCoin(x, y, seed, scale = 1) {
+      function fillPolygon(points, fill, strokeColor, strokeWidth) {
+        const shape = clipPolygon(points);
+        if (shape.length < 3) return false;
+        ctx.beginPath();
+        ctx.moveTo(shape[0][0], shape[0][1]);
+        for (let i = 1; i < shape.length; i++) ctx.lineTo(shape[i][0], shape[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (strokeColor) {
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = strokeWidth;
+          ctx.stroke();
+        }
+        return true;
+      }
+
+      function limb(from, to, radiusFrom, radiusTo, fill) {
+        let a = toView(from);
+        let b = toView(to);
+        if (a[2] < NEAR && b[2] < NEAR) return;
+        if (a[2] < NEAR) a = lerp3(a, b, (NEAR - a[2]) / (b[2] - a[2]));
+        if (b[2] < NEAR) b = lerp3(b, a, (NEAR - b[2]) / (a[2] - b[2]));
+        const [ax, ay] = screen(a);
+        const [bx, by] = screen(b);
+        const cap = height * .5;
+        const ra = Math.min(cap, radiusFrom * cam.fpx / a[2]);
+        const rb = Math.min(cap, radiusTo * cam.fpx / b[2]);
+        const length = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = -(by - ay) / length;
+        const ny = (bx - ax) / length;
+        ctx.beginPath();
+        ctx.moveTo(ax + nx * ra, ay + ny * ra);
+        ctx.lineTo(bx + nx * rb, by + ny * rb);
+        ctx.arc(bx, by, rb, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI, true);
+        ctx.lineTo(ax - nx * ra, ay - ny * ra);
+        ctx.arc(ax, ay, ra, Math.atan2(-ny, -nx), Math.atan2(-ny, -nx) + Math.PI, true);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function fogAlpha(d) {
+        return Math.exp(-d * .0017);
+      }
+
+      function drawCoin(sx, sy, r, seed, alpha) {
         const pulse = reducedMotion.matches ? .9 : .80 + Math.sin(clock * 5 + seed * 1.4) * .14;
         ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(artScale * scale, artScale * scale);
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy);
+        if (r < 5) {
+          ellipse(0, 0, r * 2.4, r * 2.4, '#ffe9a040');
+        }
+        const k = r / 11.4;
+        ctx.scale(k, k);
         ellipse(0, 1, 13.1 * pulse, 12, '#975426');
         ellipse(0, 0, 11.4 * pulse, 10.6, '#ffcf65');
         ellipse(0, 0, 8.9 * pulse, 8.1, '#ffe695');
@@ -731,160 +1332,338 @@
         ctx.restore();
       }
 
-      function drawRock(x, y) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(artScale, artScale);
-        ellipse(0, 4, 25, 6, '#c6f4d1a8');
-        ellipse(1, 4, 21, 4, '#155465');
-        ctx.beginPath();
-        ctx.moveTo(-20, 2);
-        ctx.lineTo(-13, -9);
-        ctx.lineTo(-6, -11);
-        ctx.lineTo(2, -23);
-        ctx.lineTo(13, -17);
-        ctx.lineTo(22, 2);
-        ctx.closePath();
-        ctx.fillStyle = '#213e49';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-13, -9);
-        ctx.lineTo(-6, -11);
-        ctx.lineTo(2, -23);
-        ctx.lineTo(13, -17);
-        ctx.lineTo(6, -10);
-        ctx.lineTo(-2, -13);
-        ctx.lineTo(-7, -6);
-        ctx.closePath();
-        ctx.fillStyle = '#a98571';
-        ctx.fill();
-        ctx.restore();
+      function drawCoinObject(rel, lane, seed) {
+        const z = lane * FACE;
+        const water = surface(rel, z);
+        const view = toView([rel, water + COIN_LIFT, z]);
+        if (view[2] < .35) return;
+        const [sx, sy] = screen(view);
+        const r = COIN_RADIUS * cam.fpx / view[2];
+        if (sx < -r * 3 || sx > width + r * 3 || sy < -r * 3 || sy > height + r * 3) return;
+        const alpha = fogAlpha(view[2]);
+        const shadow = toView([rel, water + .02, z]);
+        if (shadow[2] > NEAR) {
+          const [hx, hy] = screen(shadow);
+          ctx.globalAlpha = alpha * .3;
+          ellipse(hx, hy, r * 1.05, r * .32, '#06323a');
+          ctx.globalAlpha = 1;
+        }
+        drawCoin(sx, sy, r, seed, alpha);
       }
 
-      function drawBoard() {
+      const ROCK_BODY = [[-1.25, -.1], [-.81, .56], [-.38, .69], [.12, 1.44], [.81, 1.06], [1.38, -.1]];
+      const ROCK_LIT = [[-.81, .56], [-.38, .69], [.12, 1.44], [.81, 1.06], [.38, .63], [-.12, .81], [-.44, .38]];
+
+      function ring(rel, z, rx, rz, lift) {
+        const points = [];
+        for (let i = 0; i < 20; i++) {
+          const angle = i / 20 * Math.PI * 2;
+          const x = rel + Math.cos(angle) * rx;
+          const zz = z + Math.sin(angle) * rz;
+          points.push([x, surface(x, zz) + lift, zz]);
+        }
+        return points;
+      }
+
+      function drawRockObject(rel, lane) {
+        const z = lane * FACE;
+        const base = [rel, surface(rel, z), z];
+        const centre = toView(base);
+        if (centre[2] < .3) return;
+        ctx.globalAlpha = fogAlpha(centre[2]);
+        const wobble = reducedMotion.matches ? 0 : Math.sin(clock * 3 + rel) * .08;
+        fillPolygon(ring(rel, z, 2.1 + wobble, 1.75 + wobble, .05), '#c6f4d1b0');
+        fillPolygon(ring(rel, z, 1.45, 1.1, .07), '#15546599');
+        const side = norm([cam.right[0], 0, cam.right[2]]);
+        const toWorld = ([a, b]) => add(base, add(scale(side, a), [0, b, 0]));
+        fillPolygon(ROCK_BODY.map(toWorld), '#213e49');
+        fillPolygon(ROCK_LIT.map(toWorld), '#a98571');
+        ctx.globalAlpha = 1;
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          const view = toView([p.x - travel, p.y, p.z]);
+          if (view[2] < .2) continue;
+          const [sx, sy] = screen(view);
+          const r = Math.min(26, p.r * cam.fpx / view[2]);
+          if (sx < -r || sx > width + r || sy < -r || sy > height + r) continue;
+          ctx.globalAlpha = (1 - p.age / p.life) * (p.kind === 'spark' ? 1 : p.mist ? .5 : .8) * fogAlpha(view[2]);
+          ellipse(sx, sy, r, r * (p.kind === 'spark' ? 1 : .8), p.kind === 'spark' ? '#fff3b0' : '#e9fff0');
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function boardOutline() {
+        const rails = [];
+        const steps = 22;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const u = mix(-.55, 1.95, t);
+          const w = .29 * Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .55);
+          rails.push([u, w]);
+        }
+        return rails;
+      }
+      const BOARD = boardOutline();
+
+      function drawBoard(pose) {
+        if (phase === 'result') {
+          const t = reducedMotion.matches ? 1 : clamp(wipeoutTime / .75, 0, 1);
+          if (t > .3) return;
+        }
+        const lift = .045;
+        const at = (u, v, n = lift) => add(add(add(pose.foot, scale(pose.u, u)), scale(pose.v, v)), scale(pose.n, n));
+        const deck = [];
+        for (const [u, w] of BOARD) deck.push(at(u, w));
+        for (let i = BOARD.length - 1; i >= 0; i--) deck.push(at(BOARD[i][0], -BOARD[i][1]));
+        const rail = [];
+        for (const [u, w] of BOARD) rail.push(at(u, w, -.01));
+        for (let i = BOARD.length - 1; i >= 0; i--) rail.push(at(BOARD[i][0], BOARD[i][1] * .92, -.06));
+        // Wake where the rails slice the water.
+        if (phase !== 'result' && pose.stand > .5) {
+          const foam = [];
+          for (let i = 6; i <= BOARD.length - 3; i++) foam.push(at(BOARD[i][0], BOARD[i][1] + .1, -.03));
+          for (let i = BOARD.length - 3; i >= 6; i--) foam.push(at(BOARD[i][0], BOARD[i][1] - .02, -.03));
+          fillPolygon(foam, '#e5ffe5a8');
+        }
+        fillPolygon(rail, '#c9b07a');
+        fillPolygon(deck, '#fff0b7', '#285259', 1.4);
+        const stripe = [at(-.55, .016), at(1.9, .008), at(1.9, -.008), at(-.55, -.016)];
+        fillPolygon(stripe, '#dc6b48');
+        // Grip near the tail and a little wax sheen.
+        fillPolygon([at(-.5, .2), at(.05, .24), at(.05, -.24), at(-.5, -.2)], '#e8d79c');
+        fillPolygon([at(.9, .13), at(1.45, .07), at(1.45, .04), at(.9, .09)], '#fffbe2');
+      }
+
+      function drawHand(wrist, elbow, underwater) {
+        const wristView = toView(wrist);
+        if (wristView[2] < NEAR) return;
+        let elbowView = toView(elbow);
+        if (elbowView[2] < NEAR) elbowView = lerp3(elbowView, wristView, (NEAR - elbowView[2]) / (wristView[2] - elbowView[2]));
+        const [wx, wy] = screen(wristView);
+        const [ex, ey] = screen(elbowView);
+        const angle = Math.atan2(wy - ey, wx - ex);
+        const length = Math.min(height * .45, .16 * cam.fpx / wristView[2]);
+        const breadth = length * .5;
+        const cx = wx + Math.cos(angle) * length * .42;
+        const cy = wy + Math.sin(angle) * length * .42;
+        const inward = wx > width / 2 ? -1 : 1;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
         ctx.beginPath();
-        ctx.moveTo(-36, 1);
-        ctx.bezierCurveTo(-24, -5, 20, -6, 38, -4);
-        ctx.bezierCurveTo(31, 3, 7, 7, -16, 6);
-        ctx.quadraticCurveTo(-30, 6, -36, 1);
-        ctx.fillStyle = '#fff0b7';
+        ctx.ellipse(0, 0, length * .55, breadth * .5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = underwater ? '#5f7a6b' : '#b96544';
         ctx.fill();
-        ctx.strokeStyle = '#285259';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = Math.max(1, length * .03);
+        ctx.strokeStyle = underwater ? '#3f5f58' : '#7d3f2b';
         ctx.stroke();
-        stroke('#dc6b48', 2.2, [[-24, 2], [10, 0], [32, -3]]);
+        // Thumb, on the side facing the middle of the view.
+        const side = inward * (Math.abs(angle) > Math.PI / 2 ? -1 : 1);
+        ctx.beginPath();
+        ctx.ellipse(-length * .12, side * breadth * .46, length * .26, breadth * .2, side * .5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(length * .08, -side * breadth * .12, length * .32, breadth * .16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = underwater ? '#6f8a78' : '#c77955';
+        ctx.fill();
+        ctx.restore();
       }
 
-      function drawSurfer() {
-        const y = waveY(riderX, depth);
-        const paddling = phase === 'timing' || (phase === 'paused' && pausedPhase === 'timing')
-          || (phase === 'result' && rideTime === 0);
-        const fallen = phase === 'result';
-        const motion = reducedMotion.matches ? 0 : clock;
-        ctx.save();
-        ctx.translate(riderX, y);
-        ctx.scale(artScale, artScale);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        for (let i = 0; i < 15; i++) {
-          const x = -30 - noise(i + 805) * (29 + i * 4);
-          const spread = Math.sin(i * 6 + motion * 3) * (3 + i * .36);
-          ellipse(x, spread + 5, 1.1 + noise(i + 915) * 5.4, .8 + noise(i + 892) * 1.1, '#dbffdfb5', lean);
-        }
-        ctx.rotate(fallen ? -.34 * Math.min(1, wipeoutTime * 3) : lean - .06);
-        drawBoard();
-
-        if (fallen) {
-          for (let i = 0; i < 16; i++) {
-            const fall = Math.min(1, wipeoutTime * 3);
-            const x = noise(i + 847) * 88 - 44;
-            const y = -noise(i + 932) * (10 + fall * 15) + 4;
-            ellipse(x, y, 1 + noise(i + 985) * 3.3, 1.5 + noise(i + 1000) * 2, '#e5ffe7be');
+      function drawArms(pose) {
+        if (phase === 'result' && (reducedMotion.matches || wipeoutTime > .25)) return;
+        const onBoard = ([u, v, n]) => add(add(add(pose.foot, scale(pose.u, u)), scale(pose.v, v)), scale(pose.n, n));
+        // Standing arms hang from the body, which faces where you look, so carving never swings them across the view.
+        const ahead = [Math.cos(pose.yaw), 0, Math.sin(pose.yaw)];
+        const across = [-ahead[2], 0, ahead[0]];
+        const onBody = ([f, s, d]) => add(add(add(cam.pos, scale(ahead, f)), scale(across, s)), [0, -d, 0]);
+        const motion = !reducedMotion.matches;
+        for (const side of [-1, 1]) {
+          // Lying down: alternate paddle strokes that swing in from the sides.
+          let hand;
+          if (motion) {
+            const cycle = frac(clock * 1.25 + (side > 0 ? .5 : 0));
+            if (cycle < .5) {
+              const k = cycle / .5;
+              hand = [mix(-.35, .95, k), side * (.62 - .24 * k), .06 + .2 * Math.sin(Math.PI * Math.min(1, k * 1.3)) - .08 * k];
+            } else {
+              const k = (cycle - .5) / .5;
+              hand = [mix(.95, -.35, k), side * (.38 + .24 * k), -.04 - .26 * Math.sin(Math.PI * k)];
+            }
+          } else {
+            hand = [.62, side * .44, .12];
           }
-        } else if (paddling) {
-          const paddle = Math.sin(motion * 10) * 9;
-          stroke('#182f39', 7, [[-27, -4], [-8, -8]]);
-          stroke('#ed784f', 10, [[-11, -8], [10, -12]]);
-          stroke('#b96544', 4, [[6, -11], [paddle, -3], [paddle - 9, 8]]);
-          ellipse(16, -15, 6.4, 6.3, '#b96544');
-          ellipse(14, -18, 6, 3.7, '#193940', -.4);
-        } else {
-          const lift = phase === 'intro' ? 1 : Math.min(1, rideTime * 5);
-          ctx.scale(1, .60 + lift * .4);
-          stroke('#a85e44', 4.2, [[6, -31], [19, -29], [31, -36]]);
-          stroke('#a85e44', 4.7, [[-5, -29], [-19, -24], [-29, -24]]);
-          stroke('#20424a', 8.6, [[-5, -20], [-12, -13], [-20, -2]]);
-          stroke('#193439', 8.6, [[-3, -18], [12, -14], [16, -2]]);
-          stroke('#ae6248', 4.1, [[-20, -3], [-15, -2]]);
-          stroke('#ae6248', 4.1, [[16, -2], [22, -3]]);
-          stroke('#ed784f', 13, [[-8, -21], [0, -37]]);
-          stroke('#ffaf75', 2.5, [[-8, -25], [-3, -34]]);
-          ellipse(4, -45, 7, 7.2, '#b96544');
-          ellipse(2, -48, 7.4, 4.7, '#193940', -.43);
-          ellipse(9, -44, 2, 2.4, '#c77955');
+          const paddleElbow = [.2 + (hand[0] - .5) * .35, side * .5, .2 + hand[2] * .3];
+          const tilt = side * lean;
+          let handW = onBoard(hand);
+          let elbowW = onBoard(paddleElbow);
+          if (pose.stand > 0) {
+            handW = lerp3(handW, onBody([.62, side * .52, .44 - tilt * .5]), pose.stand);
+            elbowW = lerp3(elbowW, onBody([.26, side * .6, .62 - tilt * .3]), pose.stand);
+          }
+          const cuffW = lerp3(elbowW, handW, .32);
+          const underwater = hand[2] < 0 && pose.stand < .5;
+          ctx.globalAlpha = underwater ? .6 : 1;
+          limb(elbowW, handW, .056, .04, underwater ? '#4f7a72' : '#7d3f2b');
+          limb(elbowW, handW, .05, .034, underwater ? '#5f8a7b' : '#b96544');
+          limb(elbowW, cuffW, .062, .056, underwater ? '#6b8a74' : '#ed784f');
+          drawHand(handW, elbowW, underwater);
+          ctx.globalAlpha = 1;
         }
+      }
 
+      function drawBirds() {
+        if (phase === 'result') return;
+        const motion = reducedMotion.matches ? 0 : clock;
+        for (let i = 0; i < 4; i++) {
+          const azimuth = -.42 + i * .085 + Math.sin(motion * .05 + i) * .02;
+          const elevation = .13 + (i % 3) * .035;
+          const d = [Math.cos(elevation) * Math.cos(azimuth), Math.sin(elevation), Math.cos(elevation) * Math.sin(azimuth)];
+          const view = [dot(d, cam.right), dot(d, cam.up), dot(d, cam.fwd)];
+          if (view[2] < .1) continue;
+          const [x, y] = screen(view);
+          const span = .005 * cam.fpx;
+          const flap = Math.sin(motion * 6 + i * 1.7) * span * .35;
+          ctx.beginPath();
+          ctx.moveTo(x - span, y - flap);
+          ctx.quadraticCurveTo(x - span * .4, y - span * .5, x, y + span * .2);
+          ctx.quadraticCurveTo(x + span * .45, y - span * .55, x + span, y - flap);
+          ctx.strokeStyle = '#664b4c';
+          ctx.lineWidth = Math.max(1, span * .16);
+          ctx.stroke();
+        }
+      }
+
+      function drawWipeout() {
+        if (phase !== 'result') return;
+        const t = reducedMotion.matches ? smooth(0, .3, wipeoutTime) : smooth(.4, .85, wipeoutTime / .75);
+        if (t <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = t;
+        const water = ctx.createLinearGradient(0, 0, 0, height);
+        water.addColorStop(0, '#2a9f98');
+        water.addColorStop(.35, '#0f6d73');
+        water.addColorStop(1, '#06323b');
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 0, width, height);
+        const rise = reducedMotion.matches ? 0 : wipeoutTime;
+        for (let i = 0; i < 42; i++) {
+          const seed = Math.sin(i * 78.233 + 3.1) * 43758.5453;
+          const n = seed - Math.floor(seed);
+          const x = width * frac(n * 7.13 + i * .137);
+          const y = height * (1.1 - frac(n * 3.7 + rise * (.25 + n * .5)));
+          const r = (2 + n * 9) * Math.min(width, height) / 500;
+          ctx.globalAlpha = t * (.35 + n * .4);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = '#d8fff0';
+          ctx.lineWidth = Math.max(1, r * .25);
+          ctx.stroke();
+        }
         ctx.restore();
+      }
+
+      function drawFlashes() {
+        for (const flash of flashes) {
+          ctx.save();
+          ctx.globalAlpha = 1 - flash.age / .6;
+          ctx.font = '800 ' + Math.round(clamp(height * .05, 16, 34)) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#06323a90';
+          const x = flash.sx * width;
+          const y = flash.sy * height - flash.age * height * .12;
+          ctx.strokeText('+1', x, y);
+          ctx.fillStyle = '#fff5b6';
+          ctx.fillText('+1', x, y);
+          ctx.restore();
+        }
+      }
+
+      function drawOverlay(pose) {
+        ctx.clearRect(0, 0, width, height);
+        drawBirds();
+        const items = [];
+        if (phase === 'intro' || (phase === 'paused' && pausedPhase === 'intro')) {
+          for (let i = 0; i < 5; i++) items.push({ kind: 'coin', rel: 15 + i * COIN_STEP, lane: .46 - i * .065, seed: i });
+        }
+        for (const object of objects) {
+          const rel = object.x - travel;
+          if (!object.taken && rel > -5 && rel < 140) items.push({ kind: object.kind, rel, lane: object.lane, seed: object.seed });
+        }
+        for (const item of items) item.depth = toView([item.rel, 1, item.lane * FACE])[2];
+        items.sort((a, b) => b.depth - a.depth);
+        for (const item of items) {
+          if (item.kind === 'coin') drawCoinObject(item.rel, item.lane, item.seed);
+          else drawRockObject(item.rel, item.lane);
+        }
+        drawParticles();
+        drawBoard(pose);
+        drawArms(pose);
+        drawFlashes();
+        drawWipeout();
       }
 
       function draw() {
-        drawSky();
-        drawWave();
+        if (phase === 'nogl' || !glReady) {
+          ctx.clearRect(0, 0, width, height);
+          return;
+        }
+        const pose = computePose();
+        setCamera(pose);
+        renderWorld();
+        drawOverlay(pose);
+      }
 
-        if (phase === 'intro') {
-          for (let i = 0; i < 5; i++) {
-            const x = width * (.43 + i * .105);
-            drawCoin(x, waveY(x, .46 - i * .065) - 13 * artScale, i);
-          }
-        }
-        for (const object of objects) {
-          const x = (object.x - travel) * width;
-          if (x < -35 || x > width + 35) continue;
-          const y = waveY(x, object.lane);
-          if (object.kind === 'coin') drawCoin(x, y - 13 * artScale, object.seed);
-          else drawRock(x, y);
-        }
-
-        drawSurfer();
-        for (const flash of flashes) {
-          const x = (flash.x - travel) * width;
-          const y = waveY(x, flash.lane) - flash.age * 49;
-          ctx.save();
-          ctx.globalAlpha = 1 - flash.age / .48;
-          ctx.font = '800 ' + (15 * artScale) + 'px system-ui';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#fff5b6';
-          ctx.fillText('+1', x, y - 14);
-          ctx.restore();
-        }
+      // ---------------------------------------------------------------------------------------
+      // Sizing, loop and input
+      // ---------------------------------------------------------------------------------------
+      function resize() {
+        const bounds = stage.getBoundingClientRect();
+        width = Math.max(1, bounds.width);
+        height = Math.max(1, bounds.height);
+        const ratio = window.devicePixelRatio || 1;
+        const glScale = Math.min(ratio, 1.5, Math.sqrt(2.2e6 / (width * height)));
+        worldCanvas.width = Math.max(1, Math.round(width * glScale));
+        worldCanvas.height = Math.max(1, Math.round(height * glScale));
+        const overlayScale = Math.min(ratio, 2);
+        overlay.width = Math.max(1, Math.round(width * overlayScale));
+        overlay.height = Math.max(1, Math.round(height * overlayScale));
+        ctx.setTransform(overlay.width / width, 0, 0, overlay.height / height, 0, 0);
+        draw();
       }
 
       function loop(now) {
         const dt = Math.min(.05, Math.max(0, (now - (frameTime || now)) / 1000));
         frameTime = now;
         update(dt);
-        if (phase !== 'paused' && (phase !== 'result' || wipeoutTime < .9)
+        if (phase !== 'paused' && phase !== 'nogl' && (phase !== 'result' || wipeoutTime < 1.25)
             && (phase !== 'intro' || !reducedMotion.matches)) draw();
         requestAnimationFrame(loop);
       }
 
-      function dragTo(event) {
-        const y = event.clientY - canvas.getBoundingClientRect().top;
-        targetDepth = clamp((y - crest(riderX)) / (height * .955 - crest(riderX)), depthMin, depthMax);
-      }
-
-      canvas.addEventListener('pointerdown', event => {
-        if (phase !== 'ride' || dragPointer !== null || event.button !== 0) return;
+      overlay.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        if (phase === 'timing') {
+          event.preventDefault();
+          // A double click on "Paddle out" must not land as an instant, too-early pop-up.
+          if (timingTime > .5) popUp();
+          return;
+        }
+        if (phase !== 'ride' || dragPointer !== null) return;
         dragPointer = event.pointerId;
-        canvas.setPointerCapture(event.pointerId);
-        dragTo(event);
+        dragStartX = event.clientX;
+        dragStartDepth = targetDepth;
+        overlay.setPointerCapture(event.pointerId);
       });
-      canvas.addEventListener('pointermove', event => {
-        if (event.pointerId === dragPointer) dragTo(event);
+      overlay.addEventListener('pointermove', event => {
+        if (event.pointerId !== dragPointer || phase !== 'ride') return;
+        targetDepth = clamp(dragStartDepth + (event.clientX - dragStartX) / Math.max(260, width) * 1.5, depthMin, depthMax);
       });
       for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-        canvas.addEventListener(type, event => {
+        overlay.addEventListener(type, event => {
           if (event.pointerId === dragPointer) dragPointer = null;
         });
       }
@@ -940,8 +1719,22 @@
       byId('resume').addEventListener('click', togglePause);
       pauseButton.addEventListener('click', togglePause);
 
+      // Debug hooks for automated playtests.
+      window.__crestRush = {
+        state: () => ({ phase, timingTime, rideTime, depth, targetDepth, travel, distance, speed, coins, best, objects: objects.length, glReady }),
+        start,
+        popUp,
+        setTiming: seconds => { timingTime = seconds; },
+        steerTo: lane => { targetDepth = clamp(lane, depthMin, depthMax); },
+        nextObjects: () => objects.filter(o => !o.checked).slice(0, 8).map(o => ({ kind: o.kind, rel: o.x - travel, lane: o.lane }))
+      };
+
       updateScores();
-      new ResizeObserver(resize).observe(canvas);
+      if (!initGL()) {
+        setPhase('nogl');
+        byId('start').disabled = true;
+      }
+      new ResizeObserver(resize).observe(stage);
       resize();
       requestAnimationFrame(loop);
     })();
