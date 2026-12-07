@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#092a32">
-  <meta name="description" content="Ride a sunset wave in first person: time your pop-up, carve up and down the face, and collect coins in Crest Rush.">
+  <meta name="description" content="Ride three sunset waves in first person in Crest Rush, from a small peeler to a tow-in giant: stay off the lip, pass slower surfers and collect coins.">
   <title>Crest Rush — Side Quest</title>
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
@@ -109,7 +109,7 @@
       background: #107a7a;
       box-shadow: 0 18px 44px #021e2580;
     }
-    .stage[data-phase="ride"], .stage[data-phase="timing"] {
+    .stage[data-phase="ride"], .stage[data-phase="timing"], .stage[data-phase="fall"], .stage[data-phase="finish"] {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -153,6 +153,54 @@
     a.primary { display: inline-flex; align-items: center; text-decoration: none; }
     .primary:active { background: #207078; }
     .primary:disabled { opacity: .5; }
+
+    .secondary {
+      min-height: 46px;
+      padding: 0 15px;
+      border: 1px solid #9db7ae;
+      border-radius: 8px;
+      color: #123b40;
+      background: transparent;
+      font-weight: 750;
+    }
+    .secondary:active { background: #f3e3c0; }
+    .panel .secondary:focus-visible { outline-color: #905222; }
+    .secondary:disabled { opacity: .5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Choosing a wave: one button per level, locked ones stay visible so the climb is clear. */
+    .wave-list { display: grid; gap: 8px; }
+    .wave-pick {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 7px 12px;
+      border: 1px solid #d8c59c;
+      border-radius: 10px;
+      color: #103c43;
+      background: #fff8e8;
+      text-align: left;
+    }
+    .wave-pick:not(:disabled):active { background: #ffe6b8; }
+    .wave-pick:disabled { color: #637d79; background: #f4ead2; border-style: dashed; }
+    .panel .wave-pick:focus-visible { outline-color: #905222; }
+    .wave-num {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      color: #fff6e3;
+      background: #124b51;
+      font-weight: 800;
+    }
+    .wave-pick:disabled .wave-num { background: #93aba6; }
+    .wave-copy { display: grid; gap: 1px; min-width: 0; }
+    .wave-copy strong { font-size: .98rem; }
+    .wave-copy small { color: #4d6b69; font-size: .8rem; }
 
     /* The pop-up meter sits as a slim heads-up bar so the first-person view stays visible. */
     .timing {
@@ -217,6 +265,8 @@
     @media (hover: hover) {
       .back:hover, .button:not(:disabled):hover { border-color: var(--mint); }
       .primary:hover { filter: brightness(1.12); }
+      .secondary:not(:disabled):hover { border-color: #124b51; }
+      .wave-pick:not(:disabled):hover { border-color: #124b51; background: #fff3d6; }
     }
 
     @media (max-width: 620px) {
@@ -247,15 +297,20 @@
       }
       .dock { flex-wrap: nowrap; min-height: 44px; }
       .controls { width: auto; }
-      .panel { top: 8px; max-height: calc(100% - 16px); padding: 10px 14px; width: min(294px, calc(100% - 28px)); }
-      .panel h1 { font-size: 2.7rem; }
+      .panel { top: 8px; max-height: calc(100% - 16px); padding: 10px 14px; width: min(320px, calc(100% - 28px)); }
+      .panel h1 { font-size: 2.2rem; }
       .panel h2 { font-size: 1.9rem; }
       .panel p { margin: 7px 0 9px; font-size: .84rem; }
+      #intro p { display: none; }
+      #intro h1 { margin-bottom: 8px; }
+      .wave-list { gap: 6px; }
+      .wave-pick { min-height: 44px; padding-block: 4px; }
+      .wave-num { width: 28px; height: 28px; }
       .timing { width: min(400px, calc(100% - 16px)); padding: 8px 12px 10px; }
       .timing h2 { font-size: 1.25rem; margin-bottom: 6px; }
       .timing p { display: none; }
       .meter { height: 16px; }
-      .primary { min-height: 44px; }
+      .primary, .secondary { min-height: 44px; }
     }
   </style>
 </head>
@@ -264,8 +319,8 @@
     <header class="topbar">
       <a class="back" href="../index.html"><span aria-hidden="true">←</span> <span>Side Quest</span></a>
       <dl class="scoreboard" aria-label="Scores">
+        <div><dt>Wave</dt><dd id="wave">1/3</dd></div>
         <div><dt>Coins</dt><dd id="coins">0</dd></div>
-        <div><dt>Ride</dt><dd id="distance">0 m</dd></div>
         <div><dt>Best</dt><dd id="best">0</dd></div>
       </dl>
       <button class="button" id="pause" type="button" disabled>Pause</button>
@@ -277,19 +332,23 @@
 
       <div class="panel" id="intro">
         <h1>Crest Rush</h1>
-        <p>Ride a sunset wave from the board. Time your pop-up, then carve up and down the face to collect coins and dodge the reef.</p>
-        <button class="primary" id="start" type="button">Paddle out <span aria-hidden="true">→</span></button>
+        <p>Three sunset waves, from a small peeler to a tow-in giant. Stay off the lip, pass the slower surfers and grab the coins.</p>
+        <div class="wave-list" role="group" aria-label="Choose a wave">
+          <button class="wave-pick" type="button" data-level="0"><span class="wave-num" aria-hidden="true">1</span><span class="wave-copy"><strong>Small wave</strong><small></small></span></button>
+          <button class="wave-pick" type="button" data-level="1"><span class="wave-num" aria-hidden="true">2</span><span class="wave-copy"><strong>Overhead</strong><small></small></span></button>
+          <button class="wave-pick" type="button" data-level="2"><span class="wave-num" aria-hidden="true">3</span><span class="wave-copy"><strong>Tow-in giant</strong><small></small></span></button>
+        </div>
       </div>
 
       <div class="panel timing" id="timing" hidden>
-        <h2>Get to your feet</h2>
+        <h2 id="timing-title">Get to your feet</h2>
         <p id="timing-hint">Paddle in, then pop up as the marker crosses the striped zone.</p>
         <div class="timing-row">
           <div class="meter" aria-hidden="true">
             <div class="meter-zone" id="zone"></div>
             <div class="meter-needle" id="needle"></div>
           </div>
-          <button class="primary" id="pop" type="button" aria-describedby="timing-hint">Pop up <span aria-hidden="true">· Space</span></button>
+          <button class="primary" id="pop" type="button" aria-describedby="timing-hint"><span id="pop-label">Pop up</span> <span aria-hidden="true">· Space</span></button>
         </div>
       </div>
 
@@ -300,9 +359,12 @@
       </div>
 
       <div class="panel" id="result" hidden>
-        <h2>Wipeout!</h2>
+        <h2 id="result-title">Wipeout!</h2>
         <p id="result-text"></p>
-        <button class="primary" id="retry" type="button">Try another wave <span aria-hidden="true">→</span></button>
+        <div class="actions">
+          <button class="primary" id="retry" type="button"><span id="retry-label">Try again</span> <span aria-hidden="true">→</span></button>
+          <button class="secondary" id="choose" type="button">Choose wave</button>
+        </div>
       </div>
 
       <div class="panel" id="nogl" hidden>
@@ -313,7 +375,7 @@
     </section>
 
     <footer class="dock">
-      <p class="hint" id="hint">Steer with ← / →, the buttons, or a sideways drag. Climb toward the lip, drop toward the flats.</p>
+      <p class="hint" id="hint">Steer with ← / →, the buttons, or drag sideways. Turn back down before the lip, and pass slower surfers above or below.</p>
       <div class="controls" aria-label="Steering controls">
         <button class="button steer" id="climb" type="button" disabled><span aria-hidden="true">←</span> Climb</button>
         <button class="button steer" id="drop" type="button" disabled>Drop <span aria-hidden="true">→</span></button>
@@ -335,6 +397,17 @@
           + 'a look back at the incoming set while paddling, a pop-up into a bottom turn, sideways climb/drop '
           + 'steering with banking, arms, board nose, spray, and coins and reef rocks in 3D.'
       });
+      console.info('Crest Rush update | Date: 2026-12-07 | Model: Claude Opus 5.5 (claude-opus-5-5)', {
+        prompt: 'For the wave game; update so the like with a real way we can go over the top of the wave and wipe out; '
+          + 'and also; have the wave last as long as a normal wave. start off with small waves ; have 3 levels; '
+          + 'build up to one where a personal watercraft puts you up to speed (but you need to let go at the right time). '
+          + 'forget the rock;s but have other surfers to avoid; slower ones.',
+        paraphrased: 'Yes. The brand name of a personal watercraft is replaced with a generic description.',
+        change: 'Three waves that build in size, each a whole wave that backs off in the channel after a normal-length ride: '
+          + 'a small wave and an overhead wave to paddle into, then a giant that a watercraft tows you onto, where you '
+          + 'must let go of the rope at the right moment. Steering now carries momentum, so climbing past the lip throws '
+          + 'you over the falls. The reef rocks are gone; slower surfers ride the wave and have to be passed.'
+      });
 
       const byId = id => document.getElementById(id);
       const stage = byId('stage');
@@ -345,38 +418,118 @@
       const climb = byId('climb');
       const drop = byId('drop');
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      const storageKey = 'crest_rush_best';
-      const takeoff = { duration: 3.4, start: .49, end: .88 };
-      const depthMin = .16;
-      const depthMax = .86;
-      const defaultDepth = .50;
+      const storageKey = 'crest_rush_waves';
 
-      // The wave, in metres. x runs down the line (the way you ride), y is up and z runs across
-      // the wave: z = 0 is the crest and z = FACE is the trough. A lane of 0 is the lip, 1 the trough.
-      const FACE = 10;
-      const CREST = 4.4;
-      const COIN_STEP = 7.4;
-      const FIRST_TRAIL = 46;
-      const SPAWN_AHEAD = 108;
+      // Lanes run across the wave face: 0 is the lip and 1 the trough. Past LIP_LINE the lip
+      // throws you over the falls; LANE_FLOOR is as low as a bottom turn takes you.
+      const LIP_LINE = .02;
+      const LIP_WARN = .2;
+      const LANE_FLOOR = .95;
       const COIN_RADIUS = .5;
       const COIN_LIFT = 1.2;
       const PADDLE_YAW = .95;
       const LOOK_BACK_YAW = -1.75;
+      const TOW_LOOK_YAW = -1.3;
+      const ROPE = 12;
       const NEAR = .05;
-      const coinTrails = [
-        [.50, .50, .45, .37, .30],
-        [.34, .44, .57, .70, .76],
-        [.74, .66, .52, .39, .28],
-        [.25, .29, .47, .60, .63],
-        [.66, .53, .43, .48, .60],
-        [.47, .59, .71, .67, .55]
+      const FALLS_TIME = 1.45;
+      const TUMBLE_TIME = .8;
+
+      // Each level is one whole wave, from the takeoff to where it backs off in the channel.
+      // Sizes are in metres. Trails are [metres into the ride, five coin lanes]; each surfer is
+      // placed so that you catch them about `meet` metres into the ride, near `lane`.
+      const LEVELS = [
+        {
+          name: 'Small wave', note: 'Paddle in', entry: 'paddle',
+          face: 5.2, crest: 1.7, swell: .45, curl: -9,
+          speed: 8, topSpeed: 9.6, length: 270, turn: .5, grip: 8, coinStep: 6.5,
+          takeoff: { duration: 3.4, start: .42, end: .9 },
+          trails: [
+            [28, [.50, .47, .43, .39, .36]],
+            [62, [.44, .54, .64, .68, .66]],
+            [110, [.46, .50, .54, .56, .56]],
+            [140, [.40, .34, .30, .30, .32]],
+            [188, [.60, .54, .48, .42, .38]],
+            [222, [.56, .62, .66, .68, .66]]
+          ],
+          surfers: [
+            { meet: 76, lane: .34, pace: .45, sway: .03, freq: .7 },
+            { meet: 156, lane: .62, pace: .4, sway: .03, freq: .9, dropIn: true },
+            { meet: 236, lane: .36, pace: .5, sway: .04, freq: .8 }
+          ]
+        },
+        {
+          name: 'Overhead', note: 'Paddle in', entry: 'paddle',
+          face: 9, crest: 3.8, swell: .8, curl: -12,
+          speed: 11.5, topSpeed: 14, length: 500, turn: .56, grip: 7, coinStep: 7.4,
+          takeoff: { duration: 3.3, start: .5, end: .84 },
+          trails: [
+            [34, [.50, .45, .40, .35, .32]],
+            [70, [.46, .56, .64, .68, .66]],
+            [118, [.60, .52, .44, .36, .30]],
+            [152, [.40, .50, .58, .62, .60]],
+            [200, [.56, .50, .44, .40, .38]],
+            [236, [.52, .62, .70, .72, .70]],
+            [280, [.56, .44, .32, .24, .20]],
+            [316, [.36, .46, .54, .56, .54]],
+            [356, [.50, .50, .50, .50, .50]],
+            [410, [.42, .50, .58, .66, .72]],
+            [446, [.64, .56, .48, .42, .40]]
+          ],
+          surfers: [
+            { meet: 88, lane: .34, pace: .5, sway: .05, freq: .8 },
+            { meet: 170, lane: .32, pace: .42, sway: .04, freq: .7, dropIn: true },
+            { meet: 250, lane: .40, pace: .55, sway: .08, freq: .9 },
+            { meet: 330, lane: .26, pace: .45, sway: .04, freq: .8 },
+            { meet: 372, lane: .70, pace: .5, sway: .04, freq: .7 },
+            { meet: 380, lane: .30, pace: .45, sway: .04, freq: 1 },
+            { meet: 462, lane: .72, pace: .5, sway: .05, freq: .8, dropIn: true }
+          ]
+        },
+        {
+          name: 'Tow-in giant', note: 'Towed in', entry: 'tow',
+          face: 18, crest: 9, swell: 1.6, curl: -20,
+          speed: 17, topSpeed: 20, length: 820, turn: .6, grip: 6.5, coinStep: 10,
+          takeoff: { duration: 4.6, start: .58, end: .8 },
+          trails: [
+            [50, [.50, .46, .42, .38, .36]],
+            [112, [.50, .56, .60, .60, .56]],
+            [180, [.50, .44, .38, .32, .28]],
+            [240, [.44, .50, .54, .54, .50]],
+            [318, [.46, .36, .27, .21, .20]],
+            [378, [.30, .30, .32, .34, .36]],
+            [450, [.46, .52, .58, .63, .66]],
+            [520, [.58, .54, .50, .48, .50]],
+            [600, [.40, .32, .26, .24, .27]],
+            [664, [.50, .58, .64, .66, .64]],
+            [742, [.50, .50, .50, .50, .50]]
+          ],
+          surfers: [
+            { meet: 135, lane: .38, pace: .45, sway: .05, freq: .6 },
+            { meet: 262, lane: .30, pace: .5, sway: .08, freq: .8 },
+            { meet: 402, lane: .50, pace: .4, sway: .04, freq: .7, dropIn: true },
+            { meet: 540, lane: .68, pace: .45, sway: .04, freq: .8 },
+            { meet: 552, lane: .30, pace: .5, sway: .04, freq: .9 },
+            { meet: 690, lane: .36, pace: .5, sway: .12, freq: .7 }
+          ]
+        }
       ];
+
+      // Wetsuits, rash vests and boards for the other surfers. `stance` is the way the chest faces.
+      const LOOKS = [
+        { suit: '#1d2f3b', top: '#d9573f', skin: '#c98d6a', hair: '#3b2a20', board: '#fff0b7', stripe: '#3a8f8a', length: 2.4, stance: 1 },
+        { suit: '#2b2433', top: '#f0c43a', skin: '#8d5a3b', hair: '#1d1716', board: '#8fd3c6', stripe: '#f6efe0', length: 2.9, stance: -1 },
+        { suit: '#203a2e', top: '#3d9fd6', skin: '#e2b08f', hair: '#c99a55', board: '#f6a65a', stripe: '#fff6dc', length: 2.1, stance: 1 },
+        { suit: '#1c1f2b', top: '#e36f9b', skin: '#6b4430', hair: '#141212', board: '#f3f1e6', stripe: '#dc6b48', length: 2.6, stance: -1 }
+      ];
+
       const SUN = (() => {
         const azimuth = -.16;
         const elevation = .085;
         return [Math.cos(elevation) * Math.cos(azimuth), Math.sin(elevation), Math.cos(elevation) * Math.sin(azimuth)];
       })();
       const panels = Object.fromEntries(['intro', 'timing', 'paused', 'result', 'nogl'].map(id => [id, byId(id)]));
+      const pickButtons = [...document.querySelectorAll('.wave-pick')];
       const steering = new Map([[climb, -1], [drop, 1]]);
       const keyDirections = new Map([
         ['ArrowLeft', -1], ['a', -1], ['ArrowUp', -1], ['w', -1],
@@ -401,62 +554,94 @@
 
       let phase = 'intro';
       let pausedPhase = null;
+      let levelIndex = 0;
+      let level = LEVELS[0];
       let width = 1;
       let height = 1;
       let clock = 0;
       let frameTime = 0;
       let timingTime = 0;
       let rideTime = 0;
+      let rideStart = 0;
+      let riding = false;
       let travel = 0;
-      let distance = 0;
       let speed = 0;
-      let depth = defaultDepth;
-      let targetDepth = depth;
+      let lane = .5;
+      let heading = 0;
       let lean = 0;
       let coins = 0;
-      let best = 0;
-      let nextTrail = 0;
-      let trailIndex = 0;
-      let dragPointer = null;
-      let dragStartX = 0;
-      let dragStartDepth = 0;
+      let coinTotal = 0;
       let objects = [];
+      let surfers = [];
+      let craft = null;
       let flashes = [];
       let particles = [];
       let sprayTimer = 0;
       let crestTimer = 0;
-      let wipeoutTime = 0;
+      let fall = null;
+      let outcome = null;
+      let finishTime = 0;
+      let resultTime = 0;
+      let pulse = 0;
+      let pulseDir = 0;
+      let dragPointer = null;
+      let dragSteer = 0;
+      let dragOrigin = [0, 0];
+      let dragStartX = 0;
+      let lipWarned = false;
+      let debugSteer = 0;
+      let manual = false;
       let glReady = false;
+      const progress = { unlocked: 1, best: [0, 0, 0] };
 
-      try { best = Math.max(0, parseInt(localStorage.getItem(storageKey), 10) || 0); } catch {}
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (saved && typeof saved === 'object') {
+          progress.unlocked = clamp(Math.floor(Number(saved.unlocked)) || 1, 1, LEVELS.length);
+          progress.best = LEVELS.map((_, i) => Math.max(0, Math.floor(Number(saved.best && saved.best[i])) || 0));
+        }
+      } catch {}
+
+      function saveProgress() {
+        try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch {}
+      }
 
       const coinReadout = byId('coins');
-      const distanceReadout = byId('distance');
+      const waveReadout = byId('wave');
       const bestReadout = byId('best');
       const status = byId('status');
       const needle = byId('needle');
-      byId('zone').style.left = takeoff.start * 100 + '%';
-      byId('zone').style.right = (1 - takeoff.end) * 100 + '%';
+      const zone = byId('zone');
 
       // ---------------------------------------------------------------------------------------
-      // Wave shape (mirrored exactly by the GLSL below)
+      // Wave shape (mirrored exactly by the GLSL below). Shape lengths scale with the wave, so
+      // `s` is the face width over ten metres. `curl` is how far behind you the wave has broken
+      // and `endAt` how far ahead it backs off into deep water.
       // ---------------------------------------------------------------------------------------
+      const wave = { face: 10, crest: 4.4, s: 1, swell: 1, curl: -12, endAt: 1e5 };
+
       function amplitude(x) {
+        const { curl, endAt } = wave;
         return (1 - .7 * smooth(90, 360, x) - .3 * smooth(360, 1400, x))
-          * (1 - .45 * smooth(-12, -50, x) - .55 * smooth(-50, -400, x));
+          * (1 - .45 * smooth(curl, curl * 4.2, x) - .55 * smooth(curl * 4.2, -400, x))
+          * (1 - .9 * smooth(endAt - 30, endAt + 60, x));
       }
 
       function profile(z) {
-        if (z < 0) return Math.exp(-((z / 13) ** 2)) + .22 * Math.exp(-(((z - .45) / .8) ** 2));
-        const lip = (z - .45) / .8;
-        return (z < FACE ? (1 - z / FACE) ** 2.6 : 0) + .22 * Math.exp(-lip * lip);
+        const s = wave.s;
+        const lip = (z - .45 * s) / (.8 * s);
+        const bump = .22 * Math.exp(-lip * lip);
+        if (z < 0) return Math.exp(-((z / (13 * s)) ** 2)) + bump;
+        return (z < wave.face ? (1 - z / wave.face) ** 2.6 : 0) + bump;
       }
 
       function surface(x, z) {
         const a = amplitude(x);
-        const trough = (z - FACE - 4.5) / 6;
-        const swell = (z + 58) / 14;
-        return CREST * a * profile(z) - .32 * a * Math.exp(-trough * trough) + Math.exp(-swell * swell);
+        const s = wave.s;
+        const trough = (z - wave.face - 4.5 * s) / (6 * s);
+        const swell = (z + 58 * s) / (14 * s);
+        return wave.crest * a * profile(z) - .073 * wave.crest * a * Math.exp(-trough * trough)
+          + wave.swell * Math.exp(-swell * swell);
       }
 
       function normalAt(x, z) {
@@ -466,24 +651,112 @@
         return norm([-dx, 1, -dz]);
       }
 
+      function syncWave() {
+        wave.endAt = phase === 'intro' ? 1e5 : (riding ? rideStart : travel) + level.length - travel;
+      }
+
       // ---------------------------------------------------------------------------------------
-      // Game flow
+      // Levels and progress
       // ---------------------------------------------------------------------------------------
       function setText(element, text) {
         if (element.textContent !== text) element.textContent = text;
       }
 
       function updateScores() {
+        setText(waveReadout, `${levelIndex + 1}/${LEVELS.length}`);
         setText(coinReadout, String(coins));
-        setText(distanceReadout, Math.floor(distance) + ' m');
-        setText(bestReadout, String(best));
+        setText(bestReadout, String(progress.best[levelIndex]));
       }
 
+      function refreshPicker() {
+        pickButtons.forEach((button, index) => {
+          const locked = index >= progress.unlocked;
+          button.disabled = locked || !glReady;
+          const seconds = Math.round(LEVELS[index].length / mix(LEVELS[index].speed, LEVELS[index].topSpeed, .55) / 5) * 5;
+          setText(button.querySelector('small'), locked
+            ? `Ride wave ${index} to the end to unlock`
+            : `${LEVELS[index].note} · about ${seconds} s · best ${progress.best[index]}`);
+        });
+      }
+
+      function useLevel(index) {
+        levelIndex = clamp(index, 0, LEVELS.length - 1);
+        level = LEVELS[levelIndex];
+        wave.face = level.face;
+        wave.crest = level.crest;
+        wave.s = level.face / 10;
+        wave.swell = level.swell;
+        wave.curl = level.curl;
+        if (glReady) uploadGrid();
+        const tow = level.entry === 'tow';
+        zone.style.left = level.takeoff.start * 100 + '%';
+        zone.style.right = (1 - level.takeoff.end) * 100 + '%';
+        setText(byId('timing-title'), tow ? 'Hold the rope' : 'Get to your feet');
+        setText(byId('timing-hint'), tow
+          ? 'The watercraft is towing you up to speed. Let go as the marker crosses the striped zone.'
+          : 'Paddle in, then pop up as the marker crosses the striped zone.');
+        setText(byId('pop-label'), tow ? 'Let go' : 'Pop up');
+        updateScores();
+      }
+
+      // The ride speeds up a little as the wave walls up; this is shared with the planner below.
+      function nextSpeed(v, time, ridden, dt) {
+        const target = mix(level.speed, level.topSpeed, smooth(0, level.length, ridden));
+        return v + (target - v) * Math.min(1, dt * (time < 1.6 ? 1.5 : .8));
+      }
+
+      function timeToReach(distance, v) {
+        const dt = 1 / 30;
+        let t = 0;
+        let d = 0;
+        while (d < distance && t < 300) {
+          v = nextSpeed(v, t, d, dt);
+          d += v * dt;
+          t += dt;
+        }
+        return t;
+      }
+
+      function planWave() {
+        objects = [];
+        level.trails.forEach(([at, lanes], trail) => {
+          lanes.forEach((coinLane, index) => {
+            objects.push({ x: rideStart + at + index * level.coinStep, lane: coinLane, seed: index + trail * 5 });
+          });
+        });
+        coinTotal = objects.length;
+        surfers = level.surfers.map((plan, index) => {
+          const meetTime = timeToReach(plan.meet, speed);
+          const v = plan.pace * level.speed;
+          return {
+            x: rideStart + plan.meet - v * meetTime,
+            v,
+            base: plan.lane,
+            sway: plan.sway,
+            freq: plan.freq,
+            meetTime,
+            lane: plan.lane,
+            laneVel: 0,
+            yaw: 0,
+            look: LOOKS[(index + levelIndex) % LOOKS.length],
+            seed: index * 1.7 + levelIndex,
+            dropIn: !!plan.dropIn,
+            stand: plan.dropIn ? 0 : 1,
+            spotted: false,
+            passed: false
+          };
+        });
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // Game flow
+      // ---------------------------------------------------------------------------------------
       function clearInput() {
         heldKeys.clear();
         heldPointers.clear();
         dragPointer = null;
-        targetDepth = clamp(depth, depthMin, depthMax);
+        dragSteer = 0;
+        pulse = 0;
         for (const button of steering.keys()) button.removeAttribute('data-held');
       }
 
@@ -503,57 +776,142 @@
       function syncGraphicsState() {
         const lost = !glReady;
         byId('resume').disabled = lost;
-        byId('start').disabled = lost;
         byId('retry').disabled = lost;
+        byId('choose').disabled = lost;
+        refreshPicker();
         if (phase === 'paused') pauseButton.disabled = lost;
         setText(byId('paused-text'), lost
           ? 'The 3D view was interrupted. You can carry on once it comes back.'
           : 'Pick up where you left off.');
       }
 
-      function start() {
-        timingTime = rideTime = travel = distance = coins = lean = wipeoutTime = speed = 0;
-        depth = targetDepth = defaultDepth;
+      function resetRide() {
+        timingTime = rideTime = coins = coinTotal = lean = heading = speed = finishTime = resultTime = 0;
+        lane = .5;
+        riding = false;
+        rideStart = travel;
+        fall = null;
+        outcome = null;
         objects = [];
+        surfers = [];
         flashes = [];
         particles = [];
-        trailIndex = 0;
+        craft = null;
+        lipWarned = false;
         pausedPhase = null;
+      }
+
+      function start(index = levelIndex) {
+        if (!glReady || index >= progress.unlocked) return;
+        useLevel(index);
+        resetRide();
+        if (level.entry === 'tow') craft = { released: false, t: 0, x: 0, z: 0, v: 0, vz: 0, yaw: 0 };
         needle.style.left = '0%';
         updateScores();
         setPhase('timing', byId('pop'));
-        status.textContent = 'Paddling. Pop up when the marker reaches the striped zone.';
+        status.textContent = level.entry === 'tow'
+          ? `Wave ${levelIndex + 1}. Holding the rope behind the watercraft. Let go when the marker reaches the striped zone.`
+          : `Wave ${levelIndex + 1}. Paddling. Pop up when the marker reaches the striped zone.`;
       }
 
-      function takeoffLane(progress) {
-        // In front of the wave at first, then lifted up the face as it arrives.
-        return progress < .45 ? 1 + .8 * (1 - progress / .45) : 1 - (progress - .45) / .55 * .75;
+      function showIntro(focusLevel = levelIndex) {
+        useLevel(focusLevel);
+        resetRide();
+        updateScores();
+        setPhase('intro', pickButtons[focusLevel]);
+        draw();
       }
+
+      function takeoffLane(p) {
+        // In front of the wave at first, then lifted up the face as it arrives.
+        return p < .45 ? 1 + .8 * (1 - p / .45) : 1 - (p - .45) / .55 * .75;
+      }
+
+      function towLane(p) {
+        // Towed across the flats in front of the swell, then up the face; at the end, the lip.
+        return p < .35 ? 1.55 - .3 * p / .35 : 1.25 - 1.27 * (p - .35) / .65;
+      }
+
+      const entryLane = p => (level.entry === 'tow' ? towLane : takeoffLane)(p);
+      const towSpeed = p => mix(level.speed * .45, level.speed * 1.12, ease(clamp(p, 0, 1)));
 
       function popUp() {
         if (phase !== 'timing') return;
-        const timing = timingTime / takeoff.duration;
-        if (timing < takeoff.start) {
-          wipeout('Too early. Let the wave lift the board before you stand.');
+        const p = timingTime / level.takeoff.duration;
+        const tow = level.entry === 'tow';
+        if (p < level.takeoff.start) {
+          wipeout('tumble', tow
+            ? 'You let go too soon. Without the speed, the wave broke on top of you.'
+            : 'Too early. Let the wave lift the board before you stand.');
           return;
         }
-        if (timing > takeoff.end) {
-          wipeout('Too late. Stand as the marker enters the striped zone.');
+        if (p > level.takeoff.end) {
+          wipeout('falls', tow
+            ? 'You held the rope too long, and the lip threw you over the falls.'
+            : 'Too late. The lip pitched you over the falls. Stand as the marker enters the striped zone.');
           return;
         }
-        depth = takeoffLane(timing);
-        nextTrail = travel + FIRST_TRAIL;
-        spawnTrails();
+        lane = clamp(entryLane(p), .22, LANE_FLOOR);
+        heading = 0;
+        rideTime = 0;
+        rideStart = travel;
+        riding = true;
+        if (!tow) speed = level.speed * .72;
+        if (craft) releaseCraft();
+        planWave();
         setPhase('ride', stage);
-        targetDepth = clamp(depth, depthMin, depthMax);
-        status.textContent = 'You’re up. Climb and drop to follow the coins.';
+        status.textContent = tow
+          ? 'You let go at speed. Ride the giant, stay off the lip and pass the slower surfers.'
+          : 'You’re up. Turn back down before the lip, and pass slower surfers above or below.';
       }
 
-      function wipeout(reason) {
-        wipeoutTime = 0;
-        byId('result-text').textContent = reason;
+      function wipeout(kind, reason) {
+        const from = phase;
+        fall = { kind, from, time: 0, reason, splashed: false };
+        outcome = { ok: false, reason };
+        if (craft && !craft.released) releaseCraft();
+        setPhase('fall');
+        if (reducedMotion.matches) showResult();
+      }
+
+      function finishWave() {
+        outcome = { ok: true, seconds: rideTime };
+        progress.best[levelIndex] = Math.max(progress.best[levelIndex], coins);
+        if (levelIndex + 1 < LEVELS.length) progress.unlocked = Math.max(progress.unlocked, levelIndex + 2);
+        saveProgress();
+        finishTime = 0;
+        setPhase('finish');
+        status.textContent = 'The wave is backing off into the channel. Ride it out.';
+      }
+
+      function showResult() {
+        resultTime = 0;
+        const plural = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+        let title;
+        let text;
+        let retry;
+        if (outcome.ok) {
+          const last = levelIndex === LEVELS.length - 1;
+          title = last ? 'All three ridden!' : 'Wave ridden!';
+          text = `${Math.round(outcome.seconds)} s on the wave and ${coins} of ${coinTotal} coins.`
+            + (last ? ' You rode the giant all the way to the channel.' : ` Wave ${levelIndex + 2} is open.`);
+          retry = last ? 'Ride it again' : 'Next wave';
+        } else {
+          title = 'Wipeout!';
+          text = `${outcome.reason} ${plural(coins)} on this wave.`;
+          retry = 'Try again';
+        }
+        setText(byId('result-title'), title);
+        setText(byId('result-text'), text);
+        setText(byId('retry-label'), retry);
+        updateScores();
         setPhase('result', byId('retry'));
-        status.textContent = `Wipeout. ${reason} ${coins} ${coins === 1 ? 'coin' : 'coins'} collected.`;
+        status.textContent = `${title} ${text}`;
+      }
+
+      function retry() {
+        if (outcome && outcome.ok && levelIndex + 1 < LEVELS.length) start(levelIndex + 1);
+        else start(levelIndex);
       }
 
       function togglePause() {
@@ -569,44 +927,63 @@
         }
       }
 
-      function spawnTrails() {
-        while (nextTrail < travel + SPAWN_AHEAD) {
-          const trail = coinTrails[trailIndex % coinTrails.length];
-          trail.forEach((lane, index) => {
-            objects.push({ kind: 'coin', x: nextTrail + index * COIN_STEP, lane, seed: index + trailIndex });
-          });
-          if (trailIndex > 0) {
-            const lane = trailIndex === 2 ? .5 : trail[2] < .54 ? .76 : .26;
-            objects.push({ kind: 'rock', x: nextTrail + COIN_STEP * 2, lane });
-          }
-          nextTrail += 66 + (trailIndex % 3) * 7.6;
-          trailIndex++;
-        }
-      }
-
       function collect(coin) {
         coin.taken = true;
         coins++;
         if (!reducedMotion.matches) {
-          const view = toView([coin.x - travel, surface(coin.x - travel, coin.lane * FACE) + COIN_LIFT, coin.lane * FACE]);
+          const view = toView([coin.x - travel, surface(coin.x - travel, coin.lane * level.face) + COIN_LIFT, coin.lane * level.face]);
           const point = view[2] > NEAR ? screen(view) : [width / 2, height * .55];
           flashes.push({ sx: clamp(point[0] / width, .12, .88), sy: clamp(point[1] / height, .2, .8), age: 0 });
           for (let i = 0; i < 14; i++) {
             const angle = Math.random() * Math.PI * 2;
             const burst = 1.6 + Math.random() * 3.2;
             particles.push({
-              kind: 'spark', x: coin.x, y: surface(coin.x - travel, coin.lane * FACE) + COIN_LIFT, z: coin.lane * FACE,
+              kind: 'spark', x: coin.x, y: surface(coin.x - travel, coin.lane * level.face) + COIN_LIFT, z: coin.lane * level.face,
               vx: speed + Math.cos(angle) * burst, vy: Math.sin(angle) * burst + 1, vz: (Math.random() - .5) * 2.4,
               age: 0, life: .35 + Math.random() * .25, r: .012 + Math.random() * .014, gravity: 3
             });
           }
         }
-        if (coins > best) {
-          best = coins;
-          try { localStorage.setItem(storageKey, String(best)); } catch {}
+        if (coins > progress.best[levelIndex]) {
+          progress.best[levelIndex] = coins;
+          saveProgress();
         }
       }
 
+      // ---------------------------------------------------------------------------------------
+      // The watercraft (tow-in wave only)
+      // ---------------------------------------------------------------------------------------
+      function releaseCraft() {
+        craft.released = true;
+        craft.t = 0;
+        craft.v = Math.max(speed, 6);
+        craft.vz = 0;
+      }
+
+      function updateCraft(dt) {
+        if (!craft) return;
+        if (!craft.released) {
+          // On the rope: a rope-length ahead and a little lower on the face.
+          const riderZ = entryLane(clamp(timingTime / level.takeoff.duration, 0, 1)) * level.face;
+          craft.x = travel + Math.sqrt(ROPE * ROPE - 4.4);
+          craft.z = riderZ + 2.1;
+          craft.v = speed;
+          craft.yaw = .17;
+          return;
+        }
+        // Let go: the driver peels off over the shoulder and away into the flats.
+        craft.t += dt;
+        craft.v = Math.max(craft.v, speed + 2) + dt * 8;
+        craft.vz = mix(craft.vz, 9, Math.min(1, dt * 1.6));
+        craft.x += craft.v * dt;
+        craft.z += craft.vz * dt;
+        craft.yaw = Math.atan2(craft.vz, craft.v);
+        if (craft.t > 7) craft = null;
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // Spray and particles
+      // ---------------------------------------------------------------------------------------
       function emitSpray(pose) {
         const side = Math.random() < .72 ? (lean < 0 ? 1 : -1) : (lean < 0 ? -1 : 1);
         const along = .25 + Math.random() * .8;
@@ -622,12 +999,58 @@
 
       function emitCrestSpray(from, to) {
         const x = from + Math.random() * (to - from);
-        const z = -.25 + Math.random() * .5;
+        if (Math.random() > amplitude(x)) return;
+        const z = (-.25 + Math.random() * .5) * Math.sqrt(wave.s);
         particles.push({
           kind: 'spray', x: x + travel, y: surface(x, z) + .05, z,
           vx: 0, vy: 1.2 + Math.random() * 1.8, vz: -(1.2 + Math.random() * 2),
-          age: 0, life: .8 + Math.random() * .7, r: .1 + Math.random() * .22, gravity: 2.4, mist: true
+          age: 0, life: .8 + Math.random() * .7, r: (.1 + Math.random() * .22) * Math.sqrt(wave.s), gravity: 2.4, mist: true
         });
+      }
+
+      function emitWake(x, z, v, side, size) {
+        particles.push({
+          kind: 'spray', x, y: surface(x - travel, z) + .25, z,
+          vx: v * (.25 + Math.random() * .3), vy: 1.6 + Math.random() * 2.8 * size,
+          vz: side * (.5 + Math.random() * 1.4),
+          age: 0, life: .45 + Math.random() * .4, r: (.05 + Math.random() * .08) * size, gravity: 9.8
+        });
+      }
+
+      function emitRoosterTail() {
+        const back = [craft.x - 1.6 * Math.cos(craft.yaw), craft.z - 1.6 * Math.sin(craft.yaw)];
+        const spread = (Math.random() - .5) * .5;
+        particles.push({
+          kind: 'spray', x: back[0], y: surface(back[0] - travel, back[1]) + .35, z: back[1] + spread,
+          vx: craft.v * (.55 + Math.random() * .3) * Math.cos(craft.yaw), vy: 3 + Math.random() * 3.5,
+          vz: craft.v * .7 * Math.sin(craft.yaw) + spread * 3,
+          age: 0, life: .4 + Math.random() * .35, r: .05 + Math.random() * .09, gravity: 9.8
+        });
+      }
+
+      // Going over the falls: mist all round you, which seems to rush upward as you drop.
+      function emitFallMist() {
+        const ahead = add(cam.pos, scale(cam.fwd, 1.2 + Math.random() * 3));
+        const x = ahead[0] + (Math.random() - .5) * 4;
+        particles.push({
+          kind: 'spray', x: x + travel, y: ahead[1] + (Math.random() - .5) * 3, z: ahead[2] + (Math.random() - .5) * 4,
+          vx: 0, vy: .5 + Math.random() * 1.5, vz: 0,
+          age: 0, life: .35 + Math.random() * .3, r: .04 + Math.random() * .1, gravity: 0, mist: true
+        });
+      }
+
+      function emitSplash(at) {
+        for (let i = 0; i < 46; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const reach = .4 + Math.random() * 2.6;
+          const x = at[0] + Math.cos(angle) * reach;
+          const z = at[2] + Math.sin(angle) * reach;
+          particles.push({
+            kind: 'spray', x: x + travel, y: surface(x, z) + .1, z,
+            vx: Math.cos(angle) * 2, vy: 2.5 + Math.random() * 4.5, vz: Math.sin(angle) * 2,
+            age: 0, life: .5 + Math.random() * .4, r: .06 + Math.random() * .12, gravity: 9.8
+          });
+        }
       }
 
       function updateParticles(dt) {
@@ -639,72 +1062,172 @@
           p.z += p.vz * dt;
         }
         particles = particles.filter(p => p.age < p.life && p.y > surface(p.x - travel, p.z) - .2);
-        if (particles.length > 420) particles.splice(0, particles.length - 420);
+        if (particles.length > 480) particles.splice(0, particles.length - 480);
+      }
+
+      // ---------------------------------------------------------------------------------------
+      // Simulation
+      // ---------------------------------------------------------------------------------------
+      function steerInput() {
+        let steer = 0;
+        for (const key of heldKeys) steer += keyDirections.get(key);
+        for (const button of heldPointers.values()) steer += steering.get(button);
+        steer = Math.sign(steer);
+        if (dragPointer !== null) steer += dragSteer;
+        if (pulse > 0) steer += pulseDir;
+        return clamp(steer + debugSteer, -1, 1);
+      }
+
+      function updateTiming(dt) {
+        timingTime += dt;
+        const p = timingTime / level.takeoff.duration;
+        const tow = level.entry === 'tow';
+        if (tow) {
+          speed = towSpeed(p);
+          travel += speed * dt;
+        } else {
+          travel += dt * 1.5;
+        }
+        if (p >= 1) {
+          wipeout('falls', tow
+            ? 'You never let go, and the lip threw you over the falls. Let go as the marker crosses the striped zone.'
+            : 'The wave pitched you over the falls. Pop up as the marker crosses the striped zone.');
+          return;
+        }
+        needle.style.left = (p * 100) + '%';
+        if (p >= level.takeoff.start && p <= level.takeoff.end) setText(status, tow ? 'Let go now!' : 'Pop up now!');
+        else if (p > level.takeoff.end) setText(status, 'The timing window has passed.');
+      }
+
+      function updateRide(dt) {
+        rideTime += dt;
+        const ridden = travel - rideStart;
+        speed = nextSpeed(speed, rideTime, ridden, dt);
+        travel += speed * dt;
+        if (pulse > 0) pulse -= dt;
+
+        // The board turns toward the input but keeps its momentum: let go of a climb near the top
+        // and it carries on up the face. Past the lip, the wave takes you with it.
+        let target = steerInput() * level.turn;
+        target = Math.min(target, level.turn * clamp((LANE_FLOOR - lane) / .08, 0, 1));
+        heading += (target - heading) * Math.min(1, dt * level.grip);
+        let laneVel = speed * Math.sin(heading) / level.face;
+        if (lane < .1) laneVel -= .2 * (1 - lane / .1);
+        lane = Math.min(LANE_FLOOR, lane + laneVel * dt);
+        lean = mix(lean, clamp(heading * .52, -.32, .32), Math.min(1, dt * 9));
+
+        if (lane < LIP_LINE) {
+          wipeout('falls', 'Over the falls! You climbed past the lip. Turn back down before you reach the top.');
+          return;
+        }
+        if (lane < LIP_WARN && !lipWarned) {
+          lipWarned = true;
+          status.textContent = 'Too close to the lip. Turn down.';
+        } else if (lane > LIP_WARN + .06) {
+          lipWarned = false;
+        }
+
+        for (const coin of objects) {
+          if (coin.checked) continue;
+          if (coin.x - travel > 1.9) continue;
+          coin.checked = true;
+          if (Math.abs(coin.lane - lane) < Math.max(.09, .8 / level.face)) collect(coin);
+        }
+        objects = objects.filter(object => !object.taken && object.x - travel > -6);
+
+        for (const surfer of surfers) {
+          const rel = surfer.x - travel;
+          if (!surfer.spotted && rel < 46) {
+            surfer.spotted = true;
+            if (!lipWarned) {
+              const where = surfer.lane < .38 ? 'high on the face' : surfer.lane > .62 ? 'low on the face' : 'in the middle of the face';
+              status.textContent = `${surfer.dropIn ? 'A surfer is dropping in' : 'Slower surfer ahead'}, ${where}.`;
+            }
+          }
+          if (!surfer.passed && Math.abs(rel) < 1.4 && Math.abs(surfer.lane - lane) * level.face < .85) {
+            wipeout('tumble', 'You ran into a slower surfer. Pass above or below them.');
+            return;
+          }
+          if (rel < -2) surfer.passed = true;
+        }
+
+        if (ridden >= level.length) finishWave();
+      }
+
+      function updateSurfers(dt) {
+        for (const surfer of surfers) {
+          const rel = surfer.x - travel;
+          if (surfer.dropIn && rel < 36) surfer.stand = Math.min(1, surfer.stand + dt / .7);
+          // A surfer lying down to drop in is already caught by the wave, so keeps its pace.
+          surfer.x += surfer.v * dt;
+          const before = surfer.lane;
+          const t = phase === 'ride' ? rideTime : rideTime + finishTime + (fall ? fall.time : 0);
+          surfer.lane = clamp(surfer.base + surfer.sway * Math.sin((t - surfer.meetTime) * surfer.freq), .16, .88);
+          surfer.laneVel = dt > 0 ? (surfer.lane - before) / dt : 0;
+          surfer.yaw = clamp(Math.atan2(surfer.laneVel * level.face, Math.max(surfer.v, 1)), -.6, .6);
+          if (!reducedMotion.matches && surfer.stand > .5 && rel > 3 && rel < 70 && Math.random() < dt * 22) {
+            emitWake(surfer.x - .6, surfer.lane * level.face + (Math.random() - .5) * .5, surfer.v, Math.random() < .5 ? -1 : 1, .8);
+          }
+        }
+        surfers = surfers.filter(surfer => surfer.x - travel > -30);
+      }
+
+      function glide(dt) {
+        speed = Math.max(2.4, speed - dt * 3.2);
+        travel += speed * dt;
+        heading *= Math.max(0, 1 - dt * 4);
+        lean = mix(lean, 0, Math.min(1, dt * 4));
       }
 
       function update(dt) {
-        if (phase === 'paused') return;
-        const live = phase !== 'result' || wipeoutTime < 1.2;
-        if (live) clock += dt;
+        if (phase === 'paused' || phase === 'nogl') return;
+        syncWave();
         const motion = !reducedMotion.matches;
+        const settled = phase === 'result' && resultTime > 3.5;
+        if (!settled) clock += dt;
+        if (fall) fall.time += dt;
 
         if (phase === 'intro' && motion) {
           travel += dt * 7;
           lean = Math.sin(clock * .55) * .07;
+          heading = Math.sin(clock * .55) * .12;
         }
-        if (phase === 'timing') {
-          timingTime += dt;
-          travel += dt * 1.5;
-          const progress = timingTime / takeoff.duration;
-          if (progress >= 1) {
-            wipeout('The wave passed. Pop up as the marker enters the striped zone.');
-          } else {
-            needle.style.left = (progress * 100) + '%';
-            if (progress >= takeoff.start && progress <= takeoff.end) setText(status, 'Pop up now!');
-            else if (progress > takeoff.end) setText(status, 'The timing window has passed.');
+        if (phase === 'timing') updateTiming(dt);
+        else if (phase === 'ride') updateRide(dt);
+        else if (phase === 'finish') {
+          glide(dt);
+          finishTime += dt;
+          if (finishTime > 2.6) showResult();
+        } else if (phase === 'fall') {
+          if (fall.kind === 'falls' && motion && fall.time > .12 && fall.time < .95) {
+            for (let i = 0; i < 3; i++) if (Math.random() < dt * 40) emitFallMist();
           }
+          if (fall.kind === 'falls' && !fall.splashed && fall.time > .98 && motion) {
+            fall.splashed = true;
+            emitSplash([4, 0, level.face * .8]);
+          }
+          if (fall.time >= (fall.kind === 'falls' ? FALLS_TIME : TUMBLE_TIME)) showResult();
+        } else if (phase === 'result') {
+          resultTime += dt;
+          if (outcome && outcome.ok && !settled) glide(dt);
         }
-        if (phase === 'result') wipeoutTime += dt;
+        if (['ride', 'finish', 'fall'].includes(phase)) updateSurfers(dt);
+        if (!settled) updateCraft(dt);
+        syncWave();
 
-        if (motion && live && phase !== 'result') {
+        if (motion && !settled && ['intro', 'timing', 'ride', 'finish'].includes(phase)) {
           // Wind-blown spray feathering off the lip ahead.
           crestTimer += dt * 70;
           const ahead = phase === 'timing' ? [-35, 60] : [3, 80];
           while (crestTimer > 1) { crestTimer--; emitCrestSpray(ahead[0], ahead[1]); }
-        }
-        if (motion && live) updateParticles(dt);
-        flashes.forEach(flash => { flash.age += dt; });
-        flashes = flashes.filter(flash => flash.age < .6);
-        if (phase !== 'ride') return;
-
-        rideTime += dt;
-        speed = 12 * (1 + Math.min(rideTime * .014, .84));
-        travel += dt * speed;
-        distance += dt * speed;
-        let steer = 0;
-        for (const key of heldKeys) steer += keyDirections.get(key);
-        for (const button of heldPointers.values()) steer += steering.get(button);
-        targetDepth = clamp(targetDepth + Math.sign(steer) * dt * .68, depthMin, depthMax);
-
-        const before = depth;
-        depth += (targetDepth - depth) * Math.min(1, dt * 13);
-        const laneSpeed = dt > 0 ? (depth - before) / dt : 0;
-        lean = mix(lean, clamp(laneSpeed * .42, -.3, .3), Math.min(1, dt * 9));
-
-        spawnTrails();
-        for (const object of objects) {
-          if (object.checked) continue;
-          const rel = object.x - travel;
-          if (rel > (object.kind === 'rock' ? 1.7 : 1.9)) continue;
-          object.checked = true;
-          const gap = Math.abs(object.lane - depth);
-          if (object.kind === 'coin' && gap < .10) collect(object);
-          if (object.kind === 'rock' && gap < .105) {
-            wipeout('You hit the reef. Climb or drop around the rocks on your next ride.');
-            break;
+          if (craft && phase !== 'intro') {
+            // The watercraft's rooster tail.
+            for (let i = 0; i < 3; i++) if (Math.random() < dt * 30) emitRoosterTail();
           }
         }
-        objects = objects.filter(object => !object.taken && object.x - travel > -6);
+        if (motion && !settled) updateParticles(dt);
+        flashes.forEach(flash => { flash.age += dt; });
+        flashes = flashes.filter(flash => flash.age < .6);
 
         if (motion && phase === 'ride') {
           sprayTimer += dt * (speed / 12) * (14 + 80 * Math.abs(lean));
@@ -721,33 +1244,44 @@
 
       function computePose() {
         const source = phase === 'paused' ? pausedPhase : phase;
-        const riding = source === 'ride' || source === 'intro' || (source === 'result' && rideTime > 0);
+        const from = fall ? fall.from : source;
         const motion = !reducedMotion.matches;
-        let lane;
+        const tow = level.entry === 'tow';
+        let laneNow;
         let stand;
         let boardYaw;
         let lookYaw;
         let lookBack = 0;
-        let progress = 1;
-        if (riding) {
-          lane = depth;
-          stand = source === 'intro' ? 1 : ease(clamp(rideTime / .55, 0, 1));
-          boardYaw = mix(PADDLE_YAW, lean * .8, stand);
-          lookYaw = mix(PADDLE_YAW, lean * .62 - .1, stand);
+        let progressNow = 1;
+        let grip = 0;
+        if (from === 'timing') {
+          progressNow = clamp(timingTime / level.takeoff.duration, 0, 1);
+          laneNow = entryLane(progressNow);
+          if (tow) {
+            // Standing on the rope: a glance back at the giant, then eyes on the watercraft.
+            stand = 1;
+            grip = 1;
+            lookBack = motion ? 1 - smooth(.08, .3, progressNow) : 0;
+            boardYaw = .1;
+            lookYaw = mix(.06, TOW_LOOK_YAW, ease(lookBack));
+          } else {
+            stand = 0;
+            lookBack = motion ? 1 - smooth(.15, .38, progressNow) : 0;
+            boardYaw = PADDLE_YAW;
+            lookYaw = mix(PADDLE_YAW, LOOK_BACK_YAW, ease(lookBack));
+          }
         } else {
-          progress = clamp(timingTime / takeoff.duration, 0, 1);
-          lane = takeoffLane(progress);
-          stand = 0;
-          lookBack = motion ? 1 - smooth(.15, .38, progress) : 0;
-          boardYaw = PADDLE_YAW;
-          lookYaw = mix(PADDLE_YAW, LOOK_BACK_YAW, ease(lookBack));
+          laneNow = lane;
+          stand = from === 'intro' || tow ? 1 : ease(clamp(rideTime / .55, 0, 1));
+          boardYaw = mix(PADDLE_YAW, heading * .75, stand);
+          lookYaw = mix(PADDLE_YAW, heading * .5 - .1, stand);
         }
 
-        const z = lane * FACE;
+        const z = laneNow * level.face;
         const foot = [0, surface(0, z), z];
         const n = normalAt(0, z);
-        const heading = [Math.cos(boardYaw), 0, Math.sin(boardYaw)];
-        const u = norm(sub(heading, scale(n, dot(heading, n))));
+        const ahead = [Math.cos(boardYaw), 0, Math.sin(boardYaw)];
+        const u = norm(sub(ahead, scale(n, dot(ahead, n))));
         const v = cross(u, n);
         const bodyUp = norm(lerp3(n, [0, 1, 0], stand * .85));
         const eyeHeight = mix(.46, 1.45, stand);
@@ -756,20 +1290,41 @@
           eye = add(eye, [0, Math.sin(clock * 9.4) * .014 * (1 - stand) + Math.sin(clock * 2.3) * .022 * stand, 0]);
         }
 
+        // Bigger waves tower higher, so the head lifts a little to keep the lip in view.
+        const big = wave.s - 1;
         const boardPitch = Math.asin(clamp(u[1], -1, 1));
         const boardRoll = Math.asin(clamp(v[1], -1, 1));
-        let pitch = mix(-.13 + boardPitch * (1 - lookBack), -.25 + boardPitch * .35, stand) + lookBack * .2;
+        let pitch = mix(-.13 + boardPitch * (1 - lookBack), -.25 + .07 * big + boardPitch * .35, stand) + lookBack * .2;
         let roll = mix(-boardRoll * .7 * (1 - lookBack), -boardRoll * .3 - lean * .32, stand);
         let yaw = lookYaw;
 
-        if (phase === 'result') {
-          const t = motion ? clamp(wipeoutTime / .75, 0, 1) : 0;
-          pitch -= 2.4 * t * t;
-          roll += 1.1 * t;
-          yaw += .4 * t;
-          eye = add(eye, [0, -smooth(.2, .8, t) * (eyeHeight + 1.1), 0]);
+        if (fall && motion) {
+          const t = fall.time;
+          if (fall.kind === 'falls') {
+            // Over the falls: the lip lifts you, pitches you out and drops you down the face.
+            const s = wave.s;
+            const lipTop = surface(0, .45 * s);
+            const top = [eye[0] + 1.5, Math.max(eye[1], lipTop) + 1 + .25 * wave.crest, .3 * s + .1 * level.face];
+            const land = [eye[0] + 4, .15, level.face * .82];
+            const k1 = ease(clamp(t / .4, 0, 1));
+            const k2 = clamp((t - .34) / .7, 0, 1);
+            eye = lerp3(eye, top, k1);
+            if (k2 > 0) {
+              eye = [mix(top[0], land[0], k2), mix(top[1], land[1], k2 * k2) + Math.sin(Math.PI * k2) * .5 * s,
+                mix(top[2], land[2], ease(k2))];
+            }
+            yaw = mix(yaw, 1.4, ease(clamp(t / .6, 0, 1)));
+            pitch = mix(pitch, -.62, ease(clamp(t / .4, 0, 1))) - .55 * k2 * k2;
+            roll += .3 * Math.sin(t * 6) * k1 * (1 - k2) + .6 * k2;
+          } else {
+            const k = clamp(t / .75, 0, 1);
+            pitch -= 2.4 * k * k;
+            roll += 1.1 * k;
+            yaw += .4 * k;
+            eye = add(eye, [0, -smooth(.2, .8, k) * (eyeHeight + 1.1), 0]);
+          }
         }
-        return { lane, stand, foot, n, u, v, eye, yaw, pitch, roll, lookBack, progress };
+        return { lane: laneNow, stand, foot, n, u, v, eye, yaw, pitch, roll, lookBack, progress: progressNow, grip, boardYaw };
       }
 
       function setCamera(pose) {
@@ -806,25 +1361,30 @@
       // WebGL: sunset sky and the wave
       // ---------------------------------------------------------------------------------------
       const GLSL_WAVE = `
-        const float FACE = 10.0;
-        const float CREST = 4.4;
+        uniform vec4 uWave;
+        uniform vec4 uShape;
         float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
         float amplitude(float x) {
+          float curl = uShape.x;
+          float endAt = uShape.y;
           return (1.0 - 0.7 * ss(90.0, 360.0, x) - 0.3 * ss(360.0, 1400.0, x))
-            * (1.0 - 0.45 * ss(-12.0, -50.0, x) - 0.55 * ss(-50.0, -400.0, x));
+            * (1.0 - 0.45 * ss(curl, curl * 4.2, x) - 0.55 * ss(curl * 4.2, -400.0, x))
+            * (1.0 - 0.9 * ss(endAt - 30.0, endAt + 60.0, x));
         }
         float profile(float z) {
-          float lip = (z - 0.45) / 0.8;
+          float s = uWave.z;
+          float lip = (z - 0.45 * s) / (0.8 * s);
           float bump = 0.22 * exp(-lip * lip);
-          if (z < 0.0) { float b = z / 13.0; return exp(-b * b) + bump; }
-          if (z < FACE) return pow(1.0 - z / FACE, 2.6) + bump;
+          if (z < 0.0) { float b = z / (13.0 * s); return exp(-b * b) + bump; }
+          if (z < uWave.x) return pow(1.0 - z / uWave.x, 2.6) + bump;
           return bump;
         }
         float surface(vec2 p) {
           float a = amplitude(p.x);
-          float t = (p.y - FACE - 4.5) / 6.0;
-          float s = (p.y + 58.0) / 14.0;
-          return CREST * a * profile(p.y) - 0.32 * a * exp(-t * t) + exp(-s * s);
+          float s = uWave.z;
+          float t = (p.y - uWave.x - 4.5 * s) / (6.0 * s);
+          float w = (p.y + 58.0 * s) / (14.0 * s);
+          return uWave.y * a * profile(p.y) - 0.073 * uWave.y * a * exp(-t * t) + uWave.w * exp(-w * w);
         }`;
 
       const GLSL_SKY = `
@@ -908,7 +1468,7 @@
           float dz = (surface(aPos + vec2(0.0, e)) - surface(aPos - vec2(0.0, e))) / (2.0 * e);
           vNormal = normalize(vec3(-dx, 1.0, -dz));
           vPos = vec3(aPos.x, h, aPos.y);
-          vBroken = ss(-7.0, -24.0, aPos.x);
+          vBroken = ss(uShape.x * 0.58, uShape.x * 2.0, aPos.x);
           gl_Position = uViewProj * vec4(vPos, 1.0);
         }`;
 
@@ -930,18 +1490,20 @@
           float close = 1.0 - ss(25.0, 220.0, dist);
           float mid = 1.0 - ss(70.0, 700.0, dist);
           float z = vPos.z;
+          float F = uWave.x;
+          float s = uWave.z;
 
           vec4 r1 = texture2D(uNoise, vPos.xz / 9.0 + uOffA.zw);
           vec4 r2 = texture2D(uNoise, vPos.xz / 3.2 + uOffB.xy);
           vec2 slope = (r1.rg - 0.5) * 0.5 * mid + (r2.rg - 0.5) * 0.42 * close;
           vec3 n = normalize(vNormal + vec3(slope.x, 0.0, slope.y) * vNormal.y);
 
-          float hf = clamp(vPos.y / CREST, 0.0, 1.0);
+          float hf = clamp(vPos.y / uWave.y, 0.0, 1.0);
           vec3 body = mix(vec3(0.031, 0.275, 0.329), vec3(0.035, 0.416, 0.467), ss(0.0, 0.1, hf));
           body = mix(body, vec3(0.125, 0.616, 0.600), ss(0.08, 0.4, hf));
           body = mix(body, vec3(0.392, 0.812, 0.706), ss(0.38, 0.78, hf));
           body = mix(body, vec3(0.706, 0.906, 0.773), ss(0.78, 1.0, hf));
-          float sea = max(ss(FACE + 2.0, FACE + 30.0, z), ss(-8.0, -40.0, z));
+          float sea = max(ss(F + 2.0 * s, F + 30.0 * s, z), ss(-8.0 * s, -40.0 * s, z));
           body = mix(body, vec3(0.255, 0.565, 0.545), sea * (1.0 - ss(0.05, 0.3, hf)));
 
           float diffuse = max(dot(n, uSun), 0.0);
@@ -955,16 +1517,16 @@
           col = mix(col, skyBase(R), fres);
           col += vec3(1.0, 0.92, 0.72) * pow(max(dot(R, uSun), 0.0), 300.0) * 1.4 * mid;
 
-          vec4 streakN = texture2D(uNoise, vec2(vPos.x / 64.0, z / 2.0) + uOffA.xy);
-          vec4 foamN = texture2D(uNoise, vec2(vPos.x / 5.0, z / 2.4) + uOffB.zw);
+          vec4 streakN = texture2D(uNoise, vec2(vPos.x / 64.0, z / (2.0 * s)) + uOffA.xy);
+          vec4 foamN = texture2D(uNoise, vec2(vPos.x / 5.0, z / (2.4 * s)) + uOffB.zw);
           float amp = amplitude(vPos.x);
-          float lip = (z - 0.3) / 0.85;
+          float lip = (z - 0.3 * s) / (0.85 * s);
           float crestFoam = ss(0.3, 0.8, exp(-lip * lip) * amp * (0.45 + foamN.b));
-          float face = ss(-0.5, 0.8, z) * (1.0 - ss(FACE - 3.0, FACE + 1.0, z));
+          float face = ss(-0.5 * s, 0.8 * s, z) * (1.0 - ss(F - 3.0 * s, F + 1.0 * s, z));
           float streak = ss(0.64, 0.68, streakN.a) * face * 0.2 * mid * ss(4.0, 18.0, dist);
-          float tr = (z - FACE - 1.0) / 2.6;
+          float tr = (z - F - 1.0 * s) / (2.6 * s);
           float trough = exp(-tr * tr) * ss(0.62, 0.82, foamN.b) * 0.42 * mid;
-          float broken = vBroken * ss(-7.0, 0.5, z) * (1.0 - ss(FACE + 2.0, FACE + 14.0, z))
+          float broken = vBroken * ss(-7.0 * s, 0.5 * s, z) * (1.0 - ss(F + 2.0 * s, F + 14.0 * s, z))
             * ss(0.28, 0.55, foamN.b * 0.7 + foamN.a * 0.5);
           float foam = clamp(max(max(crestFoam, broken), streak + trough), 0.0, 1.0);
           vec3 foamCol = vec3(0.90, 1.0, 0.90) * (0.82 + 0.18 * n.y) + vec3(0.1, 0.06, 0.0) * diffuse;
@@ -983,6 +1545,7 @@
       let gridBuffer = null;
       let gridIndexBuffer = null;
       let gridIndexCount = 0;
+      let gridFace = 0;
       const viewProj = new Float32Array(16);
 
       function compile(type, source) {
@@ -1024,11 +1587,9 @@
         const field = (seed, octaves) => {
           const random = rng(seed);
           const out = new Float32Array(size * size);
-          let weight = 0;
           for (const [cells, amp] of octaves) {
             const lattice = Array.from({ length: cells * cells }, random);
             const step = size / cells;
-            weight += amp;
             for (let y = 0; y < size; y++) {
               const gy = y / step;
               const y0 = Math.floor(gy);
@@ -1069,7 +1630,8 @@
         return { size, data };
       }
 
-      function gridData() {
+      // The water mesh is finest across the face, so each wave size gets its own grid.
+      function gridData(face) {
         const axis = (min, max, coreMin, coreMax, step, growth) => {
           const values = [];
           for (let v = coreMin; v <= coreMax + 1e-6; v += step) values.push(v);
@@ -1080,7 +1642,7 @@
           return values;
         };
         const xs = axis(-2600, 3200, -6, 30, 1, .07);
-        const zs = axis(-2600, 3200, -4, 14, .25, .07);
+        const zs = axis(-2600, 3200, -.45 * face, 1.5 * face, face / 40, .07);
         const positions = new Float32Array(xs.length * zs.length * 2);
         let k = 0;
         for (const z of zs) for (const x of xs) { positions[k++] = x; positions[k++] = z; }
@@ -1098,12 +1660,24 @@
       }
 
       let noiseCache = null;
-      let gridCache = null;
+      const gridCache = new Map();
+
+      function uploadGrid() {
+        if (!gridCache.has(level.face)) gridCache.set(level.face, gridData(level.face));
+        const grid = gridCache.get(level.face);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, grid.positions, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gridIndexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, grid.indices, gl.STATIC_DRAW);
+        gridIndexCount = grid.indices.length;
+        gridFace = level.face;
+      }
 
       function buildGL() {
         glReady = false;
+        const waveUniforms = ['uViewProj', 'uCam', 'uSun', 'uNoise', 'uOffA', 'uOffB', 'uWave', 'uShape'];
         sky = program(SKY_VS, SKY_FS, ['uFwd', 'uRightT', 'uUpT', 'uSun', 'uNoise', 'uCloud']);
-        water = program(WATER_VS, WATER_FS, ['uViewProj', 'uCam', 'uSun', 'uNoise', 'uOffA', 'uOffB']);
+        water = program(WATER_VS, WATER_FS, waveUniforms);
 
         noiseCache = noiseCache || noiseData();
         noiseTexture = gl.createTexture();
@@ -1119,14 +1693,9 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 
-        gridCache = gridCache || gridData();
         gridBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, gridCache.positions, gl.STATIC_DRAW);
         gridIndexBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gridIndexBuffer);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, gridCache.indices, gl.STATIC_DRAW);
-        gridIndexCount = gridCache.indices.length;
+        uploadGrid();
 
         gl.enableVertexAttribArray(0);
         gl.disable(gl.CULL_FACE);
@@ -1150,7 +1719,7 @@
           glReady = false;
           worldCanvas.style.visibility = 'hidden';
           ctx.clearRect(0, 0, width, height);
-          // Freeze an active run: the meter, travel and reef checks must not continue without a view.
+          // Freeze an active run: the meter, travel and surfer checks must not continue without a view.
           if (phase === 'timing' || phase === 'ride') togglePause();
           syncGraphicsState();
           if (phase === 'paused') status.textContent = 'Paused. The 3D view was interrupted.';
@@ -1176,6 +1745,7 @@
 
       function renderWorld() {
         if (!glReady || gl.isContextLost()) return;
+        if (gridFace !== level.face) uploadGrid();
         const motion = reducedMotion.matches ? 0 : clock;
 
         // Perspective × view, column-major, looking down -z in eye space.
@@ -1225,6 +1795,8 @@
         gl.uniform3fv(water.uCam, cam.pos);
         gl.uniform3fv(water.uSun, SUN);
         gl.uniform1i(water.uNoise, 0);
+        gl.uniform4f(water.uWave, wave.face, wave.crest, wave.s, wave.swell);
+        gl.uniform4f(water.uShape, wave.curl, clamp(wave.endAt, -5000, 9000), 0, 0);
         // Texture offsets are wrapped here so the shader never sees large numbers.
         gl.uniform4f(water.uOffA, frac(travel / 64), frac(motion * .45), frac(travel / 9 + motion * .004), frac(motion * .03));
         gl.uniform4f(water.uOffB, frac(travel / 3.2), frac(motion * .19), frac(travel / 5), frac(motion * .5));
@@ -1235,13 +1807,24 @@
       }
 
       // ---------------------------------------------------------------------------------------
-      // Overlay: coins, reef, spray, the board and your arms
+      // Overlay: coins, surfers, the watercraft, spray, the board and your arms
       // ---------------------------------------------------------------------------------------
       function ellipse(x, y, rx, ry, fill, angle = 0) {
         ctx.beginPath();
         ctx.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), angle, 0, Math.PI * 2);
         ctx.fillStyle = fill;
         ctx.fill();
+      }
+
+      function roundedRect(x, y, w, h, r) {
+        const k = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + k, y);
+        ctx.arcTo(x + w, y, x + w, y + h, k);
+        ctx.arcTo(x + w, y + h, x, y + h, k);
+        ctx.arcTo(x, y + h, x, y, k);
+        ctx.arcTo(x, y, x + w, y, k);
+        ctx.closePath();
       }
 
       function clipPolygon(points) {
@@ -1303,12 +1886,30 @@
         ctx.fill();
       }
 
+      function ball(point, radius, fill) {
+        const view = toView(point);
+        if (view[2] < NEAR) return;
+        const [x, y] = screen(view);
+        const r = Math.min(height * .5, radius * cam.fpx / view[2]);
+        ellipse(x, y, r, r, fill);
+      }
+
+      // Body parts drawn far to near, so limbs overlap the right way round.
+      function drawParts(parts) {
+        for (const part of parts) part.d = toView(part.b ? lerp3(part.a, part.b, .5) : part.a)[2];
+        parts.sort((p, q) => q.d - p.d);
+        for (const part of parts) {
+          if (part.b) limb(part.a, part.b, part.ra, part.rb, part.fill);
+          else ball(part.a, part.ra, part.fill);
+        }
+      }
+
       function fogAlpha(d) {
         return Math.exp(-d * .0017);
       }
 
       function drawCoin(sx, sy, r, seed, alpha) {
-        const pulse = reducedMotion.matches ? .9 : .80 + Math.sin(clock * 5 + seed * 1.4) * .14;
+        const pulseSize = reducedMotion.matches ? .9 : .80 + Math.sin(clock * 5 + seed * 1.4) * .14;
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.translate(sx, sy);
@@ -1317,23 +1918,23 @@
         }
         const k = r / 11.4;
         ctx.scale(k, k);
-        ellipse(0, 1, 13.1 * pulse, 12, '#975426');
-        ellipse(0, 0, 11.4 * pulse, 10.6, '#ffcf65');
-        ellipse(0, 0, 8.9 * pulse, 8.1, '#ffe695');
-        ellipse(0, 0, 7.15 * pulse, 6.6, '#eea83c');
+        ellipse(0, 1, 13.1 * pulseSize, 12, '#975426');
+        ellipse(0, 0, 11.4 * pulseSize, 10.6, '#ffcf65');
+        ellipse(0, 0, 8.9 * pulseSize, 8.1, '#ffe695');
+        ellipse(0, 0, 7.15 * pulseSize, 6.6, '#eea83c');
         ctx.beginPath();
         ctx.moveTo(0, -4.7);
-        ctx.lineTo(3 * pulse, 0);
+        ctx.lineTo(3 * pulseSize, 0);
         ctx.lineTo(0, 4.7);
-        ctx.lineTo(-3 * pulse, 0);
+        ctx.lineTo(-3 * pulseSize, 0);
         ctx.closePath();
         ctx.fillStyle = '#fff1b6';
         ctx.fill();
         ctx.restore();
       }
 
-      function drawCoinObject(rel, lane, seed) {
-        const z = lane * FACE;
+      function drawCoinObject(rel, coinLane, seed) {
+        const z = coinLane * level.face;
         const water = surface(rel, z);
         const view = toView([rel, water + COIN_LIFT, z]);
         if (view[2] < .35) return;
@@ -1351,33 +1952,145 @@
         drawCoin(sx, sy, r, seed, alpha);
       }
 
-      const ROCK_BODY = [[-1.25, -.1], [-.81, .56], [-.38, .69], [.12, 1.44], [.81, 1.06], [1.38, -.1]];
-      const ROCK_LIT = [[-.81, .56], [-.38, .69], [.12, 1.44], [.81, 1.06], [.38, .63], [-.12, .81], [-.44, .38]];
-
-      function ring(rel, z, rx, rz, lift) {
-        const points = [];
-        for (let i = 0; i < 20; i++) {
-          const angle = i / 20 * Math.PI * 2;
-          const x = rel + Math.cos(angle) * rx;
-          const zz = z + Math.sin(angle) * rz;
-          points.push([x, surface(x, zz) + lift, zz]);
+      function boardOutline() {
+        const rails = [];
+        const steps = 22;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const u = mix(-.55, 1.95, t);
+          const w = .29 * Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .55);
+          rails.push([u, w]);
         }
-        return points;
+        return rails;
+      }
+      const BOARD = boardOutline();
+
+      // Another surfer: a board on the water and a crouched rider, or lying down and paddling
+      // until they drop in. Their stance, colours and board come from LOOKS.
+      function drawSurfer(surfer, rel) {
+        const look = surfer.look;
+        const z = surfer.lane * level.face;
+        const foot = [rel, surface(rel, z), z];
+        const centre = toView(foot);
+        if (centre[2] < .5) return;
+        const [cx, cy] = screen(centre);
+        if (cx < -width * .5 || cx > width * 1.5 || cy < -height || cy > height * 2) return;
+        ctx.globalAlpha = fogAlpha(centre[2]);
+        const n = normalAt(rel, z);
+        const ahead = [Math.cos(surfer.yaw), 0, Math.sin(surfer.yaw)];
+        const u = norm(sub(ahead, scale(n, dot(ahead, n))));
+        const v = cross(u, n);
+        const up = norm(lerp3(n, [0, 1, 0], .75));
+        const chest = scale(v, look.stance);
+        const k = look.length / 2.5;
+        const at = (a, b, c) => add(add(add(foot, scale(u, a)), scale(v, b)), scale(n, c));
+        const body = (a, b, c) => add(add(add(foot, scale(u, a)), scale(chest, b)), scale(up, c));
+
+        const deck = [];
+        for (const [bu, bw] of BOARD) deck.push(at((bu - .7) * k, bw * (.85 + .15 * k), .05));
+        for (let i = BOARD.length - 1; i >= 0; i--) deck.push(at((BOARD[i][0] - .7) * k, -BOARD[i][1] * (.85 + .15 * k), .05));
+        if (surfer.stand > .5) {
+          const wake = [];
+          for (let i = 4; i <= BOARD.length - 6; i++) wake.push(at((BOARD[i][0] - .7) * k, BOARD[i][1] + .12, -.02));
+          for (let i = BOARD.length - 6; i >= 4; i--) wake.push(at((BOARD[i][0] - .7) * k, -BOARD[i][1] - .12, -.02));
+          fillPolygon(wake, '#e5ffe5a0');
+        }
+        fillPolygon(deck, look.board, '#28525999', 1);
+        fillPolygon([at(-.9 * k, .012, .06), at(1.1 * k, .006, .06), at(1.1 * k, -.006, .06), at(-.9 * k, -.012, .06)], look.stripe);
+
+        const st = surfer.stand;
+        const J = (standing, prone) => lerp3(prone, standing, st);
+        const stroke = reducedMotion.matches ? 0 : clock * 3.4 + surfer.seed;
+        const reach = Math.sin(stroke) * .32;
+        const joints = {
+          backFoot: J(body(-.42, 0, .06), at(-.98, -.09, .14)),
+          frontFoot: J(body(.3, 0, .06), at(-.98, .09, .14)),
+          backKnee: J(body(-.32, .16, .47), at(-.66, -.1, .15)),
+          frontKnee: J(body(.22, .18, .49), at(-.66, .1, .15)),
+          hip: J(body(-.05, .04, .88), at(-.34, 0, .18)),
+          shoulder: J(body(.03, .16, 1.38), at(.24, 0, .24)),
+          head: J(body(.06, .2, 1.63), at(.48, 0, .38)),
+          frontElbow: J(body(.36, .22, 1.27), at(.28 + reach * .5, .32, .2)),
+          backElbow: J(body(-.32, .16, 1.2), at(.28 - reach * .5, -.32, .2)),
+          frontHand: J(body(.64, .12, 1.14), at(.32 + reach, .38, .02)),
+          backHand: J(body(-.6, .06, 1.02), at(.32 - reach, -.38, .02))
+        };
+        const { backFoot, frontFoot, backKnee, frontKnee, hip, shoulder, head } = joints;
+        const parts = [
+          { a: backFoot, b: backKnee, ra: .065, rb: .075, fill: look.suit },
+          { a: backKnee, b: hip, ra: .075, rb: .1, fill: look.suit },
+          { a: frontFoot, b: frontKnee, ra: .065, rb: .075, fill: look.suit },
+          { a: frontKnee, b: hip, ra: .075, rb: .1, fill: look.suit },
+          { a: hip, b: shoulder, ra: .14, rb: .17, fill: look.top },
+          { a: shoulder, b: joints.frontElbow, ra: .055, rb: .05, fill: look.suit },
+          { a: joints.frontElbow, b: joints.frontHand, ra: .05, rb: .045, fill: look.skin },
+          { a: shoulder, b: joints.backElbow, ra: .055, rb: .05, fill: look.suit },
+          { a: joints.backElbow, b: joints.backHand, ra: .05, rb: .045, fill: look.skin },
+          { a: head, ra: .12, fill: look.skin },
+          { a: add(head, add(scale(chest, -.03), scale(up, .03))), ra: .105, fill: look.hair }
+        ];
+        drawParts(parts);
+        ctx.globalAlpha = 1;
       }
 
-      function drawRockObject(rel, lane) {
-        const z = lane * FACE;
-        const base = [rel, surface(rel, z), z];
-        const centre = toView(base);
-        if (centre[2] < .3) return;
+      // The watercraft, in its own frame: u forward, v to the side, up roughly upward.
+      const CRAFT_DECK = [[1.75, 0], [1.3, .34], [.5, .54], [-.6, .58], [-1.45, .52]];
+      const CRAFT_OUTLINE = [...CRAFT_DECK, ...CRAFT_DECK.slice(1).reverse().map(([a, b]) => [a, -b])];
+
+      function craftFrame() {
+        const rel = craft.x - travel;
+        const foot = [rel, surface(rel, craft.z), craft.z];
+        const n = normalAt(rel, craft.z);
+        const ahead = [Math.cos(craft.yaw), 0, Math.sin(craft.yaw)];
+        const u = norm(sub(ahead, scale(n, dot(ahead, n))));
+        const v = cross(u, n);
+        const up = norm(lerp3(n, [0, 1, 0], .5));
+        const bob = reducedMotion.matches ? 0 : Math.sin(clock * 7.3) * .04;
+        const at = (a, b, h) => add(add(add(foot, scale(u, a)), scale(v, b)), scale(up, h + bob));
+        return { rel, foot, u, v, at, tow: at(-1.48, 0, .66) };
+      }
+
+      function drawCraft() {
+        const frame = craftFrame();
+        const { at, u, v } = frame;
+        const centre = toView(frame.foot);
+        if (centre[2] < .6) return;
         ctx.globalAlpha = fogAlpha(centre[2]);
-        const wobble = reducedMotion.matches ? 0 : Math.sin(clock * 3 + rel) * .08;
-        fillPolygon(ring(rel, z, 2.1 + wobble, 1.75 + wobble, .05), '#c6f4d1b0');
-        fillPolygon(ring(rel, z, 1.45, 1.1, .07), '#15546599');
-        const side = norm([cam.right[0], 0, cam.right[2]]);
-        const toWorld = ([a, b]) => add(base, add(scale(side, a), [0, b, 0]));
-        fillPolygon(ROCK_BODY.map(toWorld), '#213e49');
-        fillPolygon(ROCK_LIT.map(toWorld), '#a98571');
+        const deckH = a => .5 + .1 * clamp((a + 1.5) / 3.2, 0, 1);
+        const deck = CRAFT_OUTLINE.map(([a, b]) => at(a, b, deckH(a)));
+        const line = CRAFT_OUTLINE.map(([a, b]) => at(a * .97, b * .9, .02));
+        // Hull sides, only those facing the camera. The outline runs bow, one side, stern, the
+        // other side, so (dv, -du) along an edge points out of the hull.
+        for (let i = 0; i < CRAFT_OUTLINE.length; i++) {
+          const j = (i + 1) % CRAFT_OUTLINE.length;
+          const mid = lerp3(deck[i], deck[j], .5);
+          const du = CRAFT_OUTLINE[j][0] - CRAFT_OUTLINE[i][0];
+          const dv = CRAFT_OUTLINE[j][1] - CRAFT_OUTLINE[i][1];
+          const outward = sub(scale(u, dv), scale(v, du));
+          if (dot(outward, sub(cam.pos, mid)) <= 0) continue;
+          const stern = CRAFT_OUTLINE[i][0] < -1.4 && CRAFT_OUTLINE[j][0] < -1.4;
+          fillPolygon([deck[i], deck[j], line[j], line[i]], stern ? '#dfd8c6' : '#1f7f86');
+          fillPolygon([lerp3(deck[i], line[i], .62), lerp3(deck[j], line[j], .62), line[j], line[i]], '#173f48');
+        }
+        fillPolygon(deck, '#f3efe2', '#28525966', 1);
+        // Seat, a raised hood with a small screen, and the handlebar.
+        const seatBack = [at(-1.25, .2, .58), at(-1.25, -.2, .58), at(-1.25, -.2, .84), at(-1.25, .2, .84)];
+        fillPolygon(seatBack, '#2a2731');
+        fillPolygon([at(-1.25, .2, .84), at(-.1, .24, .84), at(.15, 0, .82), at(-.1, -.24, .84), at(-1.25, -.2, .84)], '#38343f');
+        fillPolygon([at(.15, .3, .66), at(.95, .2, .7), at(1.2, 0, .67), at(.95, -.2, .7), at(.15, -.3, .66)], '#e9e4d6');
+        fillPolygon([at(.28, .22, .8), at(.46, .18, .98), at(.46, -.18, .98), at(.28, -.22, .8)], '#30525acc');
+        limb(at(.22, -.36, 1.0), at(.22, .36, 1.0), .025, .025, '#2a2f36');
+        // The driver, sitting, in a bright vest and a helmet.
+        const parts = [];
+        for (const side of [-1, 1]) {
+          parts.push({ a: at(-.32, side * .4, .62), b: at(-.04, side * .26, 1.04), ra: .065, rb: .075, fill: '#22313d' });
+          parts.push({ a: at(-.04, side * .26, 1.04), b: at(-.55, side * .14, 1.0), ra: .08, rb: .1, fill: '#22313d' });
+          parts.push({ a: at(-.34, side * .2, 1.52), b: at(-.02, side * .34, 1.24), ra: .055, rb: .05, fill: '#ef6b3b' });
+          parts.push({ a: at(-.02, side * .34, 1.24), b: at(.22, side * .33, 1.01), ra: .05, rb: .045, fill: '#b9805e' });
+        }
+        parts.push({ a: at(-.55, 0, 1.0), b: at(-.36, 0, 1.52), ra: .16, rb: .19, fill: '#ef6b3b' });
+        parts.push({ a: at(-.3, 0, 1.8), ra: .14, fill: '#f2efe6' });
+        drawParts(parts);
         ctx.globalAlpha = 1;
       }
 
@@ -1394,24 +2107,8 @@
         ctx.globalAlpha = 1;
       }
 
-      function boardOutline() {
-        const rails = [];
-        const steps = 22;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const u = mix(-.55, 1.95, t);
-          const w = .29 * Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .55);
-          rails.push([u, w]);
-        }
-        return rails;
-      }
-      const BOARD = boardOutline();
-
       function drawBoard(pose) {
-        if (phase === 'result') {
-          const t = reducedMotion.matches ? 1 : clamp(wipeoutTime / .75, 0, 1);
-          if (t > .3) return;
-        }
+        if (fall && (reducedMotion.matches || fall.time > .25)) return;
         const lift = .045;
         const at = (u, v, n = lift) => add(add(add(pose.foot, scale(pose.u, u)), scale(pose.v, v)), scale(pose.n, n));
         const deck = [];
@@ -1421,7 +2118,7 @@
         for (const [u, w] of BOARD) rail.push(at(u, w, -.01));
         for (let i = BOARD.length - 1; i >= 0; i--) rail.push(at(BOARD[i][0], BOARD[i][1] * .92, -.06));
         // Wake where the rails slice the water.
-        if (phase !== 'result' && pose.stand > .5) {
+        if (!fall && pose.stand > .5) {
           const foam = [];
           for (let i = 6; i <= BOARD.length - 3; i++) foam.push(at(BOARD[i][0], BOARD[i][1] + .1, -.03));
           for (let i = BOARD.length - 3; i >= 6; i--) foam.push(at(BOARD[i][0], BOARD[i][1] - .02, -.03));
@@ -1472,14 +2169,46 @@
         ctx.restore();
       }
 
+      // A rope drawn as short segments that thin with distance, with a little sag.
+      function drawRope(from, to, sag) {
+        const points = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = i / 16;
+          const p = lerp3(from, to, t);
+          p[1] -= Math.sin(Math.PI * t) * sag;
+          points.push(toView(p));
+        }
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#f2c94c';
+        for (let i = 0; i < 16; i++) {
+          let a = points[i];
+          let b = points[i + 1];
+          if (a[2] < NEAR && b[2] < NEAR) continue;
+          if (a[2] < NEAR) a = lerp3(a, b, (NEAR - a[2]) / (b[2] - a[2]));
+          if (b[2] < NEAR) b = lerp3(b, a, (NEAR - b[2]) / (a[2] - b[2]));
+          const [ax, ay] = screen(a);
+          const [bx, by] = screen(b);
+          ctx.lineWidth = clamp(.02 * cam.fpx / ((a[2] + b[2]) / 2), 1, 9);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        }
+      }
+
       function drawArms(pose) {
-        if (phase === 'result' && (reducedMotion.matches || wipeoutTime > .25)) return;
+        if (fall && (reducedMotion.matches || fall.time > .25)) return;
         const onBoard = ([u, v, n]) => add(add(add(pose.foot, scale(pose.u, u)), scale(pose.v, v)), scale(pose.n, n));
         // Standing arms hang from the body, which faces where you look, so carving never swings them across the view.
         const ahead = [Math.cos(pose.yaw), 0, Math.sin(pose.yaw)];
         const across = [-ahead[2], 0, ahead[0]];
         const onBody = ([f, s, d]) => add(add(add(cam.pos, scale(ahead, f)), scale(across, s)), [0, -d, 0]);
+        // On the tow rope the hands stay out toward the watercraft, even while you glance back.
+        const pull = [Math.cos(pose.boardYaw), 0, Math.sin(pose.boardYaw)];
+        const pullAcross = [-pull[2], 0, pull[0]];
+        const onRope = ([f, s, d]) => add(add(add(cam.pos, scale(pull, f)), scale(pullAcross, s)), [0, -d, 0]);
         const motion = !reducedMotion.matches;
+        const arms = [];
         for (const side of [-1, 1]) {
           // Lying down: alternate paddle strokes that swing in from the sides.
           let hand;
@@ -1503,8 +2232,26 @@
             handW = lerp3(handW, onBody([.62, side * .52, .44 - tilt * .5]), pose.stand);
             elbowW = lerp3(elbowW, onBody([.26, side * .6, .62 - tilt * .3]), pose.stand);
           }
+          if (pose.grip > 0) {
+            // Both hands forward on the tow handle.
+            handW = lerp3(handW, onRope([.6, side * .15, .52]), pose.grip);
+            elbowW = lerp3(elbowW, onRope([.25, side * .34, .74]), pose.grip);
+          }
+          arms.push({ side, handW, elbowW, underwater: hand[2] < 0 && pose.stand < .5 });
+        }
+
+        if (craft && (pose.grip > 0 || (craft.released && craft.t < .5))) {
+          const frame = craftFrame();
+          const centre = lerp3(arms[0].handW, arms[1].handW, .5);
+          const handle = pose.grip > 0 ? centre : lerp3(centre, frame.tow, ease(craft.t / .5));
+          if (pose.grip > 0) {
+            limb(add(arms[0].handW, scale(pullAcross, -.07)), add(arms[1].handW, scale(pullAcross, .07)), .022, .022, '#2a2f36');
+          }
+          drawRope(handle, frame.tow, pose.grip > 0 ? .3 : .8);
+        }
+
+        for (const { handW, elbowW, underwater } of arms) {
           const cuffW = lerp3(elbowW, handW, .32);
-          const underwater = hand[2] < 0 && pose.stand < .5;
           ctx.globalAlpha = underwater ? .6 : 1;
           limb(elbowW, handW, .056, .04, underwater ? '#4f7a72' : '#7d3f2b');
           limb(elbowW, handW, .05, .034, underwater ? '#5f8a7b' : '#b96544');
@@ -1515,7 +2262,7 @@
       }
 
       function drawBirds() {
-        if (phase === 'result') return;
+        if (fall) return;
         const motion = reducedMotion.matches ? 0 : clock;
         for (let i = 0; i < 4; i++) {
           const azimuth = -.42 + i * .085 + Math.sin(motion * .05 + i) * .02;
@@ -1536,9 +2283,58 @@
         }
       }
 
+      // Over the falls: the lip arches over you and closes as you drop.
+      function drawLipCurtain() {
+        if (!fall || fall.kind !== 'falls' || reducedMotion.matches) return;
+        const k = smooth(.15, 1.02, fall.time);
+        if (k <= 0 || fall.time > 1.3) return;
+        const edge = mix(-.2, 1.12, k) * height;
+        const sag = height * .16;
+        const wobble = Math.sin(clock * 7) * height * .012;
+        const ends = edge - sag;
+        const bend = edge + sag * .6;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-20, -20);
+        ctx.lineTo(width + 20, -20);
+        ctx.lineTo(width + 20, ends);
+        ctx.bezierCurveTo(width * .7, bend - wobble, width * .3, bend + wobble, -20, ends);
+        ctx.closePath();
+        const sheet = ctx.createLinearGradient(0, edge - height, 0, edge + sag);
+        sheet.addColorStop(0, '#16707ad0');
+        sheet.addColorStop(.72, '#45b8a8c0');
+        sheet.addColorStop(1, '#a9efd6d8');
+        ctx.fillStyle = sheet;
+        ctx.fill();
+        // The foaming rim of the lip, with clumps of whitewater along it.
+        ctx.beginPath();
+        ctx.moveTo(-20, ends);
+        ctx.bezierCurveTo(width * .3, bend + wobble, width * .7, bend - wobble, width + 20, ends);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#e9fff070';
+        ctx.lineWidth = height * .07;
+        ctx.stroke();
+        ctx.strokeStyle = '#f4fff6e0';
+        ctx.lineWidth = height * .022;
+        ctx.stroke();
+        for (let i = 0; i <= 26; i++) {
+          const n1 = frac(Math.sin(i * 12.9898) * 43758.5453);
+          const n2 = frac(Math.sin(i * 78.233) * 12543.123);
+          const u = clamp((i + (n1 - .5) * .9) / 26, 0, 1);
+          const v = 1 - u;
+          const x = v * v * v * -20 + 3 * v * v * u * width * .3 + 3 * v * u * u * width * .7 + u * u * u * (width + 20);
+          const y = (v * v * v + u * u * u) * ends + 3 * v * u * bend;
+          const r = height * (.008 + .026 * n2 * n2);
+          ctx.globalAlpha = .45 + .45 * n1;
+          ellipse(x, y + (n2 - .45) * r * 2.2 + Math.sin(clock * 11 + i) * r * .3, r * (1.1 + n1), r, '#f4fff6');
+        }
+        ctx.restore();
+      }
+
       function drawWipeout() {
-        if (phase !== 'result') return;
-        const t = reducedMotion.matches ? smooth(0, .3, wipeoutTime) : smooth(.4, .85, wipeoutTime / .75);
+        if (!fall) return;
+        const t = reducedMotion.matches ? smooth(0, .3, fall.time)
+          : fall.kind === 'falls' ? smooth(.95, 1.22, fall.time) : smooth(.4, .85, fall.time / .75);
         if (t <= 0) return;
         ctx.save();
         ctx.globalAlpha = t;
@@ -1548,7 +2344,7 @@
         water.addColorStop(1, '#06323b');
         ctx.fillStyle = water;
         ctx.fillRect(0, 0, width, height);
-        const rise = reducedMotion.matches ? 0 : wipeoutTime;
+        const rise = reducedMotion.matches ? 0 : fall.time;
         for (let i = 0; i < 42; i++) {
           const seed = Math.sin(i * 78.233 + 3.1) * 43758.5453;
           const n = seed - Math.floor(seed);
@@ -1582,27 +2378,106 @@
         }
       }
 
+      // Heads-up: how much of the wave is left, a warning near the lip and the drag stick.
+      function drawHud() {
+        const source = phase === 'paused' ? pausedPhase : phase;
+        if (source !== 'ride' && source !== 'finish') return;
+        const done = clamp((travel - rideStart) / level.length, 0, 1);
+        const barW = Math.min(240, width * .4);
+        const x = (width - barW) / 2;
+        const y = clamp(height * .035, 10, 22);
+        const small = Math.round(clamp(height * .022, 10, 13));
+        ctx.save();
+        ctx.font = `800 ${small}px system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#06323a99';
+        roundedRect(x - 72, y - 4, barW + 144, 26, 13);
+        ctx.fill();
+        ctx.fillStyle = '#fff5dc40';
+        roundedRect(x, y + 6, barW, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = '#92e2c5';
+        roundedRect(x, y + 6, Math.max(6, barW * done), 6, 3);
+        ctx.fill();
+        ellipse(x + barW * done, y + 9, 5.5, 5.5, '#fff5dc');
+        ctx.fillStyle = '#fff5dc';
+        ctx.textAlign = 'right';
+        ctx.fillText(`WAVE ${levelIndex + 1}`, x - 9, y + 9.5);
+        ctx.textAlign = 'left';
+        const left = Math.max(0, level.length - (travel - rideStart));
+        ctx.fillText(source === 'finish' ? 'Ridden' : `${Math.ceil(left / Math.max(speed, 1))} s`, x + barW + 9, y + 9.5);
+
+        const danger = source === 'ride' ? clamp((LIP_WARN - lane) / (LIP_WARN - LIP_LINE), 0, 1) : 0;
+        if (danger > 0) {
+          const beat = reducedMotion.matches ? 1 : .72 + .28 * Math.sin(clock * 12);
+          const glow = ctx.createLinearGradient(0, 0, width * .32, 0);
+          glow.addColorStop(0, `rgba(255, 86, 60, ${(.18 + .4 * danger) * beat})`);
+          glow.addColorStop(1, 'rgba(255, 86, 60, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, width * .32, height);
+          const label = 'Too high! Turn down →';
+          ctx.font = `800 ${small + 3}px system-ui, sans-serif`;
+          const w = ctx.measureText(label).width + 26;
+          ctx.globalAlpha = .55 + .45 * danger;
+          ctx.fillStyle = '#b8321f';
+          roundedRect((width - w) / 2, y + 30, w, small + 17, 8);
+          ctx.fill();
+          ctx.fillStyle = '#fff5dc';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, width / 2, y + 30 + (small + 17) / 2 + 1);
+        }
+        ctx.restore();
+
+        if (dragPointer !== null && source === 'ride') {
+          const radius = joystickRadius();
+          const [ox, oy] = dragOrigin;
+          ctx.save();
+          ctx.globalAlpha = .7;
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#fff5dc';
+          ctx.beginPath();
+          ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ellipse(ox + dragSteer * radius, oy, radius * .36, radius * .36, '#fff5dcb0');
+          ctx.restore();
+        }
+      }
+
       function drawOverlay(pose) {
         ctx.clearRect(0, 0, width, height);
         drawBirds();
         const items = [];
-        if (phase === 'intro' || (phase === 'paused' && pausedPhase === 'intro')) {
-          for (let i = 0; i < 5; i++) items.push({ kind: 'coin', rel: 15 + i * COIN_STEP, lane: .46 - i * .065, seed: i });
+        const source = phase === 'paused' ? pausedPhase : phase;
+        if (source === 'intro') {
+          for (let i = 0; i < 5; i++) items.push({ kind: 'coin', rel: 15 + i * level.coinStep, lane: .46 - i * .065, seed: i });
+          const sway = reducedMotion.matches ? 0 : Math.sin(clock * .7);
+          items.push({
+            kind: 'surfer', rel: 52 + sway * 3, lane: .68 + sway * .04,
+            surfer: { lane: .68 + sway * .04, yaw: Math.cos(clock * .7) * .12, look: LOOKS[1], stand: 1, seed: 2 }
+          });
         }
         for (const object of objects) {
           const rel = object.x - travel;
-          if (!object.taken && rel > -5 && rel < 140) items.push({ kind: object.kind, rel, lane: object.lane, seed: object.seed });
+          if (!object.taken && rel > -5 && rel < 140) items.push({ kind: 'coin', rel, lane: object.lane, seed: object.seed });
         }
-        for (const item of items) item.depth = toView([item.rel, 1, item.lane * FACE])[2];
+        for (const surfer of surfers) {
+          const rel = surfer.x - travel;
+          if (rel > -4 && rel < 170) items.push({ kind: 'surfer', rel, lane: surfer.lane, surfer });
+        }
+        if (craft && source !== 'intro') items.push({ kind: 'craft', rel: craft.x - travel, lane: craft.z / level.face });
+        for (const item of items) item.depth = toView([item.rel, 1, item.lane * level.face])[2];
         items.sort((a, b) => b.depth - a.depth);
         for (const item of items) {
           if (item.kind === 'coin') drawCoinObject(item.rel, item.lane, item.seed);
-          else drawRockObject(item.rel, item.lane);
+          else if (item.kind === 'surfer') drawSurfer(item.surfer, item.rel);
+          else drawCraft();
         }
         drawParticles();
         drawBoard(pose);
         drawArms(pose);
         drawFlashes();
+        drawHud();
+        drawLipCurtain();
         drawWipeout();
       }
 
@@ -1611,6 +2486,7 @@
           ctx.clearRect(0, 0, width, height);
           return;
         }
+        syncWave();
         const pose = computePose();
         setCamera(pose);
         renderWorld();
@@ -1635,47 +2511,69 @@
         draw();
       }
 
+      function shouldDraw() {
+        if (phase === 'paused' || phase === 'nogl') return false;
+        if (phase === 'result') return resultTime < 3.5;
+        if (phase === 'intro') return !reducedMotion.matches;
+        return true;
+      }
+
       function loop(now) {
         const dt = Math.min(.05, Math.max(0, (now - (frameTime || now)) / 1000));
         frameTime = now;
-        update(dt);
-        if (phase !== 'paused' && phase !== 'nogl' && (phase !== 'result' || wipeoutTime < 1.25)
-            && (phase !== 'intro' || !reducedMotion.matches)) draw();
+        if (!manual) {
+          update(dt);
+          if (shouldDraw()) draw();
+        }
         requestAnimationFrame(loop);
+      }
+
+      const joystickRadius = () => clamp(Math.min(width, height) * .16, 44, 110);
+
+      // Capture fails if the pointer has already gone (a very quick tap), and steering works without it.
+      function capture(element, pointerId) {
+        try {
+          element.setPointerCapture(pointerId);
+        } catch {}
       }
 
       overlay.addEventListener('pointerdown', event => {
         if (event.button !== 0) return;
         if (phase === 'timing') {
           event.preventDefault();
-          // A double click on "Paddle out" must not land as an instant, too-early pop-up.
+          // A double click on a wave button must not land as an instant, too-early pop-up.
           if (timingTime > .5) popUp();
           return;
         }
         if (phase !== 'ride' || dragPointer !== null) return;
+        const bounds = stage.getBoundingClientRect();
         dragPointer = event.pointerId;
         dragStartX = event.clientX;
-        dragStartDepth = targetDepth;
-        overlay.setPointerCapture(event.pointerId);
+        dragSteer = 0;
+        dragOrigin = [event.clientX - bounds.left, event.clientY - bounds.top];
+        capture(overlay, event.pointerId);
       });
       overlay.addEventListener('pointermove', event => {
         if (event.pointerId !== dragPointer || phase !== 'ride') return;
-        targetDepth = clamp(dragStartDepth + (event.clientX - dragStartX) / Math.max(260, width) * 1.5, depthMin, depthMax);
+        // A sideways drag works like a stick: the further you drag, the harder you turn.
+        const dx = event.clientX - dragStartX;
+        dragSteer = Math.abs(dx) < 5 ? 0 : clamp(dx / joystickRadius(), -1, 1);
       });
       for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         overlay.addEventListener(type, event => {
-          if (event.pointerId === dragPointer) dragPointer = null;
+          if (event.pointerId === dragPointer) {
+            dragPointer = null;
+            dragSteer = 0;
+          }
         });
       }
 
       for (const [button, direction] of steering) {
-        const nudge = () => { targetDepth = clamp(targetDepth + direction * .075, depthMin, depthMax); };
         button.addEventListener('pointerdown', event => {
           if (phase !== 'ride' || event.button !== 0) return;
           heldPointers.set(event.pointerId, button);
-          button.setPointerCapture(event.pointerId);
+          capture(button, event.pointerId);
           button.setAttribute('data-held', '');
-          nudge();
         });
         for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
           button.addEventListener(type, event => {
@@ -1684,7 +2582,11 @@
           });
         }
         button.addEventListener('click', event => {
-          if (phase === 'ride' && event.detail === 0) nudge();
+          // Keyboard activation of a focused button gives a short turn.
+          if (phase === 'ride' && event.detail === 0) {
+            pulse = .22;
+            pulseDir = direction;
+          }
         });
       }
 
@@ -1701,7 +2603,6 @@
         const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
         if (phase === 'ride' && keyDirections.has(key)) {
           event.preventDefault();
-          if (!heldKeys.has(key)) targetDepth = clamp(targetDepth + keyDirections.get(key) * .025, depthMin, depthMax);
           heldKeys.add(key);
         }
       });
@@ -1713,27 +2614,44 @@
       });
       window.addEventListener('blur', clearInput);
 
-      byId('start').addEventListener('click', start);
-      byId('retry').addEventListener('click', start);
+      pickButtons.forEach((button, index) => button.addEventListener('click', () => start(index)));
+      byId('retry').addEventListener('click', retry);
+      byId('choose').addEventListener('click', () => showIntro(levelIndex));
       byId('pop').addEventListener('click', popUp);
       byId('resume').addEventListener('click', togglePause);
       pauseButton.addEventListener('click', togglePause);
 
-      // Debug hooks for automated playtests.
+      // Debug hooks for automated playtests. `manual(true)` stops the clock so `step` can drive it.
       window.__crestRush = {
-        state: () => ({ phase, timingTime, rideTime, depth, targetDepth, travel, distance, speed, coins, best, objects: objects.length, glReady }),
+        state: () => ({
+          phase, level: levelIndex, timingTime, rideTime, lane, heading, travel, ridden: travel - rideStart, speed,
+          coins, coinTotal, surfers: surfers.length, progress: JSON.parse(JSON.stringify(progress)),
+          fall: fall && { kind: fall.kind, time: fall.time }, glReady
+        }),
         start,
         popUp,
+        showIntro,
         setTiming: seconds => { timingTime = seconds; },
-        steerTo: lane => { targetDepth = clamp(lane, depthMin, depthMax); },
-        nextObjects: () => objects.filter(o => !o.checked).slice(0, 8).map(o => ({ kind: o.kind, rel: o.x - travel, lane: o.lane }))
+        setLane: value => { lane = value; },
+        steer: value => { debugSteer = clamp(value, -1, 1); },
+        unlock: count => { progress.unlocked = clamp(count, 1, LEVELS.length); refreshPicker(); },
+        manual: on => { manual = !!on; },
+        step: (seconds, fps = 60) => {
+          for (let t = 0; t < seconds - 1e-9; t += 1 / fps) update(1 / fps);
+          draw();
+        },
+        draw,
+        ahead: () => [
+          ...objects.filter(o => !o.checked).slice(0, 6).map(o => ({ kind: 'coin', rel: o.x - travel, lane: o.lane })),
+          ...surfers.filter(s => !s.passed).map(s => ({ kind: 'surfer', rel: s.x - travel, lane: s.lane }))
+        ].sort((a, b) => a.rel - b.rel)
       };
 
+      const ready = initGL();
+      useLevel(Math.min(progress.unlocked, LEVELS.length) - 1);
       updateScores();
-      if (!initGL()) {
-        setPhase('nogl');
-        byId('start').disabled = true;
-      }
+      if (!ready) setPhase('nogl');
+      else setPhase('intro');
       new ResizeObserver(resize).observe(stage);
       resize();
       requestAnimationFrame(loop);
