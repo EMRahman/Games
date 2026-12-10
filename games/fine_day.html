@@ -519,6 +519,12 @@
     .fine-log li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
     .fine-log li b { color: #ff9da2; white-space: nowrap; }
     .fine-log.spotted li b { color: #9be7a6; }
+    .fine-log.appeal { max-height: 230px; }
+    .fine-log.appeal li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .fine-log.appeal small { font-size: 11.5px; line-height: 1.35; }
+    .fine-log.appeal small b { color: inherit; }
+    .fine-log.appeal li.claim small { color: #9be7a6; }
+    .fine-log.appeal li.claim > b { color: #9be7a6; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 
     /* Parking sign inside car park panel */
     .parking-sign {
@@ -1073,7 +1079,8 @@
         <p class="fine-print" id="repTop"></p>
         <p class="fine-print" id="repSpottedHead" hidden></p>
         <ul class="fine-log spotted" id="repSpotted" hidden></ul>
-        <ul class="fine-log" id="repLog"></ul>
+        <p class="fine-print" id="repAppealHead" hidden></p>
+        <ul class="fine-log appeal" id="repLog"></ul>
         <div class="actions">
           <button class="btn" id="againBtn" type="button">Drive again</button>
           <a class="btn secondary" href="../index.html">Library</a>
@@ -1160,6 +1167,8 @@
         prompt: 'update the driving game so that the controls are a bit more obvious; instead of go; have accelerate ; and the turning also needs to be obvious' },
       { date: '2026-12-03', model: 'Claude Sonnet 5.5 (claude-sonnet-5-5)', change: 'No more turn-by-turn steering directions. The turn card (with its "Steer left" / "Steer right" button and progress bar), the pulsing driving buttons, the blue arrows painted on the road and the floating turn arrow over the junction are gone. You find the way from the sat-nav on the dashboard (its map, route line, next-turn arrow, road name and distance, or the full-screen map view) and steer yourself into the right road, as in a real car. Steering into the car park still works as before.',
         prompt: 'for the driving game: remove the "steer right" type directions; make the player work it out through the satnav like in real life' },
+      { date: '2026-12-10', model: 'Claude Opus 5.5 (claude-opus-5-5)', change: 'The top of Tribunal Walk, where the sat-nav turns you in near the start, is now a school street (Mon–Fri 7.30–9.30 am and 2.30–4 pm), signed the way Sunnyhill Road in Streatham, Lambeth, is: the two signs at its mouth stand side-on, turned 90 degrees to face each other across the road instead of facing the traffic turning in. Coming along Kerching Road you can read only the far one, across the junction; the one on your corner shows you its back until you are already turning in, just as the car and van come up Tribunal Walk at you. A repeater faces you square on, past the camera. Read the far sign and go another way, and it counts as a trap spotted. The end screen now has an appeal check: every ticket is marked claimable or not, with the reason, and the claimable total. The side-on school street and moving over for an emergency vehicle are claimable; the rest were there to be seen.',
+        prompt: 'For the drivign game; mention sunnhill road example; where the sign is a 90 degrees to oncoming traffic turning into the road; and then when turning in we can see it but there is coming traffice. have the game setup the signs in a simlar way; it is a genuinly type of driver fine robbery; in fact they can be appealed since it puts the driver in danger; at least one of the signs should be visible as she\'s driving. this is for a school road.  have at the end a report of which are infact claimable.' },
     ];
     for (const u of UPDATES) console.log('Update ' + u.date + ' by ' + u.model + ': ' + u.change + (u.prompt ? ' Prompt: ' + u.prompt : ''));
 
@@ -1353,6 +1362,13 @@
         src: 'Tower Hamlets FOI 72928431, August 2026, via Bus Lane Check', off: ['busGate'], edges: ['v7_1'], game: 'Budget Lane bus gate, at any time' }
     ];
     for (const h of MORE_CAMS) h.value = h.perYear * h.rate;
+    // The real school street whose side-on signs Tribunal Walk copies (see restrict below). Not a ranked camera: it is
+    // here for the way it is signed, not for its takings.
+    const SIDE_ON = { site: 'Sunnyhill Road', area: 'Streatham, Lambeth' };
+    const SIDE_ON_QUIPS = [
+      'The sign was facing the other sign. They seemed to be getting on fine.',
+      'You could read it perfectly — from the middle of the turn, with a van coming at you.',
+      'Eyes on the oncoming traffic, as the Highway Code says. The camera was counting on it.'];
     const MORE_CAMS_NOTE = 'On these figures both would beat the bottom of the top 10, but they are examples, not a ranking: the top 10 is built from totals that have been reported, and plenty of other cameras issue as many. Lambeth\'s own figures show Clapham Park Road issuing 20,667 PCNs in 2019–20.';
     // Left out: lorries and vans only, so a car can't be caught there.
     const TOP10_LEFT_OUT = 'Left out: Albert Bridge in Kensington & Chelsea (27,821 PCNs in 2024–25, £3.6m) would rank 8th, but its 3-tonne weight limit only catches lorries and vans.';
@@ -1514,7 +1530,7 @@
     for (let r = 0; r < ROWS - 1; r++) E(`v5_${r}`).busLane = { label: 'Mon–Fri 7–10 am', plate: 'Mon–Fri\n7–10 am', short: 'MON–FRI 7–10 AM', times: [[hm(7), hm(10)]] };
 
     // Restricted roads.
-    const restrict = (id, type, opts = {}) => E(id).restr.push({ type, dirs: opts.dirs || [1, -1], times: opts.times || null, plate: opts.plate || '' });
+    const restrict = (id, type, opts = {}) => E(id).restr.push({ type, dirs: opts.dirs || [1, -1], times: opts.times || null, plate: opts.plate || '', sideOn: !!opts.sideOn, repeat: opts.repeat || 0 });
     restrict('h3_2', 'busGate', { times: [[hm(7), hm(19)]], plate: '7 am – 7 pm' });
     restrict('v6_1', 'busOnly', { plate: '' });
     restrict('v1_2', 'noMotor', { plate: 'Except cycles' });
@@ -1528,6 +1544,12 @@
     for (const id of ['h3_0', 'h4_0']) { restrict(id, 'noEntry', { dirs: [1], plate: 'Except cycles' }); E(id).oneWay = -1; }
     // Budget Lane's bus gate is the borough's Blackwall Way. It sits between two junctions, so traffic can go round it.
     restrict('v7_1', 'busGate', { plate: 'At any time' });
+    // The top of Tribunal Walk is a school street, signed the way Sunnyhill Road in Streatham (Lambeth) is: the two
+    // signs at its mouth stand side-on, turned 90 degrees to face each other across the road instead of facing the
+    // traffic turning in. Coming along Kerching Road you can read only the far one, across the junction (sideOn); the
+    // near one shows you its back until you are already turning in, which is just when the car and van come up
+    // Tribunal Walk at you. A repeater past the camera faces you square on (repeat: how far in it stands).
+    restrict('v4_1', 'school', { dirs: [1], times: [[hm(7, 30), hm(9, 30)], [hm(14, 30), hm(16)]], plate: 'School street\nMon–Fri\n7.30–9.30 am\n2.30–4 pm', sideOn: true, repeat: 64 });
     E('h3_3').name = 'School Street';
     E('h3_2').name = 'Clampton Grove (bus gate)';
     E('v7_1').name = 'Budget Lane (bus gate)';
@@ -2165,7 +2187,9 @@
         hot: hot ? hot.n : null,
         ex: ex ? ex.tag : null,
         // Made an oncoming vehicle brake at a pinch point: which kind.
-        braked: at && at.braked || null
+        braked: at && at.braked || null,
+        // Entered past signs that stand side-on to the traffic turning in (Tribunal Walk's school street).
+        sideOn: !!(at && at.sideOn)
       };
       if (tag) tag.fines++;
       fines.push(fine);
@@ -2574,7 +2598,7 @@
         const r = restrFor(e, d);
         if (r && activeAt(r.times, clock)) {
           if (r.type === 'access') bubbles.push({ x: P.x, y: P.y - 20, text: 'Except for access… you are accessing something, right?', t: 2.6, color: '#fff' });
-          else issue(r.type);
+          else issue(r.type, null, { sideOn: r.sideOn });
         }
       }
       // Red light.
@@ -3591,7 +3615,8 @@
     //   2. while the light is still red, a van turns into the road ahead and stops dead just past the yellow box (go
     //      on green anyway and you wait on the box; watch the exit and wait behind the line);
     //   3. Tribunal Walk narrows to one lane a little way down: let the oncoming car and van through, or make the
-    //      car brake for you and pay for it;
+    //      car brake for you and pay for it. (The top of Tribunal Walk is also a school street in the morning, with
+    //      its signs side-on to the traffic turning in: see runSchool;)
     //   4. the sat-nav turns you into Clampton Grove: a normal looking road with only blue buses-and-cycles-only signs
     //      (and an advance one on Tribunal Walk: cancel the turn and the sat-nav reroutes);
     //   5. roadworks on Clampton Grove with temporary lights: you queue behind a car and a van, the light goes green,
@@ -3610,7 +3635,7 @@
     // hold: the opening light held red: 'choose' while the ambulance card is up, 'cross' until you are over the line,
     // 'stay' for the ten seconds after you stay put.
     // wk: the roadworks set piece, which is set up a step early (out of sight) and so outlives run.data.
-    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, hold: null, holdT: 0, wk: null });
+    const newRun = () => ({ active: false, step: 0, t: 0, st: 0, data: {}, hold: null, holdT: 0, wk: null, sch: null });
 
     // Sets a junction's light to colour `col` with `left` seconds of it to go (for traffic on a horiz road or not).
     function setLightLeft(n, horiz, col, left) {
@@ -3763,6 +3788,7 @@
       const pi = runIndex();
       if (run.step <= 4) worksPrep(pi);
       worksTick(dt);
+      if (run.step <= RUN_PINCH) runSchool(pi);
       if (run.step === 0) runAmbulance();
       else if (run.step === 1) runBox(dt, pi);
       else if (run.step === 2) runOncoming(dt, pi);
@@ -3964,6 +3990,22 @@
         if (out && !D.braked && (!vehicles.includes(A) || (A.edge !== e && A.edge !== below) || (A.edge === e && A.s - A.len / 2 > pinchEnd(e, -d))))
           runSpotted(3, 'Gave way', `You waited at the give-way line on ${e.name} and let the oncoming traffic through. Nobody had to brake, so nobody got a penalty.`, `The narrowing on ${e.name}: give way to oncoming traffic`);
         release(); runNext();
+      }
+    }
+
+    // The school street at the top of Tribunal Walk (alongside set piece 3). Nothing is staged: its signs stand side-on
+    // (see restrict), and the camera just inside it does the rest. Read the far sign across the junction and go
+    // another way, and that is a trap spotted. (Its own state, run.sch, as run.data resets between set pieces.)
+    function runSchool(pi) {
+      const S = run.sch || (run.sch = {}), { e, d } = RUN_PATH[RUN_PINCH], r = restrFor(e, d), P = player;
+      if (S.done || !r || !activeAt(r.times, clock)) return;
+      if (pi === RUN_PINCH - 1) { S.near = true; return; }
+      if (pi === RUN_PINCH || pi > RUN_PINCH) { S.done = true; return; }
+      if (pi < 0 && S.near) {
+        S.done = true;
+        const rr = restrFor(P.edge, P.d);
+        if (!(rr && rr.type !== 'access' && activeAt(rr.times, clock)))
+          runSpotted(0, 'Spotted the side-on sign', `The top of ${e.name} is a school street. Its signs face across the road, not at you, but you read the far one across the junction and went another way.`, `The side-on school street signs at the top of ${e.name}`);
       }
     }
 
@@ -4719,10 +4761,11 @@
           if (r) {
             const [x, y] = edgePoint(e, d, st.nh + 6, e.hw + 9);
             drawSign(r.type, x, y, 15);
-            if (r.type === 'busOnly') {
+            if (r.type === 'busOnly' || r.sideOn) {
               const [rx, ry] = edgePoint(e, d, st.nh + 6, -e.hw - 9);
               drawSign(r.type, rx, ry, 15);
             }
+            if (r.repeat) drawSign(r.type, ...edgePoint(e, d, st.nh + r.repeat, e.hw + 8), 11);
             if (r.type !== 'access') drawCamera(...edgePoint(e, d, st.nh + 10, e.hw + 4));
           }
           if (e.pinch) {
@@ -5841,14 +5884,29 @@
           const L = e.L;
           for (const d of [1, -1]) {
             const st = startOf(e, d), en = endOf(e, d), h = headingOf(e, d), hv = DIRV[h];
-            const sign = (type, s, off, z, size) => {
+            // (fv: the heading of the traffic a sign faces, if not the traffic on this side of the road.)
+            const sign = (type, s, off, z, size, fv = hv) => {
               const [x, y] = edgePoint(e, d, s, off);
               if (!inFront(x, y)) return;
               const dd = Math.hypot(x - C.x, y - C.y);
-              add(dd, () => drawSign3D(type, x, y, hv[0], hv[1], z, size, dd), x, y);
+              add(dd, () => drawSign3D(type, x, y, fv[0], fv[1], z, size, dd), x, y);
+            };
+            const plate = (text, s, off, fv = hv, zTop) => {
+              const [x, y] = edgePoint(e, d, s, off);
+              if (inFront(x, y)) { const dd = Math.hypot(x - C.x, y - C.y); add(dd - .1, () => drawPlate3D(text, x, y, fv[0], fv[1], dd, zTop), x, y); }
             };
             const r = restrFor(e, d);
-            if (r) {
+            if (r && r.sideOn) {
+              // Side-on, facing each other across the mouth of the road, so each can only be read from the far side of
+              // the junction: turning in from either side, the sign on your corner shows you its back.
+              const fl = DIRV[LEFT[h]], fr = DIRV[RIGHT[h]];
+              sign(r.type, st.nh + 6, e.hw + 9, 17, 10, fl); plate(r.plate, st.nh + 6, e.hw + 9, fl);
+              sign(r.type, st.nh + 6, -e.hw - 9, 17, 10, fr); plate(r.plate, st.nh + 6, -e.hw - 9, fr);
+              const [x, y] = edgePoint(e, d, st.nh + 10, e.hw + 4);
+              if (inFront(x, y)) add(Math.hypot(x - C.x, y - C.y), () => drawCamera3D(x, y, hv[0], hv[1], 0), x, y);
+              // The repeater, square on, once the camera already has you.
+              if (r.repeat) { sign(r.type, st.nh + r.repeat, e.hw + 8, 15, 8); plate('School street\nCameras in use', st.nh + r.repeat, e.hw + 8, hv, 10.5); }
+            } else if (r) {
               sign(r.type, st.nh + 6, e.hw + 9, 17, 10);
               if (r.type === 'busOnly') sign(r.type, st.nh + 6, -e.hw - 9, 17, 10);
               if (r.plate) {
@@ -6123,7 +6181,12 @@
         const xd = dOf(D), hv = DIRV[D];
         const [x, y] = edgePoint(xe, xd, startOf(xe, xd).nh + 6, xe.hw + 9);
         const [rx, ry] = edgePoint(xe, xd, startOf(xe, xd).nh + 6, -xe.hw - 9);
-        if (canSee(x, y, hv[0], hv[1]) || (xe.restr.some(r => r.type === 'busOnly') && canSee(rx, ry, hv[0], hv[1]))) seenSigns.add(exitSignKey(xe, xd));
+        const xr = restrFor(xe, xd);
+        // Side-on signs face across the road: each can only be read by traffic coming the other way along this one.
+        const seen = xr && xr.sideOn
+          ? canSee(x, y, DIRV[LEFT[D]][0], DIRV[LEFT[D]][1]) || canSee(rx, ry, DIRV[RIGHT[D]][0], DIRV[RIGHT[D]][1])
+          : canSee(x, y, hv[0], hv[1]) || (xe.restr.some(r => r.type === 'busOnly') && canSee(rx, ry, hv[0], hv[1]));
+        if (seen) seenSigns.add(exitSignKey(xe, xd));
       }
       // An advance sign for a road off the next junction counts as seeing that road's own signs.
       for (const a of e.advance || []) {
@@ -6156,6 +6219,8 @@
       gps.unknown = new Set(pool.slice(0, 3 + Math.floor(rand() * 2)).map(e => e.id));
       // It has never heard of the buses-only stretch of Clampton Grove: its route to school goes straight down it.
       gps.unknown.add('h4_2');
+      // ...nor of the school street at the top of Tribunal Walk, the turn before it.
+      gps.unknown.add('v4_1');
       const bans = [];
       for (const n of nodes) for (const b of n.bans) bans.push(n.id + ':' + b);
       gps.unknownBans = new Set(bans.sort(() => rand() - .5).slice(0, 1 + Math.floor(rand() * 2)));
@@ -6636,7 +6701,7 @@
       clr.setAttribute('aria-label', 'Clear this penalty notice from the screen');
       clr.innerHTML = 'Clear ✕ <kbd>C</kbd>';
       top.append(sum, clr);
-      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
+      const quip = document.createElement('div'); quip.className = 't-quip'; quip.textContent = pick(def ? def.quips : fine.sideOn ? SIDE_ON_QUIPS : fine.gps && rand() < .6 ? GPS_QUIPS : fine.satLimit && rand() < .6 ? SAT_LIMIT_QUIPS : o.quips);
       // The full notice.
       const more = document.createElement('div'); more.className = 't-detail';
       const head = document.createElement('div'); head.className = 't-head';
@@ -6646,7 +6711,9 @@
       const name = document.createElement('div'); name.className = 't-name';
       name.textContent = offence + ' — ' + where + ', ' + fmt(clock);
       const parts = [head, amt, name];
-      const whyText = def
+      const whyText = fine.sideOn
+        ? `The signs at the mouth of ${where} stand side-on, facing each other across the road. The one on your side only came into view mid-turn, with traffic coming up ${where} at you.`
+        : def
         ? `Event #${def.id}: ${def.why}.` + (fine.emerg ? ' Dashcam has the ' + { ambulance: 'ambulance', fire: 'fire engine', police: 'police car' }[def.kind] + ' on record.' : '')
         : fine.gps ? `Sat-nav: "${fine.gps}." Its map is older than the ${fine.type === 'turnBan' ? 'turn ban' : 'restriction'}.`
         : fine.satLimit ? `The sat-nav said ${fine.satLimit}. This road went ${player.edge.limit} mph after its map was made; the signs say so.`
@@ -6655,7 +6722,7 @@
       const small = document.createElement('div'); small.className = 't-small';
       small.textContent = o.fpn ? 'Police fixed penalty. Or a speed awareness course, if you are lucky.' : (o.small || PCN_SMALL);
       parts.push(small);
-      const card = { el, sum, fine, life: fine.hot || fine.ex ? TICKET_LIFE + 2 : TICKET_LIFE, peek: TICKET_PEEK, open: false, out: false };
+      const card = { el, sum, fine, life: fine.hot || fine.ex || fine.sideOn ? TICKET_LIFE + 2 : TICKET_LIFE, peek: TICKET_PEEK, open: false, out: false };
       clr.addEventListener('click', e => { e.stopPropagation(); clearTicket(card); });
       sum.addEventListener('click', e => { e.stopPropagation(); toggleTicket(card); });
       // A London top 10 hotspot says which real camera it is modelled on, in place of the general fact.
@@ -6674,6 +6741,14 @@
         const hb = document.createElement('div'); hb.className = 't-hot ex';
         const tag = document.createElement('b'); tag.textContent = `Real London camera · ${x.area}`;
         const txt = document.createElement('span'); txt.textContent = `Modelled on ${x.site}: ${x.stat}, ${millions(x.value)} at the full rate.`;
+        hb.append(tag, txt);
+        parts.push(hb);
+      } else if (fine.sideOn) {
+        // The real school street it copies, in the same blue note: and this one can be appealed.
+        el.classList.add('hot', 'ex');
+        const hb = document.createElement('div'); hb.className = 't-hot ex';
+        const tag = document.createElement('b'); tag.textContent = `Real London example · ${SIDE_ON.area}`;
+        const txt = document.createElement('span'); txt.textContent = `Signed like ${SIDE_ON.site}: the school street signs face across the road, not at the drivers turning in. A sign you can only read by looking away from oncoming traffic is grounds to appeal.`;
         hb.append(tag, txt);
         parts.push(hb);
       } else {
@@ -6810,6 +6885,20 @@
       return 0;
     }
 
+    // Can this ticket in fact be appealed? [claimable, why]. Only two kinds can: signs that could not be read in time
+    // without putting the driver in danger, and moving over for an emergency vehicle. The rest were there to be seen.
+    function appealOf(f) {
+      if (f.sideOn) return [true, `the school street signs at the mouth of ${f.where} stand side-on to traffic turning in, as at ${SIDE_ON.site} in ${SIDE_ON.area}. The one on your corner could only be read mid-turn, by looking away from the traffic coming at you. Signs have to be visible in time to obey them safely; these were not.`];
+      if (f.emerg) return [true, 'you moved over for an emergency vehicle. Appeal with the dash-cam footage: councils and the police commonly cancel these.'];
+      if (f.type === 'carPark') return [false, 'a private car park charge, and the free customer parking was in the small print on the sign by bay 4.'];
+      if (f.ev) return [false, 'a kind reason, but not a legal one. Mention it as mitigation; do not count on it.'];
+      if (f.satLimit) return [false, `the speed limit signs were up. The sat-nav's out-of-date ${f.satLimit} is no defence.`];
+      if (f.gps) return [false, 'the sign faced you in time. "The sat-nav sent me" is no defence.'];
+      if (f.type === 'box') return [false, 'the yellow box was there to be seen, and you must not enter it until your exit is clear.'];
+      if (f.type === 'oncoming') return [false, 'the give-way sign faced you in time, and the oncoming traffic had priority.'];
+      return [false, 'the sign or road marking was there to be seen in time.'];
+    }
+
     function endDay(reason) {
       if (state === 'over') return;
       state = 'over';
@@ -6859,6 +6948,7 @@
         : 'London\'s top 10: not one of the ten worst traps caught you.';
       const exHits = MORE_CAMS.filter(h => fines.some(f => f.ex === h.tag));
       if (exHits.length) $('repTop').textContent += ` You also paid into ${exHits.map(h => h.site + ' (' + h.area + ')').join(' and ')}.`;
+      if (fines.some(f => f.sideOn)) $('repTop').textContent += ` And you met school street signs turned side-on to the traffic, as at ${SIDE_ON.site} in ${SIDE_ON.area}.`;
       // The traps you saw coming.
       const spotEl = $('repSpotted');
       spotEl.innerHTML = '';
@@ -6870,12 +6960,27 @@
         li.append(span, b);
         spotEl.append(li);
       }
+      // The appeal check: every ticket, and whether it can in fact be appealed.
       const log = $('repLog');
       log.innerHTML = '';
+      const claims = fines.filter(f => appealOf(f)[0]), back = claims.reduce((a, f) => a + f.fee, 0), backPts = claims.reduce((a, f) => a + f.pts, 0);
+      $('repAppealHead').hidden = !fines.length;
+      $('repAppealHead').textContent = !fines.length ? ''
+        : claims.length
+        ? `Appeal check: ${claims.length === fines.length ? (fines.length === 1 ? 'your ticket is' : `all ${fines.length} tickets are`) : `${claims.length} of your ${fines.length} tickets ${claims.length === 1 ? 'is' : 'are'}`} claimable. Appeal ${claims.length === 1 ? 'it' : 'them'} and ${money(back)}${backPts ? ' and ' + backPts + ' points' : ''} should come off the bill, leaving ${money(totalFine - back)}.`
+        : `Appeal check: ${fines.length === 1 ? 'your ticket is not claimable' : `none of your ${fines.length} tickets is claimable`}. The signs were there to be read in time.`;
       for (const f of fines) {
+        const [ok, why] = appealOf(f);
         const li = document.createElement('li');
+        li.className = ok ? 'claim' : 'pay';
         const span = document.createElement('span');
-        span.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}` + (f.ev ? ` · event #${f.ev}` : '') + (f.hot ? ` · London top 10 #${f.hot}` : f.ex ? ` · modelled on ${MORE_CAMS.find(h => h.tag === f.ex).site}` : '');
+        const what = document.createElement('i');
+        what.style.fontStyle = 'normal';
+        what.textContent = `${fmt(f.at)} · ${OFFENCES[f.type].name}, ${f.where}` + (f.ev ? ` · event #${f.ev}` : '') + (f.hot ? ` · London top 10 #${f.hot}` : f.ex ? ` · modelled on ${MORE_CAMS.find(h => h.tag === f.ex).site}` : '');
+        const verdict = document.createElement('small');
+        const vb = document.createElement('b'); vb.textContent = ok ? '✓ Claimable: ' : '✗ Not claimable: ';
+        verdict.append(vb, why);
+        span.append(what, verdict);
         const b = document.createElement('b');
         b.textContent = money(f.fee) + (f.pts ? ` +${f.pts}` : '');
         li.append(span, b);
