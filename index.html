@@ -420,6 +420,7 @@
     .art-sortie { --card-bg: radial-gradient(circle at 30% 40%, #c97642, #182b44 68%, #0a1420); }
     .art-summit { --card-bg: radial-gradient(circle at 50% 30%, #4b9ae0, #163759 64%, #0c1f1a); }
     .art-crest { --card-bg: radial-gradient(ellipse at 62% 24%, #df9d76, #276e72 70%, #0b3a48); }
+    .art-monaco { --card-bg: linear-gradient(#18558c,#101a34); }
 
     /* Inline SVG card scenes: a 300 × 150 viewBox, centred and scaled to fit the art box. */
     .card-svg {
@@ -782,6 +783,14 @@
     <symbol id="qi-iron_routes" viewBox="0 0 24 24"><path d="M4.5 18L12 7.5L19.5 15" fill="none" stroke="#2c241b" stroke-width="4.5" stroke-linejoin="round"/><path d="M4.5 18L12 7.5" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="3.4 1"/><path d="M12 7.5L19.5 15" stroke="#2fa4ff" stroke-width="3" stroke-dasharray="3.4 1"/><g fill="#fffaf0" stroke="#3a2f22" stroke-width="1.2"><circle cx="4.5" cy="18" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19.5" cy="15" r="2.4"/></g></symbol>
     <symbol id="qi-sortie" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#1e3858"/><path d="M2 13h20v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#0d4473"/><path d="M2 12l20-4v5H2z" fill="#c97642" fill-opacity=".6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#f2b84b" stroke-width="1.2" stroke-opacity=".85"/><path d="M12 4.5l1.8 5.2 7.2 1.8v1.6l-7.2-.2-0.6 4.8 2.6 1.5v1.3L12 19.3l-3.8 1.2v-1.3l2.6-1.5-.6-4.8-7.2.2v-1.6l7.2-1.8z" fill="#e8e2d0"/><circle cx="7.4" cy="11.8" r="1.2" fill="#204885"/><circle cx="7.4" cy="11.8" r=".55" fill="#d93829"/><circle cx="16.6" cy="11.8" r="1.2" fill="#204885"/><circle cx="16.6" cy="11.8" r=".55" fill="#d93829"/></symbol>
     <symbol id="qi-summit_links" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#2d74b8"/><path d="M2 14l6.5-7 3.5 3.8 4-5.3 6 8.5z" fill="#4f6d8c"/><path d="M8.5 7l-1.9 2.6 1.4-.6 1.3.8.8-.8zM16 5.5l-2.3 3.2 1.6-.7 1.4.9 1.2-.8z" fill="#f7fbff"/><path d="M2 14h20v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#46a342"/><ellipse cx="15" cy="16.5" rx="5.5" ry="2.2" fill="#70dc60"/><path d="M15.5 16V7.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 7.5l4.2 1.6-4.2 1.6z" fill="#e0483e"/><circle cx="7.5" cy="18.2" r="1.7" fill="#fff"/></symbol>
+    <symbol id="qi-monaco" viewBox="0 0 24 24">
+      <rect x="1" y="1" width="22" height="22" rx="4" fill="#23345d"/>
+      <path d="M4 7h16M4 16h16" stroke="#ece9e0" stroke-width="2"/>
+      <path d="M5 6v3m14-3v3M5 14v5m14-5v5" stroke="#070d17" stroke-width="5" stroke-linecap="round"/>
+      <path d="M6 3h12m-6 0v15M5 20h14" stroke="#498aff" stroke-width="3"/>
+      <path d="M8 11h8v6H8z" fill="#fff"/><circle cx="12" cy="11" r="2.6" fill="#ffcb18"/>
+      <path d="M6 21h12" stroke="#ff4149" stroke-width="2"/>
+    </symbol>
     <symbol id="qi-crest_rush" viewBox="0 0 24 24">
       <rect x="2" y="2" width="20" height="20" rx="4" fill="#ffd198"/>
       <circle cx="16.5" cy="7.5" r="2.4" fill="#fff3c6"/>
@@ -816,7 +825,7 @@
         <nav class="quick-launch" aria-labelledby="quick-title">
           <div class="quick-head">
             <span id="quick-title"><i aria-hidden="true"></i> Quick launch</span>
-            <span class="quick-status" id="quick-status">22 games ready</span>
+            <span class="quick-status" id="quick-status">23 games ready</span>
           </div>
           <div class="quick-grid" id="quick-grid"></div>
         </nav>
@@ -830,7 +839,7 @@
       <section aria-labelledby="games-title">
         <div class="collection-head">
           <h2 id="games-title">Game library</h2>
-          <p class="game-count" id="game-count">22 games</p>
+          <p class="game-count" id="game-count">23 games</p>
         </div>
 
         <div class="game-grid" id="game-grid">
@@ -1861,6 +1870,53 @@
               <div><h3>Crest Rush</h3><p>Ride three sunset waves in first person, up to a tow-in giant: time your take-off, stay off the lip and pass the slower surfers.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Sports</span><span>Touch ready</span></div>
+            </div>
+          </a>
+          <a class="game-card" href="games/monaco.html" data-game data-icon="🏁">
+            <div class="game-art art-monaco" aria-hidden="true">
+              <span class="art-label">Qualifying</span>
+              <svg class="card-svg" viewBox="0 0 300 150" focusable="false">
+                <defs>
+                  <clipPath id="mc-frame"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
+                  <pattern id="mc-flats" patternUnits="userSpaceOnUse" width="14" height="12">
+                    <rect width="14" height="12" fill="#f6dab5"/><path d="M3 2h9v8H3z" fill="#557694"/><path d="M0 9h14" stroke="#fff4e0" stroke-width="2"/>
+                  </pattern>
+                  <linearGradient id="mc-sky" x2="0" y2="1"><stop stop-color="#3382cf"/><stop offset="1" stop-color="#b9edff"/></linearGradient>
+                </defs>
+                <g clip-path="url(#mc-frame)">
+                  <path fill="url(#mc-sky)" d="M0 0h300v80H0z"/>
+                  <path fill="#80a1b5" d="M0 65l88-40 41 27 24-9 26 17 92-40 29 50H0Z"/>
+                  <path fill="url(#mc-flats)" d="M0 0h63v21h30v15h18v9h16v35H0ZM167 53h14V33h19V19h29v61h-62Z"/>
+                  <path fill="#19254a" d="M300 4L181 63v26h119z"/>
+                  <path d="M304 18L192 66m112-33L198 72" stroke="#ffd891" stroke-dasharray="2 3 4 2" stroke-width="6"/>
+                  <path d="M150 62L0 86v70h300V85Z" fill="#6b6c7c"/>
+                  <g id="mc-rails">
+                    <path d="M0 37l134 25v8L0 109z" fill="#a8b1be"/><path d="M0 48l134 15v4L0 81Z" fill="#e12a39"/>
+                    <path d="M0 92l134-23M34 150l102-80" stroke="white" stroke-width="2"/>
+                    <path d="M62 131l41-32" stroke="#ed2532" stroke-width="6" stroke-dasharray="10 8"/>
+                  </g>
+                  <use href="#mc-rails" transform="translate(300) scale(-1 1)"/>
+                  <path d="M100 66V37h99v29" fill="none" stroke="#121c35" stroke-width="3"/>
+                  <rect x="98" y="33" width="103" height="16" fill="#122763"/>
+                  <text x="150" y="45" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-style="italic" font-size="12" font-weight="900">MONACO ’97</text>
+                  <path d="M219 57V14" stroke="white" stroke-width="2"/><path d="M220 14h28v18h-28Z" fill="white"/><path d="M220 14h28v9h-28Z" fill="#e51a36"/>
+                  <path fill="#252539" d="M94 135l23-44h66l23 44Z"/>
+                  <path stroke="#10111e" stroke-width="15" stroke-linecap="round" d="M121 88v9m58-9v9"/>
+                  <path fill="#1643ce" d="M109 122l19-34h44l19 34z"/>
+                  <circle cx="150" cy="84" r="8" fill="#ffbb2d"/>
+                  <path d="M126 106l18-22h12l18 22" fill="white"/><path d="M135 106l10-23h10l10 23" fill="#1643ce"/>
+                  <path stroke="#121421" stroke-width="22" stroke-linecap="round" d="M106 110v13m88-13v13"/>
+                  <path d="M118 123V98h64v25" stroke="#1039b4" stroke-width="7" fill="none"/>
+                  <path d="M118 103h64" stroke="white" stroke-width="3"/><path d="M118 107h64" stroke="#ffae23" stroke-width="2"/>
+                  <rect x="146" y="119" width="8" height="6" fill="#f42639"/>
+                  <path d="M216 132h63v10h-63z" fill="#0a1024"/><text x="221" y="140" font-size="9" font-weight="bold" fill="#ffda33">4   194 km/h</text>
+                </g>
+              </svg>
+            </div>
+            <div class="game-copy">
+              <div><h3>Monaco ’97</h3><p>Thread a V10 through the hairpin, tunnel and harbour in a 12-lap bid for pole.</p></div>
+              <span class="play-arrow" aria-hidden="true">↗</span>
+              <div class="game-meta"><span>1 player</span><span>Racing</span><span>Touch ready</span></div>
             </div>
           </a>
         </div>
