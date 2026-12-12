@@ -66,6 +66,12 @@ b.purple{color:#d97aff}
 #pad.below{flex-wrap:wrap;padding:14px 8px 0}
 #pad.below #shiftGroup{flex:1 0 100%;justify-content:center;gap:10px;margin-top:4px;pointer-events:none}
 #pad.below #shiftGroup button{width:clamp(108px,32vw,148px);height:48px}
+/* Portrait: the picture fills the screen and the controls sit on a broadcast console below it */
+#tv.portrait{box-shadow:none}
+#tv.portrait #scene{bottom:auto}
+#pad.console{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));max-width:none;flex-wrap:wrap;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
+#pad.console #shiftGroup{order:-1;flex:1 0 100%;justify-content:space-between;margin-bottom:8px;pointer-events:none}
+#pad.console #shiftGroup button{width:clamp(108px,34vw,160px);height:48px}
 @media (prefers-reduced-motion:reduce){
  .glass{background:none}
 }
@@ -144,6 +150,7 @@ b.purple{color:#d97aff}
 <script>
 'use strict';
 console.info("Created 2026-12-12 · GPT-6 · Prompt (paraphrased): Make a 1997-style single-seater game for Monaco only, with contemporary TV presentation, close circuit detail, qualifying only and a default blue and white works car.");
+console.info("Updated 2026-12-12 · Claude Opus 5.5 · Prompt: make the engine sound true to the engines of the time, review the track dimensions against today's circuit, make the graphics a bit more realistic, and use the screen properly in portrait.");
 const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
 const PI=Math.PI, {sin,cos,hypot,abs,sign,tanh}=Math;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -201,7 +208,9 @@ const plan=[
  [32.5,853.7],[27.1,822.2],[22.6,790.6]
 ];
 
-const L=3337, TUNNEL_START=1575, TUNNEL_END=1909; // Exact 334 m Louis II Tunnel
+// Today's 3.337 km Grand Prix layout (2015-present). The covered section of Boulevard Louis II is taken from
+// the OpenStreetMap tunnel ways projected onto this centreline: it starts 81 m after the Portier apex and runs 371 m.
+const L=3337, TUNNEL_START=1527, TUNNEL_END=1898;
 const wrap=s=>(s%L+L)%L, path=[];
 let len=0;
 for(let i=0;i<plan.length;i++){
@@ -226,12 +235,13 @@ function profile(points,s){
  }
  return points.at(-1)[1];
 }
-// Real Monaco elevation profile (sea level = 1.7m, harbour = 3.6m, peak Casino Square = 48.8m -> ~45m vertical range)
+// Monaco elevation profile (sea level = 1.7 m, harbour front = 3.6 m). Casino Square tops out 44 m above the
+// harbour, and the lower Beau Rivage climb is the steepest part of the lap at about 11.5 %.
 const heights=[
- [0,5.6],[140,5.0],[215,4.6],[250,6.2],[430,24.5],[640,41.0],
- [770,46.5],[860,48.8],[925,48.5],[980,45.0],[1145,34.5],
- [1220,29.0],[1285,24.5],[1365,17.0],[1455,11.2],[1575,10.2],
- [1740,8.2],[1909,5.8],[2090,3.8],[2400,3.6],[2740,3.6],
+ [0,5.6],[140,5.0],[215,4.6],[250,6.2],[420,25.8],[640,41.0],
+ [770,46.0],[860,47.6],[925,47.3],[980,44.2],[1145,34.0],
+ [1220,28.6],[1285,24.2],[1365,16.8],[1455,11.0],[1527,10.0],
+ [1700,8.2],[1898,5.6],[2090,3.8],[2400,3.6],[2740,3.6],
  [2950,3.6],[3040,4.2],[3180,5.2],[L,5.6]
 ];
 // Realistic Monaco street half-widths (full barrier-to-barrier width = 2*w, 1997 car = 2.00m wide):
@@ -240,7 +250,7 @@ const heights=[
 const widths=[
  [0,5.9],[160,5.6],[220,4.5],[270,4.5],[500,4.6],[760,5.0],
  [915,5.4],[1040,4.5],[1150,4.35],[1230,4.35],[1285,5.05],
- [1365,4.35],[1450,4.6],[1575,4.45],[1909,4.45],[2020,5.1],
+ [1365,4.35],[1450,4.6],[1527,4.45],[1898,4.45],[2020,5.1],
  [2100,6.0],[2140,4.55],[2220,4.6],[2395,4.5],[2510,4.6],
  [2560,4.3],[2640,4.5],[2730,4.25],[2830,4.6],[2940,4.55],
  [3035,4.65],[3160,5.8],[L,5.9]
@@ -270,7 +280,7 @@ const offset=(p,r,h=0,f=0)=>[p.x-r*p.dz+f*p.dx,p.y+h,p.z+r*p.dx+f*p.dz];
 // Corners aligned directly to the GPS spline curvature peaks
 const corners=[ // apex, end of speed zone, target km/h, direction (+1 right, -1 left), TV name
  [222,240,84,1,'Ste Dévote'],[506,522,228,-1,'Beau Rivage'],[775,856,150,-1,'Massenet'],[914,936,130,1,'Casino'],
- [1144,1184,84,1,'Mirabeau'],[1284,1304,50,-1,'Grand Hotel'],[1358,1378,78,1,'Mirabeau Bas'],[1446,1468,80,1,'Portier'],
+ [1144,1184,84,1,'Mirabeau'],[1284,1304,48,-1,'Grand Hotel'],[1358,1378,78,1,'Mirabeau Bas'],[1446,1468,80,1,'Portier'],
  [1745,1820,286,1,'Tunnel'],[2110,2144,72,-1,'Nouvelle Chicane'],[2152,2174,108,1,'Chicane'],[2396,2418,138,-1,'Tabac'],
  [2550,2566,166,-1,'Piscine'],[2588,2602,164,1,'Piscine'],[2720,2736,96,1,'Piscine'],[2744,2762,100,-1,'Piscine'],
  [2934,2958,64,1,'La Rascasse'],[3028,3048,84,1,'Antony Noghès']
@@ -310,7 +320,8 @@ attribute vec3 pos,col,nrm;
 attribute vec2 tex;
 attribute float mat;
 uniform vec3 eye,forward,right,up,origin,along,side,normal;
-uniform float focal,mode,light;
+uniform vec2 proj;
+uniform float mode,light,shiftY;
 varying vec3 vCol,vNrm,vWorld,vToEye;
 varying vec2 vUv;
 varying float vFog,vMat,vLight;
@@ -327,7 +338,8 @@ void main(){
   worldPos=eye+pos;
  }
  float z=dot(delta,forward);
- gl_Position=vec4(focal*.75*dot(delta,right),focal*dot(delta,up),z*1.0002-.20,z);
+ // proj carries the lens for any screen shape; shiftY slides the picture centre (portrait framing) without tilting verticals
+ gl_Position=vec4(proj.x*dot(delta,right),proj.y*dot(delta,up)+shiftY*z,z*1.0002-.20,z);
  vCol=col;
  vNrm=worldNrm;
  vWorld=worldPos;
@@ -344,16 +356,22 @@ varying vec2 vUv;
 varying float vFog,vMat,vLight;
 uniform sampler2D atlas;
 uniform vec3 sunDir,tintCol;
-uniform float uTime,uAlpha,uGlare,uAlphaCut;
+uniform float uTime,uAlpha,uGlare,uAlphaCut,uExposure;
+// Filmic highlight roll-off, like a broadcast camera rather than a clipped video game
+vec3 filmic(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
  vec4 ink=texture2D(atlas,vUv);
  if(ink.a<uAlphaCut)discard;
  vec3 base=ink.rgb*vCol*tintCol;
  vec3 outCol=base;
+ // Material id is the integer part of vMat; the fraction (0-.4) is baked shade from buildings and barriers
+ if(vMat>3.5){gl_FragColor=vec4(0.,0.,0.,ink.a*vCol.r*uAlpha*(1.-vFog));return;}
+ float matId=floor(vMat+.02);
+ float sunVis=1.-clamp((vMat-matId)/.4,0.,1.);
  if(vMat<2.5){
   vec3 N=normalize(gl_FrontFacing?vNrm:-vNrm);
   vec3 V=normalize(vToEye);
-  if(vMat>1.5){
+  if(matId>1.5){
    // Animated Mediterranean harbour water (Port Hercule)
    float w1=sin(vWorld.x*.22+uTime*1.9)*cos(vWorld.z*.19-uTime*1.4);
    float w2=sin((vWorld.x+vWorld.z)*.37-uTime*2.6);
@@ -367,21 +385,24 @@ void main(){
    float glint=pow(max(0.,dot(N,H)),64.)*.95+pow(max(0.,dot(N,H)),12.)*.18;
    outCol+=vec3(1.,.96,.84)*glint;
   }else{
+   // Linear-light shading: sky dome + warm ground bounce + direct Riviera sun, then filmic tone mapping
+   vec3 alb=pow(max(base,vec3(1e-4)),vec3(2.2));
+   float vis=sunVis*vLight;
    float ndl=max(0.,dot(N,sunDir));
    float hemi=N.y*.5+.5;
-   vec3 amb=mix(vec3(.38,.36,.38),vec3(.56,.66,.80),hemi);
-   vec3 sun=vec3(1.02,.96,.87)*ndl*.68;
-   vec3 lit=amb+sun;
-   outCol=base*lit*vLight;
+   vec3 amb=mix(vec3(.18,.16,.13),vec3(.36,.44,.58),hemi);
+   vec3 sun=vec3(1.85,1.72,1.50)*ndl*vis;
+   vec3 lit=alb*(amb*(.55+.45*mix(.62,1.,vis))+sun);
    // Glossy specular sheen on lacquered car bodywork, visor, and Armco steel
-   if(vMat>.5){
+   if(matId>.5){
     vec3 H=normalize(sunDir+V);
-    float spec=pow(max(0.,dot(N,H)),36.)*.44*vLight;
-    float rim=pow(1.-max(0.,dot(N,V)),3.2)*.14*vLight;
+    float spec=pow(max(0.,dot(N,H)),40.)*1.1*vis;
+    float rim=pow(1.-max(0.,dot(N,V)),3.2)*.10*(.4+.6*vLight);
     // Moving warm overhead tunnel ceiling light reflections when vLight < 0.92
-    float tunSpec=pow(max(0.,N.y),4.)*(1.-vLight)*.35*(.55+.45*sin(vWorld.x*.42+vWorld.z*.42));
-    outCol+=vec3(1.,.97,.90)*spec+vec3(.62,.80,1.)*rim+vec3(1.,.88,.62)*tunSpec;
+    float tunSpec=pow(max(0.,N.y),4.)*(1.-vLight)*.30*(.55+.45*sin(vWorld.x*.42+vWorld.z*.42));
+    lit+=vec3(1.,.97,.90)*spec+vec3(.36,.52,.80)*rim+vec3(1.,.80,.50)*tunSpec;
    }
+   outCol=pow(filmic(lit*uExposure),vec3(1./2.2));
   }
  }
  // Warm Mediterranean atmospheric haze + tunnel-exit sunlight eye adaptation glare
@@ -395,7 +416,7 @@ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfo
 gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
 gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const loc=name=>gl.getUniformLocation(program,name);
-const uniform=Object.fromEntries('eye forward right up origin along side normal focal mode light sunDir tintCol uTime uAlpha uGlare uAlphaCut'.split(' ').map(k=>[k,loc(k)]));
+const uniform=Object.fromEntries('eye forward right up origin along side normal proj shiftY mode light sunDir tintCol uTime uAlpha uGlare uAlphaCut uExposure'.split(' ').map(k=>[k,loc(k)]));
 const sunDir=[-0.52,0.74,0.42];
 {const sl=hypot(...sunDir);sunDir[0]/=sl;sunDir[1]/=sl;sunDir[2]/=sl}
 gl.uniform3fv(uniform.sunDir,sunDir);
@@ -403,6 +424,8 @@ gl.uniform3fv(uniform.tintCol,[1,1,1]);
 gl.uniform1f(uniform.uAlpha,1);
 gl.uniform1f(uniform.uGlare,0);
 gl.uniform1f(uniform.uAlphaCut,.36);
+gl.uniform1f(uniform.uExposure,1);
+gl.uniform1f(uniform.shiftY,0);
 
 // Procedural 2048x2048 16-tile atlas (Tile 15 holds 4 packed 256x256 sub-tiles!)
 function makeAtlas(){
@@ -415,11 +438,15 @@ function makeAtlas(){
  for(let i=0;i<16;i++){
   c.setTransform(1,0,0,1,(i%4)*512,Math.floor(i/4)*512);c.save();c.beginPath();c.rect(0,0,512,512);c.clip();
   if(i===0)rect(0,0,512,512,'#fff');
-  if(i===1){ // Rich Monaco street asphalt with aggregate grain & subtle edge darkening
-   rect(0,0,512,512,'#5e606b');
+  if(i===1){ // Monaco street asphalt: neutral grey aggregate, polished wheel tracks, sealed cracks & edge darkening
+   rect(0,0,512,512,'#5d5d5f');
    for(let k=0;k<65000;k++){
-    rect(random()*512,random()*512,random()*2.2+.8,random()*3.8+.8,choose(['#ffffff1c','#191b2855','#2a2d3a44','#9ca3b522']));
+    rect(random()*512,random()*512,random()*2.2+.8,random()*3.8+.8,choose(['#ffffff18','#1b1b1e55','#2b2b2f44','#a3a3a61e']));
    }
+   // Patched repairs and tar-sealed cracks from a working city street
+   for(let k=0;k<5;k++){const w=40+random()*120,h=60+random()*200;rect(60+random()*(390-w),random()*(512-h),w,h,choose(['#24242810','#ffffff0a']))}
+   c.strokeStyle='#18181c3a';c.lineWidth=2;
+   for(let k=0;k<9;k++){let x=40+random()*430,y=random()*512;c.beginPath();c.moveTo(x,y);for(let j=0;j<5;j++){x+=random()*24-12;y+=random()*40+10;c.lineTo(x,y)}c.stroke()}
    for(let k=0;k<900;k++)rect(random()*512,0,random()*2.6,512,choose(['#080c1a0a','#ffffff0b']));
    // Subtle asphalt joint lines & road shoulder shading
    rect(254,0,4,512,'#24273322');
@@ -537,11 +564,38 @@ function makeAtlas(){
     }
    }
   }
-  if(i===12||i===13||i===14){ // High-contrast Monaco 150 / 100 / 50 braking boards
-   rect(0,0,512,512,'#fff');
-   rect(0,0,512,42,'#e21e28');rect(0,470,512,42,'#e21e28');
-   rect(0,0,28,512,'#141b2e');rect(484,0,28,512,'#141b2e');
-   label(['150','100','50'][i-12],348,255,'#0e1526');
+  if(i===12){ // High-contrast 150 / 100 / 50 braking boards packed as three 256px sub-tiles
+   ['150','100','50'].forEach((n,k)=>{
+    const x=(k%2)*256,y=Math.floor(k/2)*256;
+    rect(x,y,256,256,'#fff');rect(x,y,256,21,'#e21e28');rect(x,y+235,256,21,'#e21e28');
+    rect(x,y,14,256,'#141b2e');rect(x+242,y,14,256,'#141b2e');
+    label(n,y+174,n.length>2?118:128,'#0e1526',900,x+128,224);
+   });
+  }
+  if(i===13){ // 1970s-2000s Monaco residential tower: deep continuous balconies with shade beneath each slab
+   for(let y=0;y<512;y+=128){
+    rect(0,y,512,128,'#3c4654'); // recessed wall in shade behind the balconies
+    for(let x=0;x<512;x+=128){
+     const g=c.createLinearGradient(x,y+18,x+70,y+100);
+     g.addColorStop(0,choose(['#6f8aa2','#58738c','#88a2b6']));g.addColorStop(1,'#1f2b3b');
+     rect(x+6,y+24,116,72,g);
+     rect(x+18,y+26,10,68,'#ffffff26');
+     if(random()>.4)rect(x+6,y+24,116,12+random()*44,choose(['#d8cbb4','#c98f4e','#e9e4da','#6f9696','#b85c48']));
+     rect(x+62,y+24,4,72,'#a9a194');
+    }
+    rect(0,y,512,16,'#f1ebe0');       // balcony slab edge
+    rect(0,y+16,512,10,'#28303c');    // its shadow
+    rect(0,y+84,512,26,'#9fb6c266');  // glass balustrade
+    rect(0,y+82,512,3,'#e8e6e0');rect(0,y+110,512,18,'#d9d0c0');
+   }
+  }
+  if(i===14){ // Soft-edged decal strip (alpha) for rubber skid marks and contact shade
+   c.clearRect(0,0,512,512);
+   for(let x=0;x<512;x++){
+    const a=Math.pow(Math.max(0,1-Math.abs(x-256)/256),1.6);
+    rect(x,0,1,512,'rgba(255,255,255,'+a.toFixed(3)+')');
+   }
+   for(let k=0;k<1400;k++)c.clearRect(random()*512,random()*512,1+random()*3,2+random()*9);
   }
   if(i===15){ // 4 packed 256x256 sub-tiles: [TL] #2 badge, [TR] serrated red/white curb, [BL] soft car shadow, [BR] Olympic pool lanes
    // Top-Left (0..256, 0..256): #2 works car race number (mirrored for rear-wing face)
@@ -590,8 +644,11 @@ function rgb(color){
 const tint=(color,f)=>rgb(color).map(x=>x*f);
 
 // 12 floats per vertex: pos(3), col(3), tex(2), nrm(3), mat(1) -> stride 48 bytes
-function quad(a,b,c,d,color,id=0,mat=0,sub=null){
+// Baked sun shade per vertex (0 = full sun, 1 = shade) rides in the fractional part of the material id
+let bakeShade=null;
+function quad(a,b,c,d,color,id=0,mat=0,sub=null,shade=bakeShade){
  const [r,g,v]=rgb(color),tx=(id%4)*.25,ty=Math.floor(id/4)*.25;
+ const [ma,mb,mc,md]=shade?shade.map(k=>mat+.4*clamp(k,0,1)):[mat,mat,mat,mat];
  let u0,v0,u1,v1;
  if(sub){
   u0=tx+sub[0]*.25;u1=tx+sub[2]*.25;v0=ty+sub[1]*.25;v1=ty+sub[3]*.25;
@@ -604,12 +661,12 @@ function quad(a,b,c,d,color,id=0,mat=0,sub=null){
  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
  const nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
  data.push(
-  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,mat,
-  b[0],b[1],b[2],r,g,v,u1,v1,nx,ny,nz,mat,
-  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mat,
-  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,mat,
-  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mat,
-  d[0],d[1],d[2],r,g,v,u0,v0,nx,ny,nz,mat
+  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,ma,
+  b[0],b[1],b[2],r,g,v,u1,v1,nx,ny,nz,mb,
+  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mc,
+  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,ma,
+  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mc,
+  d[0],d[1],d[2],r,g,v,u0,v0,nx,ny,nz,md
  );
 }
 function mesh(){
@@ -636,8 +693,16 @@ for(let i=0;i<12;i++){
 }
 const sky=mesh();
 
+// Static sun-shadow casters (oriented boxes) used to bake building shade into the road surface
+const occluders=[];
+let castShadows=false;
+function occluder(p,x,y,z,w,h,l){
+ const c=offset(p,x,y+h/2,z);
+ return {x:c[0],y:c[1],z:c[2],rx:-p.dz,rz:p.dx,ax:p.dx,az:p.dz,hw:w/2,hh:h/2,hl:l/2,r:hypot(w,l)/2,stamp:0};
+}
 // Geometry helpers in local road frame (positive lateral r = right)
 function box(p,x,y,z,w,h,l,color,face=0,ends=0,mat=0,endSub=null){
+ if(castShadows&&w>2.4&&h>2.4&&l>2.4)occluders.push(occluder(p,x,y,z,w,h,l));
  const at=(i,j,k)=>offset(p,x+i*w/2,y+j*h,z+k*l/2);
  for(const i of [-1,1]){
   quad(at(i,0,i),at(i,0,-i),at(i,1,-i),at(i,1,i),tint(color,i>0?.98:.86),face,mat);
@@ -654,10 +719,15 @@ function wall(a,b,x,j,k,color,id=0,x2=x,mat=0,sub=null){
  quad(...pts,color,id,mat,sub);
 }
 function tower(p,x,h,width,depth){
- const base=-7, color=choose(['f7d6ae','fde8c9','fffcf0','ffd9be','f5efe6','f9ecd0']);
+ const base=-7, color=choose(['f7d6ae','fde8c9','fffcf0','ffd9be','f5efe6','f9ecd0','f3c9a4','eadfcf']);
+ // Most of Monaco's skyline is post-war residential towers; keep Belle Epoque facades for the lower blocks
+ const modern=h>22&&random()<.62, casting=castShadows;
+ castShadows=false;
  if(p.y>8)box(p,x,-55,0,width,48,depth,'a99787',4,4);
- for(let y=base;y<h;y+=12)box(p,x,y,0,width,12,depth,color,choose([4,5]),4);
+ for(let y=base;y<h;y+=12)box(p,x,y,0,width,12,depth,color,modern?13:choose([4,5]),modern?13:4);
  const roof=base+Math.ceil((h-base)/12)*12;
+ castShadows=casting;
+ if(casting)occluders.push(occluder(p,x,base,0,width,roof+3-base,depth));
  box(p,x,roof,0,width+.6,.9,depth+.6,'fbefe3');
  box(p,x,roof+.9,0,width*.72,2.1,depth*.82,choose(['c95b3c','98a8b6','e9d5c0']));
 }
@@ -730,44 +800,24 @@ function tyreStack(p,x,z,count=3){
  }
 }
 
-// Build road mesh in chunks for fast frustum/distance culling
 const chunks=[];
 const count=1112;
+const tunnelAt=s=>s>=TUNNEL_START&&s<TUNNEL_END;
+// Trackside dressing first (chunked for distance culling); the road surface is baked further down, once every
+// building that can throw a shadow across the street exists.
+castShadows=true;
 for(let i=0;i<count;i++){
  const s=i*L/count,sNext=(i+1)*L/count,a=track(s),b=track(sNext),w=a.w,v=b.w;
  if(i%20===0)chunks.push({s,first:data.length/12});
- const tunnel=s>=TUNNEL_START&&s<TUNNEL_END;
- const shaded=tunnel?.46:(s>300&&s<700&&i%24<9||s>1010&&s<1400&&i%17<7)?.76:1;
- // Main asphalt road deck
- quad(offset(a,-w),offset(a,w),offset(b,v),offset(b,-v),tint('ffffff',shaded),1,0);
- // Smooth rubbered-in racing line (textured dark asphalt groove connecting rlA -> rlB seamlessly!)
- const rlA=racingLine(s), rlB=racingLine(sNext);
- const gCol=tint('c8ccd6',shaded);
- quad(offset(a,rlA-1.15,.006),offset(a,rlA+1.15,.006),offset(b,rlB+1.15,.006),offset(b,rlB-1.15,.006),gCol,1,0,[.28,.01,.72,.99]);
- // Subtle centre racing groove contrast
+ const tunnel=tunnelAt(s);
  const turn=corners.find(([at,end])=>s>at-20&&s<end+15);
  for(const k of [-1,1]){
   const x=k*w,x2=k*v;
-  const curb=turn&&turn[3]===k&&turn[0]!==1745;
-  if(curb){
-   // 3D beveled red-and-white Monaco serrated apex curb!
-   const cw=1.02;
-   const cCol=tint(i%2?'e32234':'fffcf0',shaded);
-   // Inner bevel rising from road surface to 0.065m high
-   quad(offset(a,x-k*cw,.008),offset(a,x-k*(cw-.22),.065),offset(b,x2-k*(cw-.22),.065),offset(b,x2-k*cw,.008),tint(cCol,.88));
-   // Flat top of curb
-   quad(offset(a,x-k*(cw-.22),.065),offset(a,x,.065),offset(b,x2,.065),offset(b,x2-k*(cw-.22),.065),cCol);
-  }else{
-   // White edge track boundary line + asphalt verge strip
-   quad(offset(a,x,.012),offset(a,x-k*.40,.012),offset(b,x2-k*.40,.012),offset(b,x2,.012),tint('f8f5ea',shaded));
-   quad(offset(a,x,.017),offset(a,x-k*.24,.017),offset(b,x2-k*.24,.017),offset(b,x2,.017),tint('4d505e',shaded));
-  }
   // Retaining wall / cliff foundation below road level
   wall(a,b,x,-50,-.02,'9c8b79',0,x2);
-  // Galvanized W-beam Armco barrier (glossy metal mat=1!)
-  wall(a,b,x,-.02,.94,tint('ffffff',shaded),2,x2,1);
   if(tunnel){
    // Louis II Tunnel: concrete side walls, yellow reflective safety band, ceiling + sea-view arches on LEFT (k=-1)!
+   bakeShade=[1,1,1,1];
    const isSeaSide=k===-1;
    wall(a,b,x,.94,1.65,isSeaSide?'6c6e76':'565862',0,x2);
    wall(a,b,x-k*.03,1.25,1.52,'e5be5c',0,x2-k*.03,3);
@@ -786,6 +836,7 @@ for(let i=0;i<count;i++){
      strip(a,b,2.35,2.8,4.98,'fff4bd',0,3);
     }
    }
+   bakeShade=null;
    continue;
   }
   // Catch fencing + steel posts
@@ -820,11 +871,12 @@ for(let i=0;i<count;i++){
    }
    box(a,k*(w+5.3),10.6,0,10.2,.46,15.6,'efe8da');
    box(a,k*(w+1.25),0,0,.18,10.6,.18,'a3b3c4',0,0,1);
+   occluders.push(occluder(a,k*(w+5.6),1.4,0,8.6,9.6,16));
   }
   // Moored superyachts in Port Hercule (left/east harbour side, leaving space for Swimming Pool!)
   const harbour=k===-1&&s>1925&&s<2920&&!(s>2545&&s<2765)&&!stand;
   if(harbour&&i%4===0)yacht(a,i);
-  // Monaco street-lining Riviera apartment towers (keep Portier seafront s=1455..1575 open!)
+  // Monaco street-lining Riviera apartment towers (keep the Portier seafront open up to the tunnel)
   const buildings=k===-1&&(s<840||s>2980||s>955&&s<1165||s>1385&&s<1455)||k===1&&(s>810&&s<1100||s>2780&&s<2960);
   if(buildings&&i%6===0){
    const bx=k*(w+11.2+random()*4);
@@ -834,31 +886,20 @@ for(let i=0;i<count;i++){
   }
   if(i%5===0&&!stand&&!harbour&&!(s>2545&&s<2765&&k===-1)&&(k<0||s>700&&s<1500||s>2740))palm(a,k*(w+1.9+random()*1.6));
  }
- // Staggered Starting Grid boxes & Pit Lane white divider along Boulevard Albert 1er
- if(s<105||s>3175){
-  if(i%4===0){
-   const gx=i%8===0?2.35:-2.35;
-   strip(a,track(s+.18),gx-1.22,gx+1.22,.028,'fffdf2');
-   for(const k of [-1,1])strip(a,track(s-.95),gx+k*1.22,gx+k*1.22+.13,.028,'fffdf2');
-  }
-  strip(a,b,4.35,4.48,.026,'fffdf2');
- }
 }
 const road=mesh();
 for(let i=0;i<chunks.length;i++)chunks[i].count=(chunks[i+1]?.first??road.count)-chunks[i].first;
 
-// Chequered Start/Finish Timing Line at s=0
-for(let i=-12;i<12;i++)for(let j=0;j<2;j++)strip(track(j*.45),track((j+1)*.45),i*.49,(i+1)*.49,.036,(i+j)%2?'161926':'ffffff');
 
 // Overhead gantries (including Start Lights gantry at s=32; keep tunnel mouth clear!)
-for(const [s,id] of [[32,7],[395,9],[865,10],[1080,8],[1500,7],[2010,9],[2340,8],[2660,7],[3135,10]])gantry(s,id);
+for(const [s,id] of [[32,7],[395,9],[865,10],[1080,8],[1470,7],[2010,9],[2340,8],[2660,7],[3135,10]])gantry(s,id);
 
 // Braking distance boards (150 / 100 / 50m) before major braking zones
 for(const [s,,spd,k] of corners){
  if(spd>152||[1358,1446,2152,2744,3028].includes(s))continue;
  for(let i=0;i<3;i++){
   const p=track(s-150+i*50);
-  box(p,-k*(p.w-.35),2.45,0,1.55,1.02,.16,'ffffff',0,12+i);
+  box(p,-k*(p.w-.35),2.45,0,1.55,1.02,.16,'ffffff',0,12,0,[[.01,.01,.49,.49],[.51,.01,.99,.49],[.01,.51,.49,.99]][i]);
  }
 }
 
@@ -1018,6 +1059,171 @@ for(const d of [TUNNEL_START,TUNNEL_END]){
 }
 
 const background=mesh();
+
+castShadows=false;
+
+// === BAKED SUNLIGHT ON THE ROAD ===
+// Every road-surface vertex casts a ray toward the sun through the building boxes (hashed into 40 m cells), and
+// the Armco, debris fence and Beau Rivage cliff wall throw their shadows across the asphalt analytically.
+const CELL=40, occCells=new Map(), cellKey=(gx,gz)=>(gx+100)*1000+gz+100;
+for(const o of occluders){
+ const r=o.r+1;
+ for(let gx=Math.floor((o.x-r)/CELL);gx<=Math.floor((o.x+r)/CELL);gx++)
+  for(let gz=Math.floor((o.z-r)/CELL);gz<=Math.floor((o.z+r)/CELL);gz++){
+   const key=cellKey(gx,gz);
+   if(!occCells.has(key))occCells.set(key,[]);
+   occCells.get(key).push(o);
+  }
+}
+const sunFlat=hypot(sunDir[0],sunDir[2]);
+let rayStamp=0;
+function sunBlocked(x,y,z){
+ rayStamp++;
+ for(let d=0;d<=90;d+=10){
+  const list=occCells.get(cellKey(Math.floor((x+sunDir[0]/sunFlat*d)/CELL),Math.floor((z+sunDir[2]/sunFlat*d)/CELL)));
+  if(!list)continue;
+  for(const o of list){
+   if(o.stamp===rayStamp)continue;
+   o.stamp=rayStamp;
+   const px=x-o.x,py=y-o.y,pz=z-o.z;
+   const lo=[px*o.rx+pz*o.rz,py,px*o.ax+pz*o.az];
+   const dir=[sunDir[0]*o.rx+sunDir[2]*o.rz,sunDir[1],sunDir[0]*o.ax+sunDir[2]*o.az];
+   const half=[o.hw,o.hh,o.hl];
+   let t0=.05,t1=200,hit=true;
+   for(let k=0;k<3&&hit;k++){
+    if(abs(dir[k])<1e-6){if(abs(lo[k])>half[k])hit=false;continue}
+    let ta=(-half[k]-lo[k])/dir[k],tb=(half[k]-lo[k])/dir[k];
+    if(ta>tb)[ta,tb]=[tb,ta];
+    t0=Math.max(t0,ta);t1=Math.min(t1,tb);
+    if(t0>t1)hit=false;
+   }
+   if(hit)return true;
+  }
+ }
+ return false;
+}
+function barrierShade(s,p,r){
+ if(tunnelAt(s))return 1;
+ // metres the sun ray drifts to the right for every metre it climbs
+ const drift=(sunDir[0]*-p.dz+sunDir[2]*p.dx)/sunDir[1];
+ if(abs(drift)<1e-4)return 0;
+ const k=sign(drift), climb=(k>0?p.w-r:r+p.w)/abs(drift);
+ const solid=k>0&&s>280&&s<660?3.75:.94; // Beau Rivage cliff wall on the right, Armco elsewhere
+ if(climb<solid)return 1;
+ return climb<3.68?.3:0; // debris-fence mesh lets most light through
+}
+// Lateral sample positions: dense near each barrier (their shadows are narrow), sparse in the middle
+const SHADE_N=11, lanePos=(w,j)=>[-w,-w+.5,-w+1.1,-w+2.1,-w*.4,0,w*.4,w-2.1,w-1.1,w-.5,w][j];
+const shadeGrid=new Float32Array((count+1)*SHADE_N);
+for(let i=0;i<=count;i++){
+ const s=i*L/count,p=track(s);
+ for(let j=0;j<SHADE_N;j++){
+  const r=lanePos(p.w,j),bar=barrierShade(s,p,r);
+  if(bar>=1){shadeGrid[i*SHADE_N+j]=1;continue}
+  const q=offset(p,r,.06);
+  shadeGrid[i*SHADE_N+j]=sunBlocked(q[0],q[1],q[2])?1:bar;
+ }
+}
+function shadeAt(i,r,w){
+ i=Math.min(count,Math.max(0,i));
+ let j=0;
+ while(j<SHADE_N-2&&lanePos(w,j+1)<r)j++;
+ const r0=lanePos(w,j),r1=lanePos(w,j+1),t=clamp((r-r0)/(r1-r0),0,1);
+ return mix(shadeGrid[i*SHADE_N+j],shadeGrid[i*SHADE_N+j+1],t);
+}
+// Sun shade at any car position (0 = sunlit, 1 = in shade), for lighting the car itself
+function sunShadeAt(sPos,lat){
+ const f=wrap(sPos)/L*count,i=Math.floor(f),t=f-i,w=profile(widths,sPos);
+ return mix(shadeAt(i,lat,w),shadeAt(i+1,lat,w),t);
+}
+
+// Road surface: asphalt in lateral strips, rubbered line, curbs, lines and the Armco barrier, all with baked shade
+for(let i=0;i<count;i++){
+ const s=i*L/count,sNext=(i+1)*L/count,a=track(s),b=track(sNext),w=a.w,v=b.w;
+ if(i%20===0)chunks[i/20].surface=data.length/12;
+ const tunnel=tunnelAt(s);
+ // Strip shade for a quad whose corners sit at lateral ra/rb on this slice and qa/qb on the next
+ const shade=(ra,rb,qa,qb)=>[shadeAt(i,ra,w),shadeAt(i,rb,w),shadeAt(i+1,qb,v),shadeAt(i+1,qa,v)];
+ for(let j=0;j<SHADE_N-1;j++){
+  const ra=lanePos(w,j),rb=lanePos(w,j+1),qa=lanePos(v,j),qb=lanePos(v,j+1);
+  const ua=.008+.984*(ra+w)/(2*w),ub=.008+.984*(rb+w)/(2*w);
+  quad(offset(a,ra),offset(a,rb),offset(b,qb),offset(b,qa),tunnel?'b8ab92':'ffffff',1,0,[ua,.008,ub,.992],shade(ra,rb,qa,qb));
+ }
+ // Smooth rubbered-in racing line (textured dark asphalt groove connecting rlA -> rlB seamlessly!)
+ const rlA=racingLine(s), rlB=racingLine(sNext);
+ quad(offset(a,rlA-1.15,.006),offset(a,rlA+1.15,.006),offset(b,rlB+1.15,.006),offset(b,rlB-1.15,.006),tunnel?'948a7c':'c4c5c9',1,0,[.28,.01,.72,.99],shade(rlA-1.15,rlA+1.15,rlB-1.15,rlB+1.15));
+ const turn=corners.find(([at,end])=>s>at-20&&s<end+15);
+ for(const k of [-1,1]){
+  const x=k*w,x2=k*v;
+  const curb=turn&&turn[3]===k&&turn[0]!==1745;
+  if(curb){
+   // 3D beveled red-and-white Monaco serrated apex curb!
+   const cw=1.02;
+   const cCol=i%2?'e32234':'fffcf0';
+   // Inner bevel rising from road surface to 0.065m high
+   quad(offset(a,x-k*cw,.008),offset(a,x-k*(cw-.22),.065),offset(b,x2-k*(cw-.22),.065),offset(b,x2-k*cw,.008),tint(cCol,.88),0,0,null,shade(x-k*cw,x-k*(cw-.22),x2-k*cw,x2-k*(cw-.22)));
+   // Flat top of curb
+   quad(offset(a,x-k*(cw-.22),.065),offset(a,x,.065),offset(b,x2,.065),offset(b,x2-k*(cw-.22),.065),cCol,0,0,null,shade(x-k*(cw-.22),x,x2-k*(cw-.22),x2));
+  }else{
+   // White edge track boundary line + asphalt verge strip
+   quad(offset(a,x,.012),offset(a,x-k*.40,.012),offset(b,x2-k*.40,.012),offset(b,x2,.012),tunnel?'c9bfa8':'f8f5ea',0,0,null,shade(x,x-k*.4,x2,x2-k*.4));
+   quad(offset(a,x,.017),offset(a,x-k*.24,.017),offset(b,x2-k*.24,.017),offset(b,x2,.017),'4f4f53',0,0,null,shade(x,x-k*.24,x2,x2-k*.24));
+  }
+  // Galvanized W-beam Armco barrier (glossy metal mat=1!), shaded where buildings cover the street
+  const e0=shadeAt(i,x,w),e1=shadeAt(i+1,x2,v);
+  bakeShade=k>0?[e1,e0,e0,e1]:[e0,e1,e1,e0];
+  wall(a,b,x,-.02,.94,'ffffff',2,x2,1);
+  bakeShade=null;
+ }
+ // Staggered Starting Grid boxes & Pit Lane white divider along Boulevard Albert 1er
+ if(s<105||s>3175){
+  if(i%4===0){
+   const gx=i%8===0?2.35:-2.35;
+   bakeShade=shade(gx-1.4,gx+1.4,gx-1.4,gx+1.4);
+   strip(a,track(s+.18),gx-1.22,gx+1.22,.028,'fffdf2');
+   for(const k of [-1,1])strip(a,track(s-.95),gx+k*1.22,gx+k*1.22+.13,.028,'fffdf2');
+  }
+  bakeShade=shade(4.35,4.48,4.35,4.48);
+  strip(a,b,4.35,4.48,.026,'fffdf2');
+  bakeShade=null;
+ }
+}
+const roadDeck=mesh();
+for(let i=0;i<chunks.length;i++)chunks[i].surfaceCount=(chunks[i+1]?.surface??roadDeck.count)-chunks[i].surface;
+
+// Chequered Start/Finish Timing Line at s=0
+bakeShade=[shadeAt(0,0,track(0).w),shadeAt(0,0,track(0).w),shadeAt(0,0,track(0).w),shadeAt(0,0,track(0).w)];
+for(let i=-12;i<12;i++)for(let j=0;j<2;j++)strip(track(j*.45),track((j+1)*.45),i*.49,(i+1)*.49,.036,(i+j)%2?'161926':'ffffff');
+bakeShade=null;
+const finishLine=mesh();
+
+// Soft decals (alpha-only darkening, mat 4): rubber laid down under braking into every slow corner, and
+// contact shade where the asphalt meets each barrier. Vertex red channel = strength.
+for(const [apex,,kmh] of corners){
+ if(kmh>170)continue;
+ const run=Math.min(115,42+(220-kmh)*.42);
+ for(let d=run;d>12;d-=3){
+  const s0=wrap(apex-d),s1=wrap(apex-d+3),pa=track(s0),pb=track(s1),ra=racingLine(s0),rb=racingLine(s1);
+  const fade=d0=>clamp(Math.min((run-d0)/26,(d0-12)/14),0,1)*.62;
+  const ca=fade(d),cb=fade(d-3);
+  for(const side of [-.86,.86]){
+   const col=[ca,ca,ca];
+   const p0=offset(pa,ra+side-.21,.014),p1=offset(pa,ra+side+.21,.014),p2=offset(pb,rb+side+.21,.014),p3=offset(pb,rb+side-.21,.014);
+   quad(p0,p1,p2,p3,col,14,4,[.02,.02,.98,.98]);
+   if(cb!==ca){ // carry the fade into the far vertices
+    for(const n of [2,4,5])data[data.length-72+n*12+3]=cb;
+   }
+  }
+ }
+}
+for(let i=0;i<count;i++){
+ const s=i*L/count,a=track(s),b=track((i+1)*L/count),w=a.w,v=b.w;
+ for(const k of [-1,1]){
+  const st=tunnelAt(s)?.55:.42;
+  quad(offset(a,k*w,.02),offset(a,k*(w-.75),.02),offset(b,k*(v-.75),.02),offset(b,k*v,.02),[st,st,st],14,4,[.5,.02,.98,.98]);
+ }
+}
+const decals=mesh();
 
 // === REBUILT 1997 WORKS SINGLE-SEATER CAR MODEL (LOCAL METRES) ===
 const zero={x:0,y:0,z:0,dx:0,dz:-1};
@@ -1326,6 +1532,18 @@ const hud=$('hud'),ctx=hud.getContext('2d'),tv=$('tv'),pad=$('pad'),main=documen
 const CAM_NAMES=['CHASE','T-CAM','COCKPIT'];
 let state='title',camMode=0,s=L-16,lateral=0,heading=0,visualSlip=0,wheelSpin=0;
 let chassisPitch=0,chassisRoll=0,curbShake=0,tunnelGlare=0,wasInTunnel=false,clockTime=0;
+// Screen layout: 4:3 broadcast frame in landscape; in portrait the picture fills the width and grows downwards
+let portrait=false,viewW=4,viewH=3,consoleH=0,lens=[.75,1,0],tall=0;
+// Camera + car positions from the last frame, for trackside sound (distance, Doppler, stereo position)
+const view={eye:[0,0,0],right:[1,0,0],car:[0,0,0]};
+function lensFor(w,h){
+ const a=h/w;
+ if(a<=.76)return [.75,1,0];
+ // Narrow frame: tighter horizontal field (about 60 degrees on a phone) so the car keeps its size, and the
+ // picture centre slides down a little so the car sits in the lower half with the street rising above it
+ const t=clamp((a-.75)/.6,0,1),x=.75*(1+.35*t);
+ return [x,x/a,-.08*t];
+}
 
 function buildCarBasis(sPos,lat,head,pitchExtra=0,rollExtra=0){
  const p=track(sPos);
@@ -1362,14 +1580,15 @@ function render(){
   angle=Math.atan2(dx,-dz);pitch=Math.atan2(dy,dist);
   focal=clamp(hypot(dist,dy)*.19,1.08,11.5);
  }else if(hero){
-  const cameraZ=tv.clientWidth<440?-5.55:-4.85;
-  eye=offset(frame,-2.48,1.46,cameraZ);eye[1]+=incline*cameraZ;
-  angle=yaw+(tv.clientWidth<440?.408:.456);
-  pitch=Math.atan(incline)-.106;
+  const narrow=viewW<440, cameraZ=(narrow?-5.55:-4.85)-tall*.2;
+  eye=offset(frame,-2.48,1.46+tall*.35,cameraZ);eye[1]+=incline*cameraZ;
+  angle=yaw+(narrow?.408:.456);
+  pitch=Math.atan(incline)-.106-tall*.06;
   focal=2.02;
  }else if(viewMode===0){ // Dynamic Chase Cam with speed-sensitive FOV & apex look-ahead
-  const cameraZ=-6.05-speedFov*.28;
-  eye=offset(frame,0,2.28+shake,cameraZ);eye[1]+=incline*cameraZ;
+  // In a tall portrait frame the camera rises and drops back so the road ahead fills the extra height
+  const cameraZ=-6.05-speedFov*.28-tall*.6;
+  eye=offset(frame,0,2.28+tall*.7+shake,cameraZ);eye[1]+=incline*cameraZ;
   const behind=track(s+cameraZ);
   const r=(eye[2]-behind.z)*behind.dx-(eye[0]-behind.x)*behind.dz;
   const correction=clamp(r,1.0-behind.w,behind.w-1.0)-r;
@@ -1377,7 +1596,7 @@ function render(){
   const look=track(s+14);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
   angle=yaw+bend*.19-heading*.32+steer*.04;
-  pitch=Math.atan(incline)-.188+chassisPitch*.3;
+  pitch=Math.atan(incline)-.188-tall*.05+chassisPitch*.3;
   focal=1.69-speedFov*.13;
  }else if(viewMode===1){ // 1997 TV Roll-Hoop T-Cam Onboard (frames turning helmet + front wheels!)
   eye=[car[0]+along[0]*-.54+normal[0]*(1.38+shake*.5),car[1]+along[1]*-.54+normal[1]*(1.38+shake*.5),car[2]+along[2]*-.54+normal[2]*(1.38+shake*.5)];
@@ -1399,22 +1618,36 @@ function render(){
  const camSide=[cos(angle),0,sin(angle)], camUp=[-sin(angle)*sin(pitch),cos(pitch),cos(angle)*sin(pitch)];
  const set=(name,v)=>gl.uniform3fv(uniform[name],v);
  set('eye',eye);set('forward',front);set('right',camSide);set('up',camUp);
- gl.uniform1f(uniform.focal,focal);
+ view.eye=eye;view.right=camSide;view.car=car;
+ gl.uniform2f(uniform.proj,focal*lens[0],focal*lens[1]);
+ // Onboard cameras slide further so a tall frame shows more road and less bodywork
+ gl.uniform1f(uniform.shiftY,lens[2]*(state==='replay'?.35:viewMode>0?2.75:1));
  gl.uniform1f(uniform.uTime,clockTime);
  gl.uniform1f(uniform.uGlare,reducedMotion?0:tunnelGlare);
+ // Tunnel lighting for the car, and the TV camera's iris opening up inside the tunnel
+ const tunnelLight=clamp(Math.min(s-TUNNEL_START+6,TUNNEL_END+6-s)/14,0,1);
+ const camInTunnel=state==='replay'?tunnelLight:clamp(Math.min(s-TUNNEL_START+2,TUNNEL_END-4-s)/22,0,1);
+ gl.uniform1f(uniform.uExposure,1+camInTunnel*.85);
  gl.viewport(0,0,surface.width,surface.height);
  gl.clearColor(.15,.41,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
  draw(sky,2);
+ gl.uniform1f(uniform.light,1);
  draw(background,0);
+ draw(finishLine,0);
+ const far=state==='replay'?520:160;
  for(const chunk of chunks){
   const ds=wrap(chunk.s-s);
-  if(ds<440||ds>L-(state==='replay'?520:160))draw(road,0,chunk.first,chunk.count);
+  if(ds<440||ds>L-far){draw(road,0,chunk.first,chunk.count);draw(roadDeck,0,chunk.surface,chunk.surfaceCount)}
  }
+ // Rubber marks & barrier contact shade (alpha darkening only)
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.uniform1f(uniform.uAlphaCut,.01);gl.uniform1f(uniform.uAlpha,1);
+ draw(decals,0);
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(uniform.uAlphaCut,.36);
 
- // Tunnel lighting intensity for car bodywork
- const tunnelLight=clamp(Math.min(s-TUNNEL_START+6,TUNNEL_END+6-s)/14,0,1);
- gl.uniform1f(uniform.light,1-tunnelLight*(.46+.07*cos(s*.68)));
+ // Car lighting: building shade + tunnel
+ const carShade=sunShadeAt(s,lateral);
+ gl.uniform1f(uniform.light,(1-tunnelLight*(.9+.06*cos(s*.68)))*(1-.88*carShade));
 
  // Draw Player Car
  const brakeGlow=braking||tunnelLight>.25&&(Math.floor(clockTime*5)%2===0);
@@ -1428,7 +1661,7 @@ function render(){
    if(dAhead<320||dAhead>L-120){
     const gb=buildCarBasis(g.s,g.lateral,g.heading,0,0);
     const gTun=clamp(Math.min(g.s-TUNNEL_START+6,TUNNEL_END+6-g.s)/14,0,1);
-    gl.uniform1f(uniform.light,1-gTun*.35);
+    gl.uniform1f(uniform.light,(1-gTun*.6)*(1-.6*sunShadeAt(g.s,g.lateral)));
     drawCar(gb.car,gb.along,gb.side,gb.normal,wheelSpin,g.steer*.4,0,true,false,0);
    }
   }
@@ -1438,14 +1671,38 @@ function render(){
  drawParticles(camSide,camUp);
 }
 
+// Touch pad block height in CSS px (buttons + optional shift paddles + bottom margin), known even while hidden
+function padBlock(){
+ if(!touch)return 0;
+ return clamp(innerHeight*.11,54,86)+(manualGears?56:0)+10;
+}
 function resize(){
- const style=getComputedStyle(main),w=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=main.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
- const below=h>w*.75+(manualGears?176:124);
- pad.className=below?'below':'floating';
- const width=Math.floor(Math.min(w,h*4/3));
- tv.style.width=width+'px';tv.style.height=width*.75+'px';
- surface.width=Math.min(1280,Math.round(width*devicePixelRatio));surface.height=Math.round(surface.width*.75);
- hud.width=1200;hud.height=900;
+ const style=getComputedStyle(main),w=Math.floor(main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)),h=Math.floor(main.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom));
+ // Portrait (or any window taller than a 4:3 frame plus controls): use the whole screen instead of letterboxing
+ portrait=h>w*.75+(touch?padBlock()+40:90);
+ tv.classList.toggle('portrait',portrait);
+ if(portrait){
+  const driving=state==='run'||state==='pause'||state==='end';
+  // Broadcast console under the picture: telemetry strip (a quarter of the width tall) above the touch controls
+  consoleH=driving?Math.round(w*.25+padBlock()+(touch?6:0)):0;
+  viewW=w;viewH=h-consoleH;
+  tv.style.width=w+'px';tv.style.height=h+'px';
+  surface.style.height=viewH+'px';
+  pad.className='console';
+  hud.width=800;hud.height=Math.round(800*h/w);
+ }else{
+  const below=h>w*.75+(manualGears?176:124);
+  pad.className=below?'below':'floating';
+  const width=Math.floor(Math.min(w,h*4/3));
+  viewW=width;viewH=Math.round(width*.75);consoleH=0;
+  tv.style.width=width+'px';tv.style.height=viewH+'px';
+  surface.style.height='';
+  hud.width=1200;hud.height=900;
+ }
+ lens=lensFor(viewW,viewH);
+ tall=clamp((viewH/viewW-.75)/.6,0,1);
+ const scale=Math.min(devicePixelRatio||1,1400/Math.max(viewW,viewH));
+ surface.width=Math.round(viewW*scale);surface.height=Math.round(viewH*scale);
  render();
 }
 
@@ -1633,8 +1890,8 @@ function step(dt){
  const prevGear=gear;
  const kphNow=speed*3.6;
  if(!manualGears){
-  if(kphNow>gears[gear]&&gear<6){gear++;shiftCut=.055;gearShiftAudio(true)}
-  if(gear>1&&kphNow<gears[gear-1]-8){gear--;gearShiftAudio(false)}
+  if(kphNow>gears[gear]&&gear<6){gear++;shiftCut=.055}
+  if(gear>1&&kphNow<gears[gear-1]-8)gear--;
  }
  // Gear efficiency curve (rewards right gear in manual mode; always crisp in auto mode!)
  const gearTop=gears[gear]/3.6, gearMin=gears[gear-1]/3.6;
@@ -1652,8 +1909,8 @@ function step(dt){
  speed=clamp(speed+accel*dt,0,82);
  const kph=speed*3.6;
  if(kph>topSpeed)topSpeed=kph;
- // Louis II Tunnel Exit Speed Trap (s = 1900..2020)
- if(s>1900&&s<2020&&kph>trapSpeed){trapSpeed=kph;if(kph>bestTrap)bestTrap=kph}
+ // Louis II Tunnel exit speed trap (first 120 m after the portal)
+ if(s>TUNNEL_END&&s<TUNNEL_END+120&&kph>trapSpeed){trapSpeed=kph;if(kph>bestTrap)bestTrap=kph}
 
  // === RESPONSIVE CURVATURE-AWARE YAW-RATE & TYRE GRIP STEERING MODEL ===
  // Fast return-to-center & counter-steer; smooth progressive turn-in so keyboard & touch feel crisp!
@@ -1772,81 +2029,232 @@ function step(dt){
  }
 }
 
-// === UPGRADED 1997 3.0L V10 AUDIO + TUNNEL ECHO + TYRE SCRUB + CURB RUMBLE ===
-let audio,master,engineGain,tunnelWet,scrubGain,curbGain,voices=[],muted=false;
+// === 1997 3.0-LITRE V10 ENGINE SOUND ===
+// The 1997 grid ran 3.0 L V10s (72-80 degree vees, peak power around 15,800-16,000 rpm, revving to ~16,500).
+// One PeriodicWave holds a full 720-degree four-stroke cycle: ten exhaust pulses 72 degrees apart, alternating
+// banks, with small fixed cylinder-to-cylinder differences. Played at rpm/120 Hz it carries the firing (5th)
+// order, the bank (2.5th) order and the half-order grit of a real engine instead of a pure synth tone.
+// On top: combustion rasp, airbox roar, straight-cut gear whine, ignition-cut upshifts, auto-blip downshifts,
+// the rev limiter, overrun crackle, wind, camera perspective, trackside Doppler and street / tunnel reverb.
+const IDLE_RPM=4200, SHIFT_RPM=16400, LIMIT_RPM=16900;
+// Per camera: lowpass (Hz), airbox roar, gear whine, wind, street reflections, engine level
+const PERSPECTIVE=[
+ {tone:12500,intake:.16,whine:.010,wind:.035,street:.22,level:1},   // chase
+ {tone:8200,intake:.55,whine:.020,wind:.07,street:.14,level:.95},   // T-cam above the airbox
+ {tone:2600,intake:.30,whine:.034,wind:.11,street:.06,level:.9},    // cockpit: helmet and earplugs
+ {tone:10000,intake:.05,whine:.004,wind:0,street:.42,level:1.15}    // trackside TV camera (replays)
+];
+let audio,snd=null,muted=false;
+let engRpm=IDLE_RPM,engLoad=0,blipEnv=0,liftTime=9,lastAudio=0,soundGear=1,replayDist=-1,replayVel=0,replaySpeed=0;
+
+function engineCycleWave(ctx,overrun){
+ const M=2048,N=192,x=new Float32Array(M);
+ const size=[1,.94,1.05,.91,.99,.96,1.03,.9,1.06,.95], lag=[0,4,-3,2,-1,3,-4,1,3,-2]; // fixed spread, degrees
+ for(let c=0;c<10;c++){
+  // Even cylinders sit on the near bank; on the overrun combustion is lean and uneven (burble)
+  const amp=size[c]*(c&1?.88:1)*(overrun?.55+.45*((c*7)%5)/4:1);
+  const open=c*72+lag[c]*(overrun?2.2:1), rise=overrun?20:11, ring=overrun?34:24;
+  for(let j=0;j<M;j++){
+   const deg=((j/M*720-open)%720+720)%720, u=deg/rise, v=(deg-28)/ring;
+   // exhaust blow-down pulse, then the rarefaction reflected back from the collector
+   x[j]+=amp*(u*Math.exp(1-u)-(deg>28?.48*v*Math.exp(1-v):0));
+  }
+ }
+ const re=new Float32Array(N),im=new Float32Array(N);
+ for(let n=1;n<N;n++){
+  let a=0,b=0;
+  for(let j=0;j<M;j++){const ph=2*PI*n*j/M;a+=x[j]*cos(ph);b+=x[j]*sin(ph)}
+  const tilt=n>30?Math.sqrt(30/n):1; // exhaust-pipe damping of the very high harmonics
+  re[n]=a/M*tilt;im[n]=b/M*tilt;
+ }
+ return ctx.createPeriodicWave(re,im);
+}
+function impulse(ctx,seconds,decay,taps){
+ const rate=ctx.sampleRate,len=Math.floor(rate*seconds),buf=ctx.createBuffer(2,len,rate);
+ for(let c=0;c<2;c++){
+  const d=buf.getChannelData(c);let lp=0;
+  for(let i=0;i<len;i++){
+   const t=i/len;
+   lp+=(Math.random()*2-1-lp)*(.75-.7*t); // highs die away first
+   d[i]=lp*Math.pow(1-t,decay);
+  }
+  for(const [ms,g] of taps){const j=Math.floor((ms+c*1.7)*rate/1000);if(j<len)d[j]+=g*(c?-1:1)}
+ }
+ return buf;
+}
+function buildSound(ctx,out){
+ const S={ctx};
+ const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;if(to)g.connect(to);return g};
+ const filter=(type,f,q,to,dB=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=dB;if(to)b.connect(to);return b};
+ const len=ctx.sampleRate*2,nb=ctx.createBuffer(1,len,ctx.sampleRate),ch=nb.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+ S.noiseBuf=nb;
+ const noise=()=>{const n=ctx.createBufferSource();n.buffer=nb;n.loop=true;n.start(0,Math.random()*1.9);return n};
+ // Output: gentle bus compression so phone speakers stay clean
+ const comp=ctx.createDynamicsCompressor();
+ comp.threshold.value=-15;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.2;
+ comp.connect(out);
+ S.master=gain(0,comp);
+ // Street canyon slap-back and the long, metallic Louis II tunnel roar
+ S.street=ctx.createConvolver();S.street.buffer=impulse(ctx,.9,3.2,[[11,.5],[23,.38],[37,.3],[52,.22],[71,.16]]);
+ S.tunnel=ctx.createConvolver();S.tunnel.buffer=impulse(ctx,2.6,1.8,[[9,.6],[18,.5],[27,.42],[36,.36],[45,.3],[54,.25]]);
+ S.streetSend=gain(0,S.street);S.street.connect(S.master);
+ S.tunnelSend=gain(0,S.tunnel);S.tunnel.connect(S.master);
+ S.dry=gain(1);
+ S.pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+ if(S.pan){S.dry.connect(S.pan);S.pan.connect(S.master)}else S.dry.connect(S.master);
+ S.dry.connect(S.streetSend);S.dry.connect(S.tunnelSend);
+ // Engine voice: oscillators -> saturation -> exhaust resonances -> perspective -> ignition cut -> limiter -> level
+ S.level=gain(0,S.dry);
+ S.lim=gain(1,S.level);
+ S.cut=gain(1,S.lim);
+ S.tone=filter('lowpass',12000,.5,S.cut);
+ S.body=filter('lowshelf',220,0,S.tone,2);
+ const scream=filter('peaking',2900,1.1,S.body,4);
+ const mid=filter('peaking',1250,.8,scream,3);
+ const shaper=ctx.createWaveShaper();
+ {const k=new Float32Array(1024);for(let i=0;i<1024;i++){const v=i/511.5-1;k[i]=Math.tanh(2.2*v)/Math.tanh(2.2)}shaper.curve=k;shaper.oversample='2x'}
+ shaper.connect(mid);
+ S.bus=gain(.42,shaper);
+ S.oscOn=ctx.createOscillator();S.oscOn.setPeriodicWave(engineCycleWave(ctx,false));S.gOn=gain(1,S.bus);S.oscOn.connect(S.gOn);
+ S.oscOff=ctx.createOscillator();S.oscOff.setPeriodicWave(engineCycleWave(ctx,true));S.gOff=gain(0,S.bus);S.oscOff.connect(S.gOff);
+ // Combustion rasp: band-passed noise chopped at the firing frequency
+ S.fire=ctx.createOscillator();S.fire.type='sawtooth';
+ S.rasp=gain(.5);const raspDepth=gain(.5,S.rasp.gain);S.fire.connect(raspDepth);
+ const raspFilt=filter('bandpass',2400,.7,S.rasp);noise().connect(raspFilt);
+ S.raspLevel=gain(.5,S.bus);S.rasp.connect(S.raspLevel);
+ // Cycle-to-cycle variation: slow random wobble of pitch (cents) and of combustion strength
+ const jit=filter('lowpass',18,.7);noise().connect(jit);
+ const jitCents=gain(600,null);jit.connect(jitCents);
+ for(const o of [S.oscOn,S.oscOff,S.fire])jitCents.connect(o.detune);
+ const ampJit=filter('lowpass',40,.7);noise().connect(ampJit);ampJit.connect(gain(2.2,S.bus.gain));
+ // Airbox / intake roar, pulsing with the firing order
+ S.intake=filter('bandpass',700,1.4);noise().connect(S.intake);
+ S.intakeAM=gain(.55);S.intake.connect(S.intakeAM);const intDepth=gain(.4,S.intakeAM.gain);S.fire.connect(intDepth);
+ S.intakeLevel=gain(0,S.tone);S.intakeAM.connect(S.intakeLevel);
+ // Straight-cut gearbox whine
+ S.whine=ctx.createOscillator();S.whine.type='triangle';S.whineLevel=gain(0,S.dry);S.whine.connect(S.whineLevel);
+ // Wind over the cockpit
+ S.wind=filter('bandpass',600,.6);noise().connect(S.wind);S.windLevel=gain(0,S.master);S.wind.connect(S.windLevel);
+ // Tyre scrub on slicks, and the rumble of the serrated kerbs
+ S.scrub=filter('bandpass',1150,3.2);noise().connect(S.scrub);S.scrubLevel=gain(0,S.dry);S.scrub.connect(S.scrubLevel);
+ S.curb=filter('lowpass',150,1);noise().connect(S.curb);S.curbAM=gain(.5);S.curb.connect(S.curbAM);
+ S.curbLfo=ctx.createOscillator();S.curbLfo.type='square';S.curbLfo.connect(gain(.5,S.curbAM.gain));
+ S.curbLevel=gain(0,S.dry);S.curbAM.connect(S.curbLevel);
+ // Rev limiter: hard ignition chop around 19 Hz
+ S.limLfo=ctx.createOscillator();S.limLfo.type='square';S.limLfo.frequency.value=19;S.limDepth=gain(0,S.lim.gain);S.limLfo.connect(S.limDepth);
+ for(const o of [S.oscOn,S.oscOff,S.fire,S.whine,S.curbLfo,S.limLfo])o.start();
+ return S;
+}
+// A single overrun crackle or shift pop: a few milliseconds of band-passed noise
+function enginePop(S,at,amount){
+ const ctx=S.ctx,src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),d=.006+Math.random()*.02;
+ src.buffer=S.noiseBuf;f.type='bandpass';f.frequency.value=900+Math.random()*2400;f.Q.value=1.2;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(amount,at+.0015);g.gain.exponentialRampToValueAtTime(.0005,at+d);
+ src.connect(f);f.connect(g);g.connect(S.tone);src.start(at,Math.random()*1.5,d+.01);
+}
+// Upshift: the ignition is cut for ~40 ms while the dog rings engage
+function engineUpshift(S,at){
+ const g=S.cut.gain;
+ g.cancelScheduledValues(at);g.setValueAtTime(1,at);g.linearRampToValueAtTime(.16,at+.008);
+ g.setValueAtTime(.16,at+.042);g.linearRampToValueAtTime(1,at+.065);
+ enginePop(S,at+.004,.9);
+}
+// p: rpm, load (0-1), gear, speed (m/s), cam (0 chase, 1 T-cam, 2 cockpit, 3 trackside), doppler, distGain,
+//    tone (Hz override or 0), pan (-1..1), tunnel (0-1), limiting, scrub, curb (0-1), active
+function voiceEngine(S,p,now){
+ const T=(param,v,tc=.03)=>param.setTargetAtTime(v,now,tc);
+ const view=PERSPECTIVE[p.cam], rpmN=clamp((p.rpm-IDLE_RPM)/(SHIFT_RPM-IDLE_RPM),0,1.05);
+ T(S.master.gain,p.active?1:0,.03);
+ const fc=p.rpm/120*p.doppler;
+ T(S.oscOn.frequency,fc,.012);T(S.oscOff.frequency,fc,.012);T(S.fire.frequency,fc*10,.012);
+ T(S.whine.frequency,p.rpm/60*(7.3+.4*p.gear)*p.doppler,.02);
+ T(S.intake.frequency,320+p.rpm*.045,.05);
+ T(S.gOn.gain,p.load,.025);T(S.gOff.gain,(1-p.load)*.8,.03);
+ T(S.raspLevel.gain,.18+.5*p.load,.03);
+ const level=view.level*p.distGain*(.42+.58*rpmN)*(.42+.58*p.load)*.36;
+ T(S.level.gain,p.active?level:0,.03);
+ T(S.intakeLevel.gain,view.intake*(.25+.75*p.load)*(.3+.7*rpmN)*p.distGain,.04);
+ T(S.whineLevel.gain,p.active?view.whine*(1.25-.6*p.load)*clamp(p.speed/30,0,1)*p.distGain:0,.05);
+ T(S.tone.frequency,p.tone||view.tone,.05);
+ const wind=clamp(p.speed/82,0,1);
+ T(S.windLevel.gain,p.active?view.wind*wind*wind:0,.08);
+ T(S.wind.frequency,300+p.speed*16,.1);
+ T(S.lim.gain,p.limiting?.6:1,.01);T(S.limDepth.gain,p.limiting?.42:0,.01);
+ T(S.streetSend.gain,p.active?view.street*(1-p.tunnel):0,.1);
+ T(S.tunnelSend.gain,p.active?.85*p.tunnel:0,.12);
+ if(S.pan)T(S.pan.pan,p.pan,.05);
+ T(S.scrubLevel.gain,p.active?p.scrub:0,.04);
+ T(S.curbLfo.frequency,Math.max(4,p.speed/.55),.02);
+ T(S.curbLevel.gain,p.active?p.curb*.55:0,.025);
+}
+
 function initSound(){
  if(muted)return;
  try{
   if(!audio){
    audio=new (window.AudioContext||window.webkitAudioContext)();
-   master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
-   engineGain=audio.createGain();engineGain.gain.value=1;engineGain.connect(master);
-
-   // Louis II Tunnel acoustic reverb feedback delay!
-   const delay=audio.createDelay(.25);delay.delayTime.value=.072;
-   const fb=audio.createGain();fb.gain.value=.46;
-   const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
-   tunnelWet=audio.createGain();tunnelWet.gain.value=0;
-   engineGain.connect(delay);delay.connect(lp);lp.connect(fb);fb.connect(delay);lp.connect(tunnelWet);tunnelWet.connect(master);
-
-   // Screaming 1997 V10 harmonic stack (fundamental + 5th order V10 firing frequency + upper shriek)
-   for(const [ratio,level,type] of [[1,.12,'sawtooth'],[2,.09,'triangle'],[4.99,.28,'sine'],[5.02,.18,'triangle'],[7.5,.06,'sawtooth'],[10,.08,'sine']]){
-    const osc=audio.createOscillator(),amp=audio.createGain();
-    osc.type=type;amp.gain.value=level;osc.connect(amp);amp.connect(engineGain);osc.start();voices.push({osc,ratio});
-   }
-
-   // Filtered white noise buffer for tyre scrub/squeal & serrated curb rumble
-   const nLen=audio.sampleRate*1.5,nBuf=audio.createBuffer(1,nLen,audio.sampleRate),ch=nBuf.getChannelData(0);
-   for(let i=0;i<nLen;i++)ch[i]=Math.random()*2-1;
-
-   const scrubSrc=audio.createBufferSource();scrubSrc.buffer=nBuf;scrubSrc.loop=true;
-   const scrubFilt=audio.createBiquadFilter();scrubFilt.type='bandpass';scrubFilt.frequency.value=1150;scrubFilt.Q.value=3.2;
-   scrubGain=audio.createGain();scrubGain.gain.value=0;
-   scrubSrc.connect(scrubFilt);scrubFilt.connect(scrubGain);scrubGain.connect(master);scrubSrc.start();
-
-   const curbSrc=audio.createBufferSource();curbSrc.buffer=nBuf;curbSrc.loop=true;
-   const curbFilt=audio.createBiquadFilter();curbFilt.type='bandpass';curbFilt.frequency.value=95;curbFilt.Q.value=1.8;
-   curbGain=audio.createGain();curbGain.gain.value=0;
-   curbSrc.connect(curbFilt);curbFilt.connect(curbGain);curbGain.connect(master);curbSrc.start();
+   snd=buildSound(audio,audio.destination);
   }
   audio.resume().catch(()=>{});
- }catch{muted=true}
+ }catch{muted=true;snd=null}
 }
 function rpm(){return clamp(speed*3.6/gears[gear],.24,1.06)}
-function gearShiftAudio(up){
- if(!audio||muted||!master)return;
- const now=audio.currentTime;
- const osc=audio.createOscillator(),g=audio.createGain();
- osc.type=up?'triangle':'sawtooth';
- osc.frequency.setValueAtTime(up?145:240,now);
- osc.frequency.exponentialRampToValueAtTime(up?62:105,now+.07);
- g.gain.setValueAtTime(up?.08:.11,now);
- g.gain.exponentialRampToValueAtTime(.001,now+.075);
- osc.connect(g);g.connect(master);osc.start(now);osc.stop(now+.08);
-}
 function engine(){
- if(!master)return;
- const now=audio.currentTime;
- const pitchBase=rpm()*298*(shiftCut>0?.86:1);
- for(const {osc,ratio} of voices)osc.frequency.setTargetAtTime(ratio*pitchBase,now,.028);
+ if(!snd)return;
+ const now=audio.currentTime,dt=clamp(now-lastAudio,0,.1);lastAudio=now;
  const active=!muted&&(state==='run'||state==='replay')&&!ready;
- const engVol=!active?0:state==='replay'?.125:pressed('gas')&&!braking?.148:.068;
- master.gain.setTargetAtTime(active?1:0,now,.03);
- engineGain.gain.setTargetAtTime(engVol,now,.035);
- const inTun=s>=TUNNEL_START&&s<TUNNEL_END;
- tunnelWet.gain.setTargetAtTime(active&&inTun?.65:0,now,.08);
- const scrubVol=active&&state==='run'?clamp(understeer*.11+(braking&&speed>30&&abs(steer)>.45?.05:0),0,.13):0;
- scrubGain.gain.setTargetAtTime(scrubVol,now,.04);
- curbGain.gain.setTargetAtTime(active&&state==='run'&&onCurb?.14:0,now,.025);
+ if(!active){
+  voiceEngine(snd,{rpm:engRpm,load:0,gear,speed:0,cam:0,doppler:1,distGain:1,tone:0,pan:0,tunnel:0,limiting:false,scrub:0,curb:0,active:false},now);
+  soundGear=gear;return;
+ }
+ // Engine speed follows road speed through the selected gear (clutch in), with an idle floor
+ const target=Math.max(IDLE_RPM,speed*3.6/gears[gear]*SHIFT_RPM);
+ engRpm+=(target-engRpm)*(1-Math.exp(-dt/.03));
+ if(gear>soundGear)engineUpshift(snd,now);
+ if(gear<soundGear)blipEnv=1; // auto-blip: the throttle flares to match revs on every downshift
+ soundGear=gear;
+ blipEnv*=Math.exp(-dt/.085);
+ const limiting=target>=LIMIT_RPM;
+ const rpmNow=Math.min(LIMIT_RPM+200,engRpm*(1+.075*blipEnv));
+ // Throttle: live from the pedals; in replays inferred from whether the car is gaining speed
+ let want;
+ if(state==='replay'){want=(speed-replaySpeed)/Math.max(dt,1e-3)>-1.5?1:0;replaySpeed=speed}
+ else want=pressed('gas')&&!braking&&shiftCut<=0?1:0;
+ engLoad+=(Math.max(want,blipEnv*.9)-engLoad)*(1-Math.exp(-dt/.04));
+ liftTime=want>.5?0:liftTime+dt;
+ // Overrun crackle: strongest just after lifting at high revs
+ if(liftTime>.05&&liftTime<1.8&&rpmNow>9000&&Math.random()<dt*15*(1-liftTime/1.8))enginePop(snd,now+Math.random()*.01,.3+Math.random()*.5);
+ // Perspective: onboard cameras hear the car directly; trackside cameras get distance, Doppler and panning
+ const cam=state==='replay'?3:camMode;
+ let doppler=1,distGain=1,tone=0,pan=0;
+ if(cam===3){
+  const dx=view.car[0]-view.eye[0],dy=view.car[1]-view.eye[1],dz=view.car[2]-view.eye[2],d=hypot(dx,dy,dz);
+  if(replayDist<0||abs(d-replayDist)>12)replayVel=0; // camera cut: no Doppler spike
+  else replayVel=mix(replayVel,(d-replayDist)/Math.max(dt,1e-3),1-Math.exp(-dt/.12));
+  replayDist=d;
+  doppler=343/(343+clamp(replayVel,-110,110));
+  distGain=clamp(11/(d+3),.06,1);
+  tone=clamp(15000*Math.exp(-d/75),1600,15000);
+  pan=clamp((dx*view.right[0]+dz*view.right[2])/Math.max(d,1),-1,1)*.8;
+ }else replayDist=-1;
+ const tunnel=s>=TUNNEL_START-4&&s<TUNNEL_END+4?1:0;
+ const scrub=state==='run'?clamp(understeer*.11+(braking&&speed>30&&abs(steer)>.45?.05:0),0,.13):0;
+ voiceEngine(snd,{rpm:rpmNow,load:engLoad,gear,speed,cam,doppler,distGain,tone,pan,tunnel,limiting:limiting&&want>.5,scrub,curb:state==='run'&&onCurb?.25:0,active:true},now);
 }
 function impact(intensity=1){
- if(!audio||muted||!master)return;
+ if(!snd||muted)return;
  const now=audio.currentTime;
- const osc=audio.createOscillator(),g=audio.createGain();
- osc.type='sawtooth';osc.frequency.setValueAtTime(145+intensity*45,now);
- osc.frequency.exponentialRampToValueAtTime(24,now+.19);
- g.gain.setValueAtTime(.18*intensity,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);
- osc.connect(g);g.connect(master);osc.start(now);osc.stop(now+.21);
+ // Crunch of carbon and steel: a short low-passed noise burst, a body thump and the Armco ringing
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ src.buffer=snd.noiseBuf;f.type='lowpass';f.frequency.value=900+intensity*1800;
+ g.gain.setValueAtTime(.5*intensity,now);g.gain.exponentialRampToValueAtTime(.001,now+.16+.14*intensity);
+ src.connect(f);f.connect(g);g.connect(snd.dry);src.start(now,Math.random(),.4);
+ for(const [hz,a,d] of [[62,.45,.17],[431,.05,.36],[1187,.035,.28],[1873,.022,.22]]){
+  const o=audio.createOscillator(),og=audio.createGain();o.frequency.value=hz*(1+Math.random()*.04);
+  og.gain.setValueAtTime(a*intensity,now);og.gain.exponentialRampToValueAtTime(.0005,now+d);
+  o.connect(og);og.connect(snd.dry);o.start(now);o.stop(now+d+.02);
+ }
 }
 function mute(){
  muted=!muted;
@@ -1863,9 +2271,9 @@ function caption(x,y,str,px,color='#fff',align='left',maxW=undefined){
  if(maxW){ctx.fillText(str,x+2,y+3,maxW);ctx.fillStyle=color;ctx.fillText(str,x,y,maxW)}
  else{ctx.fillText(str,x+2,y+3);ctx.fillStyle=color;ctx.fillText(str,x,y)}
 }
-function drawTrackMap(){
+function drawTrackMap(x=44,y=158,scale=.162){
  const pos=track(s);
- ctx.save();ctx.translate(44,158);ctx.scale(.162,.162);
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
  ctx.lineJoin='round';ctx.beginPath();
  for(let i=0;i<path.length;i+=4)ctx.lineTo(path[i].x,path[i].z);
  ctx.closePath();
@@ -1887,7 +2295,86 @@ function drawTrackMap(){
  ctx.restore();
 }
 
+// Portrait layout: HUD canvas is 800 units wide and as tall as the screen; the bottom of it is the console
+function displayPortrait(){
+ const W=800,H=hud.height,k=W/tv.clientWidth,vb=viewH*k;
+ ctx.clearRect(0,0,W,H);
+ if(state==='replay'){
+  const y=H-150;
+  fill(20,y-58,330,50,blueTV);caption(38,y-22,'REPLAY · BEST LAP',28);
+  fill(20,y,760,70,dark);fill(20,y,12,70,goldTV);
+  caption(50,y+48,'02',36,goldTV);
+  caption(250,y+48,Math.round(speed*3.6)+' km/h',36,'#fff','right');
+  caption(300,y+48,'G'+gear,34,'#8eb8ff');
+  caption(760,y+50,time(filmTime)||'',40,goldTV,'right');
+  return;
+ }
+ if(state==='pause'||state==='end'){portraitConsole(W,H,vb);return}
+ if(state!=='run')return;
+ const nav=document.querySelector('nav').getBoundingClientRect(),top=(nav.bottom-tv.getBoundingClientRect().top)*k+12;
+ if(hit>.18&&!reducedMotion){ctx.strokeStyle='#ed341c80';ctx.lineWidth=18;ctx.strokeRect(0,0,W,vb)}
+ // Session bar
+ fill(20,top,760,58,dark);fill(20,top,10,58,goldTV);
+ caption(46,top+42,'QUAL',30,goldTV);
+ caption(140,top+42,sessionClock(),33);
+ caption(290,top+42,outLap?'OUT':'LAP',29,goldTV);
+ caption(358,top+42,outLap?'RUN-UP':lap+'/12',33,'#fff','left',150);
+ const pos=provisionalPos(best);
+ fill(660,top,120,58,best?(pos===1?'#5a1d8a':blueTV):'#1d263b');
+ caption(720,top+42,best?'P'+pos:'P–',34,best?goldTV:'#9aa8c4','center');
+ drawTrackMap(28,top+64,.13);
+ // Corner cue / launch prompt
+ const {next,limit}=limitAt(s);
+ if(ready){
+  const y=Math.max(top+170,vb*.42);
+  fill(90,y,620,70,dark);fill(90,y,10,70,goldTV);
+  caption(400,y+48,touch?'HOLD GAS TO LAUNCH':'HOLD ↑ OR DRAG TO LAUNCH',32,goldTV,'center');
+ }else if(next&&next.distance<Math.max(62,speed*3.4)){
+  const [,,target,dir,name]=next.c, slow=speed>limit-.30*31&&speed>target/3.6+1.8;
+  fill(170,top+70,500,54,slow?'#b51224ee':dark);
+  caption(190,top+109,dir>0?'▶':'◀',30,goldTV);
+  caption(238,top+109,slow?(autoBrake?'AUTO BRAKE':'BRAKE'):name,31,'#fff','left',280);
+  caption(650,top+109,target+' km/h',27,goldTV,'right');
+ }
+ const delta=liveDelta();
+ if(!ready&&delta!==null){
+  const ahead=delta<=0,y=top+132;
+  fill(280,y,260,40,dark);fill(280,y,10,40,ahead?'#48e87f':'#ff4a4a');
+  caption(302,y+29,'DELTA',22,'#b9c7e0');
+  caption(526,y+30,(ahead?'':'+')+delta.toFixed(3)+'s',27,ahead?'#5cf088':'#ff6666','right');
+ }
+ if(noticeTime>0){
+  fill(60,vb-74,680,52,dark);
+  caption(400,vb-37,notice,28,noticeColor,'center',640);
+ }
+ portraitConsole(W,H,vb);
+}
+// Console: broadcast timing graphics on a dark panel above the touch controls
+function portraitConsole(W,H,vb){
+ const g=ctx.createLinearGradient(0,vb,0,H);g.addColorStop(0,'#0a1630');g.addColorStop(1,'#030817');
+ fill(0,vb,W,H-vb,g);fill(0,vb,W,4,goldTV);
+ const c0=vb+16;
+ for(let i=0;i<16;i++)fill(20+i*48,c0,42,14,rpm()*16>i?(i<10?'#5fec85':i<14?goldTV:'#ff2727'):'#1b2440');
+ const y=c0+30;
+ fill(20,y,454,64,dark);fill(20,y,84,64,blueTV);
+ caption(62,y+47,'02',38,goldTV,'center');
+ const scols=['#232c45','#e6c832','#44df7b','#c866ff'];
+ for(let i=0;i<3;i++){
+  fill(116+i*46,y+12,40,40,scols[sectorStatus[i]]);
+  caption(136+i*46,y+41,'S'+(i+1),20,sectorStatus[i]?'#061024':'#7f8fae','center');
+ }
+ caption(460,y+47,outLap?'OUT LAP':lapTime?time(lapTime):'0:00.000',38,goldTV,'right');
+ fill(486,y,294,64,dark);fill(486,y,70,64,blueTV);
+ caption(521,y+47,gear,40,goldTV,'center');
+ caption(700,y+47,Math.round(speed*3.6),40,'#fff','right');
+ caption(770,y+45,'km/h',24,'#dce7ff','right');
+ if(understeer>.15)fill(486,y+68,294*clamp(understeer,0,1),7,understeer>.6?'#ff4438':'#ffbe2e');
+ const msg=best?'BEST  '+time(best)+'  ·  MAX '+Math.round(topSpeed)+' km/h':'POLE  1:18.216  ·  1997 MONACO QUALIFYING';
+ caption(400,y+112,msg,24,'#c9d6ef','center',760);
+}
+
 function display(){
+ if(portrait){displayPortrait();return}
  ctx.clearRect(0,0,1200,900);
  if(state==='replay'){
   fill(54,746,1092,82,dark);fill(54,746,16,82,goldTV);
@@ -2080,8 +2567,8 @@ $('pause').onclick=$('resume').onclick=pause;
 $('quit').onclick=()=>change('title');
 function shiftGear(dir){
  if(!manualGears||state!=='run')return;
- if(dir>0&&gear<6){gear++;shiftCut=.05;gearShiftAudio(true)}
- if(dir<0&&gear>1){gear--;gearShiftAudio(false)}
+ if(dir>0&&gear<6){gear++;shiftCut=.05}
+ if(dir<0&&gear>1)gear--;
 }
 $('assist').onclick=()=>{autoBrake=!autoBrake;showPanel()};
 $('gearMode').onclick=()=>{manualGears=!manualGears;togglePad();showPanel();resize()};

@@ -28,7 +28,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Sortie** — first-person 3D WWII cockpit flight over London and the Pacific
 - **Summit Links** — 18-hole retro alpine golf with two-tap swings, wind, sloped greens, and a 24-golfer leaderboard
 - **Crest Rush** — first-person sunset surfing over three waves that build from a small peeler to a tow-in giant, with a timed take-off, slower surfers to pass, coin trails, and a wipeout over the falls if you climb past the lip
-- **Monaco ’97** — single-seater qualifying on the Monte Carlo streets, with 12 flying laps, chase and onboard views, and a 4:3 timing display
+- **Monaco ’97** — single-seater qualifying on the Monte Carlo streets, with 12 flying laps, a synthesised period V10, chase and onboard views, a 4:3 timing display in landscape and a full-screen broadcast console in portrait
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
