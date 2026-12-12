@@ -51,7 +51,7 @@ b.purple{color:#d97aff}
 #replay{width:100%;color:#ffdb25;background:#0a204d;border-top:1px solid #3c5488;font-size:clamp(14px,2.1cqw,22px)}
 #exitFilm{position:absolute;top:2.8%;right:3%;padding:0 14px;font-size:clamp(14px,2cqw,22px);z-index:5;border-radius:4px;border:1px solid #ffffff30}
 #pad{display:flex;gap:6px;align-items:center;width:100%;max-width:960px;pointer-events:none;z-index:5}
-#steerGroup{display:flex;gap:6px;pointer-events:auto;touch-action:none}
+#steerGroup,#shiftGroup{display:flex;gap:6px;pointer-events:auto;touch-action:none}
 #pad button{border:2px solid #dae5f595;background:#09152cd6;height:clamp(54px,11vh,86px);width:clamp(64px,18vw,106px);border-radius:12px;pointer-events:auto;touch-action:none;font-size:15px}
 #pad .held{background:#3767a3}
 #pad svg{width:32px;height:32px;stroke-width:3}
@@ -59,8 +59,13 @@ b.purple{color:#d97aff}
 #pad #gas{background:#0b572ee0;border-color:#6cf495}
 #pad #gas.held{background:#16945c}
 #pad #brake.held{background:#c13332}
+#pad #shiftGroup button{border-color:#ffdb34b8;background:#0c2254e6;color:#ffdb34;height:46px;min-height:44px;font-size:14px;letter-spacing:.04em}
+#pad #shiftGroup button.held{background:#1d4599;color:#fff}
 #pad.floating{position:absolute;bottom:calc(9px + env(safe-area-inset-bottom));max-width:none;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
-#pad.below{padding:14px 8px 0}
+#pad.floating #shiftGroup{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(100% + 8px);justify-content:space-between;pointer-events:none}
+#pad.below{flex-wrap:wrap;padding:14px 8px 0}
+#pad.below #shiftGroup{flex:1 0 100%;justify-content:center;gap:10px;margin-top:4px;pointer-events:none}
+#pad.below #shiftGroup button{width:clamp(108px,32vw,148px);height:48px}
 @media (prefers-reduced-motion:reduce){
  .glass{background:none}
 }
@@ -130,6 +135,10 @@ b.purple{color:#d97aff}
  <button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
 </div>
 <button id="brake">BRAKE</button><button id="gas">GAS</button>
+<div id="shiftGroup" hidden>
+ <button id="shiftDown" aria-label="Shift down" title="Shift down (Q / Z)">SHIFT −</button>
+ <button id="shiftUp" aria-label="Shift up" title="Shift up (E / X / Shift)">SHIFT +</button>
+</div>
 </div>
 </main>
 <script>
@@ -1406,7 +1415,7 @@ function render(){
 
 function resize(){
  const style=getComputedStyle(main),w=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=main.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
- const below=h>w*.75+124;
+ const below=h>w*.75+(manualGears?176:124);
  pad.className=below?'below':'floating';
  const width=Math.floor(Math.min(w,h*4/3));
  tv.style.width=width+'px';tv.style.height=width*.75+'px';
@@ -1910,7 +1919,8 @@ function display(){
  }
 
  // Bottom Broadcast Telemetry Strip (Car #02, Sector Badges, Lap Clock, Gear, Speed, RPM LEDs)
- const y=floating&&touch?Math.min(776,798-(pad.clientHeight+14)*1200/tv.clientWidth):784;
+ const padOffset=pad.clientHeight+(manualGears&&floating&&innerWidth<=tv.clientWidth*1.25?56:0);
+ const y=floating&&touch?Math.min(776,798-(padOffset+14)*1200/tv.clientWidth):784;
  const compact=touch&&floating&&y<702;
  const bottom=compact?Math.min(694,y+40):y;
 
@@ -1987,9 +1997,10 @@ function updateCamUI(){
 }
 function togglePad(){
  pad.hidden=state!=='run'||!touch;
+ $('shiftGroup').hidden=!manualGears;
  $('hint').textContent=touch
-  ?'Touch steer (slide left/right)  ·  Gas & brake  ·  3 Cameras  ·  Ghost lap'
-  :'↑/W Gas  ·  ↓/S Brake  ·  ← → Steer  ·  C Camera  ·  G Ghost  ·  P Pause  ·  Drag for analog steer';
+  ?'Touch steer (slide left/right)  ·  Gas & brake'+(manualGears?'  ·  SHIFT ± paddles':'')+'  ·  3 Cameras  ·  Ghost lap'
+  :'↑/W Gas  ·  ↓/S Brake  ·  ← → Steer'+(manualGears?'  ·  Q/Z & E/X Shift':'')+'  ·  C Camera  ·  G Ghost  ·  P Pause  ·  Drag to steer';
 }
 
 let previous=0,animation;
@@ -2042,8 +2053,13 @@ function pause(){
 $('start').onclick=$('restart').onclick=start;
 $('pause').onclick=$('resume').onclick=pause;
 $('quit').onclick=()=>change('title');
+function shiftGear(dir){
+ if(!manualGears||state!=='run')return;
+ if(dir>0&&gear<6){gear++;shiftCut=.05;gearShiftAudio(true)}
+ if(dir<0&&gear>1){gear--;gearShiftAudio(false)}
+}
 $('assist').onclick=()=>{autoBrake=!autoBrake;showPanel()};
-$('gearMode').onclick=()=>{manualGears=!manualGears;showPanel()};
+$('gearMode').onclick=()=>{manualGears=!manualGears;togglePad();showPanel();resize()};
 $('ghostBtn').onclick=()=>{ghostOn=!ghostOn;showPanel()};
 $('view').onclick=()=>{camMode=(camMode+1)%3;updateCamUI();flash('CAMERA · '+CAM_NAMES[camMode],1.5,'#ffdb25')};
 $('sound').onclick=mute;
@@ -2058,8 +2074,8 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyC'&&state==='run'){camMode=(camMode+1)%3;updateCamUI();flash('CAMERA · '+CAM_NAMES[camMode],1.5,'#ffdb25')}
   if(e.code==='KeyG'&&state==='run'){ghostOn=!ghostOn;flash('GHOST · '+(ghostOn?'ON':'OFF'),1.5,'#60d8ff')}
   if(manualGears&&state==='run'){
-   if((e.code==='KeyE'||e.code==='KeyX'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&gear<6){gear++;shiftCut=.05;gearShiftAudio(true)}
-   if((e.code==='KeyQ'||e.code==='KeyZ')&&gear>1){gear--;gearShiftAudio(false)}
+   if(e.code==='KeyE'||e.code==='KeyX'||e.code==='ShiftLeft'||e.code==='ShiftRight')shiftGear(1);
+   if(e.code==='KeyQ'||e.code==='KeyZ')shiftGear(-1);
   }
   if(e.code==='Escape'||e.code==='KeyP')pause();
   if(state==='title'&&(e.code==='Enter'&&!e.target.matches('a,button')||bindings[e.code]==='gas'))start();
@@ -2119,7 +2135,16 @@ function drag(e){
 tv.addEventListener('pointermove',e=>{if(tv.hasPointerCapture(e.pointerId))drag(e)});
 tv.addEventListener('lostpointercapture',e=>{fingers.delete(e.pointerId);dragActive=false;dragSteer=0});
 
-window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;togglePad()}},true);
+for(const [id,dir] of [['shiftDown',-1],['shiftUp',1]]){
+ const button=$(id);
+ button.addEventListener('pointerdown',e=>{
+  e.preventDefault();try{button.setPointerCapture(e.pointerId)}catch{}
+  button.classList.add('held');if(ready)initSound();shiftGear(dir);
+ });
+ const release=()=>button.classList.remove('held');
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,release);
+}
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;togglePad();resize()}},true);
 function leave(){if(state==='run'||state==='replay')pause()}
 window.addEventListener('blur',leave);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
