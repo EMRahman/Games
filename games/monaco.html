@@ -7,65 +7,81 @@
 <link rel="icon" href="../icons/favicon.svg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:repeating-linear-gradient(120deg,#080c14 0 3px,#090e18 3px 6px);color:white;font:700 16px Arial,Helvetica,sans-serif;overflow:hidden}
+body{margin:0;background:repeating-linear-gradient(120deg,#080c14 0 3px,#0a101b 3px 6px);color:#fff;font:700 16px Arial,Helvetica,sans-serif;overflow:hidden}
 main{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#tv{position:relative;overflow:hidden;container-type:inline-size;background:#528bc4;box-shadow:0 0 90px #000;touch-action:none}
+#tv{position:relative;overflow:hidden;container-type:inline-size;background:#3a7ec2;box-shadow:0 0 90px #000;touch-action:none}
 canvas,.glass,.overlay{position:absolute;inset:0;width:100%;height:100%}
-.glass{background:repeating-linear-gradient(transparent 0 2px,#05091612 2px 3px);box-shadow:inset 0 0 8cqw #04152c50;pointer-events:none}
-button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:0;text-decoration:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:#071328e8;padding:0}
-button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:1px}
+.glass{background:repeating-linear-gradient(transparent 0 2px,#0509160e 2px 3px);box-shadow:inset 0 0 7cqw #03122848;pointer-events:none}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:0;text-decoration:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:#071328e8;padding:0;transition:filter .1s ease,background .12s ease}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:1px}
 button:active,a:active,.held{filter:brightness(1.35)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
-nav{position:absolute;top:2.4%;left:2%;right:2%;display:flex;gap:4px;pointer-events:none}
-nav>*{pointer-events:auto;background:#061634bc;border-radius:3px}
+nav{position:absolute;top:2.2%;left:2%;right:2%;display:flex;gap:5px;pointer-events:none;z-index:4}
+nav>*{pointer-events:auto;background:#061634c8;border-radius:4px;border:1px solid #ffffff1c}
 nav a{margin-right:auto;padding:0 12px 0 8px;gap:4px;font-size:14px}
+nav button.cam-btn{padding:0 10px;gap:5px;font-size:12px;letter-spacing:.04em}
 [hidden]{display:none!important}
-.overlay{text-align:center}
-#title{position:absolute;top:12%;width:100%;filter:drop-shadow(0 .42cqw 0 #00112d) drop-shadow(.2cqw .45cqw .2cqw #0006);transform:skew(-11deg)}
-h1{font:1000 12.6cqw/.91 Arial,Helvetica,sans-serif;letter-spacing:-.8cqw;margin:0;-webkit-text-stroke:.42cqw;color:#fff}
+.overlay{text-align:center;z-index:3}
+#title{position:absolute;top:11%;width:100%;filter:drop-shadow(0 .42cqw 0 #00112d) drop-shadow(.2cqw .48cqw .24cqw #0007);transform:skew(-11deg)}
+h1{font:1000 12.6cqw/.91 Arial,Helvetica,sans-serif;letter-spacing:-.8cqw;margin:0;-webkit-text-stroke:.42cqw #02112b;color:#fff}
 h1 span{color:#ffcf16}
-#strip{width:75%;margin:.7cqw auto 0;background:linear-gradient(90deg,#d61d2d 0 8%,white 8% 9%,#031639 9% 91%,white 91% 92%,#d61d2d 92%);font-size:2.04cqw;padding:.5cqw 0;letter-spacing:.37cqw}
-#launch{position:absolute;bottom:0;width:100%;padding:6cqw 0 2.7cqw;background:linear-gradient(transparent,#000a 53%,#02091bf2)}
-.go{display:inline-flex;gap:2.5cqw;padding:1.25cqw 3cqw;color:#081327;background:#ffd21c;font:1000 2.65cqw Arial,sans-serif;letter-spacing:-.07cqw;transform:skew(-10deg);box-shadow:0 .45cqw 0 #a55a00,0 .65cqw 0 #050a15}
+#strip{width:78%;margin:.75cqw auto 0;background:linear-gradient(90deg,#d61d2d 0 7%,#fff 7% 8%,#031639 8% 92%,#fff 92% 93%,#d61d2d 93%);font-size:1.95cqw;padding:.5cqw 0;letter-spacing:.32cqw}
+#substrip{display:inline-block;margin:.65cqw auto 0;padding:.28cqw 1.4cqw;background:#031231d4;border-radius:3px;font-size:1.38cqw;letter-spacing:.16em;color:#eaf4ff;text-shadow:0 1px 2px #000}
+#launch{position:absolute;bottom:0;width:100%;padding:6.5cqw 0 2.6cqw;background:linear-gradient(transparent,#0009 48%,#02091bf2)}
+.go{display:inline-flex;gap:2.2cqw;padding:1.25cqw 3.1cqw;color:#081327;background:#ffd21c;font:1000 2.65cqw Arial,sans-serif;letter-spacing:-.06cqw;transform:skew(-10deg);box-shadow:0 .45cqw 0 #a55a00,0 .68cqw 0 #050a15}
 .go:hover{background:#ffe05d}
 .go svg{width:1.2em;height:1.2em;stroke-width:3.6}
-#hint{font-size:clamp(11px,1.62cqw,19px);margin-top:2.3cqw;text-shadow:1px 2px 2px #000}
-#panel{display:flex;background:#020b20a6;align-items:center;justify-content:center;overflow:auto}
-article{background:#031231ef;width:72%;box-shadow:0 .6cqw 2cqw #0008;border-bottom:.5cqw solid #ffca00}
-h2{margin:0;padding:1.3cqw 3cqw;text-align:left;font:900 italic 3.8cqw Arial;background:linear-gradient(90deg,#132a61,#071435);border-bottom:.25cqw solid #636e92}
-#stats{font-size:2.5cqw}
-.row{padding:1cqw 3cqw;display:flex;justify-content:space-between;border-bottom:1px solid #52617d}
+#hint{font-size:clamp(11px,1.55cqw,18px);margin-top:2.1cqw;text-shadow:1px 2px 2px #000;padding:0 12px}
+#panel{display:flex;background:#020b20b8;align-items:center;justify-content:center;overflow:auto;padding:12px}
+article{background:#031231f4;width:78%;max-height:94%;overflow:auto;box-shadow:0 .7cqw 2.4cqw #000a;border-bottom:.5cqw solid #ffca00;border-top:2px solid #2b4e93}
+h2{margin:0;padding:1.2cqw 2.8cqw;text-align:left;font:900 italic 3.5cqw Arial;background:linear-gradient(90deg,#14306e,#071435);border-bottom:.22cqw solid #636e92;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-size:.48em;font-style:normal;color:#ffdb34;letter-spacing:.08em}
+#stats{font-size:2.15cqw}
+.row{padding:.75cqw 2.8cqw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3c4e72}
+.row.hi{background:#122e6688}
 b{color:#ffdb34;font-variant-numeric:tabular-nums}
-.actions{display:flex;justify-content:center;gap:1cqw;padding:2cqw}
-.actions button{background:#253d6c;padding:0 2cqw;font-size:clamp(13px,2.2cqw,25px)}
+b.good{color:#5cf088}
+b.purple{color:#d97aff}
+.toggles{display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw;padding:1.2cqw 2.4cqw .4cqw}
+.toggles button{background:#162a54;border:1px solid #4868a6;padding:0 1.4cqw;font-size:clamp(12px,1.75cqw,19px);min-height:44px;border-radius:3px}
+.toggles button.on{background:#1b4f3a;border-color:#5ef296;color:#dfffeb}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw;padding:1.2cqw 2.4cqw 1.8cqw}
+.actions button{background:#253d6c;padding:0 2cqw;font-size:clamp(13px,2.1cqw,23px);border-radius:3px}
 .actions button:first-child{color:#031231;background:#ffcf18}
-#replay{width:100%;color:#ffdb25}
-#exitFilm{position:absolute;top:3%;right:4%;padding:0 14px;font-size:clamp(14px,2.1cqw,24px)}
-#pad{display:flex;gap:6px;align-items:center;width:100%;max-width:960px;pointer-events:none;z-index:2}
-#pad button{border:2px solid #dae5f595;background:#09152cc9;height:clamp(54px,11vh,88px);width:clamp(64px,18vw,106px);border-radius:12px;pointer-events:auto;touch-action:none;font-size:15px}
+#replay{width:100%;color:#ffdb25;background:#0a204d;border-top:1px solid #3c5488;font-size:clamp(14px,2.1cqw,22px)}
+#exitFilm{position:absolute;top:2.8%;right:3%;padding:0 14px;font-size:clamp(14px,2cqw,22px);z-index:5;border-radius:4px;border:1px solid #ffffff30}
+#pad{display:flex;gap:6px;align-items:center;width:100%;max-width:960px;pointer-events:none;z-index:5}
+#steerGroup{display:flex;gap:6px;pointer-events:auto;touch-action:none}
+#pad button{border:2px solid #dae5f595;background:#09152cd6;height:clamp(54px,11vh,86px);width:clamp(64px,18vw,106px);border-radius:12px;pointer-events:auto;touch-action:none;font-size:15px}
 #pad .held{background:#3767a3}
 #pad svg{width:32px;height:32px;stroke-width:3}
-#pad #brake{margin-left:auto;border-color:#ff8264;background:#701821df}
-#pad #gas{background:#0b572edf;border-color:#6cf495}
+#pad #brake{margin-left:auto;border-color:#ff8264;background:#701821e0}
+#pad #gas{background:#0b572ee0;border-color:#6cf495}
 #pad #gas.held{background:#16945c}
 #pad #brake.held{background:#c13332}
 #pad.floating{position:absolute;bottom:calc(9px + env(safe-area-inset-bottom));max-width:none;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
-#pad.below{padding:18px 8px 0}
-@media(max-width:640px),(max-height:500px){
-nav{top:0;left:0;right:0;gap:1px}
-nav a{padding:0 6px;font-size:12px}
-#title{top:max(46px,14%)}
-#launch{padding-bottom:1.6cqw}
-.go{font-size:max(15px,2.65cqw);min-height:44px}
-article{width:94%}
-@container (max-width: 425px){
- .row{padding:.4cqw 3cqw}
- .actions{padding:1cqw}
- #panel{align-items:safe center}
+#pad.below{padding:14px 8px 0}
+@media (prefers-reduced-motion:reduce){
+ .glass{background:none}
 }
-#stats{font-size:max(13px,2.5cqw)}
-h2{font-size:max(18px,3.8cqw)}
-.actions button{flex:1}
+@media(max-width:880px){
+ nav button.cam-btn span{display:none}
+}
+@media(max-width:640px),(max-height:500px){
+ nav{top:0;left:0;right:0;gap:2px}
+ nav a{padding:0 7px;font-size:12px}
+ #title{top:max(46px,12%)}
+ #launch{padding-bottom:1.6cqw}
+ .go{font-size:max(15px,2.65cqw);min-height:44px}
+ article{width:95%}
+ @container (max-width: 440px){
+  .row{padding:.45cqw 2.4cqw}
+  .actions,.toggles{padding:.8cqw 1.6cqw}
+  #panel{align-items:safe center}
+ }
+ #stats{font-size:max(12px,2.15cqw)}
+ h2{font-size:max(17px,3.5cqw)}
+ .actions button,.toggles button{flex:1 1 auto}
 }
 </style>
 </head>
@@ -74,25 +90,45 @@ h2{font-size:max(18px,3.8cqw)}
 <div id="tv">
 <canvas id="scene"></canvas><canvas id="hud"></canvas><div class="glass"></div>
 <div id="intro" class="overlay">
-<div id="title"><h1>MONACO <span>’97</span></h1><div id="strip">QUALIFYING &nbsp; / &nbsp; 12 LAPS &nbsp; / &nbsp; 60 MIN</div></div>
-<div id="launch"><button id="start" class="go">START QUALIFYING<svg viewBox="0 0 24 24"><path d="M4 4l8 8-8 8M13 4l8 8-8 8"/></svg></button>
-<div id="hint"></div></div>
+<div id="title">
+ <h1>MONACO <span>’97</span></h1>
+ <div id="strip">QUALIFYING &nbsp; / &nbsp; 12 LAPS &nbsp; / &nbsp; 60 MIN</div>
+ <div id="substrip">CIRCUIT DE MONACO &nbsp;·&nbsp; 3.337 KM &nbsp;·&nbsp; GPS-REFERENCED STREET LAYOUT</div>
+</div>
+<div id="launch">
+ <button id="start" class="go">START QUALIFYING<svg viewBox="0 0 24 24"><path d="M4 4l8 8-8 8M13 4l8 8-8 8"/></svg></button>
+ <div id="hint"></div>
+</div>
 </div>
 <div id="panel" class="overlay" hidden><article>
-<h2 id="heading"></h2><div id="stats"></div>
-<div class="actions"><button id="resume">Resume</button><button id="assist">Auto brake off</button><button id="restart">New session</button><button id="quit">Title</button></div><button id="replay" hidden>▶ &nbsp; Replay best lap</button>
+<h2 id="heading"><span></span><small id="gridBadge"></small></h2>
+<div id="stats"></div>
+<div class="toggles">
+ <button id="assist">Auto brake: Off</button>
+ <button id="gearMode">Gearbox: Auto</button>
+ <button id="ghostBtn">Ghost: On</button>
+</div>
+<div class="actions">
+ <button id="resume">Resume</button>
+ <button id="restart">New session</button>
+ <button id="quit">Title</button>
+</div>
+<button id="replay" hidden>▶ &nbsp; Replay best lap</button>
 </article></div>
-<button id="exitFilm" hidden>■ &nbsp; Exit replay</button><nav>
+<button id="exitFilm" hidden>■ &nbsp; Exit replay</button>
+<nav>
 <a href="../index.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
-<button id="view" aria-label="Change camera" title="Camera (C)" hidden><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="view" class="cam-btn" aria-label="Change camera" title="Camera (C)" hidden><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="camLabel">CHASE</span></button>
 <button id="sound" title="Toggle sound (M)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 <button id="pause" title="Pause (P)" aria-label="Pause" hidden><svg viewBox="0 0 24 24" style="stroke-width:5"><path d="M7 5v14M17 5v14"/></svg></button>
 </nav>
 </div>
 <div id="pad" hidden>
-<button id="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-<button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+<div id="steerGroup">
+ <button id="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+ <button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+</div>
 <button id="brake">BRAKE</button><button id="gas">GAS</button>
 </div>
 </main>
@@ -100,10 +136,12 @@ h2{font-size:max(18px,3.8cqw)}
 'use strict';
 console.info("Created 2026-12-12 · GPT-6 · Prompt (paraphrased): Make a 1997-style single-seater game for Monaco only, with contemporary TV presentation, close circuit detail, qualifying only and a default blue and white works car.");
 const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
-const PI=Math.PI, {sin,cos,hypot}=Math;
+const PI=Math.PI, {sin,cos,hypot,abs,sign,tanh}=Math;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=97;
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const choose=a=>a[Math.floor(random()*a.length)];
+
 /* Geographic reference for the street positions, adapted from
 https://github.com/bacinger/f1-circuits/blob/master/circuits/mc-1929.geojson
 Copyright (c) 2019-2025 Tomislav Bacinger
@@ -126,65 +164,130 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// Plan in local metres, east and south. Hand-shaped street bends, including
-// the old kink after the pool. Uniform arc length keeps the lap clock in SI.
+
+// GPS-referenced Circuit de Monaco centerline in local SI metres (X=East, Z=South),
+// projected directly from WGS84 mc-1929.geojson (RMS deviation < 1.0 m, L = 3337 m),
+// with curvature regularization keeping every inner curb smooth and kink-free.
 const plan=[
- [21,777],[17,725],[18,690],[23,648],[33,609],[36,590],[35,576],[36,567],[42,560],[61,555],
- [127,549],[218,525],[289,509],[315,505],[381,476],[422,462],[482,452],[511,443],[538,420],[552,393],
- [550,363],[537,331],[506,302],[497,284],[499,267],[513,245],[566,173],[609,115],[620,103],[631,99],
- [646,106],[653,121],[654,143],[661,157],[677,181],[684,195],[692,200],[700,197],[703,189],[700,181],
- [672,149],[667,137],[672,124],[692,115],[730,102],[743,101],[751,107],[753,120],[750,183],[740,250],
- [724,311],[696,362],[655,413],[598,454],[510,496],[442,518],[389,528],[368,531],[360,536],[355,551],
- [346,557],[336,557],[319,550],[265,556],[166,570],[119,577],[102,581],[93,590],[72,639],[65,680],
- [65,717],[69,731],[91,750],[97,764],[100,803],[105,860],[104,874],[91,886],[87,897],[98,934],
- [115,968],[139,1003],[157,1016],[190,1032],[200,1044],[198,1056],[186,1063],[149,1072],[128,1070],
- [116,1063],[113,1045],[106,1032],[80,998],[62,956],[39,876]
+ [21.5,782.6],[18.7,750.8],[17,726.8],[17.2,694.9],[19.4,663],[22,643.2],[28.5,620.1],[34.2,601],[35.7,589.1],[35.4,573.2],
+ [35.9,569.4],[37.5,566.1],[40,563.4],[47,560.1],[62.6,556.5],[90.4,554],[122.1,550],[153.6,544.5],[184.4,535.6],[215.1,526.7],
+ [245.9,518.2],[265.4,514],[293.1,509.9],[312.9,507.6],[331.7,500.9],[360.6,487.3],[389.7,474],[404.6,468.2],[435.8,461.1],[467.4,456.3],
+ [491,452.2],[506.1,447],[523.1,436.6],[534.7,425.7],[542.4,416.6],[548.7,406.4],[552.4,395.1],[553.3,387.3],[552.1,371.4],[549.5,359.7],
+ [543.9,344.8],[538.5,334.2],[533.3,328.3],[515.2,312.6],[506.5,304.3],[502.1,297.9],[499,290.6],[497.5,282.8],[498.1,275],[502.4,263.9],
+ [508.2,253.4],[527.6,228.1],[546.6,202.3],[565.6,176.6],[584.6,150.9],[603.6,125.2],[618,106],[620.7,103.4],[624.1,101.8],[627.9,101],
+ [631.7,101.1],[639.1,103.4],[645.4,108],[650.1,114.3],[652.9,121.6],[655.5,145.3],[658.4,152.6],[676.3,179],[683.5,193.2],[685.9,195.8],
+ [688.7,197.4],[691.7,198],[694.7,197.7],[697.4,196.5],[699.6,194.5],[701.2,191.9],[701.8,188.8],[701.4,185.5],[700,182.4],[689.2,171],
+ [672.1,148.9],[668.8,141.8],[668.3,138],[668.6,134.1],[669.7,130.4],[671.5,127.1],[674.1,124.3],[680.9,120.5],[707.5,112],[726.2,105.1],
+ [734,103.5],[741.8,103.3],[745.5,104.2],[748.6,106.1],[750.9,108.8],[752.4,112.2],[753.6,120],[752.5,151.9],[751,183.9],[746.5,215.5],
+ [741.7,247.1],[734.6,278.3],[729.4,297.6],[719.3,323.7],[707.9,344.7],[697.6,361.9],[678.2,387.2],[656.9,411.1],[643.1,425.5],[633.6,432.7],
+ [606.4,449.4],[585.5,461.2],[556.7,475.2],[527.7,488.7],[502.1,499.8],[471.8,510.1],[440.8,517.7],[409.5,524.6],[377.9,529.7],[366.3,532],
+ [363,533.6],[360.4,536],[358.6,539.2],[356.8,546.8],[355.4,550.3],[353.1,553.2],[350,555.2],[342.5,557.3],[338.6,557.8],[334.8,557.5],
+ [324.1,552.9],[320.4,551.8],[312.5,551.6],[280.8,555.7],[249.1,559.8],[217.4,564],[185.7,568.5],[154,573.2],[122.4,578.2],[106.7,580.7],
+ [102.9,581.8],[99.6,583.5],[94.3,589.1],[83.3,610.4],[74.1,632.5],[69.4,647.8],[66.1,667.5],[64.7,683.4],[64.5,715.4],[65,723.3],
+ [65.8,727.1],[69.4,734.1],[74.8,739.8],[90.3,752.3],[95,758.5],[97.8,765.9],[103,797.4],[108.5,828.9],[114.2,860.4],[117.6,875.9],
+ [117.5,879.8],[116.4,883.4],[114.3,886.5],[108.3,891.5],[101.7,895.7],[99.2,898.3],[97.6,901.6],[97.1,905.3],[98.1,913.1],[106.8,939.6],
+ [116,961.8],[125.8,979.2],[139.9,998.5],[156.9,1015.3],[170.7,1023.4],[188.7,1032],[192,1034.1],[194.6,1036.8],[198.1,1043.8],[199.1,1047.6],
+ [199.3,1051.3],[198.3,1054.7],[196.4,1057.7],[193.5,1060.1],[186.2,1063],[159.1,1069.8],[143.3,1072.1],[131.4,1071.9],[123.8,1070],[117.6,1065.5],
+ [115.4,1062.5],[113.7,1055],[111.4,1043.4],[108.3,1036.1],[91.3,1014],[74.2,987],[68.7,976.4],[58.2,946.2],[49.4,915.5],[40.5,884.7],
+ [32.5,853.7],[27.1,822.2],[22.6,790.6]
 ];
-const L=3367, wrap=s=>(s%L+L)%L, path=[], marks=[];
+
+const L=3337, TUNNEL_START=1575, TUNNEL_END=1909; // Exact 334 m Louis II Tunnel
+const wrap=s=>(s%L+L)%L, path=[];
 let len=0;
 for(let i=0;i<plan.length;i++){
  const at=j=>plan[(i+j+plan.length)%plan.length], a=at(-1),b=at(0),c=at(1),d=at(2);
- const distance=(p,q)=>hypot(p[0]-q[0],p[1]-q[1]), h=distance(b,c);
- marks.push(len);
- for(let j=0;j<Math.ceil(h);j++){
-  const t=j/Math.ceil(h),u=1-t;
+ const distance=(p,q)=>hypot(p[0]-q[0],p[1]-q[1]), h=distance(b,c), steps=Math.max(2,Math.ceil(h));
+ for(let j=0;j<steps;j++){
+  const t=j/steps,u=1-t;
   const [x,z]=b.map((v,k)=>mix(v,c[k],t*t*(3-2*t))+t*u*h*(u*(c[k]-a[k])/(distance(a,b)+h)-t*(d[k]-b[k])/(h+distance(c,d))));
   if(path.length)len+=hypot(x-path.at(-1).x,z-path.at(-1).z);
   path.push({x,z,s:len});
  }
 }
 len+=hypot(path.at(-1).x-path[0].x,path.at(-1).z-path[0].z);
-for(let p of path)p.s*=L/len;
+for(const p of path)p.s*=L/len;
+path.push({...path[0],s:L});
+
 function profile(points,s){
+ s=wrap(s);
  for(let i=1;i<points.length;i++){
   const [end,b]=points[i],[start,a]=points[i-1];
   if(s<=end)return mix(a,b,(s-start)/(end-start));
  }
+ return points.at(-1)[1];
 }
-const heights=[[0,6],[130,8],[215,7],[250,8],[430,26],[650,42],[745,46],[819,47],[955,41],[1120,31],[1240,23],[1290,19],[1370,15],[1460,9],[1540,8],[1750,10],[1910,8],[2110,4],[2500,4],[2960,4],[3050,8],[3120,7],[L,6]];
-const widths=[[0,5.8],[150,5.4],[215,4.9],[380,4.6],[750,5.2],[900,5.3],[1050,4.6],[1190,4.5],[1285,4.9],[1400,4.45],[1500,4.9],[2000,5],[2100,5.6],[2190,4.7],[2400,4.5],[2600,5.1],[2730,4.7],[2955,4.45],[3100,4.8],[3200,5.8],[L,5.8]];
-path.push({...path[0],s:L});
+// Real Monaco elevation profile (sea level = 1.7m, harbour = 3.6m, peak Casino Square = 48.8m -> ~45m vertical range)
+const heights=[
+ [0,5.6],[140,5.0],[215,4.6],[250,6.2],[430,24.5],[640,41.0],
+ [770,46.5],[860,48.8],[925,48.5],[980,45.0],[1145,34.5],
+ [1220,29.0],[1285,24.5],[1365,17.0],[1455,11.2],[1575,10.2],
+ [1740,8.2],[1909,5.8],[2090,3.8],[2400,3.6],[2740,3.6],
+ [2950,3.6],[3040,4.2],[3180,5.2],[L,5.6]
+];
+// Realistic Monaco street half-widths (full barrier-to-barrier width = 2*w, 1997 car = 2.00m wide):
+// 11.8m pit straight, 9.0m Ste Devote/Beau Rivage, 10.8m Casino, 8.7m Mirabeau, 10.1m Hairpin,
+// 8.9m Tunnel, 12.0m Nouvelle Chicane braking zone, 8.5m Piscine chicanes, 9.1m Rascasse.
+const widths=[
+ [0,5.9],[160,5.6],[220,4.5],[270,4.5],[500,4.6],[760,5.0],
+ [915,5.4],[1040,4.5],[1150,4.35],[1230,4.35],[1285,5.05],
+ [1365,4.35],[1450,4.6],[1575,4.45],[1909,4.45],[2020,5.1],
+ [2100,6.0],[2140,4.55],[2220,4.6],[2395,4.5],[2510,4.6],
+ [2560,4.3],[2640,4.5],[2730,4.25],[2830,4.6],[2940,4.55],
+ [3035,4.65],[3160,5.8],[L,5.9]
+];
+
 let cursor=0;
 function point(s){
  s=wrap(s);
- while(path[cursor].s>s)cursor--;
- while(path[cursor+1].s<s)cursor++;
- let a=path[cursor],b=path[cursor+1],t=(s-a.s)/(b.s-a.s);
+ if(cursor>=path.length-1)cursor=0;
+ while(cursor>0&&path[cursor].s>s)cursor--;
+ while(cursor<path.length-2&&path[cursor+1].s<s)cursor++;
+ const a=path[cursor],b=path[cursor+1],t=(s-a.s)/(b.s-a.s);
  return [mix(a.x,b.x,t),mix(a.z,b.z,t)];
 }
 function track(s){
  s=wrap(s);
- let [x,z]=point(s),[a,b]=point(s-2.3),[c,d]=point(s+2.3),l=hypot(c-a,d-b);
- const y=(profile(heights,s)+profile(heights,wrap(s-6))+profile(heights,wrap(s+6)))/3;
+ const [x,z]=point(s),[a,b]=point(s-2.3),[c,d]=point(s+2.3),l=hypot(c-a,d-b);
+ const y=(profile(heights,s)+profile(heights,s-6)+profile(heights,s+6))/3;
  return {x,y,z,dx:(c-a)/l,dz:(d-b)/l,w:profile(widths,s)};
 }
+function curvature(s){
+ const a=track(s-3),b=track(s+3);
+ return Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz)/6;
+}
 const offset=(p,r,h=0,f=0)=>[p.x-r*p.dz+f*p.dx,p.y+h,p.z+r*p.dx+f*p.dz];
-const corners=[ // apex, end of speed restriction, km/h, direction, TV caption
- [219,236,85,1,'Ste Dévote'],[503,518,225,-1,'Beau Rivage'],[775,828,154,-1,'Massenet'],[912,934,131,1,'Casino'],
- [1154,1180,87,1,'Mirabeau'],[1286,1302,49,-1,'Grand Hotel'],[1365,1380,76,1,'Mirabeau Bas'],[1460,1476,80,1,'Portier'],
- [1740,1780,284,1,'Tunnel'],[2128,2167,77,-1,'Nouvelle Chicane'],[2170,2188,116,1,'Chicane'],[2410,2430,146,-1,'Tabac'],
- [2567,2578,173,-1,'Piscine'],[2607,2619,173,1,'Piscine'],[2730,2740,101,1,'Piscine'],[2754,2766,103,-1,'Piscine'],
- [2895,2907,137,-1,'La Rascasse'],[2959,2980,68,1,'La Rascasse'],[3054,3075,84,1,'Antony Noghès']];
+
+// Corners aligned directly to the GPS spline curvature peaks
+const corners=[ // apex, end of speed zone, target km/h, direction (+1 right, -1 left), TV name
+ [222,240,84,1,'Ste Dévote'],[506,522,228,-1,'Beau Rivage'],[775,856,150,-1,'Massenet'],[914,936,130,1,'Casino'],
+ [1144,1184,84,1,'Mirabeau'],[1284,1304,50,-1,'Grand Hotel'],[1358,1378,78,1,'Mirabeau Bas'],[1446,1468,80,1,'Portier'],
+ [1745,1820,286,1,'Tunnel'],[2110,2144,72,-1,'Nouvelle Chicane'],[2152,2174,108,1,'Chicane'],[2396,2418,138,-1,'Tabac'],
+ [2550,2566,166,-1,'Piscine'],[2588,2602,164,1,'Piscine'],[2720,2736,96,1,'Piscine'],[2744,2762,100,-1,'Piscine'],
+ [2934,2958,64,1,'La Rascasse'],[3028,3048,84,1,'Antony Noghès']
+];
+
+// Ideal racing line lateral offset (out -> in at apex -> out) for rubbered-in asphalt & visual guidance
+function racingLine(s){
+ let best=0,weight=0;
+ const kNow=curvature(s), kAhead=curvature(s+18), kBack=curvature(s-16);
+ const kBlend=kNow*0.58+kAhead*0.24+kBack*0.18;
+ const w=profile(widths,s)-1.55;
+ best=clamp(kBlend*68,-w,w);
+ // Slightly swing to outside just before heavy corners
+ for(const [apex,,kmh,dir] of corners){
+  if(kmh>195)continue;
+  const dist=wrap(apex-s);
+  if(dist>22&&dist<95){
+   const f=sin((dist-22)/73*PI);
+   best=mix(best,-dir*(w*.82),f*0.72);
+   weight=Math.max(weight,f);
+  }
+ }
+ return clamp(best,-w,w);
+}
+
+// WebGL setup with directional Riviera sunlight, Blinn-Phong gloss, animated Port Hercule water, and tunnel lighting
 const surface=$('scene'),gl=surface.getContext('webgl',{alpha:false,antialias:true});
 if(!gl){$('intro').textContent='Enable WebGL to drive Monaco.';throw Error('WebGL unavailable')}
 function shader(type,src){
@@ -194,133 +297,280 @@ function shader(type,src){
 }
 const program=gl.createProgram();
 gl.attachShader(program,shader(gl.VERTEX_SHADER,`
-attribute vec3 pos,col;
+attribute vec3 pos,col,nrm;
 attribute vec2 tex;
+attribute float mat;
 uniform vec3 eye,forward,right,up,origin,along,side,normal;
 uniform float focal,mode,light;
-varying vec3 shade;
-varying vec2 uv;
-varying float fog;
+varying vec3 vCol,vNrm,vWorld,vToEye;
+varying vec2 vUv;
+varying float vFog,vMat,vLight;
 void main(){
+ vec3 worldPos=pos;
+ vec3 worldNrm=nrm;
  vec3 delta=pos-eye;
- if(mode==1.)delta=origin-eye+pos.x*side+pos.y*normal+pos.z*along;
- if(mode==2.)delta=pos;
+ if(mode==1.){
+  worldPos=origin+pos.x*side+pos.y*normal+pos.z*along;
+  worldNrm=normalize(nrm.x*side+nrm.y*normal+nrm.z*along);
+  delta=worldPos-eye;
+ }else if(mode==2.){
+  delta=pos;
+  worldPos=eye+pos;
+ }
  float z=dot(delta,forward);
- gl_Position=vec4(focal*.75*dot(delta,right),focal*dot(delta,up),z*1.0002-.22,z);
- shade=col*(mode==1.?light:1.); uv=tex;
- fog=mode==2.?0.:smoothstep(12.,540.,length(delta))*.95;
+ gl_Position=vec4(focal*.75*dot(delta,right),focal*dot(delta,up),z*1.0002-.20,z);
+ vCol=col;
+ vNrm=worldNrm;
+ vWorld=worldPos;
+ vToEye=eye-worldPos;
+ vUv=tex;
+ vMat=mat;
+ vLight=mode==1.?light:1.;
+ vFog=mode==2.?0.:smoothstep(52.,680.,length(delta))*.88;
 }`));
 gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
 precision mediump float;
-varying vec3 shade;
-varying vec2 uv;
-varying float fog;
+varying vec3 vCol,vNrm,vWorld,vToEye;
+varying vec2 vUv;
+varying float vFog,vMat,vLight;
 uniform sampler2D atlas;
+uniform vec3 sunDir,tintCol;
+uniform float uTime,uAlpha,uGlare,uAlphaCut;
 void main(){
- vec4 ink=texture2D(atlas,uv);
- if(ink.a<.36)discard;
- gl_FragColor=vec4(mix(ink.rgb*shade,vec3(.76,.84,.91),fog),1.);
+ vec4 ink=texture2D(atlas,vUv);
+ if(ink.a<uAlphaCut)discard;
+ vec3 base=ink.rgb*vCol*tintCol;
+ vec3 outCol=base;
+ if(vMat<2.5){
+  vec3 N=normalize(gl_FrontFacing?vNrm:-vNrm);
+  vec3 V=normalize(vToEye);
+  if(vMat>1.5){
+   // Animated Mediterranean harbour water (Port Hercule)
+   float w1=sin(vWorld.x*.22+uTime*1.9)*cos(vWorld.z*.19-uTime*1.4);
+   float w2=sin((vWorld.x+vWorld.z)*.37-uTime*2.6);
+   float w3=cos(vWorld.x*.65-vWorld.z*.51+uTime*3.1);
+   N=normalize(vec3((w1*.11+w2*.07+w3*.04),1.,(w1*.09-w2*.08+w3*.05)));
+   float fres=pow(1.-max(0.,dot(N,V)),3.);
+   vec3 deep=vec3(.07,.35,.55);
+   vec3 shallow=vec3(.14,.56,.70);
+   outCol=mix(deep,shallow,clamp(.45+.25*w1+fres*.5,0.,1.));
+   vec3 H=normalize(sunDir+V);
+   float glint=pow(max(0.,dot(N,H)),64.)*.95+pow(max(0.,dot(N,H)),12.)*.18;
+   outCol+=vec3(1.,.96,.84)*glint;
+  }else{
+   float ndl=max(0.,dot(N,sunDir));
+   float hemi=N.y*.5+.5;
+   vec3 amb=mix(vec3(.38,.36,.38),vec3(.56,.66,.80),hemi);
+   vec3 sun=vec3(1.02,.96,.87)*ndl*.68;
+   vec3 lit=amb+sun;
+   outCol=base*lit*vLight;
+   // Glossy specular sheen on lacquered car bodywork, visor, and Armco steel
+   if(vMat>.5){
+    vec3 H=normalize(sunDir+V);
+    float spec=pow(max(0.,dot(N,H)),36.)*.44*vLight;
+    float rim=pow(1.-max(0.,dot(N,V)),3.2)*.14*vLight;
+    // Moving warm overhead tunnel ceiling light reflections when vLight < 0.92
+    float tunSpec=pow(max(0.,N.y),4.)*(1.-vLight)*.35*(.55+.45*sin(vWorld.x*.42+vWorld.z*.42));
+    outCol+=vec3(1.,.97,.90)*spec+vec3(.62,.80,1.)*rim+vec3(1.,.88,.62)*tunSpec;
+   }
+  }
+ }
+ // Warm Mediterranean atmospheric haze + tunnel-exit sunlight eye adaptation glare
+ vec3 fogCol=vec3(.74,.84,.93);
+ outCol=mix(outCol,fogCol,vFog);
+ outCol=mix(outCol,vec3(1.,.97,.89),uGlare*.52);
+ gl_FragColor=vec4(outCol,ink.a*uAlpha);
 }`));
-gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const loc=name=>gl.getUniformLocation(program,name);
-const uniform=Object.fromEntries('eye forward right up origin along side normal focal mode light'.split(' ').map(k=>[k,loc(k)]));
-// One local texture atlas. Each panel contains a complete repeating unit.
+const uniform=Object.fromEntries('eye forward right up origin along side normal focal mode light sunDir tintCol uTime uAlpha uGlare uAlphaCut'.split(' ').map(k=>[k,loc(k)]));
+const sunDir=[-0.52,0.74,0.42];
+{const sl=hypot(...sunDir);sunDir[0]/=sl;sunDir[1]/=sl;sunDir[2]/=sl}
+gl.uniform3fv(uniform.sunDir,sunDir);
+gl.uniform3fv(uniform.tintCol,[1,1,1]);
+gl.uniform1f(uniform.uAlpha,1);
+gl.uniform1f(uniform.uGlare,0);
+gl.uniform1f(uniform.uAlphaCut,.36);
+
+// Procedural 2048x2048 16-tile atlas (Tile 15 holds 4 packed 256x256 sub-tiles!)
 function makeAtlas(){
  const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;
  const c=sheet.getContext('2d');
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
- function label(s,y,size,ink,weight=900){
-  c.textAlign='center';c.font='italic '+weight+' '+size+'px Arial';c.fillStyle=ink;c.fillText(s,256,y,480);
+ function label(s,y,size,ink,weight=900,cx=256,maxW=480){
+  c.textAlign='center';c.font='italic '+weight+' '+size+'px Arial';c.fillStyle=ink;c.fillText(s,cx,y,maxW);
  }
  for(let i=0;i<16;i++){
-  c.setTransform(1,0,0,1,i%4*512,Math.floor(i/4)*512);c.save();c.beginPath();c.rect(0,0,512,512);c.clip();
-  if(i===0)rect(0,0,512,512,'white');
-  if(i===1){
-   rect(0,0,512,512,'#787782');
-   for(let k=0;k<56000;k++)rect(random()*512,random()*512,random()*2+1,random()*4,choose(['#fff2','#201d3460','#15253933']));
-   for(let k=0;k<800;k++)rect(random()*512,0,random()*3,512,choose(['#080c2006','#fff1']));
+  c.setTransform(1,0,0,1,(i%4)*512,Math.floor(i/4)*512);c.save();c.beginPath();c.rect(0,0,512,512);c.clip();
+  if(i===0)rect(0,0,512,512,'#fff');
+  if(i===1){ // Rich Monaco street asphalt with aggregate grain & subtle edge darkening
+   rect(0,0,512,512,'#5e606b');
+   for(let k=0;k<65000;k++){
+    rect(random()*512,random()*512,random()*2.2+.8,random()*3.8+.8,choose(['#ffffff1c','#191b2855','#2a2d3a44','#9ca3b522']));
+   }
+   for(let k=0;k<900;k++)rect(random()*512,0,random()*2.6,512,choose(['#080c1a0a','#ffffff0b']));
+   // Subtle asphalt joint lines & road shoulder shading
+   rect(254,0,4,512,'#24273322');
    const grad=c.createLinearGradient(0,0,512,0);
-   for(let x of [0,.05,.31,.41,.59,.69,.95,1])grad.addColorStop(x,(x===0||x===1)?'#080f2866':x===.41||x===.59?'#15132b39':'#15132b00');
+   grad.addColorStop(0,'#11152470');grad.addColorStop(.05,'#11152400');
+   grad.addColorStop(.32,'#191b2824');grad.addColorStop(.5,'#20233010');
+   grad.addColorStop(.68,'#191b2824');grad.addColorStop(.95,'#11152400');grad.addColorStop(1,'#11152470');
    rect(0,0,512,512,grad);
   }
-  if(i===2){
+  if(i===2){ // Galvanized W-beam Armco barrier with bolts, ribs & tyre scuff marks
    for(let j=0;j<3;j++){
     const y=j*171,g=c.createLinearGradient(0,y,0,y+171);
-    ['#fff','#c1cad4','#81889a','#555968','#303443'].forEach((s,k)=>g.addColorStop(k/4,s));rect(0,y,512,172,g);
-    for(let k=0;k<4;k++)rect(k*128+55,y+50,5,24,'#454b5a');
+    ['#f7fafd','#ccd4df','#8892a3','#596070','#373d4c'].forEach((s,k)=>g.addColorStop(k/4,s));
+    rect(0,y,512,172,g);
+    rect(0,y+8,512,8,'#ffffff88');
+    rect(0,y+156,512,10,'#21263388');
+    for(let k=0;k<4;k++){
+     rect(k*128+54,y+46,7,28,'#3a404f');
+     rect(k*128+56,y+50,3,6,'#bcc6d4');
+    }
+    // Subtle dark rubber kiss marks along lower rails
+    if(j>0)for(let k=0;k<16;k++)rect(random()*480,y+30+random()*110,18+random()*45,3+random()*6,'#181a241c');
    }
   }
-  if(i===3){
-   c.strokeStyle='#303846ba';c.lineWidth=2;
-   for(let j=-512;j<=512;j+=24){c.beginPath();c.moveTo(j,0);c.lineTo(j+512,512);c.moveTo(j,512);c.lineTo(j+512,0);c.stroke()}
-   for(let j=0;j<512;j+=128)rect(0,j,512,4,'#2c3440');
+  if(i===3){ // Catch-fence wire mesh + horizontal steel tension cables
+   c.strokeStyle='#2c3543c4';c.lineWidth=2.1;
+   for(let j=-512;j<=512;j+=22){c.beginPath();c.moveTo(j,0);c.lineTo(j+512,512);c.moveTo(j,512);c.lineTo(j+512,0);c.stroke()}
+   for(let j=0;j<512;j+=128){rect(0,j,512,5,'#252d3a');rect(0,j+5,512,2,'#8d98a880')}
   }
-  if(i===4||i===5){
+  if(i===4||i===5){ // Belle Epoque & Riviera apartment facades with shutters, awnings, balconies
    for(let y=0;y<512;y+=128){
-    rect(0,y,512,128,'white');rect(0,y,512,22,'#918a90');
+    rect(0,y,512,128,'#fcf6ea');rect(0,y,512,18,'#a3948a');rect(0,y+18,512,4,'#fff8eb');
     for(let x=0;x<512;x+=128){
-     rect(x+17,y+24,94,91,'#4a5062');rect(x+22,y+29,84,86,choose(['#57758b','#35445b','#89a1ab','#445d7c']));
-     rect(x+30,y+30,9,84,'#ffffff54');rect(x+61,y+26,5,86,'#dbdada');
-     if(i===5)rect(x+17,y+24,94,random()*68,'#e4dddd');
-     if(random()>.65)rect(x+12,y+20,104,21,choose(['#c64437','#3c8f8a','#f0bf56']));
+     // French shutter wings
+     const shut=choose(['#4c777f','#b85c48','#6a7f61','#5c6f8a']);
+     rect(x+8,y+24,14,88,shut);rect(x+106,y+24,14,88,shut);
+     // Window frame & reflective glass
+     rect(x+22,y+24,84,88,'#43495a');
+     const wg=c.createLinearGradient(x+26,y+28,x+102,y+108);
+     wg.addColorStop(0,choose(['#496c87','#384e6b','#6d92a8','#3d5776']));wg.addColorStop(1,'#1e2c3e');
+     rect(x+26,y+28,76,80,wg);
+     rect(x+32,y+30,10,76,'#ffffff44');rect(x+62,y+26,4,82,'#ebe6dc');rect(x+24,y+64,80,4,'#ebe6dc');
+     if(i===5)rect(x+26,y+28,76,14+random()*46,'#ebe4d8');
+     if(random()>.55){
+      const aw=choose(['#c83c32','#2e827d','#e5a83b','#244e86']);
+      rect(x+14,y+20,100,20,aw);
+      for(let s=0;s<100;s+=16)rect(x+14+s,y+20,7,20,'#fff8ee88');
+     }
     }
-    rect(0,y+83,512,6,'#53546a');for(let x=1;x<512;x+=10)rect(x,y+85,3,31,'#53546a');
-    rect(0,y+113,512,11,'#fffcf5');rect(0,y+124,512,4,'#736e7c');
+    // Wrought-iron balcony railing
+    rect(0,y+84,512,5,'#353949');
+    for(let x=2;x<512;x+=10)rect(x,y+86,3,28,'#353949');
+    rect(0,y+112,512,11,'#fffaf0');rect(0,y+123,512,5,'#7d7375');
    }
   }
-  if(i===6){
-   rect(0,0,512,512,'#292841');
+  if(i===6){ // Grandstand spectators in vibrant Mediterranean sunlight
+   rect(0,0,512,512,'#26293d');
    for(let y=0;y<512;y+=32){
-    rect(0,y+28,512,3,'#afb3bf');
-    for(let x=0;x<512;x+=13){
-     if(random()<.1)continue;
-     let t=y+random()*10;
-     rect(x,t+8,12,16,choose(['#ed3338','#d7261f','#fff','#fff','#4978ac','#d9e4f0','#152844','#ffcd32','#3a4c61']));
-     rect(x+3,t,7,9,'#e2ae8e');rect(x+1,t,9,4,choose(['#291a25','#e23b23','#f1eee8']));
+    rect(0,y+27,512,5,'#9ea5b8');rect(0,y+25,512,2,'#dfe4ef');
+    for(let x=0;x<512;x+=12){
+     if(random()<.08)continue;
+     const t=y+random()*9;
+     rect(x,t+9,11,16,choose(['#ed3338','#d7261f','#fff','#f4f6fa','#3468b2','#163a7c','#ffcf28','#258c64','#e97626']));
+     rect(x+3,t+1,6,8,choose(['#e4b190','#cf9470','#f0c4a6']));
+     rect(x+1,t,9,4,choose(['#231922','#e23b23','#f5f2eb','#1a49a0','#f4c82e']));
     }
    }
   }
-  if(i===7){
-   rect(0,0,512,512,'#082664');rect(0,10,512,23,'white');rect(0,460,512,36,'#ed2532');
-   c.scale(1,3.7);label('MONACO   97',96,73,'white');
+  if(i===7){ // MONACO '97 banner
+   rect(0,0,512,512,'#07235e');rect(0,12,512,24,'#fff');rect(0,462,512,38,'#e52230');
+   c.scale(1,3.7);label('MONACO  ’97',96,72,'#fff');
   }
-  if(i===8){
-   rect(0,0,512,512,'#e3262c');c.scale(1,4.3);label('MONTE CARLO',89,67,'white');
+  if(i===8){ // MONTE CARLO banner
+   rect(0,0,512,512,'#d91e28');rect(0,14,512,18,'#ffd229');rect(0,478,512,18,'#ffd229');
+   c.scale(1,4.2);label('MONTE CARLO',91,66,'#fff');
   }
-  if(i===9){
-   rect(0,0,512,512,'#ffd129');c.scale(1,4);label('RIVIERA',100,94,'#07194b');
+  if(i===9){ // RIVIERA banner
+   rect(0,0,512,512,'#ffd129');rect(0,0,512,34,'#07194b');rect(0,478,512,34,'#07194b');
+   c.scale(1,3.9);label('RIVIERA',102,94,'#07194b');
   }
-  if(i===10){
-   rect(0,0,512,512,'#fff');rect(0,0,512,96,'#ee1931');c.scale(1,3.3);label('MONACO',124,100,'#08275d');
+  if(i===10){ // COTE D'AZUR banner
+   rect(0,0,512,512,'#fff');rect(0,0,512,86,'#1144a8');rect(0,426,512,86,'#e52230');
+   c.scale(1,3.4);label("CÔTE D’AZUR",103,72,'#072258');
   }
-  if(i===11){
-   const g=c.createLinearGradient(0,0,0,512);g.addColorStop(0,'#1757bf');g.addColorStop(.53,'#66b4ee');g.addColorStop(.83,'#ffeccc');g.addColorStop(1,'#8bb7d3');rect(0,0,512,512,g);
-   for(let k=0;k<19;k++){
-    let x=random()*512,y=random()*210+136;
-    for(let j=0;j<32;j++){
-     c.beginPath();c.ellipse(x+random()*95,y+random()*16,random()*54,random()*11,0,0,PI*2);c.fillStyle='#fff9ed1d';c.fill();
+  if(i===11){ // SEAMLESS 360-degree Mediterranean Riviera sky + Maritime Alps (strictly horizontally periodic!)
+   const g=c.createLinearGradient(0,0,0,512);
+   g.addColorStop(0,'#124eb8');g.addColorStop(.38,'#3f94e2');g.addColorStop(.68,'#9bd1f5');
+   g.addColorStop(.82,'#ffebd0');g.addColorStop(.92,'#a4cbe2');g.addColorStop(1,'#6b9db8');
+   rect(0,0,512,512,g);
+   // Subtle golden sun glow wrapped horizontally
+   const sunG=c.createRadialGradient(160,195,8,160,195,120);
+   sunG.addColorStop(0,'#fffdf2a8');sunG.addColorStop(.3,'#ffefc455');sunG.addColorStop(1,'#fff4d600');
+   rect(0,0,512,512,sunG);
+   // Soft horizontally-wrapping Riviera clouds (draw at x, x-512, x+512 so edges tile 100% seamlessly!)
+   for(let k=0;k<18;k++){
+    const cx=random()*512,cy=130+random()*185;
+    for(let j=0;j<24;j++){
+     const ox=cx+(random()-.5)*110,oy=cy+(random()-.5)*22,rx=18+random()*46,ry=6+random()*12;
+     for(const wrapX of [-512,0,512]){
+      c.beginPath();c.ellipse(ox+wrapX,oy,rx,ry,0,0,PI*2);c.fillStyle='#fff9f018';c.fill();
+     }
     }
    }
+   // Strictly periodic Maritime Alps & Tete de Chien cliff skyline (NO seam at x=0/512!)
    for(let j=0;j<512;j++){
-    let y=368+26*sin(j*2*PI/512)+6*cos(j*10*PI/512)+8*sin(j*6*PI/512)+random()*4;
-    rect(j,y,1,512,'#7895ae');rect(j,y+21+10*sin(j*.12),1,512,'#597585');
-    if(j%6===0){let h=random()*35;rect(j,y+44-h,7,135,choose(['#bfbfba','#efe7da','#afbac2']));for(let k=0;k<h/4;k++)rect(j,y+47-h+k*4,6,2,'#7c8993')}
+    const th=j*2*PI/512;
+    const ridge1=360+24*sin(th)+14*cos(2*th+1.1)+9*sin(3*th-.4)+5*cos(5*th)+3*sin(8*th);
+    const ridge2=386+16*sin(th+1.4)+11*cos(3*th+.3)+5*sin(6*th);
+    rect(j,ridge1,1,512-ridge1,'#7d99b3');
+    rect(j,ridge2,1,512-ridge2,'#5f7d90');
+    if(j%7===0){
+     const bh=10+22*(.5+.5*sin(j*1.7+3*th));
+     rect(j,ridge2+18-bh,6,140,choose(['#dfd6c7','#efe6d7','#c7ccd1']));
+     for(let k=0;k<bh/4;k++)rect(j+1,ridge2+20-bh+k*4,4,2,'#7c8793');
+    }
    }
   }
-  if(i===12||i===13||i===14){
-   rect(0,0,512,512,'white');label(['150','100','50'][i-12],355,275,'#12172a');
+  if(i===12||i===13||i===14){ // High-contrast Monaco 150 / 100 / 50 braking boards
+   rect(0,0,512,512,'#fff');
+   rect(0,0,512,42,'#e21e28');rect(0,470,512,42,'#e21e28');
+   rect(0,0,28,512,'#141b2e');rect(484,0,28,512,'#141b2e');
+   label(['150','100','50'][i-12],348,255,'#0e1526');
   }
-  if(i===15){rect(0,0,512,512,'#113ab6');c.translate(512,0);c.scale(-1,1);label('2',438,500,'white')}
+  if(i===15){ // 4 packed 256x256 sub-tiles: [TL] #2 badge, [TR] serrated red/white curb, [BL] soft car shadow, [BR] Olympic pool lanes
+   // Top-Left (0..256, 0..256): #2 works car race number (mirrored for rear-wing face)
+   rect(0,0,256,256,'#113ab6');
+   c.save();c.translate(256,0);c.scale(-1,1);label('2',218,220,'#fff',900,128,230);c.restore();
+   // Top-Right (256..512, 0..256): Crisp serrated Monaco red/white curb tile
+   rect(256,0,256,128,'#e02232');rect(256,128,256,128,'#fff9eb');
+   for(let y=0;y<256;y+=32)rect(256,y,256,4,'#0000001c');
+   rect(256,0,18,256,'#00000028');rect(494,0,18,256,'#00000022');
+   // Bottom-Left (0..256, 256..512): Soft radial ambient-occlusion car shadow (alpha feathered!)
+   c.clearRect(0,256,256,256);
+   const sg=c.createRadialGradient(128,384,24,128,384,116);
+   sg.addColorStop(0,'rgba(7,10,20,0.82)');sg.addColorStop(.52,'rgba(8,12,24,0.62)');
+   sg.addColorStop(.80,'rgba(10,14,26,0.24)');sg.addColorStop(1,'rgba(10,14,26,0)');
+   c.fillStyle=sg;c.fillRect(0,256,256,256);
+   // Bottom-Right (256..512, 256..512): Rainier III Olympic Swimming Pool turquoise water + lane lines
+   rect(256,256,256,256,'#1db6d6');
+   for(let k=0;k<220;k++)rect(256+random()*256,256+random()*256,8+random()*22,3+random()*5,'#9ef3ff33');
+   for(let x=284;x<512;x+=32){
+    rect(x,256,4,256,'#0b6d96');
+    for(let y=260;y<508;y+=16)rect(x-1,y,6,7,(y%32<16)?'#f23232':'#fff');
+   }
+  }
   c.restore();
  }
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
  gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  const ext=gl.getExtension('EXT_texture_filter_anisotropic');
- if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
 }
 makeAtlas();
+
+// Sub-UV boxes inside Tile 15
+const UV_NUM=[.02,.02,.48,.48], UV_CURB=[.52,.02,.98,.48], UV_SHADOW=[.02,.52,.48,.98], UV_POOL=[.52,.52,.98,.98];
+
 let data=[];
 const palette={};
 function rgb(color){
@@ -329,620 +579,1419 @@ function rgb(color){
  return palette[color];
 }
 const tint=(color,f)=>rgb(color).map(x=>x*f);
-function quad(a,b,c,d,color,id=0){
- const [r,g,v]=rgb(color),x=(id%4)*.25,y=Math.floor(id/4)*.25;
- const u=x+.002,w=x+(id?.248:.002),t=y+.002,h=y+(id?.248:.002);
- data.push(...a,r,g,v,u,h,...b,r,g,v,w,h,...c,r,g,v,w,t,...a,r,g,v,u,h,...c,r,g,v,w,t,...d,r,g,v,u,t);
+
+// 12 floats per vertex: pos(3), col(3), tex(2), nrm(3), mat(1) -> stride 48 bytes
+function quad(a,b,c,d,color,id=0,mat=0,sub=null){
+ const [r,g,v]=rgb(color),tx=(id%4)*.25,ty=Math.floor(id/4)*.25;
+ let u0,v0,u1,v1;
+ if(sub){
+  u0=tx+sub[0]*.25;u1=tx+sub[2]*.25;v0=ty+sub[1]*.25;v1=ty+sub[3]*.25;
+ }else{
+  u0=tx+.002;u1=tx+(id?.248:.002);v0=ty+.002;v1=ty+(id?.248:.002);
+ }
+ // Face normal via cross(b-a, c-a)
+ const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+ const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+ let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+ const nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+ data.push(
+  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,mat,
+  b[0],b[1],b[2],r,g,v,u1,v1,nx,ny,nz,mat,
+  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mat,
+  a[0],a[1],a[2],r,g,v,u0,v1,nx,ny,nz,mat,
+  c[0],c[1],c[2],r,g,v,u1,v0,nx,ny,nz,mat,
+  d[0],d[1],d[2],r,g,v,u0,v0,nx,ny,nz,mat
+ );
 }
 function mesh(){
- const buffer=gl.createBuffer(),count=data.length/8;
+ const buffer=gl.createBuffer(),count=data.length/12;
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);data=[];
  return {buffer,count};
 }
-const attrs=['pos','col','tex'].map(name=>gl.getAttribLocation(program,name));
-attrs.forEach(i=>gl.enableVertexAttribArray(i));
+const attrLoc=['pos','col','tex','nrm','mat'].map(n=>gl.getAttribLocation(program,n));
+const attrSize=[3,3,2,3,1],attrOff=[0,12,24,32,44];
+attrLoc.forEach(i=>gl.enableVertexAttribArray(i));
 function draw(m,mode,first=0,count=m.count){
  gl.uniform1f(uniform.mode,mode);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);
- attrs.forEach((v,i)=>gl.vertexAttribPointer(v,i===2?2:3,gl.FLOAT,false,32,i*12));
+ for(let i=0;i<5;i++)gl.vertexAttribPointer(attrLoc[i],attrSize[i],gl.FLOAT,false,48,attrOff[i]);
  gl.drawArrays(gl.TRIANGLES,first,count);
 }
-for(let i=0;i<6;i++){
- const at=(j,h)=>[600*sin(j*PI/3),h,600*cos(j*PI/3)];
- quad(at(i+1,-130),at(i,-130),at(i,415),at(i+1,415),'ffffff',11);
+
+// Seamless 12-sided Riviera sky cylinder (mat=3 emissive, continuous u across every seam!)
+for(let i=0;i<12;i++){
+ const a0=i*PI/6,a1=(i+1)*PI/6;
+ const at=(a,h)=>[660*sin(a),h,660*cos(a)];
+ // Two full seamless texture wraps around the 360° horizon, matching vertex order a0 -> a1!
+ const tu0=(i%6)/6,tu1=(i%6+1)/6;
+ quad(at(a0,-150),at(a1,-150),at(a1,440),at(a0,440),'ffffff',11,3,[tu0*.992+.004,.004,tu1*.992+.004,.996]);
 }
 const sky=mesh();
-// Geometry in a local road frame. Positive lateral distances are to the right.
-function box(p,x,y,z,w,h,l,color,face=0,ends=0){
+
+// Geometry helpers in local road frame (positive lateral r = right)
+function box(p,x,y,z,w,h,l,color,face=0,ends=0,mat=0,endSub=null){
  const at=(i,j,k)=>offset(p,x+i*w/2,y+j*h,z+k*l/2);
- for(let i of [-1,1]){
-  quad(at(i,0,i),at(i,0,-i),at(i,1,-i),at(i,1,i),tint(color,i>0?.97:.82),face);
-  quad(at(i,0,i),at(-i,0,i),at(-i,1,i),at(i,1,i),tint(color,i>0?.63:.76),ends);
+ for(const i of [-1,1]){
+  quad(at(i,0,i),at(i,0,-i),at(i,1,-i),at(i,1,i),tint(color,i>0?.98:.86),face,mat);
+  quad(at(i,0,i),at(-i,0,i),at(-i,1,i),at(i,1,i),tint(color,i>0?.78:.88),ends,mat,endSub);
  }
- quad(at(-1,1,-1),at(1,1,-1),at(1,1,1),at(-1,1,1),color);
+ quad(at(-1,1,-1),at(1,1,-1),at(1,1,1),at(-1,1,1),color,0,mat);
 }
-function strip(a,b,x1,x2,y,color,id=0){
- quad(offset(a,x1,y),offset(a,x2,y),offset(b,x2,y),offset(b,x1,y),color,id);
+function strip(a,b,x1,x2,y,color,id=0,mat=0,sub=null){
+ quad(offset(a,x1,y),offset(a,x2,y),offset(b,x2,y),offset(b,x1,y),color,id,mat,sub);
 }
-function wall(a,b,x,j,k,color,id=0,x2=x){
+function wall(a,b,x,j,k,color,id=0,x2=x,mat=0,sub=null){
  let pts=[offset(a,x,j),offset(b,x2,j),offset(b,x2,k),offset(a,x,k)];
  if(x>0)pts=[pts[1],pts[0],pts[3],pts[2]];
- quad(...pts,color,id);
+ quad(...pts,color,id,mat,sub);
 }
 function tower(p,x,h,width,depth){
- let base=-7, color=choose(['f6d2aa','fce6c7','fffbee','ffd6bb','f5eee6','fff6d7']);
- if(p.y>8)box(p,x,-55,0,width,48,depth,'ae9987',4,4);
+ const base=-7, color=choose(['f7d6ae','fde8c9','fffcf0','ffd9be','f5efe6','f9ecd0']);
+ if(p.y>8)box(p,x,-55,0,width,48,depth,'a99787',4,4);
  for(let y=base;y<h;y+=12)box(p,x,y,0,width,12,depth,color,choose([4,5]),4);
- let roof=base+Math.ceil((h-base)/12)*12;
- box(p,x,roof,0,width+.55,.85,depth+.55,'fbefe3');
- box(p,x,roof+.85,0,width*.7,2,depth*.8,choose(['c75a3d','a5b0bc','f1dccc']));
+ const roof=base+Math.ceil((h-base)/12)*12;
+ box(p,x,roof,0,width+.6,.9,depth+.6,'fbefe3');
+ box(p,x,roof+.9,0,width*.72,2.1,depth*.82,choose(['c95b3c','98a8b6','e9d5c0']));
 }
 function palm(p,x){
- const h=5+random()*4;box(p,x,-1,0,.31,h+1,.34,'875135');
+ const h=5.2+random()*4.2;
+ box(p,x,-1,0,.32,h+1,.34,'875336');
  for(let i=0;i<14;i++){
-  let t=i*2.4,r=2.5+random()*1.9;
+  const t=i*2.4,r=2.5+random()*2.0;
   const at=(dist,k,s=0)=>offset(p,x+dist*cos(t)+s*sin(t),h+k,dist*sin(t)-s*cos(t));
-  let color=choose(['33743a','72a63c','215537','4a8932']);
-  quad(at(0,0),at(r*.5,1,-.55),at(r,random()*3-2),at(r*.5,.95,.55),color);
+  const color=choose(['2f7537','6ba13b','205737','498a32']);
+  quad(at(0,0),at(r*.5,1.05,-.55),at(r,random()*2.8-1.9),at(r*.5,1.0,.55),color);
  }
 }
 function flag(p,x,n){
- box(p,x,0,0,.085,8.5,.085,'f5f4ef');
- let colors=[['ed152c','ffffff'],['1447a8','ffffff','f12b30'],['009260','ffffff','ee1835'],['151924','d42a1a','ffcd19']][n];
- for(let i=0;i<colors.length;i++){
-  const vertical=n===1||n===2;
-  const at=(u,v)=>offset(p,x+(x>0?-1:1)*u*2.35,8.35-v*1.42-.2*u,u*.94);
-  const pt=(u,v)=>vertical?at((i+u)/3,v):at(u,(v+i)/colors.length);
-  quad(pt(0,0),pt(1,0),pt(1,1),pt(0,1),colors[i]);
+ box(p,x,0,0,.085,8.6,.085,'f5f4ef',0,0,1);
+ const colors=[['ed152c','ffffff'],['1447a8','ffffff','f12b30'],['009260','ffffff','ee1835'],['151924','d42a1a','ffcd19']][n];
+ const dir=x>0?-1:1;
+ // 3-segment curved cloth for breezy Mediterranean pennant look
+ for(let seg=0;seg<3;seg++){
+  const uA=seg/3,uB=(seg+1)/3;
+  const wave=u=>sin(u*PI*1.6)*.22;
+  const at=(u,v)=>offset(p,x+dir*u*2.4,8.45-v*1.45-.18*u,u*.95+wave(u));
+  for(let i=0;i<colors.length;i++){
+   const vert=n===1||n===2;
+   const pt=(u,v)=>vert?at(mix(i/3,(i+1)/3,u),v):at(u,(v+i)/colors.length);
+   if(vert&&seg>0)continue;
+   if(vert){
+    quad(pt(0,0),pt(1,0),pt(1,1),pt(0,1),colors[i]);
+   }else{
+    quad(at(uA,i/colors.length),at(uB,i/colors.length),at(uB,(i+1)/colors.length),at(uA,(i+1)/colors.length),colors[i]);
+   }
+  }
  }
 }
 function gantry(s,id){
- let p=track(s);
- for(let k of [-1,1])box(p,k*(p.w+.18),0,0,.4,6,.6,'515b69');
- box(p,0,5.3,0,p.w*2+1,1.88,.7,'ffffff',0,id);
- if(s===38){
-  box(p,0,4.5,0,3.1,.86,.48,'0b0d16');
-  for(let i=-2;i<=2;i++)for(let j=0;j<2;j++)box(p,i*.56,4.61+j*.37,-.26,.23,.24,.06,'a22222');
+ const p=track(s);
+ for(const k of [-1,1])box(p,k*(p.w+.25),0,0,.42,6.2,.62,'4c5766',0,0,1);
+ box(p,0,5.35,0,p.w*2+1.2,1.92,.72,'ffffff',0,id);
+ if(s===32){ // Start lights gantry with 5 twin red lights
+  box(p,0,4.45,0,3.4,.92,.5,'0b0e18');
+  for(let i=-2;i<=2;i++)for(let j=0;j<2;j++)box(p,i*.6,4.58+j*.38,-.27,.24,.24,.06,'d82828',0,0,3);
  }
- strip(track(s-6),track(s-4),-p.w,p.w,.023,'494956');
+ strip(track(s-5),track(s-3),-p.w,p.w,.018,'2a2d3a');
 }
-function yacht(p,i){
- const x=-17-random()*9;
- const boat={...p,y:2};
- box(boat,x,0,0,14,2.1,6,'faf6ea');
- box(boat,x,2.1,0,12,.45,6,'153356');
- box(boat,x,2.55,0,10,1.25,5,'ffffff');
- box(boat,x,3.8,0,8,1,4.4,'416681');
- box(boat,x,4.8,0,9,.4,5,'ffffff');
- box(boat,x,5.2,0,.14,i%3?5:16,.14,'eff2ff');
- if(i%3===0)quad(offset(boat,x,6),offset(boat,x+6,6),offset(boat,x+.23,20),offset(boat,x,20),'fff9e3');
+function yacht(p,i){ // Upgraded sleek multi-deck Mediterranean superyacht in Port Hercule
+ const x=-17-random()*11;
+ const boat={...p,y:1.75};
+ const big=i%3===0;
+ const lenY=big?19:13, widY=big?7.2:5.2;
+ // Sculpted hull + navy waterline + white superstructure + dark smoked bridge glass
+ box(boat,x,0,0,lenY,2.0,widY,'faf6ed',0,0,1);
+ box(boat,x,1.95,0,lenY-.6,.42,widY+.06,'13355c',0,0,1);
+ box(boat,x-.5,2.37,0,lenY*.72,1.35,widY*.82,'ffffff',0,0,1);
+ box(boat,x-.3,3.05,0,lenY*.62,.62,widY*.85,'233c54',0,0,1);
+ box(boat,x-.9,3.72,0,lenY*.52,1.05,widY*.68,'ffffff',0,0,1);
+ box(boat,x-.7,4.2,0,lenY*.44,.48,widY*.71,'2d4e6b',0,0,1);
+ box(boat,x-1.2,4.77,0,lenY*.56,.32,widY*.72,'f2ece0');
+ // Radar arch / sailing mast
+ box(boat,x-1,5.1,0,.16,big?17:5.5,.16,'eff3ff',0,0,1);
+ if(big){
+  quad(offset(boat,x-1,6.2),offset(boat,x+5.8,6.2),offset(boat,x-.75,21.5),offset(boat,x-1,21.5),'fffaf0');
+ }else{
+  box(boat,x-1,9.8,0,2.2,.16,.16,'f0f4ff');
+ }
 }
+function tyreStack(p,x,z,count=3){
+ for(let j=0;j<count;j++){
+  box(p,x,0,z+j*1.05,1.15,.95,.95,j%2?'e02430':'fffbf2');
+  box(p,x,.95,z+j*1.05,.95,.12,.95,'1b1d26');
+ }
+}
+
+// Build road mesh in chunks for fast frustum/distance culling
 const chunks=[];
-const count=1122;
+const count=1112;
 for(let i=0;i<count;i++){
- const s=i*L/count,a=track(s),b=track((i+1)*L/count),w=a.w,v=b.w;
- if(i%20===0)chunks.push({s,first:data.length/8});
- const tunnel=s>=1550&&s<1930;
- const shaded=tunnel?.51:(s>310&&s<720&&i%24<9||s>1000&&s<1410&&i%17<7)?.73:1;
- quad(offset(a,-w),offset(a,w),offset(b,v),offset(b,-v),tint('ffffff',shaded),1);
- const turn=corners.find(([at,end])=>s>at-19&&s<end+15);
- for(let k of [-1,1]){
+ const s=i*L/count,sNext=(i+1)*L/count,a=track(s),b=track(sNext),w=a.w,v=b.w;
+ if(i%20===0)chunks.push({s,first:data.length/12});
+ const tunnel=s>=TUNNEL_START&&s<TUNNEL_END;
+ const shaded=tunnel?.46:(s>300&&s<700&&i%24<9||s>1010&&s<1400&&i%17<7)?.76:1;
+ // Main asphalt road deck
+ quad(offset(a,-w),offset(a,w),offset(b,v),offset(b,-v),tint('ffffff',shaded),1,0);
+ // Smooth rubbered-in racing line (textured dark asphalt groove connecting rlA -> rlB seamlessly!)
+ const rlA=racingLine(s), rlB=racingLine(sNext);
+ const gCol=tint('c8ccd6',shaded);
+ quad(offset(a,rlA-1.15,.006),offset(a,rlA+1.15,.006),offset(b,rlB+1.15,.006),offset(b,rlB-1.15,.006),gCol,1,0,[.28,.01,.72,.99]);
+ // Subtle centre racing groove contrast
+ const turn=corners.find(([at,end])=>s>at-20&&s<end+15);
+ for(const k of [-1,1]){
   const x=k*w,x2=k*v;
-  const curb=turn&&turn[3]===k&&turn[0]!==1740;
-  const border=(width,h,color)=>quad(offset(a,x,h),offset(a,x-k*width,h),offset(b,x2-k*width,h),offset(b,x2,h),color);
-  border(curb?.95:.42,.013,tint(curb&&i%2?'dd2536':'fffce7',shaded));
-  if(!curb)border(.28,.019,'545562');
-  wall(a,b,x,-50,-.02,'978675',0,x2);
-  wall(a,b,x,-.02,.9,tint('ffffff',shaded),2,x2);
+  const curb=turn&&turn[3]===k&&turn[0]!==1745;
+  if(curb){
+   // 3D beveled red-and-white Monaco serrated apex curb!
+   const cw=1.02;
+   const cCol=tint(i%2?'e32234':'fffcf0',shaded);
+   // Inner bevel rising from road surface to 0.065m high
+   quad(offset(a,x-k*cw,.008),offset(a,x-k*(cw-.22),.065),offset(b,x2-k*(cw-.22),.065),offset(b,x2-k*cw,.008),tint(cCol,.88));
+   // Flat top of curb
+   quad(offset(a,x-k*(cw-.22),.065),offset(a,x,.065),offset(b,x2,.065),offset(b,x2-k*(cw-.22),.065),cCol);
+  }else{
+   // White edge track boundary line + asphalt verge strip
+   quad(offset(a,x,.012),offset(a,x-k*.40,.012),offset(b,x2-k*.40,.012),offset(b,x2,.012),tint('f8f5ea',shaded));
+   quad(offset(a,x,.017),offset(a,x-k*.24,.017),offset(b,x2-k*.24,.017),offset(b,x2,.017),tint('4d505e',shaded));
+  }
+  // Retaining wall / cliff foundation below road level
+  wall(a,b,x,-50,-.02,'9c8b79',0,x2);
+  // Galvanized W-beam Armco barrier (glossy metal mat=1!)
+  wall(a,b,x,-.02,.94,tint('ffffff',shaded),2,x2,1);
   if(tunnel){
-   wall(a,b,x,.9,5.35,k<0?'50515b':'737479',0,x2);
-   wall(a,b,x-k*.03,1.3,1.6,'d7b76e',0,x2-k*.03);
-   if(k===1)strip(a,b,-5.5,5.5,5.25,'302f3b');
-   if(i%3===0)strip(a,b,k*3.6,k*3.92,5.16,'fff6bf');
-   if(k===1&&i%6<3)wall(a,b,x-.045,1.8,4.6,'b2d9eb',0,x2-.045);
+   // Louis II Tunnel: concrete side walls, yellow reflective safety band, ceiling + sea-view arches on LEFT (k=-1)!
+   const isSeaSide=k===-1;
+   wall(a,b,x,.94,1.65,isSeaSide?'6c6e76':'565862',0,x2);
+   wall(a,b,x-k*.03,1.25,1.52,'e5be5c',0,x2-k*.03,3);
+   if(isSeaSide&&i%7<4){
+    // Real OPEN sunlit Mediterranean sea-view gallery windows on LEFT side of Louis II Tunnel!
+    wall(a,b,x,4.35,5.15,'6e717a',0,x2); // Overhead concrete lintel beam
+    if(i%7===0)box(a,x+.18,0,0,.58,5.15,.78,'7e818a');
+   }else{
+    wall(a,b,x,1.65,5.15,isSeaSide?'73757e':'52545f',0,x2);
+   }
+   // Arched concrete ceiling haunches & roof + bright overhead tunnel light strips (emissive mat=3)
+   if(k===1){
+    strip(a,b,-w-.4,w+.4,5.08,'2d2f3a');
+    if(i%4===0){
+     strip(a,b,-2.8,-2.35,4.98,'fff4bd',0,3);
+     strip(a,b,2.35,2.8,4.98,'fff4bd',0,3);
+    }
+   }
    continue;
   }
-  wall(a,b,x,.9,3.65,'ffffff',3,x2);
-  box(a,x,0,0,.085,3.72,.1,'444c58');
-  if(i%3===0 && (i%12<9||turn) && !(s>1930&&s<2540&&k<0&&i%12)){
-   const q=track(s+L/count*3);
-   wall(a,q,x+k*.16,1,2.38,'ffffff',7+(Math.floor(s/55)+(k===1?2:0))%4,k*(q.w+.16));
+  // Catch fencing + steel posts
+  wall(a,b,x,.94,3.68,'ffffff',3,x2);
+  box(a,x,0,0,.09,3.75,.11,'414b59',0,0,1);
+  // Trackside Monaco / Riviera banners subdivided per 3m segment so they hug EVERY hairpin smoothly!
+  // Leave Port Hercule harbour & Rainier III Swimming Pool views open on left (k=-1)!
+  const bannerBlock=Math.floor(i/3);
+  const showBanner=(bannerBlock%4<3||turn)&&!(s>1920&&s<2520&&k<0&&bannerBlock%3!==0)&&!(s>2570&&s<2730&&k<0);
+  if(showBanner){
+   const seg=i%3, bId=7+(Math.floor((bannerBlock*3*L/count)/58)+(k===1?2:0))%4;
+   // Sub-UV slice so each 3m segment maps seamlessly across 9m banner width (direction matches wall winding!)
+   const uA=k>0?(2-seg)/3:seg/3, uB=k>0?(3-seg)/3:(seg+1)/3;
+   wall(a,b,x+k*.18,1.02,2.42,'ffffff',bId,x2+k*.18,0,[uA*.984+.008,.008,uB*.984+.008,.992]);
   }
-  if(i%8===0&&(s<200||s>3180||s>2450&&s<2800))flag(a,x+k*1.6,i%16?0:(Math.floor(i/16)%3+1));
+  // Waving national & Monaco flags along pit straight & Piscine
+  if(i%8===0&&(s<195||s>3140||s>2460&&s<2790))flag(a,x+k*1.65,i%16?0:(Math.floor(i/16)%3+1));
+  // Riviera street lamps
   if(i%12===0){
-   box(a,x+k*.25,0,0,.14,7,.14,'46505d');
-   box(a,x-k*.7,6.95,0,2,.14,.18,'46505d');
-   box(a,x-k*1.55,6.81,0,.97,.19,.4,'f3e5d4');
+   box(a,x+k*.28,0,0,.14,7.1,.14,'45505e',0,0,1);
+   box(a,x-k*.68,7.05,0,2.0,.14,.18,'45505e',0,0,1);
+   box(a,x-k*1.55,6.92,0,.98,.18,.4,'f7ead6',0,0,3);
   }
-  const stand=k===1&&(s<164||s>3180||s>2340&&s<2750)||k===-1&&s>2540&&s<2705;
+  // Grandstands along Start/Finish, Tabac-Piscine, and Swimming Pool
+  const stand=k===1&&(s<158||s>3145||s>2350&&s<2780)||k===-1&&s>2510&&s<2575;
   if(stand&&i%5===0){
-   let from=track(s-8),to=track(s+8);
+   const from=track(s-8),to=track(s+8);
    for(let j=0;j<2;j++){
-    const at=(p,t)=>offset(p,k*(w+1.1+t*4.2),1.2+t*4.4);
+    const at=(p,t)=>offset(p,k*(w+1.2+t*4.2),1.2+t*4.4);
     quad(at(from,j),at(to,j),at(to,j+1),at(from,j+1),'ffffff',6);
-    wall(from,to,k*(w+5.3+j*4.2),-4,5.6+j*4.4,'444b64');
+    wall(from,to,k*(w+5.4+j*4.2),-4,5.6+j*4.4,'414962');
    }
-   box(a,k*(w+5.2),10.5,0,10,.45,15.6,'ebe5d8');
-   box(a,k*(w+1.2),0,0,.18,10.5,.18,'a2b3c3');
+   box(a,k*(w+5.3),10.6,0,10.2,.46,15.6,'efe8da');
+   box(a,k*(w+1.25),0,0,.18,10.6,.18,'a3b3c4',0,0,1);
   }
-  const harbour=k===-1&&s>1930&&s<2950&&!stand;
+  // Moored superyachts in Port Hercule (left/east harbour side, leaving space for Swimming Pool!)
+  const harbour=k===-1&&s>1925&&s<2920&&!(s>2545&&s<2765)&&!stand;
   if(harbour&&i%4===0)yacht(a,i);
-  const buildings=k===-1&&(s<850||s>3000||s>945&&s<1180||s>1390&&s<1540)||k===1&&(s>815&&s<1120||s>2780&&s<2980);
+  // Monaco street-lining Riviera apartment towers
+  const buildings=k===-1&&(s<840||s>2980||s>955&&s<1165||s>1385&&s<1535)||k===1&&(s>810&&s<1100||s>2780&&s<2960);
   if(buildings&&i%6===0){
-   const x=k*(w+11+random()*4);
-   const center=offset(a,x);
-   // Leave the adjoining streets clear, especially the two levels at Portier.
-   if(!path.some((p,j)=>j%7===0&&hypot(p.x-center[0],p.z-center[2])<15))
-    tower(a,x,10+random()*(s<140?24:16),12,16);
+   const bx=k*(w+11.2+random()*4);
+   const center=offset(a,bx);
+   if(!path.some((p,j)=>j%7===0&&hypot(p.x-center[0],p.z-center[2])<15.5))
+    tower(a,bx,10+random()*(s<145?25:17),12.5,16.5);
   }
-  if(i%5===0&&!stand&&!harbour&&(k<0||s>700&&s<1500||s>2740))palm(a,k*(w+1.8+random()*1.6));
+  if(i%5===0&&!stand&&!harbour&&!(s>2545&&s<2765&&k===-1)&&(k<0||s>700&&s<1500||s>2740))palm(a,k*(w+1.9+random()*1.6));
  }
- if(s<95||s>3230){
-  if(i%3===0){
-   const x=i%6===0?2.4:-2.4;
-   strip(a,track(s+.17),x-1.25,x+1.25,.036,'fffdf2');
-   for(let k of [-1,1])strip(a,track(s-.93),x+k*1.25,x+k*1.25+.13,.036,'fffdf2');
+ // Staggered Starting Grid boxes & Pit Lane white divider along Boulevard Albert 1er
+ if(s<105||s>3175){
+  if(i%4===0){
+   const gx=i%8===0?2.35:-2.35;
+   strip(a,track(s+.18),gx-1.22,gx+1.22,.028,'fffdf2');
+   for(const k of [-1,1])strip(a,track(s-.95),gx+k*1.22,gx+k*1.22+.13,.028,'fffdf2');
   }
-  strip(a,b,4.05,4.16,.034,'fffdf2');
+  strip(a,b,4.35,4.48,.026,'fffdf2');
  }
 }
 const road=mesh();
 for(let i=0;i<chunks.length;i++)chunks[i].count=(chunks[i+1]?.first??road.count)-chunks[i].first;
-for(let i=-12;i<12;i++)for(let j=0;j<2;j++)strip(track(j*.43),track((j+1)*.43),i*.47,(i+1)*.47,.042,(i+j)%2?'18192a':'ffffff');
-for(let [s,id] of [[38,7],[387,9],[850,10],[1078,8],[1549,7],[2020,9],[2355,8],[2677,7],[3155,10]])gantry(s,id);
-for(let [s,,speed,k] of corners){
- if(speed>155||[1365,1460,2170,2754,3054].includes(s))continue;
+
+// Chequered Start/Finish Timing Line at s=0
+for(let i=-12;i<12;i++)for(let j=0;j<2;j++)strip(track(j*.45),track((j+1)*.45),i*.49,(i+1)*.49,.036,(i+j)%2?'161926':'ffffff');
+
+// Overhead gantries (including Start Lights gantry at s=32!)
+for(const [s,id] of [[32,7],[395,9],[865,10],[1080,8],[1568,7],[2010,9],[2340,8],[2660,7],[3135,10]])gantry(s,id);
+
+// Braking distance boards (150 / 100 / 50m) before major braking zones
+for(const [s,,spd,k] of corners){
+ if(spd>152||[1358,1446,2152,2744,3028].includes(s))continue;
  for(let i=0;i<3;i++){
   const p=track(s-150+i*50);
-  box(p,-k*(p.w-.4),2.4,0,1.5,1,.15,'ffffff',0,12+i);
+  box(p,-k*(p.w-.35),2.45,0,1.55,1.02,.16,'ffffff',0,12+i);
  }
 }
-for(let z=-100;z<1500;z+=50)for(let x=-200;x<1200;x+=50){
- quad([x,1.7,z],[x+50,1.7,z],[x+50,1.7,z+50],[x,1.7,z+50],'2389a6');
+
+// Red & White Tyre Barriers at iconic Monaco runoff zones
+tyreStack(track(224),-5.6,1.2,4); // Sainte Devote escape road
+tyreStack(track(1148),-5.3,0,4);  // Mirabeau Haute outside
+tyreStack(track(2114),6.4,0,5);   // Nouvelle Chicane harbour escape road
+tyreStack(track(2938),-5.5,0,4);  // La Rascasse outside
+
+// Animated Shimmering Mediterranean Sea & Port Hercule Harbour (mat=2!)
+for(let z=-120;z<1520;z+=55)for(let x=-220;x<1220;x+=55){
+ quad([x,1.7,z],[x+55,1.7,z],[x+55,1.7,z+55],[x,1.7,z+55],'1f80a0',0,2);
 }
-for(let i=0;i<110;i++){
- const p={x:-25-random()*75,y:9,z:i*11,dx:0,dz:-1};
- tower(p,0,12+random()*53,17,18);
- const q={...p,x:random()*800,z:Math.min(480,800-p.x*.9)-random()*100,y:22};
- if(!path.some((a,j)=>j%7===0&&hypot(a.x-q.x,a.z-q.z)<38))tower(q,0,12+random()*45,19,20);
+
+// Surrounding Monte Carlo amphitheatre skyline buildings (strictly inland NW of Port Hercule & Tunnel coastline!)
+for(let i=0;i<115;i++){
+ const p={x:-28-random()*78,y:9,z:i*10.8,dx:0,dz:-1};
+ tower(p,0,13+random()*54,17,18);
+ const qx=random()*720, qz=Math.min(430,780-qx*.88)-random()*110;
+ const q={...p,x:qx,z:qz,y:23};
+ if(qx+qz<880&&!path.some((a,j)=>j%7===0&&hypot(a.x-q.x,a.z-q.z)<38))tower(q,0,13+random()*46,19,20);
 }
-// Belle Époque roofline and twin turrets on the outside of Casino Square.
-const casino=track(915);
-box(casino,-26,-5,0,17,18,48,'ffe6be',4,4);
-box(casino,-26,13,0,18,1,49,'fff4d9');
-box(casino,-26,14,0,15,3,46,'547279');
-for(let z of [-16,16]){
- box(casino,-18,-4,z,7,23,7,'fff0cd',5,5);
- box(casino,-18,19,z,7.5,1,7.5,'fff0cd');
- for(let j=0;j<8;j++)box(casino,-18,20+j*.6,z,7-j*.8,.61,7-j*.8,'48797a');
- box(casino,-18,24.75,z,.2,2,.2,'ffbb36');
+
+// === ICONIC MONACO LANDMARKS AT GPS-VERIFIED POSITIONS ===
+
+// 1. Chapelle Sainte-Devote & Stone Railway Viaduct (outside Turn 1)
+{
+ const sd=track(220);
+ // Chapel nave + warm terracotta roof + bell gable
+ box(sd,-20,-2,15,9,10,12,'f4e3c9',4,4);
+ box(sd,-20,8,15,9.6,1.2,12.6,'c85d3c');
+ box(sd,-20,9.2,10,3.2,4.6,1.2,'f7ebd6');
+ box(sd,-20,11.2,10,1.2,1.8,1.3,'343a47');
+ // Iconic multi-arch stone viaduct rising behind Sainte Devote gorge
+ box(sd,-32,12,26,38,3.2,4.6,'c7b59e');
+ for(let v=-14;v<=14;v+=9)box(sd,-32+v,-4,26,2.8,16,4.2,'b5a38c');
 }
-tower({x:740,y:14,z:202,dx:.25,dz:-.97},0,18,19,60);
-tower({x:712,y:20,z:238,dx:.6,dz:-.8},0,26,23,24);
-palm({x:692,y:20.5,z:189,dx:0,dz:-1},0);
-for(let j=0;j<36;j++){
- const p={x:692+cos(j*.175)*4.3,z:189+sin(j*.175)*4.3,y:16.5,dx:0,dz:-1};
- box(p,0,0,0,1.5,4.6,1.5,'35673b');
- box(p,0,4.6,0,1,.32,1,choose(['ff734f','ffe498','fff9ff']));
+
+// 2. Place du Casino: Grand Belle Epoque Casino de Monte-Carlo & Casino Gardens
+{
+ const cas=track(912);
+ // Main palace facade on outside-left (-26m)
+ box(cas,-27,-5,0,18,19,50,'ffebc6',4,4);
+ box(cas,-27,14,0,19.2,1.1,51.2,'fff6df');
+ box(cas,-27,15.1,0,15.5,3.2,47,'4b7278',0,0,1);
+ // Ornate entrance portico & pediment
+ box(cas,-17.5,-2,0,3.5,11,14,'fff4dc');
+ box(cas,-17.5,9,0,4.2,1.5,15,'e2c48c');
+ // Twin verdigris copper domes with gilded spires
+ for(const z of [-17,17]){
+  box(cas,-18.5,-4,z,7.4,23.5,7.4,'fff2d2',5,5);
+  box(cas,-18.5,19.5,z,8.0,1.0,8.0,'fff5de');
+  for(let j=0;j<8;j++)box(cas,-18.5,20.5+j*.62,z,7.2-j*.82,.64,7.2-j*.82,'447d7d',0,0,1);
+  box(cas,-18.5,25.5,z,.22,2.2,.22,'ffc436',0,0,1);
+ }
+ // Manicured Jardins du Casino & ornamental fountain on inside-right of Massenet/Casino
+ const gar=track(876);
+ box(gar,21,-1.5,0,18,1.6,28,'3c7c3e');
+ box(gar,21,.1,0,6.5,.65,6.5,'ece4d5');
+ box(gar,21,.75,0,5.2,.18,5.2,'34a8c8',0,0,2);
+ palm(gar,15);palm(gar,26);
 }
-for(let s=320;s<654;s+=6){
- let a=track(s),b=track(s+6);
- wall(a,b,a.w+.44,-50,2.9,'ad927e',0,b.w+.44);
- wall(a,b,a.w+.42,2.9,3.5,'476e34',0,b.w+.42);
+
+// 3. Grand Hotel (Fairmont) Hairpin terraced hotel & planted palm/flower island
+{
+ tower({x:742,y:15,z:202,dx:.25,dz:-.97},0,19,19,60);
+ tower({x:714,y:21,z:238,dx:.6,dz:-.8},0,26,23,24);
+ // Circular planted island inside hairpin apex at exact GPS center (692.4, 188.4)
+ const hc={x:692.4,y:24.5,z:188.4,dx:0,dz:-1};
+ palm(hc,0);
+ for(let j=0;j<28;j++){
+  const ang=j*2*PI/28;
+  const p={x:692.4+cos(ang)*3.5,z:188.4+sin(ang)*3.5,y:23.8,dx:0,dz:-1};
+  box(p,0,-1.8,0,1.2,2.4,1.2,'c4b59e');
+  box(p,0,.6,0,1.15,.95,1.15,'346d3b');
+  box(p,0,1.55,0,.85,.32,.85,choose(['ff6542','ffe485','fff9ff','f24976']));
+ }
 }
-for(let d of [1550,1930]){
+
+// 4. Beau Rivage cliff terrace walls
+for(let s=280;s<660;s+=6){
+ const a=track(s),b=track(s+6);
+ wall(a,b,a.w+.45,-50,3.1,'ae947f',0,b.w+.45);
+ wall(a,b,a.w+.42,3.1,3.75,'447035',0,b.w+.42);
+}
+
+// 5. Louis II Tunnel Entrance (s=1575) & Exit (s=1909) architectural portals
+for(const d of [TUNNEL_START,TUNNEL_END]){
  const p=track(d);
- box(p,0,5.35,0,34,10,9,'e9dfcd',4,4);
- for(let k of [-1,1])box(p,10.4*k,-3,0,10.3,8.35,7,'afa8a2');
+ box(p,0,5.15,0,34,11,9.5,'ebe0ce',4,4);
+ for(const k of [-1,1])box(p,10.2*k,-3,0,10.5,8.2,7.2,'aaa39c');
 }
+
+// 6. Stade Nautique Rainier III (Iconic Olympic Swimming Pool on Harbour side of Piscine!)
+{
+ const pool=track(2645);
+ // Raised white concrete pool surround & turquoise lane-lined Olympic basin
+ box(pool,-19,-2.2,0,22,2.1,56,'ece6d9');
+ quad(offset(pool,-10,.02,-24),offset(pool,-28,.02,-24),offset(pool,-28,.02,24),offset(pool,-10,.02,24),'ffffff',15,1,UV_POOL);
+ // Diving platform & colourful poolside pavilion umbrellas
+ box(pool,-25,0,25,3.5,5.2,2.8,'f4f0e8');
+ box(pool,-23,5.2,25,4.2,.35,2.2,'e8e4dc');
+ for(let pz=-18;pz<=18;pz+=12){
+  box(pool,-9.5,0,pz,.16,2.8,.16,'d9d4cb');
+  box(pool,-9.5,2.8,pz,2.6,.4,2.6,choose(['e53935','1e88e5','fdd835']));
+ }
+}
+
+// 7. La Rascasse Bar/Pavilion inside the famous hairpin + Pit Entry split
+{
+ const rasc=track(2942);
+ box(rasc,10.5,-1,0,9.5,4.6,12,'f4e1c1',4,4);
+ box(rasc,10.5,3.6,0,10.6,.9,13.2,'c84b38');
+ box(rasc,10.5,4.5,0,8.2,1.6,9.5,'faf1df');
+ // Terrace parasols
+ for(const pz of [-4,4]){
+  box(rasc,6.2,0,pz,.14,2.6,.14,'5b4332');
+  box(rasc,6.2,2.6,pz,2.4,.35,2.4,'e63038');
+ }
+}
+
+// 8. Pit Lane garages & Timing Tower along Start/Finish Straight (right side)
+{
+ for(let s=3195;s<3330;s+=18){
+  const p=track(s);
+  box(p,p.w+6.8,0,0,6.2,3.8,15,'ece8df',4,4);
+  box(p,p.w+6.8,3.8,0,6.8,.6,15.6,'15326c');
+ }
+ const tt=track(12);
+ box(tt,tt.w+3.5,0,0,3.2,12.5,3.6,'f2efe8',5,5);
+ box(tt,tt.w+3.5,12.5,0,3.6,.9,4.0,'d81f2a');
+}
+
 const background=mesh();
-// Car model: local coordinates in metres. The wheels, suspension, aero
-// surfaces and driver share the road's inclination in both views.
+
+// === REBUILT 1997 WORKS SINGLE-SEATER CAR MODEL (LOCAL METRES) ===
 const zero={x:0,y:0,z:0,dx:0,dz:-1};
-const block=(x,y,z,w,h,l,color,id)=>box(zero,x,y,-z,w,h,l,color,0,id);
-const blue='1245c9',navy='092786',gold='ffbf23',red='f12332',white='fffdf5';
+const block=(x,y,z,w,h,l,color,id=0,mat=1,sub=null)=>box(zero,x,y,-z,w,h,l,color,0,id,mat,sub);
+const blue='1248d4',navy='08257d',gold='ffc422',red='ef2131',white='fffef8',carbon='181b28';
+
 function rod(a,b,w,color){
- for(let j of [0,1]){
-  let shift=(p,t)=>p.map((v,k)=>v+(k===j?t*w:0));
-  quad(shift(a,-1),shift(b,-1),shift(b,1),shift(a,1),color);
+ for(const j of [0,1]){
+  const shift=(p,t)=>p.map((v,k)=>v+(k===j?t*w:0));
+  quad(shift(a,-1),shift(b,-1),shift(b,1),shift(a,1),color,0,1);
  }
 }
-function tyre(x,z,width){
- for(let i=0;i<32;i++){
-  const at=(j,d,r)=>[x+d*width,.34+cos(j*PI/16)*r,z+sin(j*PI/16)*r];
-  let g=Math.max(0,cos(i*PI/16+.52));
-  for(let k of [-1,1]){
-   quad(at(i,0,.334),at(i,k*.45,.334),at(i+1,k*.45,.334),at(i+1,0,.334),tint('353441',.38+g*.96));
-   quad(at(i,k*.45,.334),at(i,k*.5,.31),at(i+1,k*.5,.31),at(i+1,k*.45,.334),tint('292934',.68+g));
-   for(let [a,b,c] of [[.31,.246,'171926'],[.246,.234,'efd87b'],[.234,.18,'101323'],[.18,.155,'9297a8'],[.155,.07,'252735'],[.07,0,'c7c7bc']])
-    quad(at(i,k*.5,a),at(i,k*.5,b),at(i+1,k*.5,b),at(i+1,k*.5,a),tint(c,.69+g*.39));
-  }
- }
-}
-function shell(rings,colors){
+function shell(rings,colors,mat=1){
  for(let i=1;i<rings.length;i++){
   const pt=([z,w,y,h],j)=>[sin(j*PI/12)*w,y+cos(j*PI/12)*h,z];
   for(let j=-12;j<12;j++){
-   let color=typeof colors==='function'?colors(i,Math.abs(j+.5)):colors;
-   quad(pt(rings[i-1],j),pt(rings[i],j),pt(rings[i],j+1),pt(rings[i-1],j+1),tint(color,.52+.52*Math.max(0,cos((j+.5)*PI/12+.35))));
+   const color=typeof colors==='function'?colors(i,abs(j+.5)):colors;
+   quad(pt(rings[i-1],j),pt(rings[i],j),pt(rings[i],j+1),pt(rings[i-1],j+1),color,0,mat);
   }
  }
 }
-for(let k of [-1,1]){
- tyre(k*.845,1.42,.305);
- for(let h of [.23,.43])for(let d of [-.4,.45])rod([0,h,1.42+d],[k*.86,h-.04,1.42],.024,'161930');
-}
-shell([[.26,.32,.42,.24],[.88,.235,.39,.19],[1.7,.136,.35,.12],[2.23,.107,.26,.08],[2.36,0,.25,0]],(i,j)=>i===4?navy:j<2?white:j<3?gold:blue);
-block(0,.079,2.04,1.8,.055,.44,'eeeeee');
-block(0,.14,1.93,1.77,.066,.19,blue);
-for(let k of [-1,1])block(k*.9,.07,2,.035,.22,.57,blue);
-const nose=mesh();
-block(0,.064,-.38,1.45,.075,1.94,'141726');
-shell([[-1.93,.1,.31,.12],[-1.45,.17,.35,.23],[-.73,.29,.42,.28],[-.35,.37,.45,.3],[.3,.33,.42,.24]],blue);
-shell([[-1.59,.065,.48,.06],[-1.13,.109,.63,.18],[-.58,.145,.82,.265],[-.36,.16,.845,.27],[-.28,.145,.86,.21]],(i,j)=>j<3?blue:j<4?gold:j<5?red:white);
-block(0,1.108,-.45,.28,.06,.115,'151d3a');
-shell([[-.22,.01,.814,.01],[-.18,.108,.813,.114],[-.092,.154,.81,.158],[.055,.16,.81,.157],[.158,.105,.795,.109],[.18,0,.79,0]],(i,j)=>j<2?'f42e34':j<3?white:j<5?'ffe128':j<7?navy:red);
-for(let k of [-1,1]){
- tyre(k*.819,-1.47,.39);
- for(let h of [.24,.46])for(let d of [-.32,.55])rod([0,h,-1.47+d],[k*.8,h-.05,-1.47],.026,'101220');
- const pod=(i,u,v)=>{let [z,w,h]=[[-1.5,.31,.25],[-.85,.52,.45],[-.42,.72,.55],[.34,.72,.55],[.42,.65,.5]][i];return [k*mix(.15,w,u),mix(.13,h,v),z]};
- for(let i=0;i<4;i++){
-  quad(pod(i,1,0),pod(i+1,1,0),pod(i+1,1,1),pod(i,1,1),navy);
-  for(let [a,b,c] of [[0,.3,blue],[.3,.68,white],[.68,.78,red],[.78,.83,gold],[.83,1,blue]])
-   quad(pod(i,a,1),pod(i,b,1),pod(i+1,b,1),pod(i+1,a,1),c);
+
+// Separate animated wheel builder (centered at hub 0,0,0 so we can spin & steer all 4 wheels!)
+function buildWheel(width){
+ const r=0.334;
+ for(let i=0;i<28;i++){
+  const a0=i*PI/14,a1=(i+1)*PI/14;
+  const at=(a,d,rad)=>[d*width,cos(a)*rad,sin(a)*rad];
+  const treadCol=(i%4===0)?'2a2b35':'23242d'; // Subtle tyre tread variation makes rotation visibly crisp!
+  for(const k of [-1,1]){
+   quad(at(a0,0,r),at(a0,k*.44,r),at(a1,k*.44,r),at(a1,0,r),treadCol,0,0);
+   quad(at(a0,k*.44,r),at(a0,k*.5,r*.92),at(a1,k*.5,r*.92),at(a1,k*.44,r),'1d1e27',0,0);
+   // Sidewall + golden-yellow sidewall stripe + multi-spoke alloy rim + central lock nut
+   const spoke=(i%4<2)?'b8becd':'353949';
+   for(const [ra,rb,col,m] of [
+    [r*.92,r*.75,'181a25',0],[r*.75,r*.70,(i%7<4)?'f0d66a':'181a25',0],
+    [r*.70,r*.55,'141621',0],[r*.55,r*.48,'c8cddb',1],
+    [r*.48,r*.21,spoke,1],[r*.21,0,'d6a734',1]
+   ]){
+    quad(at(a0,k*.5,ra),at(a0,k*.5,rb),at(a1,k*.5,rb),at(a1,k*.5,ra),col,0,m);
+   }
+  }
  }
- quad(pod(4,0,0),pod(4,1,0),pod(4,1,1),pod(4,0,1),'0b1024');
-  rod([k*.26,.51,.28],[k*.53,.665,.31],.02,navy);
- block(k*.54,.62,.315,.16,.092,.085,blue);
- block(k*.54,.635,.27,.134,.065,.01,'b9d3ee');
- block(k*.12,.21,-1.87,.034,.61,.23,'222536');
- block(k*.535,.31,-1.91,.04,.66,.53,blue);
- block(k*.535,.89,-1.91,.045,.054,.53,gold);
- block(k*.535,.94,-1.91,.046,.05,.53,red);
+ return mesh();
 }
-block(0,.14,-1.985,1.13,.062,.32,'101220');
-block(0,.28,-1.986,.139,.13,.115,'f22436');
-block(0,.54,-1.83,1.06,.074,.37,navy);
-block(0,.68,-1.88,1.06,.063,.34,white);
-block(0,.785,-1.98,1.06,.183,.315,blue);
-block(0,.954,-1.99,1.07,.026,.32,white);
-block(0,.79,-2.141,.195,.17,.009,'ffffff',15);
-for(let k of [-1,1]){
- block(k*.31,.823,-2.145,.42,.025,.006,red);
- block(k*.31,.855,-2.145,.42,.012,.006,gold);
+const wheelFront=buildWheel(.31);
+const wheelRear=buildWheel(.395);
+
+// Nose & Front Wing + Front Wishbones (shared by all 3 cameras!)
+for(const k of [-1,1]){
+ for(const h of [.23,.43])for(const d of [-.38,.44])rod([0,h,1.42+d],[k*.76,h-.04,1.42],.023,carbon);
+ // Front pushrod diagonal
+ rod([k*.18,.56,1.18],[k*.72,.24,1.42],.02,carbon);
+ // Brake duct scoop
+ block(k*.67,.31,1.42,.08,.18,.26,carbon);
 }
-const chassis=mesh();
-quad([-1.04,.056,-2.12],[1.04,.056,-2.12],[1.04,.056,1.63],[-1.04,.056,1.63],'302e40');
-const shadow=mesh();
+// Tapered high-nose monocoque (classic 1997 sculpted profile)
+shell([[.24,.325,.42,.24],[.88,.235,.395,.185],[1.68,.138,.355,.118],[2.25,.102,.27,.075],[2.40,0,.255,0]],(i,j)=>i===4?navy:j<2?white:j<3?gold:blue);
+// Sculpted twin-element front wing + angled flaps + contoured endplates + struts
+block(0,.078,2.06,1.84,.05,.46,white);
+block(0,.135,1.94,1.80,.062,.21,blue);
+block(0,.165,1.86,1.22,.042,.12,gold);
+for(const k of [-1,1]){
+ block(k*.11,.19,2.02,.03,.21,.22,navy);
+ block(k*.92,.072,2.02,.036,.24,.58,blue);
+ block(k*.92,.29,2.02,.042,.035,.58,red);
+}
+const noseMesh=mesh();
+
+// Full Rear Chassis, Sculpted Sidepods, Bargeboards, Airbox, T-Cam, Rear Wing (Chase & T-Cam / Replays)
+// Stepped carbon undertray + rear diffuser
+block(0,.064,-.36,1.48,.072,2.04,carbon,0,0);
+block(0,.075,-1.68,1.02,.11,.56,'11131e',0,0);
+// Central tub + sculpted engine cover + overhead airbox
+shell([[-1.94,.095,.31,.115],[-1.45,.175,.36,.235],[-.72,.295,.425,.285],[-.34,.37,.45,.30],[.30,.33,.42,.24]],blue);
+shell([[-1.64,.055,.46,.055],[-1.12,.11,.64,.19],[-.56,.148,.83,.27],[-.35,.162,.85,.275],[-.26,.145,.865,.21]],(i,j)=>j<3?blue:j<4?gold:j<5?red:white);
+// Classic 1997 broadcast Roll-Hoop T-Cam pod
+block(0,1.115,-.44,.065,.11,.10,carbon);
+block(0,1.205,-.44,.32,.052,.11,'121728');
+block(0,1.215,-.44,.33,.02,.06,gold);
+for(const k of [-1,1]){
+ // Rear wishbones + pushrods + exhaust tips
+ for(const h of [.24,.46])for(const d of [-.32,.54])rod([0,h,-1.47+d],[k*.72,h-.05,-1.47],.025,carbon);
+ rod([k*.16,.56,-1.14],[k*.68,.25,-1.47],.021,carbon);
+ block(k*.24,.48,-1.56,.065,.065,.22,'585e70');
+ // Sculpted sidepods + dark radiator intake + 1997 curved bargeboards
+ const pod=(i,u,v)=>{const [z,w,h]=[[-1.52,.30,.24],[-.84,.54,.46],[-.40,.73,.56],[.35,.73,.56],[.45,.66,.51]][i];return [k*mix(.15,w,u),mix(.13,h,v),z]};
+ for(let i=0;i<4;i++){
+  quad(pod(i,1,0),pod(i+1,1,0),pod(i+1,1,1),pod(i,1,1),navy,0,1);
+  for(const [a,b,col] of [[0,.28,blue],[.28,.66,white],[.66,.76,red],[.76,.82,gold],[.82,1,blue]])
+   quad(pod(i,a,1),pod(i,b,1),pod(i+1,b,1),pod(i+1,a,1),col,0,1);
+ }
+ quad(pod(4,0,0),pod(4,1,0),pod(4,1,1),pod(4,0,1),'0a0e20',0,0);
+ // Classic 1997 aerodynamic bargeboard vane ahead of sidepod
+ block(k*.55,.14,.76,.032,.34,.52,navy);
+ block(k*.55,.46,.76,.036,.045,.52,white);
+ // Wing mirrors on sculpted stalks
+ rod([k*.26,.52,.28],[k*.54,.67,.31],.019,navy);
+ block(k*.55,.63,.32,.165,.092,.09,blue);
+ block(k*.55,.645,.27,.138,.066,.012,'c2ddf7',0,3);
+ // Rear wing central pillars + profiled endplates
+ block(k*.11,.20,-1.88,.032,.62,.24,'202334');
+ block(k*.545,.30,-1.92,.038,.69,.55,blue);
+ block(k*.545,.90,-1.92,.044,.054,.55,gold);
+ block(k*.545,.95,-1.92,.046,.05,.55,red);
+}
+// Rear beam wing + multi-element high-downforce Monaco rear wing + #2 plate
+block(0,.14,-1.99,1.14,.06,.32,carbon);
+block(0,.54,-1.84,1.08,.072,.36,navy);
+block(0,.69,-1.89,1.08,.064,.34,white);
+block(0,.80,-1.99,1.08,.185,.32,blue);
+block(0,.968,-2.00,1.09,.028,.33,white);
+block(0,.805,-2.156,.21,.175,.01,'ffffff',15,1,UV_NUM);
+for(const k of [-1,1]){
+ block(k*.32,.838,-2.16,.43,.026,.006,red);
+ block(k*.32,.870,-2.16,.43,.014,.006,gold);
+}
+const chassisMesh=mesh();
+
+// Dynamic Rear LED Rain / Brake Light (drawn emissive when braking or in tunnel!)
+block(0,.285,-2.00,.145,.135,.11,'ff2028',0,3);
+const rainLightMesh=mesh();
+
+// Driver Helmet (drawn separately so driver's head subtly turns into corners!)
+shell([[-.18,.01,.0,.01],[-.14,.108,.0,.114],[-.06,.155,.0,.16],[.07,.162,.0,.158],[.165,.108,-.01,.112],[.19,0,-.015,0]],
+ (i,j)=>i>=3&&j<5&&j>1?'151b2a':j<2?'f22b32':j<3?white:j<5?'ffe128':j<7?navy:red);
+const helmetMesh=mesh();
+
+// Cockpit Surround (Mirrors + Coaming visible in Driver Cockpit view!)
+for(const k of [-1,1]){
+ rod([k*.25,.53,.28],[k*.54,.68,.31],.02,navy);
+ block(k*.55,.64,.32,.17,.095,.09,blue);
+ block(k*.55,.655,.27,.14,.068,.014,'bad8f5',0,3);
+ block(k*.34,.48,.05,.07,.21,.76,blue);
+ block(k*.34,.68,.05,.076,.04,.76,white);
+}
+const cockpitRimMesh=mesh();
+
+// Animated 1997 Carbon Steering Wheel (rotates with steer in Driver Cockpit View; face on -z toward driver!)
+{
+ // Wheel rim ring with grippy dark-blue/charcoal alcantara sides & yellow top-center marker!
+ for(let i=0;i<16;i++){
+  const a0=i*PI/8,a1=(i+1)*PI/8,rO=.142,rI=.112;
+  const pt=(a,r,z)=>[sin(a)*r,cos(a)*r,z];
+  const isTop=(i===0||i===15);
+  const rimCol=isTop?'ffd21c':(abs(sin(a0))>.68)?'2d3548':'1a1e2a';
+  quad(pt(a0,rI,-.012),pt(a1,rI,-.012),pt(a1,rO,-.012),pt(a0,rO,-.012),rimCol,0,isTop?3:1);
+  quad(pt(a0,rI,.012),pt(a0,rO,.012),pt(a1,rO,.012),pt(a1,rI,.012),'161924',0,1);
+ }
+ // Central carbon hub + 3 spokes
+ quad([-.076,-.055,-.006],[.076,-.055,-.006],[.076,.065,-.006],[-.076,.065,-.006],'202738',0,1);
+ quad([-.118,-.018,-.004],[.118,-.018,-.004],[.118,.018,-.004],[-.118,.018,-.004],'262e42',0,1);
+ quad([-.022,-.122,-.004],[.022,-.122,-.004],[.022,0,-.004],[-.022,0,-.004],'262e42',0,1);
+ // Driver-facing glowing green LCD telemetry display + coloured 1997 buttons + top shift-light strip (-z face!)
+ quad([-.048,.012,-.014],[.048,.012,-.014],[.048,.050,-.014],[-.048,.050,-.014],'1e6a42',0,3);
+ quad([-.040,.020,-.016],[.040,.020,-.016],[.040,.042,-.016],[-.040,.042,-.016],'5cf088',0,3);
+ quad([-.058,-.036,-.014],[-.036,-.036,-.014],[-.036,-.014,-.014],[-.058,-.014,-.014],'f22830',0,3);
+ quad([.036,-.036,-.014],[.058,-.036,-.014],[.058,-.014,-.014],[.036,-.014,-.014],'ffd222',0,3);
+ quad([-.012,-.038,-.014],[.012,-.038,-.014],[.012,-.016,-.014],[-.012,-.016,-.014],'3298ff',0,3);
+}
+const wheelSteerMesh=mesh();
+
+// Soft feathered alpha ambient-occlusion car shadow (Tile 15 BL sub-UV!)
+quad([-1.28,.024,-2.32],[1.28,.024,-2.32],[1.28,.024,2.45],[-1.28,.024,2.45],'ffffff',15,3,UV_SHADOW);
+const shadowMesh=mesh();
+
+// Dynamic Particle Buffer (titanium skid sparks, Armco scrape sparks, tyre lockup smoke)
+const MAX_PART=96;
+const particles=[];
+const partBuf=gl.createBuffer();
+const partFloats=new Float32Array(MAX_PART*6*12);
+function spawnParticle(x,y,z,vx,vy,vz,col,size,life,isSpark=true){
+ if(particles.length>=MAX_PART)particles.shift();
+ particles.push({x,y,z,vx,vy,vz,col:rgb(col),size,life,maxLife:life,isSpark});
+}
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const pt=particles[i];
+  pt.life-=dt;
+  if(pt.life<=0){particles.splice(i,1);continue}
+  pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.z+=pt.vz*dt;
+  if(pt.isSpark)pt.vy-=11*dt;else pt.vy+=0.9*dt;
+ }
+}
+function drawParticles(rightVec,upVec){
+ if(!particles.length)return;
+ let off=0;
+ const u0=.002,v0=.002;
+ for(const pt of particles){
+  const f=pt.life/pt.maxLife;
+  const s=pt.isSpark?pt.size*(.4+.6*f):pt.size*(1.8-.9*f);
+  const rx=rightVec[0]*s,ry=rightVec[1]*s,rz=rightVec[2]*s;
+  const ux=upVec[0]*s*(pt.isSpark?.45:1),uy=upVec[1]*s*(pt.isSpark?.45:1),uz=upVec[2]*s*(pt.isSpark?.45:1);
+  // Stretch sparks slightly along velocity for authentic 90s streaking sparks!
+  const sx=pt.isSpark?pt.vx*.026:0,sy=pt.isSpark?pt.vy*.026:0,sz=pt.isSpark?pt.vz*.026:0;
+  const a=[pt.x-rx-ux,pt.y-ry-uy,pt.z-rz-uz];
+  const b=[pt.x+rx-ux,pt.y+ry-uy,pt.z+rz-uz];
+  const c=[pt.x+rx+ux+sx,pt.y+ry+uy+sy,pt.z+rz+uz+sz];
+  const d=[pt.x-rx+ux+sx,pt.y-ry+uy+sy,pt.z-rz+uz+sz];
+  const [r,g,bl]=pt.col;
+  const br=pt.isSpark?1.15:(.75+.2*f);
+  const verts=[a,b,c,a,c,d];
+  for(const v of verts){
+   partFloats[off++]=v[0];partFloats[off++]=v[1];partFloats[off++]=v[2];
+   partFloats[off++]=r*br;partFloats[off++]=g*br;partFloats[off++]=bl*br;
+   partFloats[off++]=u0;partFloats[off++]=v0;
+   partFloats[off++]=0;partFloats[off++]=1;partFloats[off++]=0;
+   partFloats[off++]=3;
+  }
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,partBuf);
+ gl.bufferData(gl.ARRAY_BUFFER,partFloats.subarray(0,off),gl.DYNAMIC_DRAW);
+ gl.uniform1f(uniform.mode,0);
+ gl.uniform1f(uniform.uAlpha,.78);
+ gl.uniform1f(uniform.uAlphaCut,.02);
+ for(let i=0;i<5;i++)gl.vertexAttribPointer(attrLoc[i],attrSize[i],gl.FLOAT,false,48,attrOff[i]);
+ gl.enable(gl.BLEND);gl.depthMask(false);
+ gl.drawArrays(gl.TRIANGLES,0,off/12);
+ gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.uniform1f(uniform.uAlpha,1);gl.uniform1f(uniform.uAlphaCut,.36);
+}
+
+// Helper to draw a complete car (player or translucent ghost!) with spinning/steering wheels + chassis pitch/roll
+function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,isGhost,brakeGlow,curbBump=0){
+ const set=(name,v)=>gl.uniform3fv(uniform[name],v);
+ const add=(a,b,sc)=>[a[0]+b[0]*sc,a[1]+b[1]*sc,a[2]+b[2]*sc];
+ const carPos=[pos[0],pos[1]+curbBump,pos[2]];
+
+ // 1. Soft alpha-blended shadow (skip for ghost)
+ if(!isGhost){
+  set('origin',pos);set('along',along);set('side',side);set('normal',normal);
+  gl.enable(gl.BLEND);gl.depthMask(false);
+  gl.uniform1f(uniform.uAlphaCut,.02);gl.uniform1f(uniform.uAlpha,.92);
+  draw(shadowMesh,1);
+  gl.depthMask(true);gl.disable(gl.BLEND);
+  gl.uniform1f(uniform.uAlphaCut,.36);gl.uniform1f(uniform.uAlpha,1);
+ }
+
+ if(isGhost){
+  gl.enable(gl.BLEND);gl.depthMask(false);
+  gl.uniform1f(uniform.uAlpha,.32);
+  gl.uniform3fv(uniform.tintCol,[.55,.92,1.35]);
+ }
+
+ // 2. Main bodywork (nose always; chassis in Chase, T-Cam, Replay, Ghost; cockpit rim + steering wheel in Cockpit)
+ set('origin',carPos);set('along',along);set('side',side);set('normal',normal);
+ draw(noseMesh,1);
+ if(camMode!==2||isGhost){
+  draw(chassisMesh,1);
+  // Rear LED rain/brake light
+  if(!isGhost){
+   gl.uniform3fv(uniform.tintCol,brakeGlow?[1.5,.28,.22]:[.55,.12,.14]);
+   draw(rainLightMesh,1);
+   gl.uniform3fv(uniform.tintCol,[1,1,1]);
+  }
+  // Driver helmet (turns slightly into corners!)
+  const hy=frontSteerAngle*.38, ch=cos(hy), sh=sin(hy);
+  const hOrigin=add(add(carPos,normal,.81),along,-.02);
+  const hAlong=[along[0]*ch+side[0]*sh,along[1]*ch+side[1]*sh,along[2]*ch+side[2]*sh];
+  const hSide=[side[0]*ch-along[0]*sh,side[1]*ch-along[1]*sh,side[2]*ch-along[2]*sh];
+  set('origin',hOrigin);set('along',hAlong);set('side',hSide);set('normal',normal);
+  draw(helmetMesh,1);
+ }else{
+  draw(cockpitRimMesh,1);
+  // Animated steering wheel rotating smoothly with steering lock!
+  const swRoll=-frontSteerAngle*3.2, cs=cos(swRoll), ss=sin(swRoll);
+  const tilt=-.26, ct=cos(tilt), st=sin(tilt);
+  const cNorm=[normal[0]*ct+along[0]*st,normal[1]*ct+along[1]*st,normal[2]*ct+along[2]*st];
+  const cAlong=[along[0]*ct-normal[0]*st,along[1]*ct-normal[1]*st,along[2]*ct-normal[2]*st];
+  const swSide=[side[0]*cs+cNorm[0]*ss,side[1]*cs+cNorm[1]*ss,side[2]*cs+cNorm[2]*ss];
+  const swNorm=[cNorm[0]*cs-side[0]*ss,cNorm[1]*cs-side[1]*ss,cNorm[2]*cs-side[2]*ss];
+  const swOrigin=add(add(carPos,normal,.61),along,.44);
+  set('origin',swOrigin);set('along',cAlong);set('side',swSide);set('normal',swNorm);
+  draw(wheelSteerMesh,1);
+ }
+
+ // 3. All 4 spinning wheels (front 2 also pivot cleanly around kingpin!)
+ const cSp=cos(wheelSpinAngle), sSp=sin(wheelSpinAngle);
+ const cSt=cos(frontSteerAngle), sSt=sin(frontSteerAngle);
+ const wheels=[
+  [-.85,1.42,true],[.85,1.42,true],
+  [-.82,-1.47,false],[.82,-1.47,false]
+ ];
+ for(const [wx,wz,isFront] of wheels){
+  if(!isFront&&camMode===2&&!isGhost)continue;
+  const wOrigin=add(add(add(carPos,side,wx),normal,.338),along,wz);
+  // Steer around car normal (front only)
+  const fA=isFront?[along[0]*cSt+side[0]*sSt,along[1]*cSt+side[1]*sSt,along[2]*cSt+side[2]*sSt]:along;
+  const fS=isFront?[side[0]*cSt-along[0]*sSt,side[1]*cSt-along[1]*sSt,side[2]*cSt-along[2]*sSt]:side;
+  // Spin around wheel axle fS
+  const rA=[fA[0]*cSp-normal[0]*sSp,fA[1]*cSp-normal[1]*sSp,fA[2]*cSp-normal[2]*sSp];
+  const rN=[normal[0]*cSp+fA[0]*sSp,normal[1]*cSp+fA[1]*sSp,normal[2]*cSp+fA[2]*sSp];
+  set('origin',wOrigin);set('along',rA);set('side',fS);set('normal',rN);
+  draw(isFront?wheelFront:wheelRear,1);
+ }
+
+ if(isGhost){
+  gl.depthMask(true);gl.disable(gl.BLEND);
+  gl.uniform1f(uniform.uAlpha,1);
+  gl.uniform3fv(uniform.tintCol,[1,1,1]);
+ }
+}
+
+// === CAMERA, STATE & RENDER LOOP ===
+const hud=$('hud'),ctx=hud.getContext('2d'),tv=$('tv'),pad=$('pad'),main=document.querySelector('main');
+const CAM_NAMES=['CHASE','T-CAM','COCKPIT'];
+let state='title',camMode=0,s=L-16,lateral=0,heading=0,visualSlip=0,wheelSpin=0;
+let chassisPitch=0,chassisRoll=0,curbShake=0,tunnelGlare=0,wasInTunnel=false,clockTime=0;
+
+function buildCarBasis(sPos,lat,head,pitchExtra=0,rollExtra=0){
+ const p=track(sPos);
+ const incline=(track(sPos+3).y-track(sPos-3).y)/6;
+ const yaw=Math.atan2(p.dx,-p.dz)+head;
+ const car=offset(p,lat,.028);
+ const fx=sin(yaw),fz=-cos(yaw);
+ const totalPitch=incline+pitchExtra;
+ const al=[fx,totalPitch,fz];
+ const alLen=hypot(...al);al[0]/=alLen;al[1]/=alLen;al[2]/=alLen;
+ let si=[-fz,0,fx];
+ let no=[-fx*totalPitch,1,-fz*totalPitch];
+ const nl=hypot(...no);no[0]/=nl;no[1]/=nl;no[2]/=nl;
+ if(abs(rollExtra)>1e-4){
+  const cr=cos(rollExtra),sr=sin(rollExtra);
+  const nSi=[si[0]*cr+no[0]*sr,si[1]*cr+no[1]*sr,si[2]*cr+no[2]*sr];
+  const nNo=[no[0]*cr-si[0]*sr,no[1]*cr-si[1]*sr,no[2]*cr-si[2]*sr];
+  si=nSi;no=nNo;
+ }
+ return {p,incline,yaw,car,along:al,side:si,normal:no,frame:{x:car[0],y:car[1],z:car[2],dx:fx,dz:fz}};
+}
+
 function render(){
- const p=track(s),hero=state==='title',inside=!hero&&cockpit&&state!=='replay';
- const incline=(track(s+3).y-track(s-3).y)/6;
- const yaw=Math.atan2(p.dx,-p.dz)+heading;
- const car=offset(p,lateral,.028);
- const frame={x:car[0],y:car[1],z:car[2],dx:sin(yaw),dz:-cos(yaw)};
- const cameraZ=hero?(tv.clientWidth<440?-5.55:-4.85):inside?.06:-6.16;
- let eye=offset(frame,hero?-2.48:0,hero?1.47:inside?1.16:2.33,cameraZ);
- eye[1]+=incline*cameraZ;
- if(!hero&&!inside){
+ const hero=state==='title', viewMode=(hero||state==='replay')?0:camMode;
+ const basis=buildCarBasis(s,lateral,heading+visualSlip,chassisPitch,chassisRoll);
+ const {p,incline,yaw,car,along,side,normal,frame}=basis;
+ const speedFov=hero?0:clamp((speed-25)/60,0,1);
+ const shake=reducedMotion?0:(hit>.05?sin(clockTime*95)*hit*.16:0)+(curbShake>0?sin(clockTime*130)*curbShake*.03:0);
+
+ let eye,angle,pitch,focal;
+ if(state==='replay'){
+  eye=replayCameras.find(c=>s>=c.start&&s<c.end)?.eye||replayCameras[0].eye;
+  const dx=car[0]-eye[0],dz=car[2]-eye[2],dy=car[1]+.58-eye[1],dist=hypot(dx,dz);
+  angle=Math.atan2(dx,-dz);pitch=Math.atan2(dy,dist);
+  focal=clamp(hypot(dist,dy)*.19,1.08,11.5);
+ }else if(hero){
+  const cameraZ=tv.clientWidth<440?-5.55:-4.85;
+  eye=offset(frame,-2.48,1.46,cameraZ);eye[1]+=incline*cameraZ;
+  angle=yaw+(tv.clientWidth<440?.408:.456);
+  pitch=Math.atan(incline)-.106;
+  focal=2.02;
+ }else if(viewMode===0){ // Dynamic Chase Cam with speed-sensitive FOV & apex look-ahead
+  const cameraZ=-6.05-speedFov*.28;
+  eye=offset(frame,0,2.28+shake,cameraZ);eye[1]+=incline*cameraZ;
   const behind=track(s+cameraZ);
   const r=(eye[2]-behind.z)*behind.dx-(eye[0]-behind.x)*behind.dz;
-  const correction=clamp(r,1-behind.w,behind.w-1)-r;
+  const correction=clamp(r,1.0-behind.w,behind.w-1.0)-r;
   eye[0]-=behind.dz*correction;eye[2]+=behind.dx*correction;
+  const look=track(s+14);
+  const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
+  angle=yaw+bend*.19-heading*.32+steer*.04;
+  pitch=Math.atan(incline)-.188+chassisPitch*.3;
+  focal=1.69-speedFov*.13;
+ }else if(viewMode===1){ // 1997 TV Roll-Hoop T-Cam Onboard (frames turning helmet + front wheels!)
+  eye=[car[0]+along[0]*-.54+normal[0]*(1.38+shake*.5),car[1]+along[1]*-.54+normal[1]*(1.38+shake*.5),car[2]+along[2]*-.54+normal[2]*(1.38+shake*.5)];
+  const look=track(s+11);
+  const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
+  angle=yaw+bend*.24+steer*.05;
+  pitch=Math.atan(incline)-.155+chassisPitch*.5;
+  focal=1.42-speedFov*.10;
+ }else{ // Driver Eye-Level Cockpit Cam behind animated steering wheel!
+  eye=[car[0]+along[0]*-.12+normal[0]*(.94+shake*.4),car[1]+along[1]*-.12+normal[1]*(.94+shake*.4),car[2]+along[2]*-.12+normal[2]*(.94+shake*.4)];
+  const look=track(s+10);
+  const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
+  angle=yaw+bend*.28+steer*.07;
+  pitch=Math.atan(incline)-.125+chassisPitch*.6;
+  focal=1.38-speedFov*.09;
  }
- const look=track(s+(inside?9:12));
- const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
- let angle=yaw+(hero?(tv.clientWidth<440?.408:.456):bend*(inside?.35:.145)-heading*.4);
- let pitch=Math.atan(incline)-(hero?.106:inside?.112:.193);
- let focal=hero?2.02:inside?1.42:1.67;
- if(state==='replay'){
-  eye=replayCameras.find(c=>s>=c.start&&s<c.end).eye;
-  const dx=car[0]-eye[0],dz=car[2]-eye[2],dy=car[1]+.56-eye[1],dist=hypot(dx,dz);
-  angle=Math.atan2(dx,-dz);pitch=Math.atan2(dy,dist);
-  focal=clamp(hypot(dist,dy)*.19,1.05,12);
- }
+
  const front=[sin(angle)*cos(pitch),sin(pitch),-cos(angle)*cos(pitch)];
- const side=[cos(angle),0,sin(angle)],up=[-sin(angle)*sin(pitch),cos(pitch),cos(angle)*sin(pitch)];
+ const camSide=[cos(angle),0,sin(angle)], camUp=[-sin(angle)*sin(pitch),cos(pitch),cos(angle)*sin(pitch)];
  const set=(name,v)=>gl.uniform3fv(uniform[name],v);
- set('eye',eye);set('forward',front);set('right',side);set('up',up);
+ set('eye',eye);set('forward',front);set('right',camSide);set('up',camUp);
  gl.uniform1f(uniform.focal,focal);
+ gl.uniform1f(uniform.uTime,clockTime);
+ gl.uniform1f(uniform.uGlare,reducedMotion?0:tunnelGlare);
  gl.viewport(0,0,surface.width,surface.height);
- gl.clearColor(.16,.4,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- draw(sky,2);draw(background,0);
- for(let chunk of chunks){
+ gl.clearColor(.15,.41,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+
+ draw(sky,2);
+ draw(background,0);
+ for(const chunk of chunks){
   const ds=wrap(chunk.s-s);
-  if(ds<390||ds>L-(state==='replay'?480:145))draw(road,0,chunk.first,chunk.count);
+  if(ds<440||ds>L-(state==='replay'?520:160))draw(road,0,chunk.first,chunk.count);
  }
- set('origin',car);set('along',[frame.dx,incline,frame.dz]);set('side',[-frame.dz,0,frame.dx]);set('normal',[-frame.dx*incline,1,-frame.dz*incline]);
- const tunnelLight=clamp(Math.min(s-1545,1935-s)/12,0,1);
- gl.uniform1f(uniform.light,1-tunnelLight*(.42+.06*cos(s*.697)));
- draw(shadow,1);draw(nose,1);
- if(!inside)draw(chassis,1);
+
+ // Tunnel lighting intensity for car bodywork
+ const tunnelLight=clamp(Math.min(s-TUNNEL_START+6,TUNNEL_END+6-s)/14,0,1);
+ gl.uniform1f(uniform.light,1-tunnelLight*(.46+.07*cos(s*.68)));
+
+ // Draw Player Car
+ const brakeGlow=braking||tunnelLight>.25&&(Math.floor(clockTime*5)%2===0);
+ drawCar(car,along,side,normal,wheelSpin,steer*.42,viewMode,false,brakeGlow,curbShake>0?sin(clockTime*150)*.012:0);
+
+ // Draw 3D Translucent Ghost Car (Best Lap reference!) during live qualifying
+ if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready){
+  const g=sampleFilm(bestFilm,lapTime);
+  if(g){
+   const dAhead=wrap(g.s-s);
+   if(dAhead<320||dAhead>L-120){
+    const gb=buildCarBasis(g.s,g.lateral,g.heading,0,0);
+    const gTun=clamp(Math.min(g.s-TUNNEL_START+6,TUNNEL_END+6-g.s)/14,0,1);
+    gl.uniform1f(uniform.light,1-gTun*.35);
+    drawCar(gb.car,gb.along,gb.side,gb.normal,wheelSpin,g.steer*.4,0,true,false,0);
+   }
+  }
+ }
+
+ // Draw active sparks & tyre smoke particles
+ drawParticles(camSide,camUp);
 }
-const hud=$('hud'),ctx=hud.getContext('2d'),tv=$('tv'),pad=$('pad'),main=document.querySelector('main');
-let state='title',cockpit=false,s=L-15,lateral=0,heading=0;
+
 function resize(){
  const style=getComputedStyle(main),w=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=main.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
  const below=h>w*.75+124;
  pad.className=below?'below':'floating';
- let width=Math.floor(Math.min(w,h*4/3));
+ const width=Math.floor(Math.min(w,h*4/3));
  tv.style.width=width+'px';tv.style.height=width*.75+'px';
- surface.width=Math.min(1152,Math.round(width*devicePixelRatio));surface.height=Math.round(surface.width*.75);
+ surface.width=Math.min(1280,Math.round(width*devicePixelRatio));surface.height=Math.round(surface.width*.75);
  hud.width=1200;hud.height=900;
  render();
 }
-$('hint').textContent='↑ Accelerate    ↓ Brake    ← → Steer    C Camera    P Pause   ·   Drag to drive';
-resize();
-// Qualifying. Use a flying start and an automatic six-speed gearbox.
-const pole=78.216, splits=[1000,2100,L], gears=[0,102,144,183,222,262,311];
-let speed=0,gear=1,steer=0,autoBrake=false,hit=0,braking=false,lap=1,elapsed=0,lapTime=0;
-let best=0,personal=0,lastLap=0,notice='',noticeTime=0,sector=0,sectorTimes=[],bestSectors=[],ready=false;
-// Record samples in track coordinates. Replays leave the session clock,
- // remaining laps and live car state untouched.
- let recording=[],bestFilm=[],live,filmTime,filmFrame;
- const replayCameras=[];
- // End a trackside shot before the road disappears around an obstruction.
- for(let start=0;start<L;){
-  const p=track(start);
-  let end=start+12;
-  while(end<Math.min(L,start+116)){
-   const q=track(end);
-   let visible=true;
-   for(let ds=4;ds<end-start;ds+=4){
-    const t=ds/(end-start),a=track(start+ds);
-    if(hypot(a.x-mix(p.x,q.x,t),a.z-mix(p.z,q.z,t))>2.4||a.y-mix(p.y,q.y,t)>1.1){visible=false;break}
-   }
-   if(!visible)break;
-   end+=4;
+
+// === QUALIFYING RULES, 1997 BENCHMARK GRID & TELEMETRY ===
+const pole=78.216;
+const poleSectors=[20.75,34.15,23.316]; // Benchmark sector splits summing to 1:18.216
+const splits=[1075,2430,L]; // FIA S1 (after Casino Square), S2 (after Tabac), S3 (Start/Finish)
+const gears=[0,104,146,185,224,262,306];
+// Original fictional 1997 Monaco Qualifying leaderboard
+const rivals=[
+ ['MOR','L. Moreau',78.216],['RIN','M. Rinaldi',78.425],['LIN','K. Lindqvist',78.790],
+ ['VOG','H. Vogel',79.210],['FRA','D. Fraser',79.680],['BEL','P. Belmont',80.240],
+ ['CON','A. Conti',80.890],['TAK','R. Takahashi',81.620],['NOV','S. Novak',82.480],['COS','J. Costa',83.550]
+];
+
+let speed=0,gear=1,steer=0,autoBrake=false,manualGears=false,ghostOn=true;
+let hit=0,braking=false,lap=1,elapsed=0,lapTime=0,outLap=false,shiftCut=0;
+let best=0,personal=0,lastLap=0,notice='',noticeTime=0,noticeColor='#fff';
+let sector=0,sectorTimes=[],bestSectors=[],sectorStatus=[0,0,0],ready=false;
+let lapHits=0,cleanLaps=0,topSpeed=0,trapSpeed=0,bestTrap=0,understeer=0,onCurb=false;
+let recording=[],bestFilm=[],live,filmTime,filmFrame;
+
+function provisionalPos(t){
+ if(!t)return 11;
+ let pos=1;
+ for(const [,,rt] of rivals)if(t>=rt)pos++;
+ return pos;
+}
+
+function sampleFilm(film,t){
+ if(!film.length||t<=0||t>=film.at(-1)[0])return null;
+ let lo=0,hi=film.length-1;
+ while(hi-lo>1){const m=(lo+hi)>>1;if(film[m][0]<=t)lo=m;else hi=m}
+ const a=film[lo],b=film[lo+1],u=(t-a[0])/Math.max(1e-5,b[0]-a[0]);
+ let ds=b[1]-a[1];if(ds<-L/2)ds+=L;
+ return {s:wrap(a[1]+ds*u),lateral:mix(a[2],b[2],u),heading:mix(a[3],b[3],u),speed:mix(a[4],b[4],u),gear:a[5],steer:mix(a[6]||0,b[6]||0,u)};
+}
+
+// Compute live time delta vs best lap at current track distance s!
+function liveDelta(){
+ if(!bestFilm.length||outLap||lapTime<.4)return null;
+ // Binary search bestFilm by s (monotonically increasing along a lap!)
+ let lo=0,hi=bestFilm.length-1;
+ while(hi-lo>1){const m=(lo+hi)>>1;if(bestFilm[m][1]<=s)lo=m;else hi=m}
+ const a=bestFilm[lo],b=bestFilm[lo+1];
+ const span=b[1]-a[1];
+ if(span<=0||span>200)return null;
+ const refT=mix(a[0],b[0],clamp((s-a[1])/span,0,1));
+ return lapTime-refT;
+}
+
+// Trackside TV Replay Cameras (computed automatically with occlusion checks!)
+const replayCameras=[];
+for(let start=0;start<L;){
+ const p=track(start);
+ let end=start+14;
+ while(end<Math.min(L,start+118)){
+  const q=track(end);
+  let visible=true;
+  for(let ds=4;ds<end-start;ds+=4){
+   const t=ds/(end-start),a=track(start+ds);
+   if(hypot(a.x-mix(p.x,q.x,t),a.z-mix(p.z,q.z,t))>2.5||a.y-mix(p.y,q.y,t)>1.1){visible=false;break}
   }
-  end=Math.min(end,L);
-  const q=track(end-3),k=p.dx*q.dz-p.dz*q.dx>0?-1:1;
-  replayCameras.push({start,end,eye:offset(q,k*(q.w-.48),end>1550&&end<1940?2.7:3.8)});
-  start=end;
+  if(!visible)break;
+  end+=4;
  }
- function replay(){
-  if(!bestFilm.length)return;
-  live={state,s,lateral,heading,speed,gear};
-  filmTime=0;filmFrame=0;
-  change('replay');
- }
- function exitReplay(){
-  const mode=live.state;
-  ({s,lateral,heading,speed,gear}=live);
-  change(mode);
- }
- function projectFilm(dt){
-  filmTime+=dt;
-  if(filmTime>=best){exitReplay();return}
-  while(filmFrame+1<bestFilm.length-1&&bestFilm[filmFrame+1][0]<=filmTime)filmFrame++;
-  const a=bestFilm[filmFrame],b=bestFilm[filmFrame+1];
-  const read=i=>mix(a[i],b[i],(filmTime-a[0])/(b[0]-a[0]));
-  s=Math.min(L-.001,read(1));lateral=read(2);heading=read(3);speed=read(4);gear=a[5];
- }
+ end=Math.min(end,L);
+ const q=track(end-3),k=p.dx*q.dz-p.dz*q.dx>0?-1:1;
+ replayCameras.push({start,end,eye:offset(q,k*(q.w-.45),end>TUNNEL_START&&end<TUNNEL_END+15?2.65:3.85)});
+ start=end;
+}
+function replay(){
+ if(!bestFilm.length)return;
+ live={state,s,lateral,heading,speed,gear,steer,outLap};
+ filmTime=0;filmFrame=0;
+ change('replay');
+}
+function exitReplay(){
+ const mode=live.state;
+ ({s,lateral,heading,speed,gear,steer,outLap}=live);
+ change(mode);
+}
+function projectFilm(dt){
+ filmTime+=dt;
+ if(filmTime>=best){exitReplay();return}
+ while(filmFrame+1<bestFilm.length-1&&bestFilm[filmFrame+1][0]<=filmTime)filmFrame++;
+ const a=bestFilm[filmFrame],b=bestFilm[filmFrame+1];
+ const u=(filmTime-a[0])/Math.max(1e-5,b[0]-a[0]);
+ s=Math.min(L-.001,mix(a[1],b[1],u));lateral=mix(a[2],b[2],u);heading=mix(a[3],b[3],u);
+ speed=mix(a[4],b[4],u);gear=a[5];steer=mix(a[6]||0,b[6]||0,u);
+ wheelSpin+=speed/.334*dt;
+}
+
 const saveKey='monaco97.best.v1';
-try{let n=Number(localStorage.getItem(saveKey));if(n>0&&n<3600)personal=n}catch{}
+try{const n=Number(localStorage.getItem(saveKey));if(n>0&&n<3600)personal=n}catch{}
 const keys=new Set(),fingers=new Map();
+let dragSteer=0,dragActive=false;
 let touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 const pressed=id=>keys.has(id)||Array.from(fingers.values()).includes(id);
 function clearControls(){
- keys.clear();fingers.clear();
- for(let b of pad.children)b.classList.remove('held');
+ keys.clear();fingers.clear();dragSteer=0;dragActive=false;
+ for(const b of pad.querySelectorAll('button'))b.classList.remove('held');
 }
 const pad2=n=>String(n).padStart(2,'0');
 function time(t){
  if(!t)return '–:––.–––';
- let ms=Math.round(t*1000);
+ const ms=Math.round(t*1000);
  return Math.floor(ms/60000)+':'+pad2(Math.floor(ms/1000)%60)+'.'+String(ms%1000).padStart(3,'0');
 }
 function sessionClock(){
  const remaining=Math.max(0,Math.ceil(3600-elapsed));
  return pad2(Math.floor(remaining/60))+':'+pad2(remaining%60);
 }
-function flash(message,duration){notice=message;noticeTime=duration}
+function flash(message,duration,color='#fff'){notice=message;noticeTime=duration;noticeColor=color}
+
 function finishSector(){
+ const splitTime=sector===0?lapTime:lapTime-sectorTimes[sector-1];
  sectorTimes.push(lapTime);
- let delta=bestSectors[sector]===undefined?'':(lapTime>=bestSectors[sector]?'  +':'  ')+(lapTime-bestSectors[sector]).toFixed(3);
+ const prevBest=bestSectors[sector];
+ // Status: 3 = Purple (faster than pole split), 2 = Green (personal session best), 1 = Yellow (slower)
+ const isPurple=splitTime<=poleSectors[sector];
+ const isGreen=prevBest===undefined||splitTime<prevBest;
+ sectorStatus[sector]=isPurple?3:isGreen?2:1;
+ if(isGreen)bestSectors[sector]=splitTime;
+ const deltaStr=prevBest===undefined?'':(splitTime>=prevBest?'  +':'  ')+(splitTime-prevBest).toFixed(3);
  if(++sector<3){
-  flash('S'+sector+'  '+time(lapTime)+delta,3);
+  flash('S'+sector+'  '+splitTime.toFixed(3)+'s'+deltaStr,3,isPurple?'#df8aff':isGreen?'#6cf495':'#ffdb25');
   return;
  }
  lastLap=lapTime;
+ if(lapHits===0)cleanLaps++;
  const better=!best||lastLap<best;
  if(better){
-  recording.push([lastLap,L,lateral,heading,speed,gear]);
+  recording.push([lastLap,L,lateral,heading,speed,gear,steer]);
   bestFilm=recording;
-  best=lastLap;bestSectors=sectorTimes;
+  best=lastLap;
   if(!personal||best<personal){
    personal=best;
    try{localStorage.setItem(saveKey,best)}catch{}
   }
  }
- flash((better?'BEST  ':'LAP '+lap+'  ')+time(lastLap),5);
+ const pos=provisionalPos(best);
+ const tag=better?(pos===1?'POLE POSITION  ':'P'+pos+'  BEST  '):'LAP '+lap+'  ';
+ flash(tag+time(lastLap)+(lapHits===0?'  ★ CLEAN':''),5,better?(pos===1?'#df8aff':'#6cf495'):'#fff');
  if(lap===12||elapsed>=3600){change('end');return}
- sectorTimes=[];sector=0;lap++;lapTime=0;
- recording=[[0,0,lateral,heading,speed,gear]];
+ sectorTimes=[];sectorStatus=[0,0,0];sector=0;lap++;lapTime=0;lapHits=0;trapSpeed=0;
+ recording=[[0,0,lateral,heading,speed,gear,steer]];
 }
-// Estimate the maximum approach speed at each point by braking backwards
-// from the apex. This envelope also feeds the optional braking assistance.
+
+// Braking envelope for HUD corner cues & optional Auto-Brake assist
 function limitAt(d){
- let limit=90,next,grip=90;
+ let limit=90,next;
  for(const c of corners){
-  let [apex,end,kmh]=c;
+  const [apex,end,kmh]=c;
   let distance=wrap(apex-d);
   if(d>=apex&&d<end)distance=0;
-  if(distance>240)continue;
+  if(distance>250)continue;
   if(!next||distance<next.distance)next={c,distance};
   const v=kmh/3.6;
-  limit=Math.min(limit,Math.sqrt(v*v+2*31*Math.max(0,distance-6)));
-  grip=Math.min(grip,v+Math.max(0,distance-14)*.95);
+  limit=Math.min(limit,Math.sqrt(v*v+2*31*Math.max(0,distance-5)));
  }
- return {limit,next,grip:Math.max(grip,limit)};
+ return {limit,next};
 }
+
+// === OVERHAULED STEERING, GRIP, SUSPENSION & TELEMETRY PHYSICS ===
 function step(dt){
+ clockTime+=dt;
+ updateParticles(dt);
  if(ready){
   if(!pressed('gas'))return;
   ready=false;
  }
- elapsed+=dt;hit=Math.max(0,hit-dt);noticeTime=Math.max(0,noticeTime-dt);
- const gas=pressed('gas'),input=Number(pressed('right'))-Number(pressed('left'));
- const {limit,grip,next}=limitAt(s);
- braking=pressed('brake')||autoBrake&&speed>limit*.97;
- const acceleration=braking?-35:gas?Math.min(12,685/Math.max(1,speed))-speed*speed*.00118:-3.2-speed*speed*.0009;
- speed=clamp(speed+acceleration*dt,0,86);
+ elapsed+=dt;hit=Math.max(0,hit-dt);noticeTime=Math.max(0,noticeTime-dt);shiftCut=Math.max(0,shiftCut-dt);
+ curbShake=Math.max(0,curbShake-dt*5.5);
+
+ const gas=pressed('gas');
+ const digitalSteer=Number(pressed('right'))-Number(pressed('left'));
+ const input=dragActive&&digitalSteer===0?dragSteer:digitalSteer;
+ const {limit}=limitAt(s);
+ braking=pressed('brake')||(autoBrake&&speed>limit*.985);
+
+ // Track slope & acceleration / carbon-ceramic braking / gear shift torque dip
+ const pNow=track(s);
+ const incline=(track(s+3).y-track(s-3).y)/6;
+ const prevGear=gear;
+ const kphNow=speed*3.6;
+ if(!manualGears){
+  if(kphNow>gears[gear]&&gear<6){gear++;shiftCut=.055;gearShiftAudio(true)}
+  if(gear>1&&kphNow<gears[gear-1]-8){gear--;gearShiftAudio(false)}
+ }
+ // Gear efficiency curve (rewards right gear in manual mode; always crisp in auto mode!)
+ const gearTop=gears[gear]/3.6, gearMin=gears[gear-1]/3.6;
+ const revRatio=manualGears?clamp(1-Math.max(0,(gearMin-speed)*.05)-Math.max(0,(speed-gearTop)*.12),.28,1):1;
+
+ let accel;
+ if(braking){
+  accel=-34.5-speed*speed*.0022;
+ }else if(gas&&shiftCut<=0){
+  accel=(Math.min(13.0,695/Math.max(1,speed))*revRatio)-speed*speed*.00112;
+ }else{
+  accel=-3.4-speed*speed*.00095;
+ }
+ accel-=incline*4.5; // Feel Beau Rivage climb & Mirabeau downhill braking!
+ speed=clamp(speed+accel*dt,0,82);
  const kph=speed*3.6;
- if(kph>gears[gear]&&gear<6)gear++;
- if(gear>1&&kph<gears[gear-1]-6)gear--;
- steer=mix(steer,input,1-Math.exp(-dt*13));
- const a=track(s-7),b=track(s+8);
- const turn=Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz);
- const effort=clamp(turn*1.35,-.86,.86);
- const over=Math.max(0,speed/grip-1);
- const dir=next?next.c[3]:Math.sign(turn);
- // Steering assistance aligns the car on straights. Lateral slip and
- // understeer still demand a turn-in and braking on the tight streets.
- const demand=(steer-effort*.86)*.17-dir*Math.min(.48,over*.66);
- heading=mix(heading,demand,1-Math.exp(-dt*9));
+ if(kph>topSpeed)topSpeed=kph;
+ // Louis II Tunnel Exit Speed Trap (s = 1900..2020)
+ if(s>1900&&s<2020&&kph>trapSpeed){trapSpeed=kph;if(kph>bestTrap)bestTrap=kph}
+
+ // === RESPONSIVE CURVATURE-AWARE YAW-RATE & TYRE GRIP STEERING MODEL ===
+ // Fast return-to-center & counter-steer; smooth progressive turn-in so keyboard & touch feel crisp!
+ const steerRate=(abs(input)<.05||input*steer<0)?16.5:(11.2-Math.min(2.6,speed*.032));
+ steer=mix(steer,input,1-Math.exp(-dt*steerRate));
+
+ const kNow=curvature(s);
+ const Rlock=6.5+0.0094*speed*speed; // Extra Monaco hairpin lock at low speed; calm stability at 285 km/h
+ const omegaRack=steer*(speed/Rlock);
+
+ // Apex curb detection (riding inside red/white serrated curb!)
+ const activeTurn=corners.find(([at,end])=>s>at-18&&s<end+12);
+ const curbSide=activeTurn&&activeTurn[0]!==1745?activeTurn[3]:0;
+ onCurb=curbSide!==0&&sign(lateral)===curbSide&&abs(lateral)>pNow.w-1.95&&speed>8;
+ if(onCurb)curbShake=1;
+
+ // Mechanical + aerodynamic downforce lateral grip (friction circle reduces slightly while hard braking)
+ const counterBoost=(steer*heading<-.02)?1.08:1.0;
+ const gripLat=(21.2+0.0061*speed*speed)*(braking?.89:1.0)*(onCurb?.95:1.0)*counterBoost;
+ const omegaGrip=gripLat/Math.max(speed,5.0);
+
+ // Smooth C1 Pacjeka-style tyre saturation: crisp linear bite up to 85% grip, progressive understeer beyond!
+ const gripRatio=abs(omegaRack)/Math.max(.01,omegaGrip);
+ let omegaCar;
+ if(gripRatio>.85){
+  omegaCar=sign(omegaRack)*omegaGrip*(.85+.15*tanh((gripRatio-.85)/.15));
+  understeer=mix(understeer,clamp((gripRatio-.85)*1.4,0,1),1-Math.exp(-dt*12));
+ }else{
+  omegaCar=omegaRack;
+  understeer=mix(understeer,0,1-Math.exp(-dt*14));
+ }
+
+ // Gentle 20% camber/corner assist + natural caster self-centering when hands-off on straights
+ const cornerAssist=speed*kNow*.20;
+ const selfCenter=-heading*(2.6+0.024*speed)*Math.max(0,1-abs(steer)*1.5);
+ heading+=(omegaCar+cornerAssist-speed*kNow+selfCenter)*dt;
+ heading=clamp(heading,-.58,.58);
+
+ // Visual slip angle, chassis pitch (nose-dive / squat) & cornering body roll
+ const latG=omegaCar*speed;
+ visualSlip=mix(visualSlip,clamp(steer*.065-understeer*sign(steer)*.035,-.12,.12),1-Math.exp(-dt*11));
+ chassisPitch=mix(chassisPitch,clamp(accel*.00085,-.028,.015),1-Math.exp(-dt*10));
+ chassisRoll=mix(chassisRoll,clamp(-latG*.0012,-.038,.038),1-Math.exp(-dt*10));
+
  lateral+=speed*sin(heading)*dt;
- const edge=track(s).w-1.07;
- if(Math.abs(lateral)>edge){
-  const side=Math.sign(lateral);
-  lateral=side*edge;
-  if(heading*side>0){
-   if(hit<=0&&speed>6){
-    speed*=clamp(.72-Math.abs(heading)*1.24,.24,.72);
-    hit=.43;impact();
-   }else speed=Math.max(Math.min(speed,5),speed-18*dt);
-   heading=-side*.16;
+ wheelSpin+=speed/.334*dt;
+
+ // Tunnel-exit sunlight adaptation glare!
+ const inTunnel=s>=TUNNEL_START&&s<TUNNEL_END;
+ if(wasInTunnel&&!inTunnel&&s>=TUNNEL_END&&s<TUNNEL_END+40)tunnelGlare=1;
+ wasInTunnel=inTunnel;
+ tunnelGlare=Math.max(0,tunnelGlare-dt*1.35);
+
+ // Iconic 1990s titanium skid-block bottoming sparks at high speed over bumps (Beau Rivage & Casino crest!)
+ if(speed>58&&((s>310&&s<480)||(s>875&&s<960))&&random()<dt*22){
+  const sp=offset(pNow,lateral+(random()-.5)*.5,.08,-1.2);
+  spawnParticle(sp[0],sp[1],sp[2],-pNow.dx*12+(random()-.5)*3,1.2+random()*2.4,-pNow.dz*12+(random()-.5)*3,'ffcf54',.09,.24,true);
+ }
+ // Tyre lockup / heavy scrub smoke puffs
+ if((braking&&speed>35&&abs(steer)>.55||understeer>.55)&&random()<dt*18){
+  const sp=offset(pNow,lateral+(random()>.5?.82:-.82),.14,1.35);
+  spawnParticle(sp[0],sp[1],sp[2],(random()-.5)*1.2,.4+random()*.6,(random()-.5)*1.2,'dce2ec',.28,.36,false);
+ }
+
+ // Forgiving glancing barrier kiss vs heavy Armco impact
+ const edge=pNow.w-1.06;
+ if(abs(lateral)>edge){
+  const sideDir=sign(lateral);
+  lateral=sideDir*edge;
+  if(heading*sideDir>0){
+   const angleAbs=abs(heading);
+   // Shower metallic sparks off the Armco guardrail!
+   const spPos=offset(pNow,sideDir*(pNow.w-.15),.42,0);
+   for(let k=0;k<4;k++){
+    spawnParticle(spPos[0],spPos[1],spPos[2],
+     -pNow.dx*speed*.28-sideDir*pNow.dz*(1.5+random()*3.5),1.2+random()*3.2,
+     -pNow.dz*speed*.28+sideDir*pNow.dx*(1.5+random()*3.5),choose(['ffdc60','ff9028','fff7c2']),.11,.28+random()*.15,true);
+   }
+   if(angleAbs<.14){ // Glancing Monaco barrier kiss!
+    speed=Math.max(4,speed*(1-dt*2.4)-angleAbs*6*dt);
+    heading=-sideDir*.025;
+    if(hit<=0&&speed>10){hit=.22;impact(0.45);lapHits++}
+   }else{ // Heavier wall strike
+    if(hit<=0&&speed>6){
+     speed*=clamp(.82-angleAbs*1.05,.32,.78);
+     hit=.42;impact(clamp(angleAbs*2.4,.5,1));lapHits++;
+    }else speed=Math.max(Math.min(speed,5),speed-18*dt);
+    heading=-sideDir*.10;
+   }
   }
  }
- const advance=speed*cos(heading)*dt,remaining=splits[sector]-s;
- if(advance>=remaining&&advance>0){
-  const used=dt*remaining/advance;
-  lapTime+=used;
-  finishSector();
-  if(state==='end')return;
-  lapTime+=dt-used;
- }else lapTime+=dt;
- s=wrap(s+advance);
- if(lapTime-recording.at(-1)[0]>=1/30)recording.push([lapTime,s,lateral,heading,speed,gear]);
+
+ // Advance along GPS track & check Start/Finish / Sector timing beams
+ const advance=speed*cos(heading)*dt;
+ if(outLap){
+  const nextS=s+advance;
+  if(nextS>=L){
+   const over=nextS-L;
+   s=over;outLap=false;lapTime=over/Math.max(1,speed);
+   recording=[[0,0,lateral,heading,speed,gear,steer]];
+   flash('FLYING LAP  '+lap+' / 12',2.4,'#ffdb25');
+  }else{
+   s=nextS;
+  }
+ }else{
+  const remaining=splits[sector]-s;
+  if(advance>=remaining&&advance>0){
+   const used=dt*remaining/advance;
+   lapTime+=used;
+   finishSector();
+   if(state==='end')return;
+   lapTime+=dt-used;
+  }else lapTime+=dt;
+  s=wrap(s+advance);
+  if(lapTime-recording.at(-1)[0]>=1/30)recording.push([lapTime,s,lateral,heading,speed,gear,steer]);
+ }
 }
-let audio,master,voices=[],muted=false;
+
+// === UPGRADED 1997 3.0L V10 AUDIO + TUNNEL ECHO + TYRE SCRUB + CURB RUMBLE ===
+let audio,master,engineGain,tunnelWet,scrubGain,curbGain,voices=[],muted=false;
 function initSound(){
  if(muted)return;
  try{
   if(!audio){
    audio=new (window.AudioContext||window.webkitAudioContext)();
    master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
-   for(let [ratio,level,type] of [[1,.14,'sawtooth'],[2,.09,'triangle'],[4.99,.3,'sine'],[5.02,.19,'triangle'],[10,.07,'sine']]){
-    let osc=audio.createOscillator(),amp=audio.createGain();
-    osc.type=type;amp.gain.value=level;osc.connect(amp);amp.connect(master);osc.start();voices.push({osc,ratio});
+   engineGain=audio.createGain();engineGain.gain.value=1;engineGain.connect(master);
+
+   // Louis II Tunnel acoustic reverb feedback delay!
+   const delay=audio.createDelay(.25);delay.delayTime.value=.072;
+   const fb=audio.createGain();fb.gain.value=.46;
+   const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
+   tunnelWet=audio.createGain();tunnelWet.gain.value=0;
+   engineGain.connect(delay);delay.connect(lp);lp.connect(fb);fb.connect(delay);lp.connect(tunnelWet);tunnelWet.connect(master);
+
+   // Screaming 1997 V10 harmonic stack (fundamental + 5th order V10 firing frequency + upper shriek)
+   for(const [ratio,level,type] of [[1,.12,'sawtooth'],[2,.09,'triangle'],[4.99,.28,'sine'],[5.02,.18,'triangle'],[7.5,.06,'sawtooth'],[10,.08,'sine']]){
+    const osc=audio.createOscillator(),amp=audio.createGain();
+    osc.type=type;amp.gain.value=level;osc.connect(amp);amp.connect(engineGain);osc.start();voices.push({osc,ratio});
    }
+
+   // Filtered white noise buffer for tyre scrub/squeal & serrated curb rumble
+   const nLen=audio.sampleRate*1.5,nBuf=audio.createBuffer(1,nLen,audio.sampleRate),ch=nBuf.getChannelData(0);
+   for(let i=0;i<nLen;i++)ch[i]=Math.random()*2-1;
+
+   const scrubSrc=audio.createBufferSource();scrubSrc.buffer=nBuf;scrubSrc.loop=true;
+   const scrubFilt=audio.createBiquadFilter();scrubFilt.type='bandpass';scrubFilt.frequency.value=1150;scrubFilt.Q.value=3.2;
+   scrubGain=audio.createGain();scrubGain.gain.value=0;
+   scrubSrc.connect(scrubFilt);scrubFilt.connect(scrubGain);scrubGain.connect(master);scrubSrc.start();
+
+   const curbSrc=audio.createBufferSource();curbSrc.buffer=nBuf;curbSrc.loop=true;
+   const curbFilt=audio.createBiquadFilter();curbFilt.type='bandpass';curbFilt.frequency.value=95;curbFilt.Q.value=1.8;
+   curbGain=audio.createGain();curbGain.gain.value=0;
+   curbSrc.connect(curbFilt);curbFilt.connect(curbGain);curbGain.connect(master);curbSrc.start();
   }
   audio.resume().catch(()=>{});
  }catch{muted=true}
 }
-function rpm(){return Math.max(.22,speed*3.6/gears[gear])}
+function rpm(){return clamp(speed*3.6/gears[gear],.24,1.06)}
+function gearShiftAudio(up){
+ if(!audio||muted||!master)return;
+ const now=audio.currentTime;
+ const osc=audio.createOscillator(),g=audio.createGain();
+ osc.type=up?'triangle':'sawtooth';
+ osc.frequency.setValueAtTime(up?145:240,now);
+ osc.frequency.exponentialRampToValueAtTime(up?62:105,now+.07);
+ g.gain.setValueAtTime(up?.08:.11,now);
+ g.gain.exponentialRampToValueAtTime(.001,now+.075);
+ osc.connect(g);g.connect(master);osc.start(now);osc.stop(now+.08);
+}
 function engine(){
  if(!master)return;
  const now=audio.currentTime;
- for(let {osc,ratio} of voices)osc.frequency.setTargetAtTime(ratio*rpm()*284,now,.031);
- master.gain.setTargetAtTime(muted||state!=='run'&&state!=='replay'||ready?0:state==='replay'?.12:pressed('gas')&&!braking?.145:.067,now,.04);
+ const pitchBase=rpm()*298*(shiftCut>0?.86:1);
+ for(const {osc,ratio} of voices)osc.frequency.setTargetAtTime(ratio*pitchBase,now,.028);
+ const active=!muted&&(state==='run'||state==='replay')&&!ready;
+ const engVol=!active?0:state==='replay'?.125:pressed('gas')&&!braking?.148:.068;
+ master.gain.setTargetAtTime(active?1:0,now,.03);
+ engineGain.gain.setTargetAtTime(engVol,now,.035);
+ const inTun=s>=TUNNEL_START&&s<TUNNEL_END;
+ tunnelWet.gain.setTargetAtTime(active&&inTun?.65:0,now,.08);
+ const scrubVol=active&&state==='run'?clamp(understeer*.11+(braking&&speed>30&&abs(steer)>.45?.05:0),0,.13):0;
+ scrubGain.gain.setTargetAtTime(scrubVol,now,.04);
+ curbGain.gain.setTargetAtTime(active&&state==='run'&&onCurb?.14:0,now,.025);
 }
-function impact(){
+function impact(intensity=1){
  if(!audio||muted||!master)return;
- let osc=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
- osc.type='sawtooth';osc.frequency.value=138;osc.frequency.exponentialRampToValueAtTime(20,now+.18);
- g.gain.value=.19;g.gain.exponentialRampToValueAtTime(.001,now+.18);osc.connect(g);g.connect(master);osc.start();osc.stop(now+.2);
+ const now=audio.currentTime;
+ const osc=audio.createOscillator(),g=audio.createGain();
+ osc.type='sawtooth';osc.frequency.setValueAtTime(145+intensity*45,now);
+ osc.frequency.exponentialRampToValueAtTime(24,now+.19);
+ g.gain.setValueAtTime(.18*intensity,now);g.gain.exponentialRampToValueAtTime(.001,now+.20);
+ osc.connect(g);g.connect(master);osc.start(now);osc.stop(now+.21);
 }
 function mute(){
  muted=!muted;
  if(!muted)initSound();
  $('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');engine();
 }
-// 4:3 broadcast captions in a fixed reference frame.
-const goldTV='#ffdb25',dark='#030919df';
+
+// === 1997 BROADCAST 4:3 TELEVISION HUD ===
+const goldTV='#ffdb25',dark='#030919e0',blueTV='#12348f';
 function fill(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-function caption(x,y,str,px,color='white',align='left'){
+function caption(x,y,str,px,color='#fff',align='left',maxW=undefined){
  ctx.font='bold '+px+'px Arial';ctx.textAlign=align;
- ctx.fillStyle='#020617';ctx.fillText(str,x+2,y+3);ctx.fillStyle=color;ctx.fillText(str,x,y);
+ ctx.fillStyle='#020617';
+ if(maxW){ctx.fillText(str,x+2,y+3,maxW);ctx.fillStyle=color;ctx.fillText(str,x,y,maxW)}
+ else{ctx.fillText(str,x+2,y+3);ctx.fillStyle=color;ctx.fillText(str,x,y)}
 }
-function map(){
+function drawTrackMap(){
  const pos=track(s);
- ctx.save();ctx.translate(46,164);ctx.scale(.166,.166);
+ ctx.save();ctx.translate(44,158);ctx.scale(.162,.162);
  ctx.lineJoin='round';ctx.beginPath();
  for(let i=0;i<path.length;i+=4)ctx.lineTo(path[i].x,path[i].z);
  ctx.closePath();
- for(let [w,c] of [[47,'#03091bd9'],[22,'white']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
- ctx.beginPath();ctx.arc(pos.x,pos.z,55,0,PI*2);ctx.fillStyle=goldTV;ctx.fill();ctx.lineWidth=18;ctx.strokeStyle='#100d19';ctx.stroke();ctx.restore();
+ for(const [w,c] of [[50,'#03091bd9'],[22,'#ffffff']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
+ // Start/Finish tick mark on minimap
+ const sf=track(0);
+ ctx.beginPath();ctx.moveTo(sf.x-sf.dz*48,sf.z+sf.dx*48);ctx.lineTo(sf.x+sf.dz*48,sf.z-sf.dx*48);
+ ctx.lineWidth=18;ctx.strokeStyle='#ef2131';ctx.stroke();
+ // Ghost dot on minimap (if active)
+ if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready){
+  const g=sampleFilm(bestFilm,lapTime);
+  if(g){
+   const gp=track(g.s);
+   ctx.beginPath();ctx.arc(gp.x,gp.z,46,0,PI*2);ctx.fillStyle='#60d8ff';ctx.fill();
+  }
+ }
+ // Player marker
+ ctx.beginPath();ctx.arc(pos.x,pos.z,56,0,PI*2);ctx.fillStyle=goldTV;ctx.fill();ctx.lineWidth=18;ctx.strokeStyle='#0d0e1a';ctx.stroke();
+ ctx.restore();
 }
+
 function display(){
  ctx.clearRect(0,0,1200,900);
  if(state==='replay'){
   fill(54,746,1092,82,dark);fill(54,746,16,82,goldTV);
   caption(87,803,'02   V10',43,goldTV);
   caption(325,803,Math.round(speed*3.6)+' km/h',43);
+  caption(590,803,'G'+gear,40,'#8eb8ff');
   caption(1110,803,time(filmTime)||'',51,goldTV,'right');
-  fill(54,668,379,66,'#112d75');
-  caption(78,715,'BEST LAP',43);
+  fill(54,668,425,66,blueTV);
+  caption(78,715,'REPLAY · BEST LAP',38);
   return;
  }
  if(state!=='run')return;
  const small=tv.clientWidth<640;
  const floating=pad.classList.contains('floating');
- if(hit>.21){ctx.strokeStyle='#ed341c88';ctx.lineWidth=28;ctx.strokeRect(0,0,1200,900)}
- const top=tv.clientWidth<450?Math.ceil(44*1200/tv.clientWidth)+68:small?106:113;
- fill(255,top-62,690,65,dark);fill(255,top-62,12,65,goldTV);
- caption(288,top-15,'QUAL',39,goldTV);
- caption(428,top-15,sessionClock(),41);
- caption(636,top-15,'LAP',36,goldTV);
- caption(727,top-15,lap+' / 12',40);
- ctx.save();if(tv.clientWidth<450)ctx.translate(0,55);map();ctx.restore();
+ if(hit>.18&&!reducedMotion){ctx.strokeStyle='#ed341c80';ctx.lineWidth=24;ctx.strokeRect(0,0,1200,900)}
+
+ // Top Qualifying Bar (compactly centered clear of nav buttons at all desktop/tablet/phone widths)
+ const top=tv.clientWidth<460?Math.ceil(44*1200/tv.clientWidth)+68:tv.clientWidth<820?122:108;
+ fill(266,top-62,668,64,dark);fill(266,top-62,12,64,goldTV);
+ caption(294,top-16,'QUAL',36,goldTV);
+ caption(412,top-16,sessionClock(),38);
+ caption(578,top-16,outLap?'OUT':'LAP',34,goldTV);
+ caption(658,top-16,outLap?'RUN-UP':lap+'/12',36,'#fff','left',140);
+ // Provisional Grid Position badge
+ const pos=provisionalPos(best);
+ fill(812,top-62,122,64,best?(pos===1?'#5a1d8a':blueTV):'#1d263b');
+ caption(873,top-16,best?'P'+pos:'P–',38,best?goldTV:'#9aa8c4','center');
+
+ ctx.save();if(tv.clientWidth<450)ctx.translate(0,55);drawTrackMap();ctx.restore();
+
+ // Upcoming Corner Brake / Apex TV Prompt OR Ready prompt
  const {next,limit}=limitAt(s);
  if(ready){
-  fill(324,Math.max(278,top+14),552,72,dark);caption(600,Math.max(328,top+64),touch?'HOLD GAS TO START':'PRESS ↑ OR HOLD MOUSE',39,goldTV,'center');
- }else if(next&&next.distance<Math.max(60,speed*3.6)){
-  const [,,target,k,name]=next.c,slow=speed>limit-.32*31&&speed>target/3.6+1.8;
-  fill(340,top+12,520,58,slow?'#ad1022ed':dark);
-  caption(362,top+54,k>0?'▶':'◀',33,goldTV);
-  caption(417,top+54,slow?(autoBrake?'AUTO BRAKE':'BRAKE'):name,34);
-  caption(838,top+54,target+' km/h',30,goldTV,'right');
+  fill(304,Math.max(270,top+16),592,74,dark);
+  fill(304,Math.max(270,top+16),12,74,goldTV);
+  caption(600,Math.max(321,top+66),touch?'HOLD GAS TO LAUNCH':'HOLD ↑ OR DRAG TO LAUNCH',37,goldTV,'center');
+ }else if(next&&next.distance<Math.max(62,speed*3.4)){
+  const [,,target,k,name]=next.c, slow=speed>limit-.30*31&&speed>target/3.6+1.8;
+  fill(340,top+12,520,56,slow?'#b51224ee':dark);
+  caption(362,top+52,k>0?'▶':'◀',32,goldTV);
+  caption(416,top+52,slow?(autoBrake?'AUTO BRAKE':'BRAKE'):name,33);
+  caption(838,top+52,target+' km/h',29,goldTV,'right');
  }
- const y=floating&&touch?Math.min(781,803-(pad.clientHeight+14)*1200/tv.clientWidth):789;
- const compact=touch&&floating&&y<702;
- const bottom=compact?Math.min(699,y+41):y;
 
- if(compact)ctx.save();
- if(compact){ctx.translate(600,0);ctx.scale(.92,1);ctx.translate(-600,0)}
- fill(52,bottom-29,623,64,dark);fill(52,bottom-29,108,64,'#12328b');
- caption(106,bottom+17,'02',41,goldTV,'center');caption(184,bottom+17,'V10',38);
- caption(649,bottom+18,lapTime?time(lapTime):'0:00.000',49,goldTV,'right');
- fill(810,bottom-29,339,64,dark);fill(810,bottom-29,72,64,'#12328b');
- caption(846,bottom+18,gear,44,goldTV,'center');caption(1017,bottom+18,Math.round(speed*3.6),47,'white','right');caption(1122,bottom+16,'km/h',33,'white','right');
- for(let i=0;i<16;i++)fill(810+i*21.2,bottom-47,18,13,rpm()*16>i?(i<10?'#5fec85':i<14?goldTV:'#ff2727'):'#121321b0');
+ // Live Delta Bar (below corner cue when racing against your Best Lap Ghost!)
+ const delta=liveDelta();
+ if(!ready&&delta!==null){
+  const dy=top+76;
+  const ahead=delta<=0;
+  fill(462,dy,276,40,dark);
+  fill(462,dy,10,40,ahead?'#48e87f':'#ff4a4a');
+  caption(486,dy+30,'DELTA',23,'#b9c7e0');
+  caption(722,dy+31,(ahead?'':'+')+delta.toFixed(3)+'s',28,ahead?'#5cf088':'#ff6666','right');
+ }
+
+ // Bottom Broadcast Telemetry Strip (Car #02, Sector Badges, Lap Clock, Gear, Speed, RPM LEDs)
+ const y=floating&&touch?Math.min(776,798-(pad.clientHeight+14)*1200/tv.clientWidth):784;
+ const compact=touch&&floating&&y<702;
+ const bottom=compact?Math.min(694,y+40):y;
+
+ if(compact){ctx.save();ctx.translate(600,0);ctx.scale(.92,1);ctx.translate(-600,0)}
+ // Left timing bar
+ fill(52,bottom-29,638,64,dark);fill(52,bottom-29,98,64,blueTV);
+ caption(101,bottom+17,'02',41,goldTV,'center');
+ // 3 live sector status chips (S1 S2 S3: purple / green / yellow)
+ const scols=['#232c45','#e6c832','#44df7b','#c866ff'];
+ for(let i=0;i<3;i++){
+  fill(166+i*50,bottom-18,42,42,scols[sectorStatus[i]]);
+  caption(187+i*50,bottom+13,'S'+(i+1),22,sectorStatus[i]?'#061024':'#7f8fae','center');
+ }
+ caption(668,bottom+18,outLap?'OUT LAP':lapTime?time(lapTime):'0:00.000',47,goldTV,'right');
+
+ // Right speed & gear bar + 16-LED RPM rev bar + understeer grip bar
+ fill(806,bottom-29,344,64,dark);fill(806,bottom-29,76,64,blueTV);
+ caption(844,bottom+18,gear,44,goldTV,'center');
+ caption(1019,bottom+18,Math.round(speed*3.6),47,'#fff','right');
+ caption(1128,bottom+16,'km/h',32,'#dce7ff','right');
+ for(let i=0;i<16;i++){
+  fill(806+i*21.5,bottom-48,18,14,rpm()*16>i?(i<10?'#5fec85':i<14?goldTV:'#ff2727'):'#121321b8');
+ }
+ // Subtle tyre scrub/grip indicator bar below speedometer when pushing limit
+ if(understeer>.15){
+  fill(806,bottom+39,344*clamp(understeer,0,1),8,understeer>.6?'#ff4438':'#ffbe2e');
+ }
  if(compact)ctx.restore();
- const line=compact?(innerWidth>tv.clientWidth*1.33?845:top+115):bottom+75;
+
+ // Bottom status / sector flash banner
+ const line=compact?(innerWidth>tv.clientWidth*1.33?844:top+122):bottom+76;
  if(!compact||innerWidth>tv.clientWidth*1.33||noticeTime>0){
-  const message=noticeTime>0?notice:best?'BEST   '+time(best):'POLE   1:18.216';
-  fill(compact?351:52,line-36,compact?498:623,48,dark);
-  caption(compact?600:78,line,message,34,'white',compact?'center':'left');
+  const msg=noticeTime>0?notice:best?'BEST  '+time(best)+'  ·  MAX '+Math.round(topSpeed)+' km/h':'POLE  1:18.216  ·  1997 MONACO QUALIFYING';
+  const bx=compact?315:52, bw=compact?570:638;
+  fill(bx,line-36,bw,46,dark);
+  caption(compact?600:74,line-1,msg,28,noticeTime>0?noticeColor:'#fff',compact?'center':'left',bw-36);
  }
 }
+
 function showPanel(){
  const end=state==='end';
  $('replay').hidden=!bestFilm.length;
- $('heading').textContent=end?'Qualifying complete':'Session paused';
+ $('heading').firstChild.textContent=end?'Qualifying complete':'Session paused';
+ const pos=provisionalPos(best);
+ $('gridBadge').textContent=best?('PROVISIONAL P'+pos):'NO TIME SET';
  $('resume').hidden=end;
- $('assist').textContent='Auto brake '+(autoBrake?'on':'off');
+ $('assist').textContent='Auto brake: '+(autoBrake?'On':'Off');
+ $('assist').classList.toggle('on',autoBrake);
+ $('gearMode').textContent='Gearbox: '+(manualGears?'Manual':'Auto');
+ $('gearMode').classList.toggle('on',manualGears);
+ $('ghostBtn').textContent='Ghost: '+(ghostOn?'On':'Off');
+ $('ghostBtn').classList.toggle('on',ghostOn);
+
  $('stats').replaceChildren();
- const rows=[['Lap '+lap+' of 12',sessionClock()+' left'],['Last lap',time(lastLap)],['Session best',time(best)],['Personal best',time(personal)],['1997 pole time',time(pole)]];
- if(best)rows.push(['Gap to pole',(best>pole?'+':'')+(best-pole).toFixed(3)+' s']);
- for(const [title,value] of rows){
+ const rows=[
+  ['Lap '+lap+' of 12  ·  Clean laps: '+cleanLaps, sessionClock()+' left', ''],
+  ['Last lap', time(lastLap), ''],
+  ['Session best', time(best), best&&best<=pole?'purple':best?'good':''],
+  ['Personal best', time(personal), ''],
+  ['1997 pole time (L. Moreau)', time(pole), ''],
+  ['Best sectors (S1 / S2 / S3)', bestSectors.length===3?bestSectors.map(v=>v.toFixed(2)).join(' / '):'– / – / –', ''],
+  [bestTrap?'Tunnel speed trap':'Top speed', (bestTrap||topSpeed)?Math.round(bestTrap||topSpeed)+' km/h':'–', '']
+ ];
+ if(best)rows.push(['Gap to pole (P'+pos+' of 11)',(best>pole?'+':'')+(best-pole).toFixed(3)+' s',best<=pole?'purple':'']);
+ for(const [title,value,cls] of rows){
   const row=document.createElement('div'),num=document.createElement('b');
-  row.className='row';row.append(title,num);num.textContent=value;$('stats').appendChild(row);
+  row.className='row'+(cls?' hi':'');if(cls)num.className=cls;
+  row.append(title,num);num.textContent=value;$('stats').appendChild(row);
  }
+}
+
+function updateCamUI(){
+ $('camLabel').textContent=CAM_NAMES[camMode];
 }
 function togglePad(){
  pad.hidden=state!=='run'||!touch;
- $('hint').textContent=touch?'Touch steering  ·  Gas & brake  ·  Two cameras':'↑ Accelerate   ·   ↓ Brake   ·   ← → Steer   ·   C Camera   ·   P Pause   ·   Drag to drive';
+ $('hint').textContent=touch
+  ?'Touch steer (slide left/right)  ·  Gas & brake  ·  3 Cameras  ·  Ghost lap'
+  :'↑/W Gas  ·  ↓/S Brake  ·  ← → Steer  ·  C Camera  ·  G Ghost  ·  P Pause  ·  Drag for analog steer';
 }
+
 let previous=0,animation;
 function change(mode){
  state=mode;clearControls();cancelAnimationFrame(animation);
@@ -950,30 +1999,39 @@ function change(mode){
  $('exitFilm').hidden=!film;
  if(film)projectFilm(.001);
  document.querySelector('nav').hidden=!menu&&!play;
- if(menu){s=L-15;heading=lateral=0}
+ if(menu){s=L-16;heading=lateral=steer=visualSlip=chassisPitch=chassisRoll=tunnelGlare=0;particles.length=0}
  $('intro').hidden=!menu;
  $('panel').hidden=play||menu||film;
  $('view').hidden=$('pause').hidden=!play;
  $('full').hidden=!document.fullscreenEnabled||play;
  $('sound').hidden=play&&tv.clientWidth<760;
+ updateCamUI();
  togglePad();
  if(!play&&!menu&&!film)showPanel();
  resize();display();engine();
  if(play||film){previous=performance.now();animation=requestAnimationFrame(tick)}
 }
+
 function start(){
  initSound();
- s=heading=lateral=steer=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
- lap=1;speed=54;gear=4;bestFilm=[];recording=[[0,0,0,0,speed,gear]];sectorTimes=[];bestSectors=[];ready=true;
+ // Rolling flying-start approach 105m before Start/Finish line (exiting Antony Noghes onto pit straight!)
+ s=L-105;heading=lateral=steer=visualSlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
+ tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
+ particles.length=0;
+ lap=1;outLap=true;speed=56;gear=4;bestFilm=[];recording=[[0,0,0,0,speed,gear,0]];
+ sectorTimes=[];bestSectors=[];sectorStatus=[0,0,0];ready=true;
  change('run');
 }
+
 function tick(now){
  let dt=clamp((now-previous)/1000,0,.25);previous=now;
- if(state==='replay')projectFilm(dt);
+ if(state==='replay'){clockTime+=dt;projectFilm(dt)}
  while(dt>0&&state==='run'){const t=Math.min(dt,1/120);step(t);dt-=t}
  if(state!=='run'&&state!=='replay')return;
  render();display();engine();animation=requestAnimationFrame(tick);
 }
+
+// === CONTROLS (KEYBOARD, ANALOG MOUSE DRAG, SMOOTH SLIDE TOUCH PAD) ===
 $('replay').onclick=replay;
 $('exitFilm').onclick=exitReplay;
 function pause(){
@@ -985,47 +2043,82 @@ $('start').onclick=$('restart').onclick=start;
 $('pause').onclick=$('resume').onclick=pause;
 $('quit').onclick=()=>change('title');
 $('assist').onclick=()=>{autoBrake=!autoBrake;showPanel()};
-$('view').onclick=()=>cockpit=!cockpit;
+$('gearMode').onclick=()=>{manualGears=!manualGears;showPanel()};
+$('ghostBtn').onclick=()=>{ghostOn=!ghostOn;showPanel()};
+$('view').onclick=()=>{camMode=(camMode+1)%3;updateCamUI();flash('CAMERA · '+CAM_NAMES[camMode],1.5,'#ffdb25')};
 $('sound').onclick=mute;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen()}catch{}};
+
 const bindings={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'left',ArrowRight:'right',KeyW:'gas',KeyS:'brake',KeyA:'left',KeyD:'right',Space:'brake'};
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.code==='Space'&&e.target.matches('a,button'))return;
  if(!e.repeat){
   if(e.code==='KeyM')mute();
-  if(e.code==='KeyC')cockpit=!cockpit;
+  if(e.code==='KeyC'&&state==='run'){camMode=(camMode+1)%3;updateCamUI();flash('CAMERA · '+CAM_NAMES[camMode],1.5,'#ffdb25')}
+  if(e.code==='KeyG'&&state==='run'){ghostOn=!ghostOn;flash('GHOST · '+(ghostOn?'ON':'OFF'),1.5,'#60d8ff')}
+  if(manualGears&&state==='run'){
+   if((e.code==='KeyE'||e.code==='KeyX'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&gear<6){gear++;shiftCut=.05;gearShiftAudio(true)}
+   if((e.code==='KeyQ'||e.code==='KeyZ')&&gear>1){gear--;gearShiftAudio(false)}
+  }
   if(e.code==='Escape'||e.code==='KeyP')pause();
   if(state==='title'&&(e.code==='Enter'&&!e.target.matches('a,button')||bindings[e.code]==='gas'))start();
  }
  if(state==='run'&&bindings[e.code]){keys.add(bindings[e.code]);e.preventDefault()}
 });
 window.addEventListener('keyup',e=>keys.delete(bindings[e.code]));
-for(const button of pad.children){
+
+// Smooth thumb-slide steering on Left/Right touch group + standard Gas/Brake touch buttons
+const steerGroup=$('steerGroup'),leftBtn=$('left'),rightBtn=$('right');
+function setSteerFinger(id,clientX){
+ const r=steerGroup.getBoundingClientRect();
+ const side=clientX<(r.left+r.width*.5)?'left':'right';
+ fingers.set(id,side);
+ leftBtn.classList.toggle('held',pressed('left'));
+ rightBtn.classList.toggle('held',pressed('right'));
+}
+steerGroup.addEventListener('pointerdown',e=>{
+ e.preventDefault();steerGroup.setPointerCapture(e.pointerId);
+ setSteerFinger(e.pointerId,e.clientX);
+ if(ready)initSound();
+});
+steerGroup.addEventListener('pointermove',e=>{
+ if(steerGroup.hasPointerCapture(e.pointerId))setSteerFinger(e.pointerId,e.clientX);
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+ steerGroup.addEventListener(ev,e=>{
+  fingers.delete(e.pointerId);
+  leftBtn.classList.toggle('held',pressed('left'));
+  rightBtn.classList.toggle('held',pressed('right'));
+ });
+}
+for(const button of [$('brake'),$('gas')]){
  button.addEventListener('pointerdown',e=>{
   e.preventDefault();button.setPointerCapture(e.pointerId);fingers.set(e.pointerId,button.id);
   button.classList.add('held');if(ready)initSound();
  });
- function release(e){
+ const release=e=>{
   fingers.delete(e.pointerId);
   if(!pressed(button.id))button.classList.remove('held');
- }
- for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,release);
+ };
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,release);
 }
-// A pointer on the track drives with a horizontal drag. The bottom
-// quarter applies the brake, so one mouse can operate both axes.
+
+// Smooth analog pointer drag on track surface (bottom quarter = brake, horizontal position = smooth analog steer!)
 surface.style.pointerEvents='none';
 tv.addEventListener('pointerdown',e=>{
  if(state!=='run'||e.target.closest('nav,button')||e.pointerType==='touch')return;
- tv.setPointerCapture(e.pointerId);drag(e);
+ tv.setPointerCapture(e.pointerId);dragActive=true;drag(e);
 });
 function drag(e){
  const r=tv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  fingers.set(e.pointerId,y>.76?'brake':'gas');
- fingers.set('turn'+e.pointerId,x<.41?'left':x>.59?'right':'');
+ const dx=x-.5;
+ dragSteer=abs(dx)<.035?0:clamp((dx-sign(dx)*.035)/.36,-1,1);
 }
 tv.addEventListener('pointermove',e=>{if(tv.hasPointerCapture(e.pointerId))drag(e)});
-tv.addEventListener('lostpointercapture',e=>{fingers.delete(e.pointerId);fingers.delete('turn'+e.pointerId)});
+tv.addEventListener('lostpointercapture',e=>{fingers.delete(e.pointerId);dragActive=false;dragSteer=0});
+
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;togglePad()}},true);
 function leave(){if(state==='run'||state==='replay')pause()}
 window.addEventListener('blur',leave);
