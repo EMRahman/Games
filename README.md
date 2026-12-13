@@ -17,7 +17,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Pocket Snake** — old-school Snake on a monochrome screen
 - **Conquest** — world-domination strategy for 1–6 players
 - **Landlord** — property trading for 2–6 players, with auctions and trades
-- **Iron Routes** — railway building for 2–5 players across ten original regional maps
+- **Iron Routes** — railway building for 2–5 players across ten regional maps
 - **Floor is Lava** — 3D robot hopping over furniture above a lava floor
 - **Glowfly** — one-tap cave flying through crystal columns
 - **Snail Trail** — timed maze crawling to a strawberry
@@ -25,10 +25,10 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Waddle Way** — endless blocky lane hopping with a hawk in pursuit
 - **Emberwing** — first-person 3D dragon flight in three chapters
 - **A Fine Day** — ironic London driving with an out-of-date sat-nav
-- **Sortie** — first-person 3D WWII cockpit flight over London and the Pacific
-- **Summit Links** — 18-hole retro alpine golf with two-tap swings, wind, sloped greens, and a 24-golfer leaderboard
-- **Crest Rush** — first-person sunset surfing over three waves that build from a small peeler to a tow-in giant, with a timed take-off, slower surfers to pass, coin trails, and a wipeout over the falls if you climb past the lip
-- **Monaco ’97** — single-seater qualifying on the Monte Carlo streets, with 12 flying laps, a synthesised period V10, chase and onboard views, a 4:3 timing display in landscape and a full-screen broadcast console in portrait
+- **Sortie** — first-person WWII cockpit flight over London and the Pacific
+- **Summit Links** — 18-hole alpine golf with two-tap swings and sloped greens
+- **Crest Rush** — first-person sunset surfing on three progressively bigger waves
+- **Monaco ’97** — single-seater qualifying through Monte Carlo with 12 flying laps
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
