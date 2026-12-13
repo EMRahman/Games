@@ -153,6 +153,7 @@ console.info("Created 2026-12-12 · GPT-6 · Prompt (paraphrased): Make a 1997-s
 console.info("Updated 2026-12-12 · Claude Opus 5.5 · Prompt: make the engine sound true to the engines of the time, review the track dimensions against today's circuit, make the graphics a bit more realistic, and use the screen properly in portrait.");
 console.info("Updated 2026-12-12 · Claude Opus 5.5 · Prompt (paraphrased): prototype Casino Square with hand-made textures and denser detail, as a test of reaching late-1990s home-console graphics on a phone.");
 console.info("Updated 2026-12-12 · Claude Opus 5.5 · Prompt: do the same art pass for the rest of the lap.");
+console.info("Updated 2026-12-13 · Gemini 4 Neon · Prompt: revise player-car handling with a lightweight two-axle bicycle model, independent yaw rate and sideways velocity, shared axle grip budgets with forward load transfer, retuned track-heading assist, finer analog centre control, and speed-tuned digital steering.");
 const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
 const PI=Math.PI, {sin,cos,hypot,abs,sign,tanh}=Math;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3097,7 +3098,8 @@ function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,is
 // === CAMERA, STATE & RENDER LOOP ===
 const hud=$('hud'),ctx=hud.getContext('2d'),tv=$('tv'),pad=$('pad'),main=document.querySelector('main');
 const CAM_NAMES=['CHASE','T-CAM','COCKPIT'];
-let state='title',camMode=0,s=L-16,lateral=0,heading=0,visualSlip=0,wheelSpin=0;
+let state='title',camMode=0,s=L-16,lateral=0,heading=0,wheelSpin=0;
+let vy=0,yawRate=0,steerAngle=0,loadX=0,prevGas=true,liftKick=0,frontSlip=0,rearSlip=0,bodySlip=0;
 let chassisPitch=0,chassisRoll=0,curbShake=0,tunnelGlare=0,wasInTunnel=false,clockTime=0;
 // Screen layout: 4:3 broadcast frame in landscape; in portrait the picture fills the width and grows downwards
 let portrait=false,viewW=4,viewH=3,consoleH=0,lens=[.75,1,0],tall=0;
@@ -3135,7 +3137,7 @@ function buildCarBasis(sPos,lat,head,pitchExtra=0,rollExtra=0){
 
 function render(){
  const hero=state==='title', viewMode=(hero||state==='replay')?0:camMode;
- const basis=buildCarBasis(s,lateral,heading+visualSlip,chassisPitch,chassisRoll);
+ const basis=buildCarBasis(s,lateral,heading,chassisPitch,chassisRoll);
  const {p,incline,yaw,car,along,side,normal,frame}=basis;
  const speedFov=hero?0:clamp((speed-25)/60,0,1);
  const shake=reducedMotion?0:(hit>.05?sin(clockTime*95)*hit*.16:0)+(curbShake>0?sin(clockTime*130)*curbShake*.03:0);
@@ -3152,31 +3154,34 @@ function render(){
   angle=yaw+(narrow?.408:.456);
   pitch=Math.atan(incline)-.106-tall*.06;
   focal=2.02;
- }else if(viewMode===0){ // Dynamic Chase Cam with speed-sensitive FOV & apex look-ahead
+ }else if(viewMode===0){ // Dynamic Chase Cam tracking velocity direction so chassis slip is clearly visible
   // In a tall portrait frame the camera rises and drops back so the road ahead fills the extra height
   const cameraZ=-6.05-speedFov*.28-tall*.6;
-  eye=offset(frame,0,2.28+tall*.7+shake,cameraZ);eye[1]+=incline*cameraZ;
+  const camYaw=yaw+bodySlip*.78;
+  const camFrame={x:car[0],y:car[1],z:car[2],dx:sin(camYaw),dz:-cos(camYaw)};
+  eye=offset(camFrame,0,2.28+tall*.7+shake,cameraZ);eye[1]+=incline*cameraZ;
   const behind=track(s+cameraZ);
   const r=(eye[2]-behind.z)*behind.dx-(eye[0]-behind.x)*behind.dz;
   const correction=clamp(r,1.0-behind.w,behind.w-1.0)-r;
   eye[0]-=behind.dz*correction;eye[2]+=behind.dx*correction;
   const look=track(s+14);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
-  angle=yaw+bend*.19-heading*.32+steer*.04;
+  const travelHead=heading+bodySlip;
+  angle=camYaw+bend*.19-travelHead*.26+steer*.03;
   pitch=Math.atan(incline)-.188-tall*.05+chassisPitch*.3;
   focal=1.69-speedFov*.13;
  }else if(viewMode===1){ // 1997 TV Roll-Hoop T-Cam Onboard (frames turning helmet + front wheels!)
   eye=[car[0]+along[0]*-.54+normal[0]*(1.38+shake*.5),car[1]+along[1]*-.54+normal[1]*(1.38+shake*.5),car[2]+along[2]*-.54+normal[2]*(1.38+shake*.5)];
   const look=track(s+11);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
-  angle=yaw+bend*.24+steer*.05;
+  angle=yaw+bend*.20+steer*.04;
   pitch=Math.atan(incline)-.155+chassisPitch*.5;
   focal=1.42-speedFov*.10;
  }else{ // Driver Eye-Level Cockpit Cam behind animated steering wheel!
   eye=[car[0]+along[0]*-.12+normal[0]*(.94+shake*.4),car[1]+along[1]*-.12+normal[1]*(.94+shake*.4),car[2]+along[2]*-.12+normal[2]*(.94+shake*.4)];
   const look=track(s+10);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
-  angle=yaw+bend*.28+steer*.07;
+  angle=yaw+bend*.22+steer*.05;
   pitch=Math.atan(incline)-.125+chassisPitch*.6;
   focal=1.38-speedFov*.09;
  }
@@ -3222,7 +3227,8 @@ function render(){
 
  // Draw Player Car
  const brakeGlow=braking||tunnelLight>.25&&(Math.floor(clockTime*5)%2===0);
- drawCar(car,along,side,normal,wheelSpin,steer*.42,viewMode,false,brakeGlow,curbShake>0?sin(clockTime*150)*.012:0);
+ const wheelSteer=state==='run'?clamp(steerAngle,-.52,.52):steer*maxSteerFor(speed);
+ drawCar(car,along,side,normal,wheelSpin,wheelSteer,viewMode,false,brakeGlow,curbShake>0?sin(clockTime*150)*.012:0);
 
  // Draw 3D Translucent Ghost Car (Best Lap reference!) during live qualifying
  if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready){
@@ -3233,7 +3239,7 @@ function render(){
     const gb=buildCarBasis(g.s,g.lateral,g.heading,0,0);
     const gTun=clamp(Math.min(g.s-TUNNEL_START+6,TUNNEL_END+6-g.s)/14,0,1);
     gl.uniform1f(uniform.light,(1-gTun*.6)*(1-.6*sunShadeAt(g.s,g.lateral)));
-    drawCar(gb.car,gb.along,gb.side,gb.normal,wheelSpin,g.steer*.4,0,true,false,0);
+    drawCar(gb.car,gb.along,gb.side,gb.normal,wheelSpin,g.steer*maxSteerFor(g.speed),0,true,false,0);
    }
   }
  }
@@ -3347,13 +3353,13 @@ for(let start=0;start<L;){
 }
 function replay(){
  if(!bestFilm.length)return;
- live={state,s,lateral,heading,speed,gear,steer,outLap};
+ live={state,s,lateral,heading,speed,gear,steer,outLap,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip};
  filmTime=0;filmFrame=0;
  change('replay');
 }
 function exitReplay(){
  const mode=live.state;
- ({s,lateral,heading,speed,gear,steer,outLap}=live);
+ ({s,lateral,heading,speed,gear,steer,outLap,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip}=live);
  change(mode);
 }
 function projectFilm(dt){
@@ -3438,27 +3444,49 @@ function limitAt(d){
  return {limit,next};
 }
 
-// === OVERHAULED STEERING, GRIP, SUSPENSION & TELEMETRY PHYSICS ===
+// === TWO-AXLE BICYCLE VEHICLE DYNAMICS, LOAD TRANSFER & TELEMETRY PHYSICS ===
+// 1997 Monaco-spec single-seater: 600 kg, 2.89 m wheelbase (a=1.54 m front, b=1.35 m rear),
+// high-downforce wing package, wider rear slicks, shared per-axle friction ellipses, and
+// smooth blending into low-speed kinematic steering near standstill.
+const CAR={
+ m:600, a:1.54, b:1.35, Lwb:2.89, Iz:1520, g:9.81, hCg:.25,
+ aeroDown:1.72, aeroFront:.440, aeroPitchSens:.0012, aeroYawDamp:10.5,
+ muF:2.18, muR:2.26, muXRatio:1.28,
+ Bf:11.4, Cf:1.30, Ef:-.45,
+ Br:12.8, Cr:1.48, Er:-.15,
+ brakeBiasF:.76
+};
+function pacejka(alpha,B,C,E){
+ const x=B*alpha;
+ return sin(C*Math.atan(x-E*(x-Math.atan(x))));
+}
+function maxSteerFor(vx){
+ // High Monaco lock at 48 km/h (~26 deg for Grand Hotel hairpin); calm authority at 200-285 km/h
+ return .125+.395/(1+(vx/28)*(vx/28));
+}
+
 function step(dt){
  clockTime+=dt;
  updateParticles(dt);
  if(ready){
   if(!pressed('gas'))return;
   ready=false;
+  prevGas=true;
  }
  elapsed+=dt;hit=Math.max(0,hit-dt);noticeTime=Math.max(0,noticeTime-dt);shiftCut=Math.max(0,shiftCut-dt);
  curbShake=Math.max(0,curbShake-dt*5.5);
 
  const gas=pressed('gas');
  const digitalSteer=Number(pressed('right'))-Number(pressed('left'));
- const input=dragActive&&digitalSteer===0?dragSteer:digitalSteer;
+ const analogOnly=dragActive&&digitalSteer===0;
+ const input=analogOnly?dragSteer:digitalSteer;
  const {limit}=limitAt(s);
  braking=pressed('brake')||(autoBrake&&speed>limit*.985);
 
- // Track slope & acceleration / carbon-ceramic braking / gear shift torque dip
+ // Track slope, curvature & gearbox
  const pNow=track(s);
  const incline=(track(s+3).y-track(s-3).y)/6;
- const prevGear=gear;
+ const kNow=curvature(s);
  const kphNow=speed*3.6;
  if(!manualGears){
   if(kphNow>gears[gear]&&gear<6){gear++;shiftCut=.055}
@@ -3468,65 +3496,161 @@ function step(dt){
  const gearTop=gears[gear]/3.6, gearMin=gears[gear-1]/3.6;
  const revRatio=manualGears?clamp(1-Math.max(0,(gearMin-speed)*.05)-Math.max(0,(speed-gearTop)*.12),.28,1):1;
 
- let accel;
- if(braking){
-  accel=-34.5-speed*speed*.0022;
- }else if(gas&&shiftCut<=0){
-  accel=(Math.min(13.0,695/Math.max(1,speed))*revRatio)-speed*speed*.00112;
- }else{
-  accel=-3.4-speed*speed*.00095;
+ // Detect abrupt throttle lift at speed/revs (triggers transient engine braking & forward pitch transfer)
+ if(prevGas&&!gas&&!braking&&speed>20){
+  liftKick=Math.min(1,liftKick+clamp((speed-18)/36,.35,1));
  }
- accel-=incline*4.5; // Feel Beau Rivage climb & Mirabeau downhill braking!
- speed=clamp(speed+accel*dt,0,82);
- const kph=speed*3.6;
- if(kph>topSpeed)topSpeed=kph;
- // Louis II Tunnel exit speed trap (first 120 m after the portal)
- if(s>TUNNEL_END&&s<TUNNEL_END+120&&kph>trapSpeed){trapSpeed=kph;if(kph>bestTrap)bestTrap=kph}
+ prevGas=gas;
+ liftKick=Math.max(0,liftKick-dt*(gas?6.5:1.35));
 
- // === RESPONSIVE CURVATURE-AWARE YAW-RATE & TYRE GRIP STEERING MODEL ===
- // Fast return-to-center & counter-steer; smooth progressive turn-in so keyboard & touch feel crisp!
- const steerRate=(abs(input)<.05||input*steer<0)?16.5:(11.2-Math.min(2.6,speed*.032));
+ // Requested axle longitudinal forces vs body aerodynamic drag & grade
+ const Fdrag=CAR.m*(.00112*speed*speed);
+ const Fgrade=CAR.m*incline*4.5;
+ let FxF_req=0, FxR_req=0;
+ if(braking){
+  const FbrakeTot=CAR.m*(34.5+.00108*speed*speed);
+  FxF_req=-FbrakeTot*CAR.brakeBiasF;
+  FxR_req=-FbrakeTot*(1-CAR.brakeBiasF);
+ }else if(gas&&shiftCut<=0){
+  FxR_req=CAR.m*(Math.min(13.0,695/Math.max(1,speed))*revRatio);
+ }else{
+  // Rear-wheel engine braking consumes part of the rear axle's shared grip budget
+  const engBrake=2.6+.022*speed+liftKick*2.4;
+  FxR_req=-CAR.m*engBrake;
+ }
+
+ // === SPEED-TUNED DIGITAL BUILD, RESPONSIVE COUNTERSTEER & ANALOG STEERING ===
+ const speedNorm=clamp((speed-14)/52,0,1); // 0 at ~50 km/h, 1 at ~238 km/h
+ const isReturning=abs(input)<.04;
+ const sliding=abs(bodySlip)>.032||rearSlip>.22;
+ const isCountering=(input*steer<-.01)||(sliding&&input*yawRate<-.07);
+ let steerRate;
+ if(analogOnly){
+  steerRate=17.0;
+ }else if(isCountering){
+  steerRate=mix(15.5,12.2,speedNorm);
+ }else if(isReturning){
+  steerRate=mix(13.0,10.0,speedNorm);
+ }else{
+  // Fast lock build for Grand Hotel hairpin; measured, predictable brief taps at 200-250 km/h
+  steerRate=mix(9.0,2.0,Math.pow(speedNorm,.72));
+ }
  steer=mix(steer,input,1-Math.exp(-dt*steerRate));
 
- const kNow=curvature(s);
- const Rlock=6.5+0.0094*speed*speed; // Extra Monaco hairpin lock at low speed; calm stability at 285 km/h
- const omegaRack=steer*(speed/Rlock);
+ // Progressive center response for digital input at high speed (stays linear at low speed & countersteer)
+ const centerShape=analogOnly?0:(isCountering?.10:.56*speedNorm);
+ const shapedSteer=sign(steer)*((1-centerShape)*abs(steer)+centerShape*steer*steer);
+ const baseMaxDelta=maxSteerFor(speed);
+ const counterHeadroom=isCountering?Math.min(.22,abs(bodySlip)*1.25):0;
+ steerAngle=shapedSteer*(baseMaxDelta+counterHeadroom);
+
+ // === VERTICAL AXLE LOADS & DYNAMIC LONGITUDINAL LOAD TRANSFER ===
+ const axEst=clamp((FxF_req+FxR_req-Fdrag-Fgrade)/CAR.m,-28,15);
+ const loadRate=(axEst<loadX)?14.0:9.0;
+ loadX=mix(loadX,axEst,1-Math.exp(-dt*loadRate));
+
+ const W=CAR.m*CAR.g;
+ const FzF_stat=W*(CAR.b/CAR.Lwb);
+ const FzR_stat=W*(CAR.a/CAR.Lwb);
+ const Fdown=CAR.aeroDown*speed*speed;
+ const aeroFrontBal=clamp(CAR.aeroFront-clamp(loadX,-14,14)*CAR.aeroPitchSens-liftKick*.020,.39,.495);
+ const dFz=CAR.m*loadX*(CAR.hCg/CAR.Lwb);
+ const FzF=Math.max(.25*FzF_stat,FzF_stat+Fdown*aeroFrontBal-dFz);
+ const FzR=Math.max(.28*FzR_stat,FzR_stat+Fdown*(1-aeroFrontBal)+dFz);
 
  // Apex curb detection (riding inside red/white serrated curb!)
  const activeTurn=corners.find(([at,end])=>s>at-18&&s<end+12);
  const curbSide=activeTurn&&activeTurn[0]!==1745?activeTurn[3]:0;
  onCurb=curbSide!==0&&sign(lateral)===curbSide&&abs(lateral)>pNow.w-1.95&&speed>8;
  if(onCurb)curbShake=1;
+ const curbGrip=onCurb?.94:1.0;
 
- // Mechanical + aerodynamic downforce lateral grip (friction circle reduces slightly while hard braking)
- const counterBoost=(steer*heading<-.02)?1.08:1.0;
- const gripLat=(21.2+0.0061*speed*speed)*(braking?.89:1.0)*(onCurb?.95:1.0)*counterBoost;
- const omegaGrip=gripLat/Math.max(speed,5.0);
+ // === RETUNED TRACK-HEADING ASSIST ===
+ // Gently trims small straight-line heading errors only when planted & hands-off;
+ // fades to zero during a slide so releasing the button leaves the driver a real correction to make.
+ const betaNow=Math.atan2(vy,Math.max(4.0,speed));
+ const slideSuppression=clamp(1-abs(betaNow)/.032-rearSlip*1.2-abs(yawRate)*.42,0,1);
+ const handsOff=clamp(1-abs(steer)*2.5,0,1);
+ const assistDelta=clamp(-heading*.42,-.020,.020)*handsOff*slideSuppression;
+ const deltaEff=steerAngle+assistDelta;
 
- // Smooth C1 Pacjeka-style tyre saturation: crisp linear bite up to 85% grip, progressive understeer beyond!
- const gripRatio=abs(omegaRack)/Math.max(.01,omegaGrip);
- let omegaCar;
- if(gripRatio>.85){
-  omegaCar=sign(omegaRack)*omegaGrip*(.85+.15*tanh((gripRatio-.85)/.15));
-  understeer=mix(understeer,clamp((gripRatio-.85)*1.4,0,1),1-Math.exp(-dt*12));
+ // === LIGHTWEIGHT TWO-AXLE BICYCLE MODEL ===
+ const vxEff=Math.max(speed,4.5);
+ const alphaF=deltaEff-Math.atan2(vy+CAR.a*yawRate,vxEff);
+ const alphaR=-Math.atan2(vy-CAR.b*yawRate,vxEff);
+
+ const FmaxF=CAR.muF*FzF*curbGrip;
+ const FmaxR=CAR.muR*FzR*curbGrip;
+ const FyF_pure=FmaxF*pacejka(alphaF,CAR.Bf,CAR.Cf,CAR.Ef);
+ const FyR_pure=FmaxR*pacejka(alphaR,CAR.Br,CAR.Cr,CAR.Er);
+
+ // Shared per-axle grip budget (combined braking/drive and cornering force)
+ const uxF=FxF_req/(FmaxF*CAR.muXRatio), uyF=FyF_pure/FmaxF;
+ const uF=hypot(uxF,uyF), scaleF=uF>1?1/uF:1;
+ const FxF=FxF_req*scaleF, FyF=FyF_pure*scaleF;
+
+ const uxR=FxR_req/(FmaxR*CAR.muXRatio), uyR=FyR_pure/FmaxR;
+ const uR=hypot(uxR,uyR);
+ const scaleR=uR>1?(1/uR)*(1-.14*tanh((uR-1)*2.5)):1;
+ const FxR=FxR_req*(uR>1?1/uR:1), FyR=FyR_pure*scaleR;
+
+ // Front & rear grip saturation telemetry (HUD bar, scrub audio, tyre smoke)
+ const fSat=clamp((abs(alphaF)-.08)/.09+Math.max(0,uF-.90)*1.4,0,1);
+ const rSat=clamp((abs(alphaR)-.07)/.08+Math.max(0,uR-.86)*1.6,0,1);
+ frontSlip=mix(frontSlip,fSat,1-Math.exp(-dt*14));
+ rearSlip=mix(rearSlip,rSat,1-Math.exp(-dt*14));
+ understeer=Math.max(frontSlip,rearSlip);
+
+ // Net forces and yaw moment about centre of mass
+ const cosD=cos(deltaEff), sinD=sin(deltaEff);
+ const FxTot=FxR+FxF*cosD-FyF*sinD-Fdrag-Fgrade;
+ const FyTot=FyF*cosD+FyR+FxF*sinD;
+ const Mz=CAR.a*(FyF*cosD+FxF*sinD)-CAR.b*FyR-CAR.aeroYawDamp*speed*yawRate;
+
+ const axDyn=FxTot/CAR.m+yawRate*vy;
+ const ayDyn=FyTot/CAR.m-yawRate*speed;
+ const rDotDyn=Mz/CAR.Iz;
+
+ // Smoothly blend into low-speed kinematic steering near standstill (2..8 m/s)
+ const bt=clamp((speed-2.0)/6.0,0,1);
+ const dynBlend=bt*bt*(3-2*bt);
+
+ speed=clamp(speed+axDyn*dt,0,82);
+ const vyDyn=vy+ayDyn*dt;
+ const rDyn=yawRate+rDotDyn*dt;
+
+ const rKin=(speed/CAR.Lwb)*Math.tan(clamp(deltaEff,-.65,.65));
+ const vyKin=rKin*CAR.b;
+ if(dynBlend>=.999){
+  vy=vyDyn;yawRate=rDyn;
  }else{
-  omegaCar=omegaRack;
-  understeer=mix(understeer,0,1-Math.exp(-dt*14));
+  const relax=1-Math.exp(-dt*20*(1-dynBlend));
+  vy=mix(mix(vy,vyDyn,dynBlend),vyKin,relax);
+  yawRate=mix(mix(yawRate,rDyn,dynBlend),rKin,relax);
  }
+ if(speed<.05){vy=0;yawRate=0}
 
- // Gentle 20% camber/corner assist + natural caster self-centering when hands-off on straights
- const cornerAssist=speed*kNow*.20;
- const selfCenter=-heading*(2.6+0.024*speed)*Math.max(0,1-abs(steer)*1.5);
- heading+=(omegaCar+cornerAssist-speed*kNow+selfCenter)*dt;
- heading=clamp(heading,-.58,.58);
+ const kph=speed*3.6;
+ if(kph>topSpeed)topSpeed=kph;
+ // Louis II Tunnel exit speed trap (first 120 m after the portal)
+ if(s>TUNNEL_END&&s<TUNNEL_END+120&&kph>trapSpeed){trapSpeed=kph;if(kph>bestTrap)bestTrap=kph}
 
- // Visual slip angle, chassis pitch (nose-dive / squat) & cornering body roll
- const latG=omegaCar*speed;
- visualSlip=mix(visualSlip,clamp(steer*.065-understeer*sign(steer)*.035,-.12,.12),1-Math.exp(-dt*11));
- chassisPitch=mix(chassisPitch,clamp(accel*.00085,-.028,.015),1-Math.exp(-dt*10));
- chassisRoll=mix(chassisRoll,clamp(-latG*.0012,-.038,.038),1-Math.exp(-dt*10));
+ // Chassis pitch (nose-dive / squat) & cornering body roll from true axle forces
+ const latAccel=FyTot/CAR.m;
+ chassisPitch=mix(chassisPitch,clamp(loadX*.00090,-.030,.016),1-Math.exp(-dt*10));
+ chassisRoll=mix(chassisRoll,clamp(-latAccel*.0012,-.038,.038),1-Math.exp(-dt*10));
 
- lateral+=speed*sin(heading)*dt;
+ // Move car along its world velocity vector; rotate chassis by independent yawRate
+ const cosH=cos(heading), sinH=sin(heading);
+ const vt=speed*cosH-vy*sinH;
+ const vn=speed*sinH+vy*cosH;
+ const frenet=Math.max(.45,1-kNow*lateral);
+ const dsRate=vt/frenet;
+
+ lateral+=vn*dt;
+ heading+=(yawRate-kNow*dsRate)*dt;
+ heading=clamp(heading,-.85,.85);
+ bodySlip=Math.atan2(vy,Math.max(3.5,speed));
  wheelSpin+=speed/.334*dt;
 
  // Tunnel-exit sunlight adaptation glare!
@@ -3540,10 +3664,14 @@ function step(dt){
   const sp=offset(pNow,lateral+(random()-.5)*.5,.08,-1.2);
   spawnParticle(sp[0],sp[1],sp[2],-pNow.dx*12+(random()-.5)*3,1.2+random()*2.4,-pNow.dz*12+(random()-.5)*3,'ffcf54',.09,.24,true);
  }
- // Tyre lockup / heavy scrub smoke puffs
- if((braking&&speed>35&&abs(steer)>.55||understeer>.55)&&random()<dt*18){
+ // Front tyre lockup / scrub smoke & subtle rear slide smoke puffs
+ if((braking&&speed>35&&abs(steer)>.55||frontSlip>.75&&speed>26)&&random()<dt*16){
   const sp=offset(pNow,lateral+(random()>.5?.82:-.82),.14,1.35);
-  spawnParticle(sp[0],sp[1],sp[2],(random()-.5)*1.2,.4+random()*.6,(random()-.5)*1.2,'dce2ec',.28,.36,false);
+  spawnParticle(sp[0],sp[1],sp[2],(random()-.5)*1.2,.4+random()*.6,(random()-.5)*1.2,'dce2ec',.24,.32,false);
+ }
+ if(rearSlip>.70&&abs(bodySlip)>.10&&speed>22&&random()<dt*14){
+  const sp=offset(pNow,lateral+(random()>.5?.80:-.80),.14,-1.42);
+  spawnParticle(sp[0],sp[1],sp[2],(random()-.5)*1.1,.3+random()*.45,(random()-.5)*1.1,'dce2ec',.18,.26,false);
  }
 
  // Forgiving glancing barrier kiss vs heavy Armco impact
@@ -3551,8 +3679,10 @@ function step(dt){
  if(abs(lateral)>edge){
   const sideDir=sign(lateral);
   lateral=sideDir*edge;
-  if(heading*sideDir>0){
-   const angleAbs=abs(heading);
+  const vnWall=speed*sin(heading)+vy*cos(heading);
+  if(vnWall*sideDir>0||heading*sideDir>.04){
+   const vtWall=Math.max(1,speed*cos(heading)-vy*sin(heading));
+   const angleAbs=Math.max(abs(Math.atan2(Math.max(0,vnWall*sideDir),vtWall)),Math.max(0,heading*sideDir));
    // Shower metallic sparks off the Armco guardrail!
    const spPos=offset(pNow,sideDir*(pNow.w-.15),.42,0);
    for(let k=0;k<4;k++){
@@ -3560,22 +3690,27 @@ function step(dt){
      -pNow.dx*speed*.28-sideDir*pNow.dz*(1.5+random()*3.5),1.2+random()*3.2,
      -pNow.dz*speed*.28+sideDir*pNow.dx*(1.5+random()*3.5),choose(['ffdc60','ff9028','fff7c2']),.11,.28+random()*.15,true);
    }
-   if(angleAbs<.14){ // Glancing Monaco barrier kiss!
+   if(angleAbs<.16){ // Glancing Monaco barrier kiss!
     speed=Math.max(4,speed*(1-dt*2.4)-angleAbs*6*dt);
     heading=-sideDir*.025;
+    yawRate*=.45;
+    vy=-sideDir*Math.min(.8,abs(vnWall)*.15);
     if(hit<=0&&speed>10){hit=.22;impact(0.45);lapHits++}
    }else{ // Heavier wall strike
     if(hit<=0&&speed>6){
      speed*=clamp(.82-angleAbs*1.05,.32,.78);
      hit=.42;impact(clamp(angleAbs*2.4,.5,1));lapHits++;
     }else speed=Math.max(Math.min(speed,5),speed-18*dt);
-    heading=-sideDir*.10;
+    heading=-sideDir*.09;
+    yawRate*=.25;
+    vy=-sideDir*Math.min(1.2,abs(vnWall)*.2);
    }
+   bodySlip=Math.atan2(vy,Math.max(3.5,speed));
   }
  }
 
  // Advance along GPS track & check Start/Finish / Sector timing beams
- const advance=speed*cos(heading)*dt;
+ const advance=Math.max(0,dsRate)*dt;
  if(outLap){
   const nextS=s+advance;
   if(nextS>=L){
@@ -4093,7 +4228,7 @@ function change(mode){
  $('exitFilm').hidden=!film;
  if(film)projectFilm(.001);
  document.querySelector('nav').hidden=!menu&&!play;
- if(menu){s=L-16;heading=lateral=steer=visualSlip=chassisPitch=chassisRoll=tunnelGlare=0;particles.length=0}
+ if(menu){s=L-16;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=tunnelGlare=0;prevGas=true;particles.length=0}
  $('intro').hidden=!menu;
  $('panel').hidden=play||menu||film;
  $('view').hidden=$('pause').hidden=!play;
@@ -4109,8 +4244,8 @@ function change(mode){
 function start(){
  initSound();
  // Rolling flying-start approach 105m before Start/Finish line (exiting Antony Noghes onto pit straight!)
- s=L-105;heading=lateral=steer=visualSlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
- tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
+ s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
+ prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
  particles.length=0;
  lap=1;outLap=true;speed=56;gear=4;bestFilm=[];recording=[[0,0,0,0,speed,gear,0]];
  sectorTimes=[];bestSectors=[];sectorStatus=[0,0,0];ready=true;
@@ -4212,8 +4347,8 @@ tv.addEventListener('pointerdown',e=>{
 function drag(e){
  const r=tv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  fingers.set(e.pointerId,y>.76?'brake':'gas');
- const dx=x-.5;
- dragSteer=abs(dx)<.035?0:clamp((dx-sign(dx)*.035)/.36,-1,1);
+ const dx=x-.5,mag=abs(dx)<.025?0:clamp((abs(dx)-.025)/.38,0,1);
+ dragSteer=sign(dx)*(mag*.38+mag*mag*mag*.62);
 }
 tv.addEventListener('pointermove',e=>{if(tv.hasPointerCapture(e.pointerId))drag(e)});
 tv.addEventListener('lostpointercapture',e=>{fingers.delete(e.pointerId);dragActive=false;dragSteer=0});
