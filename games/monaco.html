@@ -259,6 +259,19 @@ const widths=[
  [3035,4.65],[3160,5.8],[L,5.9]
 ];
 
+// Extra pavement outside the painted course, in metres [lap distance, depth].
+// The two straight sides of the Sainte Dévote square meet opposite the apex.
+const runoffs=[
+ [-1,[[201,0],[204,13.9],[213,13.8],[219,16.2],[222,23],[225,18],[231,11.5],[234,10],[237,0]]], // Sainte Dévote
+ [-1,[[1125,0],[1137,3],[1143,14],[1146,19],[1152,9],[1158,0]]], // Mirabeau Haute
+ [-1,[[1431,0],[1440,3],[1446,7],[1452,4],[1461,0]]], // Portier
+ [1,[[2088,0],[2100,2],[2109,9],[2115,13],[2124,10],[2133,6],[2142,0]]], // Nouvelle Chicane
+ [1,[[2538,0],[2550,4],[2559,3],[2568,0]]], // Piscine entry
+ [-1,[[2703,0],[2715,4],[2721,9],[2730,6],[2739,0]]], // Piscine exit
+ [-1,[[2916,0],[2928,3],[2934,9],[2940,6],[2949,0]]], // La Rascasse
+ [-1,[[3012,0],[3024,3],[3030,6],[3036,3],[3045,0]]] // Antony Noghès
+];
+const edgeWidth=(p,side)=>side<0?p.left:p.right;
 let cursor=0;
 function point(s){
  s=wrap(s);
@@ -272,7 +285,13 @@ function track(s){
  s=wrap(s);
  const [x,z]=point(s),[a,b]=point(s-2.3),[c,d]=point(s+2.3),l=hypot(c-a,d-b);
  const y=(profile(heights,s)+profile(heights,s-6)+profile(heights,s+6))/3;
- return {x,y,z,dx:(c-a)/l,dz:(d-b)/l,w:profile(widths,s)};
+ const w=profile(widths,s);
+ let left=w,right=w;
+ for(const [side,depth] of runoffs){
+  if(s<=depth[0][0]||s>=depth.at(-1)[0])continue;
+  if(side<0)left+=profile(depth,s);else right+=profile(depth,s);
+ }
+ return {x,y,z,dx:(c-a)/l,dz:(d-b)/l,w,left,right};
 }
 function curvature(s){
  const a=track(s-3),b=track(s+3);
@@ -1551,7 +1570,7 @@ function lapNear(x,z){
 // Push a point out of the road corridor (barriers plus `margin`)
 function lapClear(p,margin){
  for(let k=0;k<2;k++){
-  const {t,lat}=lapNear(p[0],p[1]),need=t.w+margin;
+  const {t,lat}=lapNear(p[0],p[1]),need=edgeWidth(t,lat)+margin;
   if(abs(lat)>=need)break;
   const m=(lat<0?-1:1)*(need-abs(lat));p=[p[0]-t.dz*m,p[1]+t.dx*m];
  }
@@ -1562,7 +1581,7 @@ const lapCoast=s=>{const i=(s-LAP_COAST_S0)/5;if(i<0||i>=LAP_COAST.length-1)retu
 // Footprints ready to build: cleared of the road, wound outwards, with their ground and roof heights. An outline
 // that still crosses the road after clearing (one drawn over a bend, or over the street itself) is dropped.
 const lapRing=xy=>{const r=[];for(let i=0;i<xy.length;i+=2)r.push([xy[i],xy[i+1]]);return r};
-const lapBlocksRoad=ring=>ring.some((_,i)=>{const {a,ex,ez,len}=sqEdge(ring,i);for(let t=0;t<=len;t+=1.5){const m=lapNear(a[0]+ex*t,a[1]+ez*t);if(abs(m.lat)<m.t.w+.8)return true}return false});
+const lapBlocksRoad=ring=>ring.some((_,i)=>{const {a,ex,ez,len}=sqEdge(ring,i);for(let t=0;t<=len;t+=1.5){const m=lapNear(a[0]+ex*t,a[1]+ez*t);if(abs(m.lat)<edgeWidth(m.t,m.lat)+.8)return true}return false});
 const lapBuildings=LAP_B.map(([kind,h,...xy],n)=>{
  const raw=lapRing(xy),c=raw.reduce((a,p)=>[a[0]+p[0]/raw.length,a[1]+p[1]/raw.length],[0,0]),home=lapNear(c[0],c[1]);
  const deck=kind===6;
@@ -1573,7 +1592,7 @@ const lapBuildings=LAP_B.map(([kind,h,...xy],n)=>{
  // over the tunnel only the sides that span the road stop at the deck; the rest come down to the ground
  if(deck){
   low=Math.max(...ground)+6.4;h=h>15?h:21;
-  bases=bases.map((v,i)=>{const {a,ex,ez,len}=sqEdge(ring,i);for(let t=0;t<=len;t+=1.5){const m=lapNear(a[0]+ex*t,a[1]+ez*t);if(abs(m.lat)<m.t.w+1.5)return low}return v});
+  bases=bases.map((v,i)=>{const {a,ex,ez,len}=sqEdge(ring,i);for(let t=0;t<=len;t+=1.5){const m=lapNear(a[0]+ex*t,a[1]+ez*t);if(abs(m.lat)<edgeWidth(m.t,m.lat)+1.5)return low}return v});
  }
  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
  return {n,kind,h,ring,c,s:home.t.s,low,top:low+h,bases,box:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
@@ -1631,7 +1650,7 @@ function lapWalls(ring,bases,top,plan,R,color){
 function lapFoundation(ring,bases,top,color){
  for(let i=0;i<ring.length;i++){
   const {a,b}=sqEdge(ring,i),m=lapNear((a[0]+b[0])/2,(a[1]+b[1])/2);
-  if(abs(m.lat)<m.t.w+1)continue;
+  if(abs(m.lat)<edgeWidth(m.t,m.lat)+1)continue;
   const y=Math.min(bases[i],top);
   quad([a[0],y-30,a[1]],[b[0],y-30,b[1]],[b[0],y+.02,b[1]],[a[0],y+.02,a[1]],color);
  }
@@ -1745,7 +1764,7 @@ function lapPitTerraces(R){
 // The paddock behind the pits: team transporters parked in rows, in plain liveries, wherever the quay is clear
 function lapPaddock(R){
  const COLS=['1d3f8f','c8202c','f2c230','f4f4f2','1a1d22','2f7d4a','f08a24','6a8fc8','8a1c2b','d9dde2'];
- const pool=lapRing(LAP_POOL),clear=(x,z)=>{const m=lapNear(x,z);return abs(m.lat)>m.t.w+3.5&&!nearBuilding(x,z,1.5)&&!sqInside(x,z,pool)};
+ const pool=lapRing(LAP_POOL),clear=(x,z)=>{const m=lapNear(x,z);return abs(m.lat)>edgeWidth(m.t,m.lat)+3.5&&!nearBuilding(x,z,1.5)&&!sqInside(x,z,pool)};
  for(const r of [30,41])for(let s=3176;s<3322;s+=17+R()*3){
   const t=track(s),len=13.5+R()*2,ex=t.dx,ez=t.dz,nx=-ez,nz=ex,cx=t.x+nx*(t.w+r),cz=t.z+nz*(t.w+r);
   if(![[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].every(([f,g])=>clear(cx+ex*f*len/2+nx*g*1.6,cz+ez*f*len/2+nz*g*1.6)))continue;
@@ -1835,7 +1854,7 @@ function buildLap(){
  for(const [x,z,y,s] of lapPalmSpots)lapInto(s,'square',()=>sqPalm(x,z,y,R));
  // Street trees from the map: palms on the waterfront, planes and pines inland
  for(const [x,z,k] of LAP_T){
-  const m=lapNear(x,z);if(abs(m.lat)<m.t.w+1.2||nearBuilding(x,z,1.5)||m.t.s>TUNNEL_START-4&&m.t.s<TUNNEL_END+4)continue;
+  const m=lapNear(x,z);if(abs(m.lat)<edgeWidth(m.t,m.lat)+1.2||nearBuilding(x,z,1.5)||m.t.s>TUNNEL_START-4&&m.t.s<TUNNEL_END+4)continue;
   const y=m.t.y+.1;
   if(k===1)lapInto(m.t.s,'lap',()=>lapPine(x,z,y,R,.8+R()*.4));
   else lapInto(m.t.s,'square',()=>k===2?sqPalm(x,z,y,R):sqTree(x,z,y,R,.8+R()*.4));
@@ -1854,7 +1873,7 @@ function buildLapGround(){
   if(tunnelAt(sm)||tunnelAt(s0-3)||tunnelAt(s1+3))continue;
   for(const k of [-1,1]){
    const coast=k<0?lapCoast(sm):0,quay=coast>0&&coast<46;
-   const r0=a.w+.3,r1=quay?Math.max(r0+.8,lapCoast(s0)||coast):a.w+3.4,q0=b.w+.3,q1=quay?Math.max(q0+.8,lapCoast(s1)||coast):b.w+3.4;
+   const r0=edgeWidth(a,k)+.3,r1=quay?Math.max(r0+.8,lapCoast(s0)||coast):r0+3.1,q0=edgeWidth(b,k)+.3,q1=quay?Math.max(q0+.8,lapCoast(s1)||coast):q0+3.1;
    const mid=offset(track(sm),k*((r0+r1)/2));
    if(inSquare(mid)||inPlaza(mid[0],mid[2])||k>0&&pitSide(sm))continue;
    const P=(p,r,dy=.1)=>offset(p,k*r,dy),u0=(s0%8)/8,u1=u0+(s1-s0)/8,n=Math.ceil(Math.max(r1-r0,q1-q0)/7.9);
@@ -1894,7 +1913,11 @@ function buildLapGround(){
   });
  }
  // plazas on the harbour side of the straight and below Sainte-Devote, and the parks with their lawns
- const groundY=(x,z)=>landY(x,z)+.18;
+ const groundY=(x,z)=>{
+  const {t,lat}=lapNear(x,z),edge=edgeWidth(t,lat);
+  const y=landY(x,z)+.18;
+  return edge>t.w&&abs(lat)<edge+1?Math.min(y,t.y-.35):y;
+ };
  for(const ring of plazas){const s=lapNear(ring[0][0],ring[0][1]).t.s;lapInto(s,'square',()=>{lapPave(ring,groundY,SQ.paving,8,'d2ccc0',shade);lapKerb(ring,groundY,'c9c1b2')})}
  for(const xy of LAP_PARKS){const ring=lapRing(xy).map(p=>lapClear(p,3));if(lapBlocksRoad(ring))continue;const s=lapNear(ring[0][0],ring[0][1]).t.s,y=(x,z)=>groundY(x,z)+.3;lapInto(s,'square',()=>{lapPave(ring,y,SQ.lawn,16,'e8f0dc',shade);lapKerb(ring,y,'d9cdb3')})}
  // the public pool, sunk into the plaza
@@ -2062,7 +2085,7 @@ for(let i=0;i<count;i++){
  const tunnel=tunnelAt(s);
  const turn=corners.find(([at,end])=>s>at-20&&s<end+15);
  for(const k of [-1,1]){
-  const x=k*w,x2=k*v;
+  const x=k*edgeWidth(a,k),x2=k*edgeWidth(b,k);
   // Retaining wall / cliff foundation below road level
   wall(a,b,x,-50,-.02,'9c8b79',0,x2);
   if(tunnel){
@@ -2114,14 +2137,15 @@ for(let i=0;i<count;i++){
   const stand=k===1&&(s<158||s>3145||s>2350&&s<2780)||k===-1&&s>2510&&s<2575;
   if(stand&&i%5===0&&!(k===1&&s>3145)){ // the 1997 pits take the harbour side of the straight
    const from=track(s-8),to=track(s+8);
+   const standEdge=Math.max(edgeWidth(from,k),edgeWidth(a,k),edgeWidth(to,k));
    for(let j=0;j<2;j++){
-    const at=(p,t)=>offset(p,k*(w+1.2+t*4.2),1.2+t*4.4);
+    const at=(p,t)=>offset(p,k*(standEdge+1.2+t*4.2),1.2+t*4.4);
     quad(at(from,j),at(to,j),at(to,j+1),at(from,j+1),'ffffff',6);
-    wall(from,to,k*(w+5.4+j*4.2),-4,5.6+j*4.4,'414962');
+    wall(from,to,k*(standEdge+5.4+j*4.2),-4,5.6+j*4.4,'414962');
    }
-   box(a,k*(w+5.3),10.6,0,10.2,.46,15.6,'efe8da');
-   box(a,k*(w+1.25),0,0,.18,10.6,.18,'a3b3c4',0,0,1);
-   occluders.push(occluder(a,k*(w+5.6),1.4,0,8.6,9.6,16));
+   box(a,k*(standEdge+5.3),10.6,0,10.2,.46,15.6,'efe8da');
+   box(a,k*(standEdge+1.25),0,0,.18,10.6,.18,'a3b3c4',0,0,1);
+   occluders.push(occluder(a,k*(standEdge+5.6),1.4,0,8.6,9.6,16));
   }
   // Moored superyachts in Port Hercule (left/east harbour side, leaving space for Swimming Pool!)
   const harbour=k===-1&&s>1925&&s<2920&&!(s>2545&&s<2765)&&!stand;
@@ -2135,7 +2159,7 @@ for(let i=0;i<count;i++){
     discard(()=>tower(a,bx,10+random()*(s<145?25:17),12.5,16.5)); // the street's real buildings replace these
   }
   if(i%5===0&&!stand&&!harbour&&!(s>2545&&s<2765&&k===-1)&&(k<0||s>700&&s<1500||s>2740)){
-   const px=k*(w+1.9+random()*1.6),o=offset(a,px);
+   const px=x+k*(1.9+random()*1.6),o=offset(a,px);
    discard(()=>palm(a,px));
    if(!inSquare(o)&&!nearBuilding(o[0],o[2],1.5))lapPalmSpots.push([o[0],o[2],a.y,s]);
   }
@@ -2153,15 +2177,16 @@ for(const [s,,spd,k] of corners){
  if(spd>152||[1358,1446,2152,2744,3028].includes(s))continue;
  for(let i=0;i<3;i++){
   const p=track(s-150+i*50);
-  box(p,-k*(p.w-.35),2.45,0,1.55,1.02,.16,'ffffff',0,12,0,[[.01,.01,.49,.49],[.51,.01,.99,.49],[.01,.51,.49,.99]][i]);
+  box(p,-k*(edgeWidth(p,-k)-.35),2.45,0,1.55,1.02,.16,'ffffff',0,12,0,[[.01,.01,.49,.49],[.51,.01,.99,.49],[.01,.51,.49,.99]][i]);
  }
 }
 
 // Red & White Tyre Barriers at iconic Monaco runoff zones
-tyreStack(track(224),-5.6,1.2,4); // Sainte Devote escape road
-tyreStack(track(1148),-5.3,0,4);  // Mirabeau Haute outside
-tyreStack(track(2114),6.4,0,5);   // Nouvelle Chicane harbour escape road
-tyreStack(track(2938),-5.5,0,4);  // La Rascasse outside
+for(const [s,k] of [[213,-1],[1146,-1],[2115,1],[2940,-1]]){
+ const a=track(s),b=track(s+3),start=offset(a,k*(edgeWidth(a,k)+.45)),end=offset(b,k*(edgeWidth(b,k)+.45));
+ const dx=end[0]-start[0],dz=end[2]-start[2],len=hypot(dx,dz);
+ tyreStack({x:start[0],y:start[1],z:start[2],dx:dx/len,dz:dz/len},0,0,Math.max(1,Math.floor(len)));
+}
 
 // Animated Shimmering Mediterranean Sea & Port Hercule Harbour (mat=2!)
 for(let z=-120;z<1520;z+=55)for(let x=-220;x<1220;x+=55){
@@ -2259,7 +2284,7 @@ function sqNear(x,z){
 }
 const sqGround=(x,z)=>sqNear(x,z).t.y;
 function sqClear([x,z],margin){
- const {t,lat}=sqNear(x,z),need=t.w+margin;
+ const {t,lat}=sqNear(x,z),need=edgeWidth(t,lat)+margin;
  if(abs(lat)>=need)return [x,z];
  const k=(lat<0?-1:1)*(need-abs(lat));
  return [x-t.dz*k,z+t.dx*k];
@@ -2672,7 +2697,7 @@ function barrierShade(s,p,r){
  // metres the sun ray drifts to the right for every metre it climbs
  const drift=(sunDir[0]*-p.dz+sunDir[2]*p.dx)/sunDir[1];
  if(abs(drift)<1e-4)return 0;
- const k=sign(drift), climb=(k>0?p.w-r:r+p.w)/abs(drift);
+ const k=sign(drift), climb=(edgeWidth(p,k)-k*r)/abs(drift);
  const solid=k>0&&s>280&&s<660?3.75:.94; // Beau Rivage cliff wall on the right, Armco elsewhere
  if(climb<solid)return 1;
  return climb<3.68?.3:0; // debris-fence mesh lets most light through
@@ -2737,10 +2762,19 @@ for(let i=0;i<count;i++){
    quad(offset(a,x,.012),offset(a,x-k*.40,.012),offset(b,x2-k*.40,.012),offset(b,x2,.012),tunnel?'c9bfa8':'f8f5ea',0,0,null,shade(x,x-k*.4,x2,x2-k*.4));
    quad(offset(a,x,.017),offset(a,x-k*.24,.017),offset(b,x2-k*.24,.017),offset(b,x2,.017),'4f4f53',0,0,null,shade(x,x-k*.24,x2,x2-k*.24));
   }
-  // Galvanized W-beam Armco barrier (glossy metal mat=1!), shaded where buildings cover the street
-  const e0=shadeAt(i,x,w),e1=shadeAt(i+1,x2,v);
+  // Keep the course markings at the racing width and close the paved apron at its outer edge.
+  const outer=k*edgeWidth(a,k),outerNext=k*edgeWidth(b,k);
+  let e0=shadeAt(i,x,w),e1=shadeAt(i+1,x2,v);
+  if(outer!==x||outerNext!==x2){
+   const endShade=(p,r,distance)=>sunBlocked(...offset(p,r,.06))?1:barrierShade(distance,p,r);
+   const outerShade=endShade(a,outer,s),nextShade=endShade(b,outerNext,sNext);
+   const lo=Math.min(x,outer),hi=Math.max(x,outer),loNext=Math.min(x2,outerNext),hiNext=Math.max(x2,outerNext);
+   const shades=k<0?[outerShade,e0,e1,nextShade]:[e0,outerShade,nextShade,e1];
+   quad(offset(a,lo),offset(a,hi),offset(b,hiNext),offset(b,loNext),'d6d5d0',1,0,[.08,.008,.92,.992],shades);
+   e0=outerShade;e1=nextShade;
+  }
   bakeShade=k>0?[e1,e0,e0,e1]:[e0,e1,e1,e0];
-  wall(a,b,x,-.02,.94,'ffffff',2,x2,1);
+  wall(a,b,outer,-.02,.94,'ffffff',2,outerNext,1);
   bakeShade=null;
  }
  // Staggered Starting Grid boxes & Pit Lane white divider along Boulevard Albert 1er
@@ -2785,9 +2819,9 @@ for(const [apex,,kmh] of corners){
  }
 }
 for(let i=0;i<count;i++){
- const s=i*L/count,a=track(s),b=track((i+1)*L/count),w=a.w,v=b.w;
+ const s=i*L/count,a=track(s),b=track((i+1)*L/count);
  for(const k of [-1,1]){
-  const st=tunnelAt(s)?.55:.42;
+  const w=edgeWidth(a,k),v=edgeWidth(b,k),st=tunnelAt(s)?.55:.42;
   quad(offset(a,k*w,.02),offset(a,k*(w-.75),.02),offset(b,k*(v-.75),.02),offset(b,k*v,.02),[st,st,st],14,4,[.5,.02,.98,.98]);
  }
 }
@@ -3162,7 +3196,7 @@ function render(){
   eye=offset(camFrame,0,2.28+tall*.7+shake,cameraZ);eye[1]+=incline*cameraZ;
   const behind=track(s+cameraZ);
   const r=(eye[2]-behind.z)*behind.dx-(eye[0]-behind.x)*behind.dz;
-  const correction=clamp(r,1.0-behind.w,behind.w-1.0)-r;
+  const correction=clamp(r,1.0-behind.left,behind.right-1.0)-r;
   eye[0]-=behind.dz*correction;eye[2]+=behind.dx*correction;
   const look=track(s+14);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
@@ -3675,16 +3709,17 @@ function step(dt){
  }
 
  // Forgiving glancing barrier kiss vs heavy Armco impact
- const edge=pNow.w-1.06;
+ const sideDir=sign(lateral),advance=Math.max(0,dsRate)*dt;
+ const nextTrack=track(s+advance),edge=edgeWidth(nextTrack,sideDir)-1.06;
  if(abs(lateral)>edge){
-  const sideDir=sign(lateral);
   lateral=sideDir*edge;
-  const vnWall=speed*sin(heading)+vy*cos(heading);
+  const closing=(edgeWidth(pNow,sideDir)-edgeWidth(nextTrack,sideDir))/dt;
+  const vnWall=vn+sideDir*closing;
   if(vnWall*sideDir>0||heading*sideDir>.04){
    const vtWall=Math.max(1,speed*cos(heading)-vy*sin(heading));
    const angleAbs=Math.max(abs(Math.atan2(Math.max(0,vnWall*sideDir),vtWall)),Math.max(0,heading*sideDir));
    // Shower metallic sparks off the Armco guardrail!
-   const spPos=offset(pNow,sideDir*(pNow.w-.15),.42,0);
+   const spPos=offset(nextTrack,sideDir*(edge+.91),.42,0);
    for(let k=0;k<4;k++){
     spawnParticle(spPos[0],spPos[1],spPos[2],
      -pNow.dx*speed*.28-sideDir*pNow.dz*(1.5+random()*3.5),1.2+random()*3.2,
@@ -3710,7 +3745,6 @@ function step(dt){
  }
 
  // Advance along GPS track & check Start/Finish / Sector timing beams
- const advance=Math.max(0,dsRate)*dt;
  if(outLap){
   const nextS=s+advance;
   if(nextS>=L){
