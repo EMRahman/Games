@@ -1646,13 +1646,19 @@ function lapWalls(ring,bases,top,plan,R,color){
   run+=e.len;
  }
 }
-// Plain foundations below each wall, kept out of the road (and the tunnel)
+// Plain foundations below each wall, clipped so no part of one hangs into the road (or the tunnel)
 function lapFoundation(ring,bases,top,color){
  for(let i=0;i<ring.length;i++){
-  const {a,b}=sqEdge(ring,i),m=lapNear((a[0]+b[0])/2,(a[1]+b[1])/2);
-  if(abs(m.lat)<edgeWidth(m.t,m.lat)+1)continue;
-  const y=Math.min(bases[i],top);
-  quad([a[0],y-30,a[1]],[b[0],y-30,b[1]],[b[0],y+.02,b[1]],[a[0],y+.02,a[1]],color);
+  const {a,ex,ez,len}=sqEdge(ring,i),y=Math.min(bases[i],top),n=Math.ceil(len*2);
+  const at=j=>[a[0]+ex*len*j/n,a[1]+ez*len*j/n];
+  for(let j=0,from=-1;j<=n;j++){
+   const m=lapNear(...at(j)),clear=abs(m.lat)>=edgeWidth(m.t,m.lat)+1;
+   if(clear&&from<0)from=j;
+   const to=clear?j:j-1;
+   if(from<0||clear&&j<n)continue;
+   if(to>from){const p=at(from),q=at(to);quad([p[0],y-30,p[1]],[q[0],y-30,q[1]],[q[0],y+.02,q[1]],[p[0],y+.02,p[1]],color)}
+   from=-1;
+  }
  }
 }
 const lapConvex=ring=>ring.every((p,i)=>{const q=ring[(i+1)%ring.length],r=ring[(i+2)%ring.length];return (q[0]-p[0])*(r[1]-q[1])-(q[1]-p[1])*(r[0]-q[0])<=1e-6});
@@ -2097,7 +2103,7 @@ for(let i=0;i<count;i++){
    if(isSeaSide&&i%7<4){
     // Real OPEN sunlit Mediterranean sea-view gallery windows on LEFT side of Louis II Tunnel!
     wall(a,b,x,4.35,5.15,'6e717a',0,x2); // Overhead concrete lintel beam
-    if(i%7===0)box(a,x+.18,0,0,.58,5.15,.78,'7e818a');
+    if(i%7===0)box(a,x-.27,.94,0,.58,4.21,.78,'7e818a'); // stands on the barrier, off the road
    }else{
     wall(a,b,x,1.65,5.15,isSeaSide?'73757e':'52545f',0,x2);
    }
