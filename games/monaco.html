@@ -3839,7 +3839,7 @@ function step(dt){
      -pNow.dz*speed*.28+sideDir*pNow.dx*(1.5+random()*3.5),choose(['ffdc60','ff9028','fff7c2']),.11,.28+random()*.15,true);
    }
    // Monaco is not forgiving: a real hit into the barrier breaks the car and the lap starts again
-   if(speed*sin(angleAbs)>CRASH_SPEED){crash(sideDir,angleAbs);return}
+   if(vnWall*sideDir>CRASH_SPEED){crash(sideDir,angleAbs);return} // true velocity into the wall, sideslip included
    if(angleAbs<.16){ // Glancing Monaco barrier kiss!
     speed=Math.max(4,speed*(1-dt*2.4)-angleAbs*6*dt);
     heading=-sideDir*.025;
