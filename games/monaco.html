@@ -118,6 +118,7 @@ b.purple{color:#d97aff}
  <button id="assist">Auto brake: Off</button>
  <button id="gearMode">Gearbox: Auto</button>
  <button id="ghostBtn">Ghost: On</button>
+ <button id="saveBtn">Save fastest lap: On</button>
 </div>
 <div class="actions">
  <button id="resume">Resume</button>
@@ -3404,7 +3405,7 @@ function exitReplay(){
 }
 function projectFilm(dt){
  filmTime+=dt;
- if(filmTime>=best){exitReplay();return}
+ if(filmTime>=bestFilm.at(-1)[0]){exitReplay();return}
  while(filmFrame+1<bestFilm.length-1&&bestFilm[filmFrame+1][0]<=filmTime)filmFrame++;
  const a=bestFilm[filmFrame],b=bestFilm[filmFrame+1];
  const u=(filmTime-a[0])/Math.max(1e-5,b[0]-a[0]);
@@ -3414,7 +3415,25 @@ function projectFilm(dt){
 }
 
 const saveKey='monaco97.best.v1';
+const ghostKey='monaco97.ghost.v1',saveOptKey='monaco97.savelaps.v1';
+let saveLaps=true,savedFilm=[];
 try{const n=Number(localStorage.getItem(saveKey));if(n>0&&n<3600)personal=n}catch{}
+try{if(localStorage.getItem(saveOptKey)==='0')saveLaps=false}catch{}
+// Restore the saved fastest-lap ghost (validated; any bad data is ignored)
+try{
+ const g=JSON.parse(localStorage.getItem(ghostKey)||'null');
+ if(g&&Array.isArray(g.f)&&g.f.length>2&&g.f.every(q=>Array.isArray(q)&&q.length>=6&&q.every(Number.isFinite))){
+  savedFilm=g.f;
+  const t=savedFilm.at(-1)[0];
+  if(t>0&&t<3600&&(!personal||t<personal))personal=t;
+ }
+}catch{}
+function persistGhost(){
+ if(!saveLaps||bestFilm.length<3)return;
+ const r=(v,d)=>Number(v.toFixed(d));
+ const f=bestFilm.map(q=>[r(q[0],3),r(q[1],2),r(q[2],2),r(q[3],3),r(q[4],2),q[5],r(q[6]||0,3)]);
+ try{localStorage.setItem(ghostKey,JSON.stringify({f}));savedFilm=f}catch{}
+}
 const keys=new Set(),fingers=new Map();
 let dragSteer=0,dragActive=false;
 let touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
@@ -3453,13 +3472,17 @@ function finishSector(){
  if(lapHits===0)cleanLaps++;
  const better=!best||lastLap<best;
  if(better){
-  recording.push([lastLap,L,lateral,heading,speed,gear,steer]);
-  bestFilm=recording;
   best=lastLap;
   if(!personal||best<personal){
    personal=best;
-   try{localStorage.setItem(saveKey,best)}catch{}
+   if(saveLaps)try{localStorage.setItem(saveKey,best)}catch{}
   }
+ }
+ // The ghost is the fastest lap ever saved, not just this session's
+ if(!bestFilm.length||lastLap<bestFilm.at(-1)[0]){
+  recording.push([lastLap,L,lateral,heading,speed,gear,steer]);
+  bestFilm=recording;
+  persistGhost();
  }
  const pos=provisionalPos(best);
  const tag=better?(pos===1?'POLE POSITION  ':'P'+pos+'  BEST  '):'LAP '+lap+'  ';
@@ -4231,6 +4254,8 @@ function showPanel(){
  $('gearMode').classList.toggle('on',manualGears);
  $('ghostBtn').textContent='Ghost: '+(ghostOn?'On':'Off');
  $('ghostBtn').classList.toggle('on',ghostOn);
+ $('saveBtn').textContent='Save fastest lap: '+(saveLaps?'On':'Off');
+ $('saveBtn').classList.toggle('on',saveLaps);
 
  $('stats').replaceChildren();
  const rows=[
@@ -4287,7 +4312,7 @@ function start(){
  s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
  prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
  particles.length=0;
- lap=1;outLap=true;speed=56;gear=4;bestFilm=[];recording=[[0,0,0,0,speed,gear,0]];
+ lap=1;outLap=true;speed=56;gear=4;bestFilm=savedFilm.slice();recording=[[0,0,0,0,speed,gear,0]];
  sectorTimes=[];bestSectors=[];sectorStatus=[0,0,0];ready=true;
  change('run');
 }
@@ -4319,6 +4344,15 @@ function shiftGear(dir){
 $('assist').onclick=()=>{autoBrake=!autoBrake;showPanel()};
 $('gearMode').onclick=()=>{manualGears=!manualGears;togglePad();showPanel();resize()};
 $('ghostBtn').onclick=()=>{ghostOn=!ghostOn;showPanel()};
+$('saveBtn').onclick=()=>{
+ saveLaps=!saveLaps;
+ try{localStorage.setItem(saveOptKey,saveLaps?'1':'0')}catch{}
+ if(saveLaps){
+  try{if(personal)localStorage.setItem(saveKey,personal)}catch{}
+  persistGhost();
+ }
+ showPanel();
+};
 $('view').onclick=()=>{camMode=(camMode+1)%3;updateCamUI();flash('CAMERA · '+CAM_NAMES[camMode],1.5,'#ffdb25')};
 $('sound').onclick=mute;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen()}catch{}};
