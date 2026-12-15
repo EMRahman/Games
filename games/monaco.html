@@ -2891,7 +2891,8 @@ for(const k of [-1,1]){
 }
 // Tapered high-nose monocoque (classic 1997 sculpted profile)
 shell([[.24,.325,.42,.24],[.88,.235,.395,.185],[1.68,.138,.355,.118],[2.25,.102,.27,.075],[2.40,0,.255,0]],(i,j)=>i===4?navy:j<2?white:j<3?gold:blue);
-// Sculpted twin-element front wing + angled flaps + contoured endplates + struts
+const noseMesh=mesh();
+// Sculpted twin-element front wing + angled flaps + contoured endplates + struts (own mesh: it breaks off in a crash)
 block(0,.078,2.06,1.84,.05,.46,white);
 block(0,.135,1.94,1.80,.062,.21,blue);
 block(0,.165,1.86,1.22,.042,.12,gold);
@@ -2900,7 +2901,7 @@ for(const k of [-1,1]){
  block(k*.92,.072,2.02,.036,.24,.58,blue);
  block(k*.92,.29,2.02,.042,.035,.58,red);
 }
-const noseMesh=mesh();
+const frontWingMesh=mesh();
 
 // Full Rear Chassis, Sculpted Sidepods, Bargeboards, Airbox, T-Cam, Rear Wing (Chase & T-Cam / Replays)
 // Stepped carbon undertray + rear diffuser
@@ -3000,7 +3001,7 @@ quad([-1.28,.024,-2.32],[1.28,.024,-2.32],[1.28,.024,2.45],[-1.28,.024,2.45],'ff
 const shadowMesh=mesh();
 
 // Dynamic Particle Buffer (titanium skid sparks, Armco scrape sparks, tyre lockup smoke)
-const MAX_PART=96;
+const MAX_PART=140;
 const particles=[];
 const partBuf=gl.createBuffer();
 const partFloats=new Float32Array(MAX_PART*6*12);
@@ -3056,7 +3057,9 @@ function drawParticles(rightVec,upVec){
 }
 
 // Helper to draw a complete car (player or translucent ghost!) with spinning/steering wheels + chassis pitch/roll
-function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,isGhost,brakeGlow,curbBump=0){
+// `broken` is the side (+1/-1) of a barrier crash: that front corner's wheel is torn off its wishbones and the
+// front wing hangs off the nose
+function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,isGhost,brakeGlow,curbBump=0,broken=0){
  const set=(name,v)=>gl.uniform3fv(uniform[name],v);
  const add=(a,b,sc)=>[a[0]+b[0]*sc,a[1]+b[1]*sc,a[2]+b[2]*sc];
  const carPos=[pos[0],pos[1]+curbBump,pos[2]];
@@ -3080,6 +3083,16 @@ function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,is
  // 2. Main bodywork (nose always; chassis in Chase, T-Cam, Replay, Ghost; cockpit rim + steering wheel in Cockpit)
  set('origin',carPos);set('along',along);set('side',side);set('normal',normal);
  draw(noseMesh,1);
+ if(!broken)draw(frontWingMesh,1);
+ else{
+  // Wing torn off on the crash side: the broken end drops onto the asphalt and swings back under the nose
+  const b=damagedBasis(along,side,normal,broken*.32,broken*.2);
+  const pivot=add(add(add(carPos,side,-broken*.9),normal,.08),along,2.06);
+  const local=add(add(add([0,0,0],b.side,-broken*.9),b.normal,.08),b.along,2.06);
+  set('origin',[pivot[0]-local[0],pivot[1]-local[1],pivot[2]-local[2]]);set('along',b.along);set('side',b.side);set('normal',b.normal);
+  draw(frontWingMesh,1);
+  set('origin',carPos);set('along',along);set('side',side);set('normal',normal);
+ }
  if(camMode!==2||isGhost){
   draw(chassisMesh,1);
   // Rear LED rain/brake light
@@ -3118,6 +3131,13 @@ function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,is
  ];
  for(const [wx,wz,isFront] of wheels){
   if(!isFront&&camMode===2&&!isGhost)continue;
+  if(broken&&isFront&&wx*broken>0){
+   // Wheel hanging off its tether: pushed out and back, leaning over, toed in and no longer turning
+   const b=damagedBasis(along,side,normal,broken*.7,broken*.6);
+   set('origin',add(add(add(carPos,side,wx*1.42),normal,.27),along,wz-.45));set('along',b.along);set('side',b.side);set('normal',b.normal);
+   draw(wheelFront,1);
+   continue;
+  }
   const wOrigin=add(add(add(carPos,side,wx),normal,.338),along,wz);
   // Steer around car normal (front only)
   const fA=isFront?[along[0]*cSt+side[0]*sSt,along[1]*cSt+side[1]*sSt,along[2]*cSt+side[2]*sSt]:along;
@@ -3134,6 +3154,13 @@ function drawCar(pos,along,side,normal,wheelSpinAngle,frontSteerAngle,camMode,is
   gl.uniform1f(uniform.uAlpha,1);
   gl.uniform3fv(uniform.tintCol,[1,1,1]);
  }
+}
+
+// Car basis turned by `yaw` about the normal, then rolled by `roll` about the new forward axis
+function damagedBasis(along,side,normal,yaw,roll){
+ const cy=cos(yaw),sy=sin(yaw),cr=cos(roll),sr=sin(roll);
+ const a=[0,1,2].map(i=>along[i]*cy+side[i]*sy),si=[0,1,2].map(i=>side[i]*cy-along[i]*sy);
+ return {along:a,side:[0,1,2].map(i=>si[i]*cr+normal[i]*sr),normal:[0,1,2].map(i=>normal[i]*cr-si[i]*sr)};
 }
 
 // === CAMERA, STATE & RENDER LOOP ===
@@ -3177,8 +3204,10 @@ function buildCarBasis(sPos,lat,head,pitchExtra=0,rollExtra=0){
 }
 
 function render(){
- const hero=state==='title', viewMode=(hero||state==='replay')?0:camMode;
- const basis=buildCarBasis(s,lateral,heading,chassisPitch,chassisRoll);
+ // A crash cuts to the chase camera so the damage is in shot
+ const hero=state==='title', viewMode=(hero||state==='replay'||wreck>0)?0:camMode;
+ const broken=state==='run'?damageSide:0;
+ const basis=buildCarBasis(s,lateral,heading,chassisPitch+(broken?.018:0),chassisRoll+broken*.05);
  const {p,incline,yaw,car,along,side,normal,frame}=basis;
  const speedFov=hero?0:clamp((speed-25)/60,0,1);
  const shake=reducedMotion?0:(hit>.05?sin(clockTime*95)*hit*.16:0)+(curbShake>0?sin(clockTime*130)*curbShake*.03:0);
@@ -3195,6 +3224,13 @@ function render(){
   angle=yaw+(narrow?.408:.456);
   pitch=Math.atan(incline)-.106-tall*.06;
   focal=2.02;
+ }else if(wreck>0&&state==='run'){ // Crash: the camera swings round the open-road side to the broken front corner
+  const u=clamp((WRECK_TIME-wreck)/1.5,0,1),orb=(1-cos(u*Math.PI))/2*2.35,reach=6.2;
+  const r=clamp(lateral-damageSide*reach*sin(orb),.6-edgeWidth(p,-1),edgeWidth(p,1)-.6);
+  eye=offset(p,r,1.75,-reach*cos(orb));eye[1]=Math.max(eye[1],track(s-reach*cos(orb)).y+1.4);
+  const dx=car[0]-eye[0],dz=car[2]-eye[2],dy=car[1]+.35-eye[1],dist=hypot(dx,dz);
+  angle=Math.atan2(dx,-dz);pitch=Math.atan2(dy,dist);
+  focal=1.6;
  }else if(viewMode===0){ // Dynamic Chase Cam tracking velocity direction so chassis slip is clearly visible
   // In a tall portrait frame the camera rises and drops back so the road ahead fills the extra height
   const cameraZ=-6.05-speedFov*.28-tall*.6;
@@ -3269,10 +3305,10 @@ function render(){
  // Draw Player Car
  const brakeGlow=braking||tunnelLight>.25&&(Math.floor(clockTime*5)%2===0);
  const wheelSteer=state==='run'?clamp(steerAngle,-.52,.52):steer*maxSteerFor(speed);
- drawCar(car,along,side,normal,wheelSpin,wheelSteer,viewMode,false,brakeGlow,curbShake>0?sin(clockTime*150)*.012:0);
+ drawCar(car,along,side,normal,wheelSpin,wheelSteer,viewMode,false,brakeGlow,curbShake>0?sin(clockTime*150)*.012:0,broken);
 
  // Draw 3D Translucent Ghost Car (Best Lap reference!) during live qualifying
- if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready){
+ if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready&&!wreck){
   const g=sampleFilm(bestFilm,lapTime);
   if(g){
    const dAhead=wrap(g.s-s);
@@ -3342,6 +3378,9 @@ let best=0,personal=0,lastLap=0,notice='',noticeTime=0,noticeColor='#fff';
 let sector=0,sectorTimes=[],bestSectors=[],sectorStatus=[0,0,0],ready=false;
 let lapHits=0,cleanLaps=0,topSpeed=0,trapSpeed=0,bestTrap=0,understeer=0,onCurb=false;
 let recording=[],bestFilm=[],live,filmTime,filmFrame;
+// Barrier crash: `wreck` counts down while the broken car slides to a halt; `damageSide` is the side it hit (+1/-1)
+let wreck=0,damageSide=0,wreckSpin=0,crashes=0;
+const CRASH_SPEED=5,WRECK_TIME=2.8; // m/s into the barrier that ends the lap; seconds before the restart
 
 function provisionalPos(t){
  if(!t)return 11;
@@ -3361,7 +3400,7 @@ function sampleFilm(film,t){
 
 // Compute live time delta vs best lap at current track distance s!
 function liveDelta(){
- if(!bestFilm.length||outLap||lapTime<.4)return null;
+ if(!bestFilm.length||outLap||wreck||lapTime<.4)return null;
  // Binary search bestFilm by s (monotonically increasing along a lap!)
  let lo=0,hi=bestFilm.length-1;
  while(hi-lo>1){const m=(lo+hi)>>1;if(bestFilm[m][1]<=s)lo=m;else hi=m}
@@ -3492,6 +3531,50 @@ function finishSector(){
  recording=[[0,0,lateral,heading,speed,gear,steer]];
 }
 
+// Barrier crash: carbon and paint fly, the wheel on that side is torn off and the lap is abandoned
+function crash(side,angleAbs){
+ const p=track(s),at=offset(p,lateral+side*.9,.4,1.4),v=speed;
+ impact(1);hit=.6;lapHits++;crashes++;
+ wreck=WRECK_TIME;damageSide=side;
+ wreckSpin=-side*clamp(angleAbs*2.2,.5,1.4);
+ speed=v*clamp(.55-angleAbs,.15,.45);vy=yawRate=steer=steerAngle=0;braking=false;
+ for(let k=0;k<26;k++){
+  const spark=k%3===0;
+  spawnParticle(at[0],at[1],at[2],
+   -p.dx*v*(.08+random()*.2)-side*p.dz*(1+random()*4),1.5+random()*4,
+   -p.dz*v*(.08+random()*.2)+side*p.dx*(1+random()*4),spark?choose(['ffdc60','ff9028']):choose(['15171f','15171f','1f4fb5','f2f2f2']),spark?.1:.07,.6+random()*.6,true);
+ }
+ for(let k=0;k<6;k++)spawnParticle(at[0]+(random()-.5),at[1],at[2]+(random()-.5),(random()-.5)*2,.6+random(),(random()-.5)*2,'c9ccd4',.26,1,false);
+ flash('CRASH  ·  LAP ABORTED',WRECK_TIME,'#ff5a5a');
+}
+// The broken car scrapes along the barrier to a stop, smoking, then the lap restarts from the line
+function stepWreck(dt){
+ wreck=Math.max(0,wreck-dt);
+ speed=Math.max(0,speed*Math.exp(-dt*2.6)-6*dt);
+ heading=clamp(heading+wreckSpin*dt*Math.min(1,speed/8),-.85,.85);
+ const p=track(s);
+ s=wrap(s+speed*cos(heading)*dt);
+ lateral=clamp(lateral+speed*sin(heading)*dt,-(edgeWidth(p,-1)-1.06),edgeWidth(p,1)-1.06);
+ wheelSpin+=speed/.334*dt;
+ chassisPitch=mix(chassisPitch,0,1-Math.exp(-dt*6));chassisRoll=mix(chassisRoll,0,1-Math.exp(-dt*6));
+ if(random()<dt*12){
+  const sp=offset(p,lateral+damageSide*.8,.45,1.2);
+  spawnParticle(sp[0],sp[1],sp[2],(random()-.5)*.8,.7+random()*.8,(random()-.5)*.8,choose(['8c9099','5e626b','474a52']),.2,1.4,false);
+ }
+ if(wreck<=0)restartLap();
+}
+function restartLap(){
+ // A spare car on a fresh run-up: same flying start as the session, lap number kept, the aborted lap discarded
+ s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=sector=0;
+ wreck=damageSide=wreckSpin=0;prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;shiftCut=0;
+ lapHits=0;trapSpeed=0;outLap=true;speed=56;gear=4;
+ particles.length=0;
+ sectorTimes=[];sectorStatus=[0,0,0];recording=[[0,0,0,0,speed,gear,0]];
+ ready=true;clearControls();
+ flash('RESTART  ·  LAP '+lap+' / 12',3,'#ffdb25');
+ if(elapsed>=3600)change('end');
+}
+
 // Braking envelope for HUD corner cues & optional Auto-Brake assist
 function limitAt(d){
  let limit=90,next;
@@ -3538,6 +3621,7 @@ function step(dt){
  }
  elapsed+=dt;hit=Math.max(0,hit-dt);noticeTime=Math.max(0,noticeTime-dt);shiftCut=Math.max(0,shiftCut-dt);
  curbShake=Math.max(0,curbShake-dt*5.5);
+ if(wreck>0){stepWreck(dt);return}
 
  const gas=pressed('gas');
  const digitalSteer=Number(pressed('right'))-Number(pressed('left'));
@@ -3754,6 +3838,8 @@ function step(dt){
      -pNow.dx*speed*.28-sideDir*pNow.dz*(1.5+random()*3.5),1.2+random()*3.2,
      -pNow.dz*speed*.28+sideDir*pNow.dx*(1.5+random()*3.5),choose(['ffdc60','ff9028','fff7c2']),.11,.28+random()*.15,true);
    }
+   // Monaco is not forgiving: a real hit into the barrier breaks the car and the lap starts again
+   if(speed*sin(angleAbs)>CRASH_SPEED){crash(sideDir,angleAbs);return}
    if(angleAbs<.16){ // Glancing Monaco barrier kiss!
     speed=Math.max(4,speed*(1-dt*2.4)-angleAbs*6*dt);
     heading=-sideDir*.025;
@@ -4052,7 +4138,7 @@ function drawTrackMap(x=44,y=158,scale=.162){
  ctx.beginPath();ctx.moveTo(sf.x-sf.dz*48,sf.z+sf.dx*48);ctx.lineTo(sf.x+sf.dz*48,sf.z-sf.dx*48);
  ctx.lineWidth=18;ctx.strokeStyle='#ef2131';ctx.stroke();
  // Ghost dot on minimap (if active)
- if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready){
+ if(state==='run'&&ghostOn&&bestFilm.length>2&&!outLap&&!ready&&!wreck){
   const g=sampleFilm(bestFilm,lapTime);
   if(g){
    const gp=track(g.s);
@@ -4094,7 +4180,11 @@ function displayPortrait(){
  drawTrackMap(28,top+64,.13);
  // Corner cue / launch prompt
  const {next,limit}=limitAt(s);
- if(ready){
+ if(wreck>0){
+  const y=Math.max(top+170,vb*.42);
+  fill(90,y,620,70,'#8e0f1ef0');fill(90,y,10,70,goldTV);
+  caption(400,y+48,'CRASH  ·  LAP ABORTED',32,'#fff','center');
+ }else if(ready){
   const y=Math.max(top+170,vb*.42);
   fill(90,y,620,70,dark);fill(90,y,10,70,goldTV);
   caption(400,y+48,touch?'HOLD GAS TO LAUNCH':'HOLD ↑ OR DRAG TO LAUNCH',32,goldTV,'center');
@@ -4176,7 +4266,11 @@ function display(){
 
  // Upcoming Corner Brake / Apex TV Prompt OR Ready prompt
  const {next,limit}=limitAt(s);
- if(ready){
+ if(wreck>0){
+  fill(304,Math.max(270,top+16),592,74,'#8e0f1ef0');
+  fill(304,Math.max(270,top+16),12,74,goldTV);
+  caption(600,Math.max(321,top+66),'CRASH  ·  LAP ABORTED',37,'#fff','center');
+ }else if(ready){
   fill(304,Math.max(270,top+16),592,74,dark);
   fill(304,Math.max(270,top+16),12,74,goldTV);
   caption(600,Math.max(321,top+66),touch?'HOLD GAS TO LAUNCH':'HOLD ↑ OR DRAG TO LAUNCH',37,goldTV,'center');
@@ -4311,6 +4405,7 @@ function start(){
  // Rolling flying-start approach 105m before Start/Finish line (exiting Antony Noghes onto pit straight!)
  s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
  prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
+ wreck=damageSide=wreckSpin=crashes=0;
  particles.length=0;
  lap=1;outLap=true;speed=56;gear=4;bestFilm=savedFilm.slice();recording=[[0,0,0,0,speed,gear,0]];
  sectorTimes=[];bestSectors=[];sectorStatus=[0,0,0];ready=true;
