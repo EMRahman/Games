@@ -3374,7 +3374,7 @@ const rivals=[
 ];
 
 let speed=0,gear=1,steer=0,autoBrake=false,manualGears=false,ghostOn=true;
-let hit=0,braking=false,lap=1,elapsed=0,lapTime=0,outLap=false,shiftCut=0;
+let hit=0,braking=false,lap=1,elapsed=0,lapTime=0,outLap=false,lapProgress=0,shiftCut=0;
 let best=0,personal=0,lastLap=0,notice='',noticeTime=0,noticeColor='#fff';
 let sector=0,sectorTimes=[],bestSectors=[],sectorStatus=[0,0,0],ready=false;
 let lapHits=0,cleanLaps=0,topSpeed=0,trapSpeed=0,bestTrap=0,understeer=0,onCurb=false;
@@ -3401,14 +3401,14 @@ function sampleFilm(film,t){
 
 // Compute live time delta vs best lap at current track distance s!
 function liveDelta(){
- if(!bestFilm.length||outLap||wreck||lapTime<.4)return null;
- // Binary search bestFilm by s (monotonically increasing along a lap!)
+ if(!bestFilm.length||outLap||wreck||lapTime<.4||lapProgress<0)return null;
+ // Binary search bestFilm by lap distance (monotonically increasing along a lap!)
  let lo=0,hi=bestFilm.length-1;
- while(hi-lo>1){const m=(lo+hi)>>1;if(bestFilm[m][1]<=s)lo=m;else hi=m}
+ while(hi-lo>1){const m=(lo+hi)>>1;if(bestFilm[m][1]<=lapProgress)lo=m;else hi=m}
  const a=bestFilm[lo],b=bestFilm[lo+1];
  const span=b[1]-a[1];
  if(span<=0||span>200)return null;
- const refT=mix(a[0],b[0],clamp((s-a[1])/span,0,1));
+ const refT=mix(a[0],b[0],clamp((lapProgress-a[1])/span,0,1));
  return lapTime-refT;
 }
 
@@ -3434,13 +3434,13 @@ for(let start=0;start<L;){
 }
 function replay(){
  if(!bestFilm.length)return;
- live={state,s,lateral,heading,speed,gear,steer,outLap,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip};
+ live={state,s,lateral,heading,speed,gear,steer,outLap,lapProgress,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip};
  filmTime=0;filmFrame=0;
  change('replay');
 }
 function exitReplay(){
  const mode=live.state;
- ({s,lateral,heading,speed,gear,steer,outLap,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip}=live);
+ ({s,lateral,heading,speed,gear,steer,outLap,lapProgress,vy,yawRate,steerAngle,loadX,prevGas,liftKick,frontSlip,rearSlip,bodySlip}=live);
  change(mode);
 }
 function projectFilm(dt){
@@ -3566,7 +3566,7 @@ function stepWreck(dt){
 }
 function restartLap(){
  // A spare car on a fresh run-up: same flying start as the session, lap number kept, the aborted lap discarded
- s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=sector=0;
+ s=L-105;lapProgress=-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=sector=0;
  wreck=damageSide=wreckSpin=0;prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;shiftCut=0;
  lapHits=0;trapSpeed=0;outLap=true;speed=56;gear=4;
  particles.length=0;
@@ -3848,8 +3848,8 @@ function step(dt){
  }
 
  // Forgiving glancing barrier kiss vs heavy Armco impact
- const sideDir=sign(lateral),advance=Math.max(0,dsRate)*dt;
- const nextTrack=track(s+advance),edge=edgeWidth(nextTrack,sideDir)-1.06;
+ const sideDir=sign(lateral),ds=dsRate*dt;
+ const nextTrack=track(s+ds),edge=edgeWidth(nextTrack,sideDir)-1.06;
  if(abs(lateral)>edge){
   lateral=sideDir*edge;
   const closing=(edgeWidth(pNow,sideDir)-edgeWidth(nextTrack,sideDir))/dt;
@@ -3890,28 +3890,35 @@ function step(dt){
   }
  }
 
- // Advance along GPS track & check Start/Finish / Sector timing beams
+ // Advance signed distance along GPS track & check Start/Finish / Sector timing beams
+ const nextProg=lapProgress+ds;
  if(outLap){
-  const nextS=s+advance;
-  if(nextS>=L){
-   const over=nextS-L;
-   s=over;outLap=false;lapTime=over/Math.max(1,speed);
+  if(nextProg>=0&&ds>0){
+   const over=nextProg;
+   lapProgress=over;s=wrap(lapProgress);outLap=false;lapTime=dt*over/ds;
    recording=[[0,0,lateral,heading,speed,gear,steer]];
    flash('FLYING LAP  '+lap+' / 12',2.4,'#ffdb25');
   }else{
-   s=nextS;
+   lapProgress=nextProg;s=wrap(lapProgress);
   }
  }else{
-  const remaining=splits[sector]-s;
-  if(advance>=remaining&&advance>0){
-   const used=dt*remaining/advance;
+  const remaining=splits[sector]-lapProgress;
+  if(ds>=remaining&&ds>0){
+   const used=dt*remaining/ds;
+   const finishing=sector===2;
    lapTime+=used;
    finishSector();
    if(state==='end')return;
    lapTime+=dt-used;
-  }else lapTime+=dt;
-  s=wrap(s+advance);
-  if(lapTime-recording.at(-1)[0]>=1/30)recording.push([lapTime,s,lateral,heading,speed,gear,steer]);
+   lapProgress=finishing?nextProg-L:nextProg;
+  }else{
+   lapTime+=dt;
+   lapProgress=nextProg;
+  }
+  s=wrap(lapProgress);
+  if(lapProgress>=0&&lapProgress<=L&&lapProgress>=recording.at(-1)[1]&&lapTime-recording.at(-1)[0]>=1/30){
+   recording.push([lapTime,lapProgress,lateral,heading,speed,gear,steer]);
+  }
  }
 }
 
@@ -4418,7 +4425,7 @@ function change(mode){
  $('exitFilm').hidden=!film;
  if(film)projectFilm(.001);
  document.querySelector('nav').hidden=!menu&&!play;
- if(menu){s=L-16;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=tunnelGlare=0;prevGas=true;particles.length=0}
+ if(menu){s=L-16;lapProgress=-16;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=tunnelGlare=0;prevGas=true;particles.length=0}
  $('intro').hidden=!menu;
  $('panel').hidden=play||menu||film;
  $('view').hidden=$('pause').hidden=!play;
@@ -4434,7 +4441,7 @@ function change(mode){
 function start(){
  initSound();
  // Rolling flying-start approach 105m before Start/Finish line (exiting Antony Noghes onto pit straight!)
- s=L-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
+ s=L-105;lapProgress=-105;heading=lateral=steer=steerAngle=vy=yawRate=loadX=liftKick=frontSlip=rearSlip=bodySlip=chassisPitch=chassisRoll=hit=lapTime=elapsed=sector=best=lastLap=noticeTime=0;
  prevGas=true;tunnelGlare=0;wasInTunnel=false;understeer=0;onCurb=false;lapHits=0;cleanLaps=0;topSpeed=0;trapSpeed=0;bestTrap=0;shiftCut=0;
  wreck=damageSide=wreckSpin=crashes=0;
  particles.length=0;
