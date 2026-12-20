@@ -3535,11 +3535,11 @@ function finishSector(){
 
 // Barrier crash: carbon and paint fly, the wheel on that side is torn off and the lap is abandoned
 function crash(side,angleAbs){
- const p=track(s),at=offset(p,lateral+side*.9,.4,1.4),v=speed;
+ const p=track(s),at=offset(p,lateral+side*.9,.4,1.4),v=hypot(speed,vy);
  impact(1);hit=.6;lapHits++;crashes++;
  wreck=WRECK_TIME;damageSide=side;
  wreckSpin=-side*clamp(angleAbs*2.2,.5,1.4);
- speed=v*clamp(.55-angleAbs,.15,.45);vy=yawRate=steer=steerAngle=0;braking=false;
+ speed=v*clamp(.55-angleAbs,.15,.45);vy=yawRate=steer=steerAngle=bodySlip=0;braking=false;
  for(let k=0;k<26;k++){
   const spark=k%3===0;
   spawnParticle(at[0],at[1],at[2],
@@ -3553,7 +3553,9 @@ function crash(side,angleAbs){
 function stepWreck(dt){
  wreck=Math.max(0,wreck-dt);
  speed=Math.max(0,speed*Math.exp(-dt*2.6)-6*dt);
- heading=clamp(heading+wreckSpin*dt*Math.min(1,speed/8),-.85,.85);
+ heading+=wreckSpin*dt*Math.min(1,speed/8);
+ if(heading>PI)heading-=2*PI;
+ else if(heading<-PI)heading+=2*PI;
  const p=track(s);
  s=wrap(s+speed*cos(heading)*dt);
  lateral=clamp(lateral+speed*sin(heading)*dt,-(edgeWidth(p,-1)-1.06),edgeWidth(p,1)-1.06);
