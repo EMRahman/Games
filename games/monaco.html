@@ -3244,7 +3244,7 @@ function render(){
   eye[0]-=behind.dz*correction;eye[2]+=behind.dx*correction;
   const look=track(s+14);
   const bend=Math.atan2(look.dx*(-p.dz)+look.dz*p.dx,look.dx*p.dx+look.dz*p.dz);
-  const travelHead=clamp(heading+bodySlip,-1,1);
+  const travelHead=sin(heading+bodySlip);
   angle=camYaw+bend*.19-travelHead*.26+steer*.03;
   pitch=Math.atan(incline)-.188-tall*.05+chassisPitch*.3;
   focal=1.69-speedFov*.13;
@@ -3390,13 +3390,14 @@ function provisionalPos(t){
  return pos;
 }
 
+const mixAngle=(a,b,t)=>a+Math.atan2(sin(b-a),cos(b-a))*t;
 function sampleFilm(film,t){
  if(!film.length||t<=0||t>=film.at(-1)[0])return null;
  let lo=0,hi=film.length-1;
  while(hi-lo>1){const m=(lo+hi)>>1;if(film[m][0]<=t)lo=m;else hi=m}
  const a=film[lo],b=film[lo+1],u=(t-a[0])/Math.max(1e-5,b[0]-a[0]);
  let ds=b[1]-a[1];if(ds<-L/2)ds+=L;
- return {s:wrap(a[1]+ds*u),lateral:mix(a[2],b[2],u),heading:mix(a[3],b[3],u),speed:mix(a[4],b[4],u),gear:a[5],steer:mix(a[6]||0,b[6]||0,u)};
+ return {s:wrap(a[1]+ds*u),lateral:mix(a[2],b[2],u),heading:mixAngle(a[3],b[3],u),speed:mix(a[4],b[4],u),gear:a[5],steer:mix(a[6]||0,b[6]||0,u)};
 }
 
 // Compute live time delta vs best lap at current track distance s!
@@ -3449,7 +3450,7 @@ function projectFilm(dt){
  while(filmFrame+1<bestFilm.length-1&&bestFilm[filmFrame+1][0]<=filmTime)filmFrame++;
  const a=bestFilm[filmFrame],b=bestFilm[filmFrame+1];
  const u=(filmTime-a[0])/Math.max(1e-5,b[0]-a[0]);
- s=Math.min(L-.001,mix(a[1],b[1],u));lateral=mix(a[2],b[2],u);heading=mix(a[3],b[3],u);
+ s=Math.min(L-.001,mix(a[1],b[1],u));lateral=mix(a[2],b[2],u);heading=mixAngle(a[3],b[3],u);
  speed=mix(a[4],b[4],u);gear=a[5];steer=mix(a[6]||0,b[6]||0,u);
  wheelSpin+=speed/.334*dt;
 }
