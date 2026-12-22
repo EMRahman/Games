@@ -420,6 +420,7 @@
     .art-sortie { --card-bg: radial-gradient(circle at 30% 40%, #c97642, #182b44 68%, #0a1420); }
     .art-summit { --card-bg: radial-gradient(circle at 50% 30%, #4b9ae0, #163759 64%, #0c1f1a); }
     .art-crest { --card-bg: radial-gradient(ellipse at 62% 24%, #df9d76, #276e72 70%, #0b3a48); }
+    .art-witch { --card-bg: linear-gradient(#1c1650, #8d5ba8 70%, #3d7060); }
     .art-monaco { --card-bg: linear-gradient(#18558c,#101a34); }
 
     /* Inline SVG card scenes: a 300 × 150 viewBox, centred and scaled to fit the art box. */
@@ -783,6 +784,7 @@
     <symbol id="qi-iron_routes" viewBox="0 0 24 24"><path d="M4.5 18L12 7.5L19.5 15" fill="none" stroke="#2c241b" stroke-width="4.5" stroke-linejoin="round"/><path d="M4.5 18L12 7.5" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="3.4 1"/><path d="M12 7.5L19.5 15" stroke="#2fa4ff" stroke-width="3" stroke-dasharray="3.4 1"/><g fill="#fffaf0" stroke="#3a2f22" stroke-width="1.2"><circle cx="4.5" cy="18" r="2.4"/><circle cx="12" cy="7.5" r="2.4"/><circle cx="19.5" cy="15" r="2.4"/></g></symbol>
     <symbol id="qi-sortie" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#1e3858"/><path d="M2 13h20v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#0d4473"/><path d="M2 12l20-4v5H2z" fill="#c97642" fill-opacity=".6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#f2b84b" stroke-width="1.2" stroke-opacity=".85"/><path d="M12 4.5l1.8 5.2 7.2 1.8v1.6l-7.2-.2-0.6 4.8 2.6 1.5v1.3L12 19.3l-3.8 1.2v-1.3l2.6-1.5-.6-4.8-7.2.2v-1.6l7.2-1.8z" fill="#e8e2d0"/><circle cx="7.4" cy="11.8" r="1.2" fill="#204885"/><circle cx="7.4" cy="11.8" r=".55" fill="#d93829"/><circle cx="16.6" cy="11.8" r="1.2" fill="#204885"/><circle cx="16.6" cy="11.8" r=".55" fill="#d93829"/></symbol>
     <symbol id="qi-summit_links" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#2d74b8"/><path d="M2 14l6.5-7 3.5 3.8 4-5.3 6 8.5z" fill="#4f6d8c"/><path d="M8.5 7l-1.9 2.6 1.4-.6 1.3.8.8-.8zM16 5.5l-2.3 3.2 1.6-.7 1.4.9 1.2-.8z" fill="#f7fbff"/><path d="M2 14h20v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#46a342"/><ellipse cx="15" cy="16.5" rx="5.5" ry="2.2" fill="#70dc60"/><path d="M15.5 16V7.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 7.5l4.2 1.6-4.2 1.6z" fill="#e0483e"/><circle cx="7.5" cy="18.2" r="1.7" fill="#fff"/></symbol>
+    <symbol id="qi-witch_way_up" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#38246f"/><circle cx="15" cy="9" r="6" fill="#ffe9a8"/><path d="M3 18.500l13-2" stroke="#b8743a" stroke-width="1.600" stroke-linecap="round"/><path d="M15.500 15.500l5.500-1.500v4.500l-5.500-1z" fill="#e8b04a"/><path d="M8.500 11h5l1.500 6H7z" fill="#7a3cc4"/><path d="M8 8h6l.800 6H7.500z" fill="#17141f"/><circle cx="10.500" cy="10" r="2.600" fill="#48ad50"/><path d="M5.500 8.200c3-1.200 7-1.200 10 0l-2.800-.9L12.500 3 9 6.900z" fill="#ff8a2b"/></symbol>
     <symbol id="qi-monaco" viewBox="0 0 24 24">
       <rect x="1" y="1" width="22" height="22" rx="4" fill="#23345d"/>
       <path d="M4 7h16M4 16h16" stroke="#ece9e0" stroke-width="2"/>
@@ -825,7 +827,7 @@
         <nav class="quick-launch" aria-labelledby="quick-title">
           <div class="quick-head">
             <span id="quick-title"><i aria-hidden="true"></i> Quick launch</span>
-            <span class="quick-status" id="quick-status">23 games ready</span>
+            <span class="quick-status" id="quick-status">24 games ready</span>
           </div>
           <div class="quick-grid" id="quick-grid"></div>
         </nav>
@@ -839,7 +841,7 @@
       <section aria-labelledby="games-title">
         <div class="collection-head">
           <h2 id="games-title">Game library</h2>
-          <p class="game-count" id="game-count">23 games</p>
+          <p class="game-count" id="game-count">24 games</p>
         </div>
 
         <div class="game-grid" id="game-grid">
@@ -1917,6 +1919,44 @@
               <div><h3>Monaco ’97</h3><p>Thread a V10 through the hairpin, tunnel and harbour in a 12-lap bid for pole.</p></div>
               <span class="play-arrow" aria-hidden="true">↗</span>
               <div class="game-meta"><span>1 player</span><span>Racing</span><span>Touch ready</span></div>
+            </div>
+          </a>
+          <a class="game-card" href="games/witch_way_up.html" data-game data-icon="🧙">
+            <div class="game-art art-witch" aria-hidden="true">
+              <span class="art-label">Spell zapping</span>
+              <svg class="card-svg" viewBox="0 0 300 150" focusable="false">
+                <defs>
+                  <clipPath id="ww-clip"><rect x="10" y="4" width="280" height="142" rx="10"/></clipPath>
+                  <linearGradient id="ww-sky" x2="0" y2="1"><stop stop-color="#1c1650"/><stop offset="1" stop-color="#9a63b4"/></linearGradient>
+                </defs>
+                <g clip-path="url(#ww-clip)">
+                  <rect width="300" height="86" fill="url(#ww-sky)"/>
+                  <path d="M40 22h1.500M84 14h1.500M112 40h1.500M176 16h1.500M262 58h1.500M66 50h1.500M156 34h1.500" stroke="#fffbd8" stroke-width="1.500"/>
+                  <circle cx="220" cy="34" r="20" fill="#fff0b8"/><circle cx="213" cy="28" r="4" fill="#ecd796"/><circle cx="227" cy="41" r="5" fill="#ecd796"/>
+                  <path d="M10 82l24-14 22 10 26-15 24 13 12-3V58l5-9 5 9v-14l7-13 7 13v14l5-9 5 9v18l20-4 24-10 28 12 26-10 40 16v10H10z" fill="#4b2f74"/>
+                  <path d="M133 62h3v5h-3zM141 50h3v5h-3zM150 62h3v5h-3z" fill="#ffe07a"/>
+                  <path d="M0 84h300v66H0z" fill="#3d7060"/><path d="M132 84h22l66 66H60z" fill="#9a6fa8"/>
+                  <g transform="translate(48 98) scale(0.8)"><ellipse rx="13" ry="10" fill="#dd6a12"/><ellipse rx="7" ry="10" fill="#f5821f"/><path d="M0-9l2-6" stroke="#4d9a3a" stroke-width="3"/><path d="M-7-2h5l-2.500-4zM2-2h5l-2.500-4zM-7 2l3 4 2-3 2 3 2-3 2 3 3-4z" fill="#ffe07a"/></g><g transform="translate(268 122) scale(1.2)"><ellipse rx="13" ry="10" fill="#dd6a12"/><ellipse rx="7" ry="10" fill="#f5821f"/><path d="M0-9l2-6" stroke="#4d9a3a" stroke-width="3"/><path d="M-7-2h5l-2.500-4zM2-2h5l-2.500-4zM-7 2l3 4 2-3 2 3 2-3 2 3 3-4z" fill="#ffe07a"/></g>
+                  <g transform="translate(92 88) scale(0.8)"><path d="M-5 26v10M5 26v10" stroke="#4c4668" stroke-width="6" stroke-linecap="round"/><rect x="-10" y="10" width="20" height="19" rx="6" fill="#e06a5f"/><path d="M-9 15l-12 2M9 15l12 2" stroke="#a9e29a" stroke-width="5" stroke-linecap="round"/><circle r="13" cy="-1" fill="#a9e29a"/><path d="M-7-12l-2-7 6 5 3-7 3 7 6-5-2 7z" fill="#6b3fa0"/><circle cx="-5" cy="-3" r="4" fill="#fff"/><circle cx="5" cy="-4" r="5" fill="#fff"/><circle cx="-4" cy="-2.500" r="1.700" fill="#1d1630"/><circle cx="4.500" cy="-3.500" r="2" fill="#1d1630"/><path d="M-5 5h11v4H-5z" fill="#1d1630"/><path d="M-3 5h3v2.500h-3z" fill="#fff"/></g><g transform="translate(246 82) scale(0.72)"><path d="M-5 26v10M5 26v10" stroke="#4c4668" stroke-width="6" stroke-linecap="round"/><rect x="-10" y="10" width="20" height="19" rx="6" fill="#4f8fd9"/><path d="M-9 15l-12 2M9 15l12 2" stroke="#a9e29a" stroke-width="5" stroke-linecap="round"/><circle r="13" cy="-1" fill="#a9e29a"/><path d="M-7-12l-2-7 6 5 3-7 3 7 6-5-2 7z" fill="#6b3fa0"/><circle cx="-5" cy="-3" r="4" fill="#fff"/><circle cx="5" cy="-4" r="5" fill="#fff"/><circle cx="-4" cy="-2.500" r="1.700" fill="#1d1630"/><circle cx="4.500" cy="-3.500" r="2" fill="#1d1630"/><path d="M-5 5h11v4H-5z" fill="#1d1630"/><path d="M-3 5h3v2.500h-3z" fill="#fff"/></g>
+                  <g transform="translate(194 92)"><path d="M-9 4h18l-3 13H-6z" fill="#5fb8ff"/><path d="M-11 4c-1-7 5-7 5-10 2-6 10-6 12 0 0 3 6 3 5 10z" fill="#ff8fc0"/><circle cy="-13" r="3.500" fill="#d93a4e"/><g fill="#fff3b0"><path d="M-19-10l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18-16l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500zM19 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></g></g>
+                  <path d="M166 106q10-14 18-14" fill="none" stroke="#ffe07a" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
+                  <g>
+                    <path d="M108 118l50 16" stroke="#9a6030" stroke-width="4" stroke-linecap="round"/><path d="M154 130l30 3-5 13-28-8z" fill="#e5ae48"/><path d="M153 129l-3 9" stroke="#ffd04a" stroke-width="3"/>
+                    <path d="M132 126l-8 14 10 3" fill="none" stroke="#ff8a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M126 100h18l7 30-28-6z" fill="#7a3cc4"/><path d="M141 104l20 2" stroke="#7a3cc4" stroke-width="7" stroke-linecap="round"/><circle cx="163" cy="106" r="3.500" fill="#48ad50"/><path d="M128 106l-12 12" stroke="#7a3cc4" stroke-width="6" stroke-linecap="round"/><circle cx="115" cy="119" r="3.500" fill="#48ad50"/>
+                    <circle cx="130" cy="92" r="10" fill="#48ad50"/><path d="M121 91l-7 3 7 2z" fill="#48ad50"/><circle cx="125" cy="90" r="2.500" fill="#fff"/><circle cx="124.500" cy="90" r="1.200" fill="#17141f"/><path d="M122 98q3 2 6 0" stroke="#1d4a24" stroke-width="1.300" fill="none"/>
+                    <path d="M129 82c14-2 19 8 20 20 1 8 3 12 5 16-12-2-18-8-19-18-1-8-2-12-6-18z" fill="#17141f"/>
+                    <path d="M112 84c10-5 28-6 40-1-10 5-30 6-40 1z" fill="#43217a"/><path d="M121 81c3-12 8-22 22-28-2 6 0 8 4 11-5 0-5 3-3 16z" fill="#43217a"/><path d="M121 78c7 2 16 2 23 0v4c-7 2-17 2-24 0z" fill="#ff8a2b"/>
+                    <path d="M160 134c-2-10 1-14 6-14s8 5 7 15z" fill="#1c1926"/><circle cx="164" cy="117" r="5.500" fill="#1c1926"/><path d="M159 115v-7l4 4zM169 115v-7l-4 4z" fill="#1c1926"/><circle cx="162" cy="117" r="1.200" fill="#9dff6b"/><circle cx="166" cy="117" r="1.200" fill="#9dff6b"/>
+                  </g>
+                </g>
+                <rect x="10" y="4" width="280" height="142" rx="10" fill="none" stroke="#c9b0ff" stroke-opacity=".6"/>
+              </svg>
+            </div>
+            <div class="game-copy">
+              <div><h3>Witch Way Up</h3><p>Ride a self-flying broom through three moonlit lands. Tap silly zombies to turn them into frogs, cupcakes and ducks.</p></div>
+              <span class="play-arrow" aria-hidden="true">↗</span>
+              <div class="game-meta"><span>1 player</span><span>Kids</span><span>Touch ready</span></div>
             </div>
           </a>
         </div>
