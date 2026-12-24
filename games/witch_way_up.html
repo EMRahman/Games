@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a1238">
-  <meta name="description" content="Witch Way Up: a silly-spooky broom ride for young players. Tap the zombies to turn them into frogs, cupcakes and ducks.">
+  <meta name="description" content="Witch Way Up: a silly-spooky broom ride for young players. Tap the zombies to turn them into frogs, cupcakes and ducks, and swipe to dodge.">
   <title>Witch Way Up — Side Quest</title>
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
@@ -107,13 +107,13 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <canvas id="game" data-no-zoom aria-label="Flying over a moonlit land on a broom. Tap zombies to zap them, or press Space to zap the closest one."></canvas>
+    <canvas id="game" data-no-zoom aria-label="Flying over a moonlit land on a broom. Tap zombies to zap them, or press Space to zap the closest one. Swipe or use the left and right arrow keys to dodge."></canvas>
     <div id="slime" aria-hidden="true"></div>
     <div id="hint" aria-hidden="true" hidden>
       <svg viewBox="0 0 64 64"><path d="M24 6c4 0 6 3 6 6v18l2-4c3-3 7-1 7 2 3-3 7-1 8 2 4-2 8 0 8 5v10c0 9-6 15-15 15h-5c-6 0-10-3-13-8L10 38c-2-4 3-8 7-4l2 2V12c0-3 2-6 5-6z" fill="#fff" stroke="#3a2370" stroke-width="3" stroke-linejoin="round"/></svg>
     </div>
     <div class="hud" id="hud" hidden>
-      <div class="hearts" id="hearts" role="img" aria-label="5 hearts"></div>
+      <div class="hearts" id="hearts" role="img" aria-label="4 hearts"></div>
       <div class="track" id="track"><i id="fill"></i><span id="bossName"></span></div>
       <div class="btns">
         <button class="round" id="muteBtn" type="button" aria-label="Sound"></button>
@@ -147,7 +147,7 @@
         <div class="levels" id="levels"></div>
         <button class="go" id="playBtn" type="button">Play</button>
         <div class="row" id="spells" role="group" aria-label="Pick your spell"></div>
-        <p class="small">Tap zombies to zap them! <span class="kb">Keyboard: Space zaps, P pauses.</span></p>
+        <p class="small">Tap zombies to zap them. Swipe left or right to dodge! <span class="kb">Keyboard: ← → move, Space zaps, P pauses.</span></p>
         <a class="alt" href="../index.html">All games</a>
       </div>
     </section>
@@ -167,6 +167,16 @@
         <p id="winText"></p>
         <button class="go" id="nextBtn" type="button">Next level</button>
         <div class="row"><button class="alt" id="replayBtn" type="button">Play again</button><button class="alt" id="menuBtn" type="button">Menu</button></div>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" role="dialog" aria-label="Game over" hidden>
+      <div class="panel">
+        <h2>Game over!</h2>
+        <p>The zombies got the witch!</p>
+        <p id="overText"></p>
+        <button class="go" id="retryBtn" type="button">Try again</button>
+        <div class="row"><button class="alt" id="overMenuBtn" type="button">Menu</button><a class="alt" href="../index.html">All games</a></div>
       </div>
     </section>
 
@@ -620,14 +630,16 @@
       f: { hp: 1, speed: 1.35, dist: 23 }, p: { hp: 1, speed: 0, dist: 17 }
     };
     const FIRST = 48, GAP = 46, REACH = 10.5, STOP = 16;
+    // PACE speeds up zombies, spawns and throws. Attackers track the witch, then commit at LOCK so a late swipe dodges them.
+    const MAX_HEARTS = 4, PACE = 1.65, FLY = 16, SHOT_TIME = 2.5, SHOT_LOCK = .55, HOME = 18, LOCK = 12.8, DIE = 2;
     const hoverAt = i => FIRST + i * GAP;
     const parseWave = s => s.split(' ').map(t => { const m = /^([a-z])(-?\d+)(?::([\d.]+))?$/.exec(t); return { kind: m[1], fx: m[2] / 10, delay: +(m[3] || 0) }; });
 
     // ---------- State ----------
     let W = 1, H = 1, dpr = 1, tanV = .62, tanH = 1, fov = 1.1;
     let mode = 'menu', lvl = 0, time = 0;
-    let camD = 0, speed = 0, waveI = 0, fight = false, rescue = 0, ending = 0, hx = 0;
-    let hearts = 5, slimed = 0, zaps = 0, safe = 0, combo = 0, comboT = 0, coolT = 0, idle = 0, anyZap = false, flash = 0, nextFlash = 8;
+    let camD = 0, speed = 0, waveI = 0, fight = false, dying = 0, ending = 0, hx = 0;
+    let hearts = MAX_HEARTS, slimed = 0, zaps = 0, safe = 0, combo = 0, comboT = 0, coolT = 0, idle = 0, anyZap = false, flash = 0, nextFlash = 8;
     let ents = [], things = [], bolts = [], scenery = [], boss = null;
     let aimX = 0, aimY = 0, wandKick = 0, catTurn = 0, catHop = 0, camX = 0, camY = 4, roll = 0, zomMoan = 3;
     let save = { stars: [0, 0, 0], spell: 0 };
@@ -662,6 +674,8 @@
       bonk() { tone(700, .25, 'square', .1, 500); tone(1130, .3, 'sine', .15, 0, .01); },
       ting() { tone(1800, .2, 'sine', .12); },
       splat() { tone(260, .3, 'sawtooth', .16, 60); tone(120, .35, 'sine', .4, 50); },
+      whoosh() { tone(420, .22, 'sine', .16, 1100); },
+      die() { [523, 494, 440, 392, 330, 262].forEach((f, i) => tone(f, .3, 'triangle', .25, 0, i * .17)); },
       heart() { [659, 880, 1319].forEach((f, i) => tone(f, .2, 'sine', .25, 0, i * .08)); },
       moan() { tone(150, .55, 'triangle', .12, 105); },
       meow() { tone(620, .14, 'triangle', .18, 920); tone(920, .28, 'triangle', .18, 480, .13); },
@@ -687,7 +701,7 @@
     const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8a5.300 5.300 0 0 1 10-2.500A5.300 5.300 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>';
     const STAR = on => `<svg class="${on ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.700 7.200.8-5.400 4.900 1.500 7.200L12 18l-6.300 3.600 1.500-7.200L1.800 9.500 9 8.700z"/></svg>`;
     const starRow = n => [1, 2, 3].map(i => STAR(i <= n)).join('');
-    $('hearts').innerHTML = HEART.repeat(5);
+    $('hearts').innerHTML = HEART.repeat(MAX_HEARTS);
     function showHearts() { [...$('hearts').children].forEach((e, i) => e.setAttribute('class', i < hearts ? '' : 'off')); $('hearts').setAttribute('aria-label', hearts + ' hearts'); }
     let toastT = 0;
     function toast(t, s = 2) { $('toast').textContent = t; $('toast').classList.add('on'); toastT = s; }
@@ -707,9 +721,9 @@
       $('spells').innerHTML = SPELLS.map((s, i) => `<button type="button" class="spell" data-s="${i}" aria-pressed="${save.spell === i}" ${unlocked(i) ? '' : 'disabled'} aria-label="${s[0]}${unlocked(i) ? '' : ', locked'}"><svg viewBox="0 0 24 24">${s[1]}</svg></button>`).join('');
     }
     function show(id) {
-      for (const o of ['start', 'pause', 'win']) $(o).hidden = o !== id;
+      for (const o of ['start', 'pause', 'win', 'over']) $(o).hidden = o !== id;
       $('hud').hidden = id === 'start';
-      $('hud').inert = !!id;
+      $('hud').inert = !!id; releaseInput();
       if (id) { $('hint').hidden = true; $('toast').classList.remove('on'); const b = $(id).querySelector('.go'); if (b) b.focus({ preventScroll: true }); }
       else if (document.activeElement) document.activeElement.blur();
     }
@@ -719,7 +733,7 @@
     const pathX = d => RM ? 0 : 2 * Math.sin(d * .035);
     const halfW = d => Math.min(12, tanH * d * .92);
     function reset(n) {
-      lvl = n; camD = 0; speed = 5; waveI = 0; fight = false; rescue = ending = 0; hearts = 5; slimed = zaps = combo = 0; comboT = safe = idle = flash = 0; anyZap = false; catTurn = catHop = 0;
+      lvl = n; camD = 0; speed = 5; waveI = 0; fight = false; dying = ending = steer = wx = wroll = 0; hearts = MAX_HEARTS; slimed = zaps = combo = 0; comboT = safe = idle = flash = 0; anyZap = false; catTurn = catHop = 0;
       ents = []; things = []; bolts = []; parts.length = 0; boss = null; scenery = []; $('slime').textContent = '';
       B.seed = 900 + n * 77;
       const end = hoverAt(LEVELS[n].waves.length) + 150, add = (m, x, d, ry = 0, s = 1) => scenery.push({ m, x, z: -d, ry, s });
@@ -759,26 +773,27 @@
     function spawnList(str) {
       for (const w of parseWave(str)) {
         const k = KIND[w.kind];
-        ents.push({ t: 'z', kind: w.kind, fx: w.fx, dist: k.dist, hp: k.hp, speed: k.speed * LEVELS[lvl].far, delay: w.delay, rise: 0, ph: Math.random() * 6, v: (Math.random() * 3) | 0, pend: 0, hurt: 0, cx: 0, cy: -9, cz: 0, r: 1, act: 0, back: 0 });
+        ents.push({ t: 'z', kind: w.kind, fx: w.fx, dist: k.dist, hp: k.hp, speed: k.speed * LEVELS[lvl].far * PACE, delay: w.delay / PACE, lane: w.fx * .12, rise: 0, ph: Math.random() * 6, v: (Math.random() * 3) | 0, pend: 0, hurt: 0, cx: 0, cy: -9, cz: 0, r: 1, act: 0, back: 0 });
       }
     }
     function startWave() {
       fight = true; hx = pathX(hoverAt(waveI));
+      if (lvl === 0 && waveI === 1) toast(COARSE ? 'Swipe to dodge!' : 'Dodge with ← → or drag!', 2.6);
       if (waveI < waveCount()) spawnList(LEVELS[lvl].waves[waveI]);
       else if (!boss) {
         const b = LEVELS[lvl].boss;
         boss = { t: 'boss', kind: b.kind, fx: 0, dist: 17, hp: b.hp, phase: 0, shield: false, rise: 0, delay: 0, ph: 0, pend: 0, hurt: 0, throwT: 3.5, cx: 0, cy: -9, cz: 0, r: 2.3, back: 0 };
         ents.push(boss); hudTrack(); toast(b.name + '!', 2.4); sfx.boss();
-      } else { ents.push(boss); boss.pend = 0; boss.throwT = 3; if (boss.shield) spawnList(LEVELS[lvl].boss.helpers[boss.phase - 1]); }
+      }
     }
     function splat(big) {
-      if (safe > 0 || rescue > 0 || ending > 0) return;
+      if (safe > 0 || dying > 0 || ending > 0) return;
       safe = 1.6; hearts--; slimed++; combo = 0; showHearts(); sfx.splat(); catTurn = 1.4;
       const x = 6 + Math.random() * 50, y = 6 + Math.random() * 40, svg = '<svg viewBox="0 0 100 130" style="left:' + x + '%;top:' + y + '%"><path d="M50 8c12-8 22 4 30 10 14 2 16 18 10 28 8 14-4 26-12 26v34c0 10-10 10-10 0V78c-4 4-8 3-10 1v40c0 10-12 10-12 0V80c-6 4-10 2-12-3v18c0 8-9 8-9 0V68C8 66 4 50 12 42 6 26 18 20 26 20c4-10 14-16 24-12z" fill="#8fe04a" stroke="#5aa52a" stroke-width="3"/><ellipse cx="38" cy="32" rx="8" ry="5" fill="#d8ffa0"/></svg>';
       if ($('slime').childElementCount > 2) $('slime').firstChild.remove();
       $('slime').insertAdjacentHTML('beforeend', svg);
       const el = $('slime').lastChild; setTimeout(() => el.remove(), 2350);
-      if (hearts <= 0) { rescue = 2.6; toast('Cat power! Try again!', 2.4); sfx.meow(); catTurn = 2.4; catHop = 1; ents = []; bolts = []; }
+      if (hearts <= 0) { dying = DIE; toast('Oh no!', DIE); sfx.die(); catHop = 0; bolts = []; sparkle(camX + wx, camY + wy + .6, -camD - WZ, 30, 4, [.7, 1, .4]); }
     }
     function sparkle(x, y, z, n, sp, base) {
       for (let i = 0; i < n; i++) {
@@ -796,7 +811,7 @@
     function bump() { combo++; comboT = 2.6; zaps++; anyZap = true; if (combo > 0 && combo % 5 === 0) { catHop = 1; catTurn = 1.3; sfx.meow(); } }
     function hit(e) {
       if (!alive(e)) return;
-      if (e.t === 'heart') { drop(e); hearts = Math.min(5, hearts + 1); showHearts(); sfx.heart(); sparkle(e.cx, e.cy, e.cz, 16, 3, [1, .4, .6]); return; }
+      if (e.t === 'heart') { drop(e); hearts = Math.min(MAX_HEARTS, hearts + 1); showHearts(); sfx.heart(); sparkle(e.cx, e.cy, e.cz, 16, 3, [1, .4, .6]); return; }
       if (e.t === 'shot') { drop(e); bump(); sfx.poof(); sparkle(e.cx, e.cy, e.cz, 16, 3.5, [.7, 1, .4]); return; }
       if (e.t === 'boss' && e.shield) { sfx.ting(); toast('Zap the helpers!', 1.3); sparkle(e.cx, e.cy, e.cz + 2.5, 6, 3, [.8, .6, 1]); return; }
       e.hp--; e.hurt = 1;
@@ -841,7 +856,7 @@
       return best;
     }
     function fire(px, py, target) {
-      if (mode !== 'play' || rescue > 0 || coolT > 0) return;
+      if (mode !== 'play' || dying > 0 || coolT > 0) return;
       audio(); coolT = .1; idle = 0;
       const e = target || pick(px, py);
       if (e) { const s = screen(e.cx, e.cy, e.cz); if (s) { px = s[0]; py = s[1]; } if (e.pend !== undefined) e.pend++; }
@@ -854,15 +869,22 @@
       for (const e of ents) if (canHit(e) && !(e.t === 'boss' && e.shield)) { const d = Math.hypot(e.cx - camX, e.cz + camD) + (e.t === 'boss' ? 30 : 0); if (d < bd) { bd = d; best = e; } }
       if (best) fire(0, 0, best); else fire(W / 2, H * .42);
     }
-    // The witch flies a few metres ahead of the camera and drifts towards wherever you tap.
+    // The witch flies a few metres ahead of the camera; steer (-1..1) is where the player wants her across the screen.
     const WZ = 6, WS = .72, WM = M4(), ARM = M4();
+    const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    const REACH_X = .72, held = { left: false, right: false }, drags = new Map();
+    let steer = 0;
+    function releaseInput() { held.left = held.right = false; drags.clear(); }
+    const steerBy = v => { if (mode === 'play' && !(dying > 0)) steer = clamp(steer + v, -1, 1); };
+    // Attacks are compared with the witch where they appear on screen, measured in metres at her depth.
+    const caught = (x, ahead) => Math.abs((x - camX) / ahead * WZ - wx) < Math.min(1.25, tanH * WZ * .42);
     let wx = 0, wy = -2.4, wroll = 0, spin = 0;
     function placeWitch(dt) {
-      const drift = RM ? 0 : Math.sin(time * .8) * .35, tx = clamp(aimX * WZ * .42, -tanH * WZ * .5, tanH * WZ * .5) * (idle < 2.5 && mode === 'play' ? 1 : 0) + drift;
-      const v = (tx - wx) * Math.min(1, dt * 3.2); wx += v;
-      wroll += (clamp(-v / Math.max(dt, .001) * .2, -.55, .55) - wroll) * Math.min(1, dt * 7);
-      wy = -tanV * WZ * .7 + (RM ? 0 : Math.sin(time * 1.9) * .1) + Math.sin(catHop * Math.PI) * .3;
-      spin = RM ? 0 : smooth(0, 1, 1 - catHop) * TAU * (catHop > 0 ? 1 : 0);
+      const drift = RM ? 0 : Math.sin(time * .8) * .35, tx = steer * Math.min(tanH * WZ * REACH_X, tanH * WZ - .9) + drift * (1 - Math.abs(steer)), f = dying > 0 ? 1 - dying / DIE : 0;
+      const v = (tx - wx) * Math.min(1, dt * 7); wx += v;
+      wroll += (clamp(-v / Math.max(dt, .001) * .12, -.6, .6) - wroll) * Math.min(1, dt * 7);
+      wy = -tanV * WZ * .7 + (RM ? 0 : Math.sin(time * 1.9) * .1) + Math.sin(catHop * Math.PI) * .3 + 5 * f - 12 * f * f;
+      spin = RM ? 0 : f ? f * TAU * 1.5 : smooth(0, 1, 1 - catHop) * TAU * (catHop > 0 ? 1 : 0);
       trs(CAM, camX, camY, -camD, 0, W < H ? -.02 : -.05, roll, 1);
       const hurtW = safe > .9 && !RM ? Math.sin(time * 38) * .14 : 0;
       mul(WM, CAM, trs(T1, wx, wy, -WZ, .58 + wroll * .5, .26, wroll + spin + hurtW, WS));
@@ -883,21 +905,21 @@
 
       // Flying
       if (!playing) { speed = 5; if (camD > hoverAt(6)) camD = 0; }
-      else if (rescue > 0) {
+      else if (dying > 0) {
         speed = 0;
-        if (Math.random() < .5) puff(camX + rnd(-3, 3), camY + rnd(-1, 2), -camD - 6, 0, rnd(1, 3), 0, 1, .7, hue(Math.random()), 1);
-        if ((rescue -= dt) <= 0) { hearts = 5; showHearts(); safe = 1; startWave(); }
+        if (Math.random() < .6) puff(camX + wx + rnd(-.5, .5), camY + wy + rnd(0, 1), -camD - WZ, rnd(-.5, .5), rnd(.5, 2), 0, .9, .8, [.5, .35, .7]);
+        if ((dying -= dt) <= 0) return gameOver();
       } else if (ending > 0) {
         speed = 0;
         if (Math.random() < .4) sparkle(camX + rnd(-6, 6), camY + rnd(-1, 4), -camD - rnd(8, 14), 6, 3, [1, .9, .5]);
         if ((ending -= dt) <= 0) return finishLevel();
       } else {
         const left = hoverAt(waveI) - camD;
-        speed += (clamp(left * 1.3, 0, 12) - speed) * Math.min(1, dt * 2.5);
+        speed += (clamp(left * 1.5, 0, FLY) - speed) * Math.min(1, dt * 2.5);
         if (!fight && left < STOP * .7) startWave();
         if (fight && !ents.some(e => e.t === 'z' || e.t === 'boss')) {
           fight = false; waveI++;
-          if (hearts < 5) ents.push({ t: 'heart', life: 0, cx: 0, cy: 0, cz: 0, r: .8 });
+          if (hearts < MAX_HEARTS && waveI % 2 === 0) ents.push({ t: 'heart', life: 0, cx: 0, cy: 0, cz: 0, r: .8 });
         }
       }
       camD += speed * dt;
@@ -906,6 +928,7 @@
       roll += ((RM ? 0 : clamp((camX - nx) / Math.max(dt, .001) * .035, -.16, .16)) - roll) * Math.min(1, dt * 3);
       camX = nx; camY = 4.7 + swoop + (RM ? 0 : Math.sin(time * 1.5) * .13);
 
+      if (playing && held.left !== held.right) steerBy((held.right ? 1 : -1) * dt * 2.6);
       placeWitch(dt);
       if (speed > 3 && Math.random() < .7) { const q = xform(WM, 0, 0, 2); puff(q[0], q[1], q[2], rnd(-.3, .3), rnd(-.4, .3), -speed * .5, .7, rnd(.2, .45), save.spell === 2 ? hue(time * .6) : save.spell ? [.5, .9, 1] : [1, .8, .4], save.spell === 1 ? 2 : 1); }
 
@@ -920,21 +943,22 @@
         }
         if (e.t === 'prop') { if (-e.wz < camD - 6) drop(e); continue; }
         if (e.t === 'shot') {
-          e.k += dt / 3.4; const k = e.k;
-          e.cx = lerp(e.sx, camX + wx, k); e.cy = lerp(e.sy, camY + wy + .5, k) + Math.sin(k * Math.PI) * 2.2; e.cz = lerp(e.sz, -camD - WZ - .4, k);
-          if (k >= 1) { drop(e); splat(); }
+          e.k += dt / SHOT_TIME; const k = e.k;
+          if (k < SHOT_LOCK) e.tx = camX + wx;
+          e.cx = lerp(e.sx, e.tx, k); e.cy = lerp(e.sy, camY + wy + .5, k) + Math.sin(k * Math.PI) * 2.2; e.cz = lerp(e.sz, -camD - WZ - .4, k);
+          if (k >= 1) { drop(e); if (caught(e.cx, WZ)) splat(); else if (!(dying > 0)) sfx.whoosh(); }
           continue;
         }
         if (e.delay > 0) { e.delay -= dt; continue; }
         if (e.rise === 0 && e.kind !== 'p' && e.kind !== 'f') { const x = hx + e.fx * halfW(e.dist); for (let i = 0; i < 8; i++) puff(x + rnd(-.6, .6), .2, -Hd - e.dist, rnd(-1, 1), rnd(1, 3), 0, .7, 1.3, [.35, .3, .45], 0, 4); }
-        e.rise = Math.min(1, e.rise + dt * 1.3); e.hurt = Math.max(0, e.hurt - dt * 4); e.ph += dt;
+        e.rise = Math.min(1, e.rise + dt * 1.3); e.hurt = Math.max(0, e.hurt - dt * 4); e.ph += dt * (e.kind === 'p' ? PACE : 1);
         let x, y;
         if (e.t === 'boss') {
           e.fx = Math.sin(e.ph * .7) * (e.shield ? .12 : .42);
           x = hx + e.fx * halfW(e.dist) * .8; y = 3;
           if (e.shield && !ents.some(q => q.t === 'z')) { e.shield = false; e.throwT = 2.4; toast('Now zap ' + LEVELS[lvl].boss.name + '!', 1.8); }
           e.throwT -= dt;
-          if (!e.shield && e.throwT <= 0) { e.throwT = LEVELS[lvl].boss.every - e.phase * .3; shoot(e, LEVELS[lvl].boss.ammo, x, 4, -Hd - e.dist + 2); }
+          if (!e.shield && e.throwT <= 0) { e.throwT = LEVELS[lvl].boss.every / PACE - e.phase * .3; shoot(e, LEVELS[lvl].boss.ammo, x, 4, -Hd - e.dist + 2); }
         } else if (e.kind === 'p') {
           x = hx + e.fx * halfW(e.dist); const c = e.ph % 6.4;
           e.act = clamp(Math.min(c * 2.5, (6 - c) * 3), 0, 1); y = 3.7;
@@ -945,8 +969,13 @@
           if (e.back > 0) { e.back -= dt; e.dist += dt * 11; }
           else if (e.rise >= 1) e.dist -= e.speed * dt;
           if (tut) e.dist = Math.max(15, e.dist);
-          if (e.dist <= REACH) { splat(); e.back = .8; e.dist = REACH; }
-          const weave = e.kind === 'r' ? Math.sin(e.ph * 2.2) * .16 : 0;
+          const ahead = Hd + e.dist - camD;
+          if (e.rise >= 1 && !(e.back > 0) && e.dist < HOME && e.dist > LOCK) {
+            const want = (camX + wx / WZ * ahead - hx) / halfW(e.dist) + e.lane, most = e.speed * .3 * dt;
+            e.fx += clamp(want - e.fx, -most, most);
+          }
+          if (e.dist <= REACH) { if (caught(e.cx, ahead)) splat(); else if (!(dying > 0)) sfx.whoosh(); e.back = .8; e.dist = REACH; }
+          const weave = e.kind === 'r' ? Math.sin(e.ph * 2.2) * .16 * clamp((e.dist - LOCK) / 4, 0, 1) : 0;
           x = hx + clamp(e.fx + weave, -.85, .85) * halfW(e.dist);
           y = e.kind === 'f' ? 4.6 + Math.sin(e.ph * 1.6) * .5 - (e.dist < 14 ? (14 - e.dist) * .1 : 0) : 1.3 - (1 - e.rise) * 2.4;
         }
@@ -978,9 +1007,14 @@
       }
       if (playing && !boss) hudTrack();
     }
-    function shoot(e, ammo, x, y, z) { ents.push({ t: 'shot', ammo, sx: x, sy: y, sz: z, k: 0, cx: x, cy: y, cz: z, r: .7, pend: 0, hp: 1 }); tone(240, .3, 'sine', .15, 480); }
+    function shoot(e, ammo, x, y, z) { ents.push({ t: 'shot', ammo, sx: x, sy: y, sz: z, tx: camX + wx, k: 0, cx: x, cy: y, cz: z, r: .7, pend: 0, hp: 1 }); tone(240, .3, 'sine', .15, 480); }
+    function gameOver() {
+      mode = 'over'; dying = 0;
+      $('overText').textContent = boss ? 'You reached ' + LEVELS[lvl].boss.name + ' and did ' + zaps + ' zaps!' : 'You did ' + zaps + (zaps === 1 ? ' zap!' : ' zaps!');
+      show('over');
+    }
     function finishLevel() {
-      const st = slimed <= 1 ? 3 : slimed <= 4 ? 2 : 1, wasNew = lvl < 2 && !save.stars[lvl];
+      const st = slimed <= 1 ? 3 : slimed <= 3 ? 2 : 1, wasNew = lvl < 2 && !save.stars[lvl];
       save.stars[lvl] = Math.max(save.stars[lvl], st); if (wasNew) save.spell = lvl + 1;
       persist(); mode = 'win'; catTurn = 9; idle = 9;
       $('winTitle').textContent = lvl === 2 ? 'You saved the night!' : 'Level ' + (lvl + 1) + ' done!';
@@ -1090,7 +1124,7 @@
       const c = mode === 'play' && combo > 2 ? combo : 0;
       if (c !== comboShown) { comboShown = c; if (c) { $('combo').textContent = c + ' in a row!'; $('combo').style.color = `hsl(${c * 47 % 360} 95% 72%)`; } $('combo').style.opacity = c ? 1 : 0; }
       let s = null;
-      if (mode === 'play' && (!anyZap || idle > 7)) for (const e of ents) if (e.t === 'z' && canHit(e) && e.rise > .8) { s = screen(e.cx, e.cy, e.cz); break; }
+      if (mode === 'play' && !(dying > 0) && (!anyZap || idle > 7)) for (const e of ents) if (e.t === 'z' && canHit(e) && e.rise > .8) { s = screen(e.cx, e.cy, e.cz); break; }
       $('hint').hidden = !s;
       if (s) $('hint').style.transform = `translate(${s[0].toFixed(1)}px, ${s[1].toFixed(1)}px)`;
     }
@@ -1106,26 +1140,48 @@
     function frame(t) {
       requestAnimationFrame(frame);
       const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-      if (mode === 'pause' || mode === 'win') { if (mode === 'win') { time += dt; } render(); return; }
+      if (mode === 'pause' || mode === 'win' || mode === 'over') { if (mode !== 'pause') { time += dt; } render(); return; }
       update(dt); render(); drawHints(); music();
     }
     function pause() { if (mode !== 'play') return; mode = 'pause'; show('pause'); }
     function resume() { audio(); mode = 'play'; show(null); }
-    canvas.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); fire(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); audio();
+      drags.set(e.pointerId, { x: e.clientX, y: e.clientY, last: e.clientX, t: e.timeStamp, swipe: false });
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+    });
+    // A press that slides sideways steers; one that stays put zaps on release. Each finger is separate, so one can steer while another zaps.
+    const SWIPE = 18;
+    canvas.addEventListener('pointermove', e => {
+      const d = drags.get(e.pointerId); if (!d) return;
+      if (!d.swipe && Math.abs(e.clientX - d.x) >= SWIPE) d.swipe = true;
+      if (d.swipe) { const v = (e.clientX - d.last) / Math.min(W, 700) * 3.2; d.moved = (d.moved || 0) + v; steerBy(v); d.last = e.clientX; }
+    });
+    canvas.addEventListener('pointerup', e => {
+      const d = drags.get(e.pointerId); if (!d) return;
+      drags.delete(e.pointerId);
+      if (!d.swipe && Math.abs(e.clientX - d.x) < SWIPE) return fire(d.x, d.y);
+      // A short, quick flick still moves far enough to dodge.
+      const dx = e.clientX - d.x, short = .9 - Math.abs(d.moved || 0);
+      if (e.timeStamp - d.t < 300 && short > 0) steerBy(Math.sign(dx) * short);
+    });
+    canvas.addEventListener('pointercancel', e => drags.delete(e.pointerId));
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && mode === 'play') { aimX = (e.clientX / W * 2 - 1) * tanH; aimY = (1 - e.clientY / H * 2) * tanV; } });
+    const STEER_KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+    window.addEventListener('keyup', e => { if (STEER_KEYS[e.code]) held[STEER_KEYS[e.code]] = false; });
     window.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const onBtn = e.target.closest && e.target.closest('button, a');
       if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) { if (mode === 'play') pause(); else if (mode === 'pause') resume(); }
       else if (e.code === 'KeyM' && !e.repeat) toggleMute();
+      else if (mode === 'play' && STEER_KEYS[e.code]) { e.preventDefault(); held[STEER_KEYS[e.code]] = true; }
       else if (mode === 'play' && !onBtn && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if (!e.repeat) fireNearest(); }
     });
     function toggleMute() { muted = !muted; store.set('witchWayUpMute', muted ? '1' : '0'); audio(); if (master) master.gain.value = muted ? 0 : .5; showMute(); }
     $('muteBtn').onclick = () => { toggleMute(); $('muteBtn').blur(); };
     $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume;
-    $('againBtn').onclick = $('replayBtn').onclick = () => begin(lvl);
-    $('homeBtn').onclick = $('menuBtn').onclick = menu;
+    $('againBtn').onclick = $('replayBtn').onclick = $('retryBtn').onclick = () => begin(lvl);
+    $('homeBtn').onclick = $('menuBtn').onclick = $('overMenuBtn').onclick = menu;
     $('nextBtn').onclick = () => begin((lvl + 1) % 3);
     $('playBtn').onclick = () => begin(nextLevel());
     $('levels').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) begin(+b.dataset.l); };
@@ -1139,7 +1195,7 @@
       begin, fire, fireNearest, splat, screen,
       step(n, dt = 1 / 60) { for (let i = 0; i < n; i++) if (mode === 'play') update(dt); render(); drawHints(); },
       jump(w) { waveI = w; camD = hoverAt(w) - 30; ents = []; fight = false; },
-      state: () => ({ mode, lvl, waveI, fight, hearts, slimed, zaps, combo, camD, time, boss: boss && { hp: boss.hp, phase: boss.phase, shield: boss.shield }, stars: save.stars, ents: ents.map(e => ({ t: e.t, kind: e.kind, ok: canHit(e), dist: e.dist, s: e.cx === undefined ? null : screen(e.cx, e.cy, e.cz) })) })
+      state: () => ({ mode, lvl, waveI, fight, hearts, slimed, zaps, combo, camD, time, dying, steer, wx, waves: waveCount(), boss: boss && { hp: boss.hp, phase: boss.phase, shield: boss.shield }, stars: save.stars, ents: ents.map(e => ({ t: e.t, kind: e.kind, ok: canHit(e), dist: e.dist, k: e.k, s: e.cx === undefined ? null : screen(e.cx, e.cy, e.cz) })) })
     };
   })();
   </script>
