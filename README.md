@@ -29,7 +29,7 @@ A small, dependency-free collection of browser games for desktop, iPhone, and iP
 - **Summit Links** — 18-hole alpine golf with two-tap swings and sloped greens
 - **Crest Rush** — first-person sunset surfing on three progressively bigger waves
 - **Monaco ’97** — single-seater qualifying through Monte Carlo with 12 flying laps
-- **Witch Way Up** — tap zombies silly from a self-flying broomstick
+- **Witch Way Up** — tap zombies silly and swipe your broomstick to dodge
 
 Want to play with friends? Try [Team Side Quests](https://emrahman.github.io/GameRooms/).
 
